@@ -195,6 +195,56 @@ function Personaje() {
   )
 }
 
+
+// Cara para comparar emociones (Luciano et al., 2009, 6.4.3: «dos caras tristes,
+// una con lágrimas: ¿cuál está más triste?»). La misma cara con distinta
+// intensidad (1–5): emocion 0 contenta, 1 triste, 2 enfadada
+function Cara({ emocion, intensidad }: { emocion: number; intensidad: number }) {
+  const k = Math.min(5, Math.max(1, Math.round(intensidad))) / 5
+  const rojo = emocion === 2 ? `hsl(${45 - 40 * k} 90% ${72 - 12 * k}%)` : '#FCD34D'
+  // Boca: curva hacia arriba (contenta) o hacia abajo (triste y enfadada)
+  const curva = (emocion === 0 ? 1 : -1) * (6 + 22 * k)
+  const anchoBoca = emocion === 0 ? 16 + 10 * k : 14 + 6 * k
+  const yBoca = emocion === 0 ? 64 : 72
+  // Cejas: tristes, subidas por dentro; enfadadas, bajadas por dentro
+  const inclinacion = emocion === 1 ? -(4 + 10 * k) : emocion === 2 ? 4 + 12 * k : 0
+  return (
+    <>
+      <circle cx={50} cy={52} r={42} fill={rojo} stroke="#B45309" strokeWidth={2} />
+      {emocion === 0 && k >= 0.8 ? (
+        <g stroke="#1F2937" strokeWidth={4} fill="none" strokeLinecap="round">
+          <path d="M28,44 Q35,36 42,44" />
+          <path d="M58,44 Q65,36 72,44" />
+        </g>
+      ) : (
+        <g fill="#1F2937">
+          <circle cx={35} cy={44} r={4.5} />
+          <circle cx={65} cy={44} r={4.5} />
+        </g>
+      )}
+      {emocion !== 0 && (
+        <g stroke="#1F2937" strokeWidth={4} strokeLinecap="round">
+          <line x1={27} y1={33 - inclinacion / 2} x2={43} y2={33 + inclinacion / 2} />
+          <line x1={57} y1={33 + inclinacion / 2} x2={73} y2={33 - inclinacion / 2} />
+        </g>
+      )}
+      {emocion === 0 && k >= 0.6 && (
+        <g fill="#F87171" opacity={0.5}>
+          <circle cx={26} cy={58} r={6} />
+          <circle cx={74} cy={58} r={6} />
+        </g>
+      )}
+      <path d={`M${50 - anchoBoca},${yBoca} Q50,${yBoca + curva} ${50 + anchoBoca},${yBoca}`} stroke="#1F2937" strokeWidth={4} fill="none" strokeLinecap="round" />
+      {emocion === 1 && k >= 0.8 && (
+        <g fill="#60A5FA">
+          <path d="M33,50 Q30,58 33,62 Q36,58 33,50 Z" />
+          {k === 1 && <path d="M67,50 Q64,60 67,65 Q70,60 67,50 Z" />}
+        </g>
+      )}
+    </>
+  )
+}
+
 export default function Figura({
   tipo,
   semilla,
@@ -217,6 +267,7 @@ export default function Figura({
       {tipo === 'objeto' && <Objeto rnd={rnd} />}
       {tipo === 'personaje' && <Personaje />}
       {tipo === 'geometrica' && <Geometrica nombre={semilla} tono={tono} />}
+      {tipo === 'cara' && <Cara emocion={variante ?? 0} intensidad={tono ?? 3} />}
     </svg>
   )
 }

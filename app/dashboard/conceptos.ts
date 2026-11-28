@@ -9,7 +9,8 @@ import type { EstimuloPantalla } from './estimulo-pantalla'
 // clave relacional. Cada nivel se registra como un grupo (A → A).
 
 export type ModoDistincion = 'igual_diferente' | 'intruso' | 'sutil' | 'dimension'
-export type Dimension = 'tamano' | 'cantidad' | 'longitud' | 'altura'
+// Emociones (Luciano et al., 2009, 6.4.3): la misma cara con más o menos intensidad
+export type Dimension = 'tamano' | 'cantidad' | 'longitud' | 'altura' | 'tristeza' | 'alegria' | 'enfado'
 // dimension: igual o diferente en UNA propiedad (color, forma o tamaño, o mezcladas), con figuras
 export type NivelDistincion = { nombre: string; modo: ModoDistincion; opciones: number; dimension?: 'color' | 'forma' | 'tamano' | 'mezcla' }
 // orden: ordenar series de ese número de elementos (si hay varios, uno al azar en cada ensayo)
@@ -156,11 +157,17 @@ export const CONSIGNAS = {
   cantidad: ['¿Dónde hay más?', '¿Dónde hay menos?'],
   longitud: ['¿Cuál es más largo?', '¿Cuál es más corto?'],
   altura: ['¿Cuál es más alto?', '¿Cuál es más bajo?'],
+  tristeza: ['¿Cuál está más triste?', '¿Cuál está menos triste?'],
+  alegria: ['¿Cuál está más contento?', '¿Cuál está menos contento?'],
+  enfado: ['¿Cuál está más enfadado?', '¿Cuál está menos enfadado?'],
   // Ordenar series: [de menos a más, de más a menos]
   ordenarTamano: ['Toca del más pequeño al más grande', 'Toca del más grande al más pequeño'],
   ordenarCantidad: ['Toca de donde hay menos a donde hay más', 'Toca de donde hay más a donde hay menos'],
   ordenarLongitud: ['Toca del más corto al más largo', 'Toca del más largo al más corto'],
   ordenarAltura: ['Toca de la más baja a la más alta', 'Toca de la más alta a la más baja'],
+  ordenarTristeza: ['Toca del menos triste al más triste', 'Toca del más triste al menos triste'],
+  ordenarAlegria: ['Toca del menos contento al más contento', 'Toca del más contento al menos contento'],
+  ordenarEnfado: ['Toca del menos enfadado al más enfadado', 'Toca del más enfadado al menos enfadado'],
   // Causa y efecto
   quePasara: '¿Qué pasará?',
   porQuePaso: '¿Por qué ha pasado esto?',
@@ -211,7 +218,15 @@ export function conceptosPropiosDe(actividad: ActividadConceptos): string[] | nu
   return null
 }
 
-const DIMENSIONES: Dimension[] = ['tamano', 'cantidad', 'longitud', 'altura']
+const DIMENSIONES: Dimension[] = ['tamano', 'cantidad', 'longitud', 'altura', 'tristeza', 'alegria', 'enfado']
+const EMOCIONES: Partial<Record<Dimension, number>> = { alegria: 0, tristeza: 1, enfado: 2 }
+// Cara con la intensidad de la magnitud (1 = la mayor → 5; las demás, proporcionales)
+const cara = (dimension: Dimension, m: number): OpcionGenerada | null => {
+  const emocion = EMOCIONES[dimension]
+  if (emocion === undefined) return null
+  const intensidad = Math.min(5, Math.max(1, Math.round(m * 5)))
+  return { pantalla: { fig: 'cara', s: dimension, v: emocion, c: intensidad }, etiqueta: `${dimension} ${intensidad}`, correcta: false }
+}
 const MODOS: ModoDistincion[] = ['igual_diferente', 'intruso', 'sutil', 'dimension']
 const MODOS_NO_ARBITRARIOS: ModoAnalogiaNoArbitraria[] = ['pares_igual', 'pares_tamano', 'pares_oposicion', 'pares_mezcla', 'trios_igual', 'trios_tamano', 'pares_conocidos']
 const MODOS_ANALOGIA: ModoAnalogia[] = ['entrenar_red', 'relaciones_entrenadas', 'derivadas', 'analogia', ...MODOS_NO_ARBITRARIOS]
@@ -365,6 +380,9 @@ const ORDENAR: Record<Dimension, readonly [string, string]> = {
   cantidad: CONSIGNAS.ordenarCantidad,
   longitud: CONSIGNAS.ordenarLongitud,
   altura: CONSIGNAS.ordenarAltura,
+  tristeza: CONSIGNAS.ordenarTristeza,
+  alegria: CONSIGNAS.ordenarAlegria,
+  enfado: CONSIGNAS.ordenarEnfado,
 }
 
 // Ordenar series de 3 a 5 elementos en una dimensión (Luciano et al., 2009, 6.4.1:
@@ -380,6 +398,8 @@ function ordenar(nivel: NivelComparacion, conceptos: Concepto[], n: number, azar
     // De mayor a menor: magnitudes p^j (en cantidad, k…1 objetos)
     const elementos: OpcionGenerada[] = Array.from({ length: k }, (_, j) => {
       const m = nivel.proporcion ** j
+      const conCara = cara(dimension, m)
+      if (conCara) return conCara
       if (dimension === 'tamano') return { pantalla: { img: x.concepto, escala: m }, etiqueta: `${x.nombre} ${Math.round(m * 100)} %`, correcta: false }
       if (dimension === 'cantidad') return { pantalla: { img: x.concepto, n: k - j }, etiqueta: `${x.nombre} ×${k - j}`, correcta: false }
       if (dimension === 'longitud') return { pantalla: { forma: 'lapiz', valor: m }, etiqueta: `lápiz ${Math.round(m * 100)} %`, correcta: false }
@@ -545,6 +565,8 @@ function comparacion(nivel: NivelComparacion, conceptos: Concepto[], n: number, 
     anterior = [x.concepto]
     const opcion = (m: number): OpcionGenerada => {
       const correcta = polo === 0 ? m === mayor : m === menor
+      const conCara = cara(dimension, m)
+      if (conCara) return { ...conCara, correcta }
       if (dimension === 'tamano') return { pantalla: { img: x.concepto, escala: m }, etiqueta: `${x.nombre} ${Math.round(m * 100)} %`, correcta }
       if (dimension === 'cantidad') {
         const cuantos = Math.max(1, Math.round(6 * m))
@@ -715,6 +737,9 @@ const PREGUNTA_COMPARACION: Record<Dimension, [string, string, string]> = {
   cantidad: ['¿Aquí hay más o menos?', 'Más', 'Menos'],
   longitud: ['¿Este es más largo o más corto?', 'Más largo', 'Más corto'],
   altura: ['¿Este es más alto o más bajo?', 'Más alto', 'Más bajo'],
+  tristeza: ['¿Este está más triste o menos triste?', 'Más triste', 'Menos triste'],
+  alegria: ['¿Este está más contento o menos contento?', 'Más contento', 'Menos contento'],
+  enfado: ['¿Este está más enfadado o menos enfadado?', 'Más enfadado', 'Menos enfadado'],
 }
 const PALABRA_TEMPORAL: Record<string, string> = { antes: 'Antes', despues: 'Después', primero: 'Primero' }
 

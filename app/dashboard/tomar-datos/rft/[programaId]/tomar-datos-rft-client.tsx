@@ -136,6 +136,18 @@ function generarSecuenciaClases(clases: Clase[], n: number): Clase[] {
   return pool
 }
 
+// Fluidez (Luciano et al., 2009, 6.2.1: responder «lo más rápido posible»): aciertos
+// con latencia por debajo del umbral, solo en la tableta (con material no se mide)
+const UMBRAL_FLUIDEZ_MS = 3000
+function calcularFluidez(ensayos: { correcto: boolean; latenciaMs?: number | null }[]) {
+  const latencias = ensayos.filter((e) => e.correcto && typeof e.latenciaMs === 'number').map((e) => e.latenciaMs as number)
+  if (latencias.length < 3) return null
+  const orden = [...latencias].sort((a, b) => a - b)
+  const medio = Math.floor(orden.length / 2)
+  const medianaMs = orden.length % 2 ? orden[medio] : (orden[medio - 1] + orden[medio]) / 2
+  return { rapidos: latencias.filter((l) => l < UMBRAL_FLUIDEZ_MS).length, aciertos: latencias.length, medianaMs }
+}
+
 function encontrarEstimulo(clase: Clase, posicion: string): Estimulo | undefined {
   return clase.estimulos_rft.find((e) => e.posicion === posicion)
 }
@@ -509,6 +521,7 @@ export default function TomarDatosRftClient({
     controles: { total: number; aciertos: number }
     escalon: EscalonBloque | null
     transferencias: { total: number; aciertos: number }
+    fluidez: { rapidos: number; aciertos: number; medianaMs: number } | null
   } | null>(null)
   // Respuesta de opciones elegida, a falta de marcar ✓/✗ (si la clase no tiene respuesta esperada)
   const [respuestaPendiente, setRespuestaPendiente] = useState<string | null>(null)
@@ -677,6 +690,7 @@ export default function TomarDatosRftClient({
               total: transferenciasRef.current.length,
               aciertos: transferenciasRef.current.filter((t) => t.correcto).length,
             },
+            fluidez: calcularFluidez(listaEnsayos),
           })
         } catch (e) {
           if (esFalloDeRed(e)) {
@@ -1205,6 +1219,13 @@ export default function TomarDatosRftClient({
           <p className="text-sm text-slate-600">
             Ensayos de transferencia: {resultado.transferencias.aciertos}/{resultado.transferencias.total} correctos sin ayuda (no
             cuentan para el %)
+          </p>
+        )}
+        {resultado.fluidez && (
+          <p className="text-sm text-slate-600">
+            Fluidez: {resultado.fluidez.rapidos} de {resultado.fluidez.aciertos} aciertos en menos de {UMBRAL_FLUIDEZ_MS / 1000} s (mediana{' '}
+            {(resultado.fluidez.medianaMs / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s)
+            <AyudaTermino clave="fluidez" />
           </p>
         )}
         {resultado.controles.total > 0 && (

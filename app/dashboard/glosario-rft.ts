@@ -70,6 +70,12 @@ export const GLOSARIO_RFT = {
     termino: 'Derivado',
     definicion: 'La relación sale bien en el test, sin ayudas, en el primer bloque: ha surgido sin enseñarla.',
   },
+  fluidez: {
+    grupo: 'Resultados y bloques especiales',
+    termino: 'Fluidez',
+    definicion:
+      'Responder bien y rápido. La tableta mide cuánto tarda el alumno desde que salen las opciones: un repertorio fluido acierta casi siempre en menos de 3 segundos. No cuenta para el dominio, pero conviene que aumente con la práctica.',
+  },
   dominado: {
     grupo: 'Resultados y bloques especiales',
     termino: 'Dominado',
