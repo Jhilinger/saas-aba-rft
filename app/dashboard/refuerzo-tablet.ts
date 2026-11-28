@@ -3,11 +3,15 @@
 // cuando el terapeuta da el reforzador de respaldo) y un sonido breve al acertar.
 // Se recuerda en el dispositivo, como el elogio hablado. En los tests no hay
 // refuerzo diferencial: ni fichas ni sonido.
+// Intermitente: el elogio y el sonido solo en algunos aciertos (de media, uno de
+// cada dos o tres), para que relacionar se mantenga sin consecuencias añadidas
+// (Luciano et al., 2009: reforzamiento social e intermitente en cuanto se pueda).
+// Las estrellas siguen contando cada acierto.
 
-export type PreferenciasRefuerzo = { fichas: boolean; sonido: boolean }
+export type PreferenciasRefuerzo = { fichas: boolean; sonido: boolean; intermitente: boolean }
 
 const CLAVE = 'abacontext:refuerzo'
-const POR_DEFECTO: PreferenciasRefuerzo = { fichas: true, sonido: true }
+const POR_DEFECTO: PreferenciasRefuerzo = { fichas: true, sonido: true, intermitente: false }
 
 export function leerRefuerzo(): PreferenciasRefuerzo {
   try {
@@ -24,6 +28,15 @@ export function guardarRefuerzo(preferencias: PreferenciasRefuerzo) {
   } catch {
     // Sin almacenamiento: se usan las de por defecto
   }
+}
+
+// Razón variable en torno a 2,5: se refuerza siempre al tercer acierto sin
+// refuerzo y, antes, con probabilidad 0,4. «sinRefuerzo» lleva la cuenta
+export function tocaReforzar(intermitente: boolean, sinRefuerzo: { n: number }): boolean {
+  if (!intermitente) return true
+  const toca = sinRefuerzo.n >= 2 || Math.random() < 0.4
+  sinRefuerzo.n = toca ? 0 : sinRefuerzo.n + 1
+  return toca
 }
 
 // Sonido de acierto: dos notas cortas ascendentes, generadas (sin archivo)

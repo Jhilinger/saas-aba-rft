@@ -10,7 +10,7 @@ import { NOMBRE_FASE_SECUENCIA, type FaseSecuencia } from '../../../secuencia-rf
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { presentacionNivel, siguienteNivel } from '../../../sin-error'
-import { leerRefuerzo, sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
+import { leerRefuerzo, sonarAcierto, tocaReforzar, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../selector-ayuda'
 
 // Pantalla del alumno para un bloque RFT en la tableta: la muestra arriba y
@@ -971,6 +971,8 @@ export default function PantallaTablet({
   // mientras el terapeuta da el reforzador de respaldo
   const [refuerzo, setRefuerzo] = useState<PreferenciasRefuerzo>(leerRefuerzo)
   const conFichas = !infantil && refuerzo.fichas && fase === 'entrenamiento'
+  // Aciertos seguidos sin elogio (refuerzo intermitente)
+  const sinRefuerzo = useRef({ n: 0 })
   const [aciertos, setAciertos] = useState(0)
   const [destello, setDestello] = useState<number | null>(null)
   const [premio, setPremio] = useState<number | null>(null)
@@ -1006,9 +1008,11 @@ export default function PantallaTablet({
         setDestello(aciertosTotales - 1)
         setTimeout(() => setDestello(null), 700)
       }
-      if (refuerzo.sonido) sonarAcierto()
+      // Intermitente: elogio y sonido solo en algunos aciertos (las estrellas, en todos)
+      const reforzar = tocaReforzar(refuerzo.intermitente, sinRefuerzo.current)
+      if (refuerzo.sonido && reforzar) sonarAcierto()
       setRetro({ origen, comparativos, consigna, ensayo })
-      const fin = elogios ? Promise.all([decirElogio(), esperar(900)]) : esperar(900)
+      const fin = elogios && reforzar ? Promise.all([decirElogio(), esperar(900)]) : esperar(900)
       // En el último ensayo del bloque, el registro (que cierra la tableta y
       // pasa a los resultados) espera a que termine el elogio. La latencia ya
       // quedó fijada en el primer toque
