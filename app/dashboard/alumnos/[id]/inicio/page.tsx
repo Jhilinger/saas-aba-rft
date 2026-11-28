@@ -55,7 +55,7 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
 
         {/* Los corchetes del logo y, dentro, el currículo */}
         <div className="flex w-full max-w-md items-stretch gap-2 sm:gap-3" role="img" aria-label={`${aprendidos} de ${total} programas del currículo aprendidos`}>
-          <span aria-hidden className="w-[6%] shrink-0 rounded-l-md border-y-[6px] border-l-[6px] border-[#0F4C5C] sm:border-y-8 sm:border-l-8" />
+          <span aria-hidden className="w-[7%] shrink-0 rounded-l-lg border-y-[9px] border-l-[9px] border-[#0F4C5C] sm:border-y-[12px] sm:border-l-[12px]" />
           <div className="grid flex-1 gap-[3px] py-[10px] sm:gap-1 sm:py-3" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
             {celdas.map((c, i) =>
               c ? (
@@ -70,7 +70,7 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
               )
             )}
           </div>
-          <span aria-hidden className="w-[6%] shrink-0 rounded-r-md border-y-[6px] border-r-[6px] border-[#E07A5F] sm:border-y-8 sm:border-r-8" />
+          <span aria-hidden className="w-[7%] shrink-0 rounded-r-lg border-y-[9px] border-r-[9px] border-[#E07A5F] sm:border-y-[12px] sm:border-r-[12px]" />
         </div>
 
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-600">
