@@ -157,7 +157,8 @@ export default function ResumenClient({
   ]
 
   return (
-    <div className="space-y-5">
+    // Al imprimir, los navegadores quitan los fondos: las barras y los cuadros son fondos, así que se fuerzan
+    <div className="space-y-5" style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-slate-800">Resumen de {alumno}</h2>
         <button onClick={() => window.print()} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">
@@ -167,7 +168,7 @@ export default function ResumenClient({
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tarjetas.map(([v, l]) => (
-          <Panel key={l} className="p-4">
+          <Panel key={l} className="p-4 print:shadow-none">
             <p className="text-2xl font-semibold tabular-nums text-slate-800">{v}</p>
             <p className="text-xs text-slate-500">{l}</p>
           </Panel>
@@ -182,7 +183,7 @@ export default function ResumenClient({
         ))}
       </div>
 
-      <Panel className="space-y-3 p-4">
+      <Panel className="space-y-3 p-4 print:shadow-none">
         <h3 className="font-semibold text-slate-800">Por niveles</h3>
         {niveles.map((nv) => {
           const cs = dominios.filter((d) => d.nivel === nv.numero).flatMap((d) => d.celdas)
@@ -206,7 +207,7 @@ export default function ResumenClient({
         })}
       </Panel>
 
-      <Panel className="space-y-3 p-4">
+      <Panel className="space-y-3 p-4 print:shadow-none">
         <div>
           <h3 className="font-semibold text-slate-800">Rejilla del currículo</h3>
           <p className="text-xs text-slate-500">
@@ -242,7 +243,7 @@ export default function ResumenClient({
         })}
       </Panel>
 
-      <Panel className="space-y-2 p-4">
+      <Panel className="space-y-2 p-4 print:shadow-none">
         <h3 className="font-semibold text-slate-800">Evolución</h3>
         <p className="text-xs text-slate-500">Programas dominados en intervención, acumulados por mes.</p>
         <Evolucion puntos={evolucion} props={props} />
