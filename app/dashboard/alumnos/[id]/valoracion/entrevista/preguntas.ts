@@ -1,6 +1,7 @@
 // Entrevista inicial (el terapeuta pregunta y la familia responde): preguntas en el
 // orden del currículo, de 1 a 3 por dominio, con un ejemplo. No es exhaustiva:
 // sitúa aproximadamente en nivel y dominio. Revisada por el usuario el 2026-11-27.
+// 2026-11-28: nivel 3 en el orden de Luciano et al. (2009): oposición, comparación y distinción.
 // «item»: ítem de tableta de la antigua evaluación para «Comprobar ahora».
 
 // «entrenar»: «Comprobar ahora» enseña primero en la tableta (A → B) y luego prueba lo derivado
@@ -16,13 +17,14 @@ export const NOMBRE_DOMINIO: Record<string, string> = {
   '2.3': "Entender y decir nombres",
   '2.4': "Preguntas sobre las cosas y lectura",
   '2.5': "Reaccionar a algo nuevo por lo que se le dice",
-  '3.1': "Igual y diferente",
-  '3.2': "Lo contrario",
-  '3.3': "Comparar",
+  '3.1': "Lo contrario",
+  '3.2': "Comparar",
+  '3.3': "Igual y diferente",
   '3.4': "Dónde están las cosas",
   '3.5': "Antes y después",
   '3.6': "Categorías",
   '3.7': "Si… entonces y porqué",
+  '3.8': "Relaciones mezcladas",
   '4.1': "Ponerse en el lugar del otro",
   '4.2': "Analogías y lenguaje figurado",
   '4.3': "Lenguaje no literal y conversación",
@@ -51,11 +53,11 @@ export const PREGUNTAS: Pregunta[] = [
   { n: 17, dominio: '2.4', pregunta: "¿Responde a «¿quién?», «¿dónde?» y «¿cuándo?» sobre cosas que no están delante?", ejemplo: "«¿Quién te ha traído al cole?», «¿Dónde duermes?», «¿Cuándo te bañas?»." },
   { n: 18, dominio: '2.4', pregunta: "¿Relaciona el número escrito, su nombre y la cantidad (o la palabra escrita, su nombre y lo que es)?", ejemplo: "Ve el «5», dice «cinco» y coge cinco caramelos; o lee «pan» y señala el pan." },
   { n: 19, dominio: '2.5', pregunta: "Si se le dice que algo nuevo es como otra cosa que conoce, ¿reacciona igual sin haberlo vivido?", ejemplo: "«Este bote tiene lo mismo que el de las galletas» y quiere abrirlo; «El ZUM pica como una abeja» y no lo toca." },
-  { n: 20, dominio: '3.1', pregunta: "¿Entiende y usa «igual» y «diferente», también con cosas que solo se le cuentan?", ejemplo: "«¿Estos dos son iguales o diferentes?» con dos cosas parecidas; «El TOK es diferente del PIM. ¿Son iguales?».", item: 'EV-3.1-2' },
-  { n: 21, dominio: '3.2', pregunta: "¿Entiende «lo contrario»?", ejemplo: "«¿Qué es lo contrario de frío?» → «caliente»; «Si no está lleno, ¿cómo está?» → «vacío»." },
-  { n: 22, dominio: '3.2', pregunta: "¿Usa lo contrario con cosas que no ha visto?", ejemplo: "«La poción PIM hace crecer y la TOK hace lo contrario. ¿Qué hace la TOK?» → «encoger».", item: 'EV-3.2-3' },
-  { n: 23, dominio: '3.3', pregunta: "¿Entiende «más… que» y «menos… que»?", ejemplo: "«¿Qué torre es más alta?»; «¿Quién tiene menos caramelos?».", item: 'EV-3.3-3' },
-  { n: 24, dominio: '3.3', pregunta: "¿Deduce comparaciones que no ha visto?", ejemplo: "«Ana es más alta que Luis, y Luis más alto que Pepe. ¿Quién es el más bajo?» → «Pepe».", item: 'EV-3.3-4' },
+  { n: 21, dominio: '3.1', pregunta: "¿Entiende «lo contrario»?", ejemplo: "«¿Qué es lo contrario de frío?» → «caliente»; «Si no está lleno, ¿cómo está?» → «vacío»." },
+  { n: 22, dominio: '3.1', pregunta: "¿Usa lo contrario con cosas que no ha visto?", ejemplo: "«La poción PIM hace crecer y la TOK hace lo contrario. ¿Qué hace la TOK?» → «encoger».", item: 'EV-3.2-3' },
+  { n: 23, dominio: '3.2', pregunta: "¿Entiende «más… que» y «menos… que»?", ejemplo: "«¿Qué torre es más alta?»; «¿Quién tiene menos caramelos?».", item: 'EV-3.3-3' },
+  { n: 24, dominio: '3.2', pregunta: "¿Deduce comparaciones que no ha visto?", ejemplo: "«Ana es más alta que Luis, y Luis más alto que Pepe. ¿Quién es el más bajo?» → «Pepe».", item: 'EV-3.3-4' },
+  { n: 20, dominio: '3.3', pregunta: "¿Entiende y usa «igual» y «diferente», también con cosas que solo se le cuentan?", ejemplo: "«¿Estos dos son iguales o diferentes?» con dos cosas parecidas; «El TOK es diferente del PIM. ¿Son iguales?».", item: 'EV-3.1-2' },
   { n: 25, dominio: '3.4', pregunta: "¿Entiende «delante, detrás, encima, debajo, al lado»?", ejemplo: "«Pon el coche debajo de la mesa»; «¿Qué hay encima de la cama?»." },
   { n: 26, dominio: '3.4', pregunta: "¿Deduce posiciones que no ha visto?", ejemplo: "«La pelota está delante de la caja y la caja delante del cubo. ¿Qué está más atrás?» → «el cubo»." },
   { n: 27, dominio: '3.5', pregunta: "¿Entiende «antes» y «después»?", ejemplo: "«Primero nos lavamos las manos y después comemos. ¿Qué hacemos antes?».", item: 'EV-3.5-1' },
