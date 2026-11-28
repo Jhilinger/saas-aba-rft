@@ -18,7 +18,7 @@ export function enlaceActivo(pathname: string, enlaces: Enlace[]): string | null
 export function enlacesAlumno(alumnoId: string): Enlace[] {
   const base = `/dashboard/alumnos/${alumnoId}`
   return [
-    { href: `${base}/resumen`, label: 'Resumen' },
+    { href: `${base}/inicio`, label: 'Inicio' },
     { href: `${base}/pei`, label: 'PEI' },
     { href: `${base}/progreso`, label: 'Progreso' },
     { href: `${base}/valoracion`, label: 'Punto de partida' },

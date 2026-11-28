@@ -4,6 +4,8 @@ import ProgresoCurriculo from './progreso-curriculo'
 import { cargarProgresoAlumno } from './cargar-progreso'
 import { calcularIndicadores } from './indicadores'
 import IndicadoresAlumno from './indicadores-alumno'
+import ResumenClient from '../resumen/resumen-client'
+import { cargarResumen } from '../resumen/cargar-resumen'
 
 export default async function ProgresoPage({
   params,
@@ -26,17 +28,22 @@ export default async function ProgresoPage({
     redirect('/dashboard')
   }
 
-  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id').eq('id', alumnoId).single()
+  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id, nombre_anonimizado').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
-  const [{ niveles, fueraDelCurriculo }, { indicadores, estancados }] = await Promise.all([
+  const [{ niveles, fueraDelCurriculo }, { indicadores, estancados }, resumen] = await Promise.all([
     cargarProgresoAlumno(supabase, alumno),
     calcularIndicadores(supabase, alumno.id),
+    cargarResumen(supabase, alumno),
   ])
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-slate-800">Progreso del Alumno</h2>
+      {/* Resumen de un vistazo (tarjetas, barras, rejilla y evolución); debajo, el detalle */}
+      <ResumenClient {...resumen} />
+      {/* Al imprimir sale solo el resumen */}
+      <div className="space-y-6 print:hidden">
+      <h2 className="text-lg font-semibold text-slate-800">Detalle del progreso</h2>
       <IndicadoresAlumno indicadores={indicadores} estancados={estancados} />
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -45,6 +52,7 @@ export default async function ProgresoPage({
         </div>
         <ProgresoCurriculo niveles={niveles} fueraDelCurriculo={fueraDelCurriculo} />
       </section>
+      </div>
     </div>
   )
 }
