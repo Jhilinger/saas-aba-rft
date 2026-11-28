@@ -10,7 +10,7 @@ export default function AlumnoSubnav({ alumnoId }: { alumnoId: string }) {
   const hrefActivo = enlaceActivo(pathname, enlaces)
 
   return (
-    <div className="flex gap-1 overflow-x-auto border-b border-slate-200">
+    <div className="flex gap-1 overflow-x-auto border-b border-slate-200 print:hidden">
       {enlaces.map((e) => (
         <Link
           key={e.href}
