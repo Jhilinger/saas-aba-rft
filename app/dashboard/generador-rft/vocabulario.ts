@@ -12,7 +12,7 @@ export const NOMBRES = [
 export const PERSONAJES = ['Pim', 'Tok', 'Lu', 'Mo', 'Kiri', 'Dax', 'Bo', 'Fi']
 
 // Dimensiones de comparación: sintagma, polos y pregunta (todas abstraídas en
-// «Abstraer Claves de Comparación»)
+// «Abstraer Claves Relacionales de Comparación»)
 // Transformación de funciones (las mismas situaciones que los grupos del currículo):
 // - justo: umbral para el vínculo mutuo. justo[0] nombra al del polo 0 (alto,
 //   largo…) y la respuesta es el otro; justo[1] nombra al del polo 1.

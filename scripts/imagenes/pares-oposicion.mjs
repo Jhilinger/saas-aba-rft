@@ -1,4 +1,4 @@
-// Genera los pares de opuestos de «Abstraer Claves de Oposición»: el mismo
+// Genera los pares de opuestos de «Abstraer Claves Relacionales de Oposición»: el mismo
 // objeto en los dos polos de una dimensión física (la misma caja abierta y
 // cerrada). Primero se genera un polo y después se edita esa misma imagen para
 // obtener el otro, para que la única diferencia sea la dimensión opuesta.
@@ -100,7 +100,7 @@ async function main() {
     for (const [slug, descripcion] of [par.a, [par.b[0], `${par.a[1]}, ${par.b[1]}`]]) {
       if (!(await existe(path.join(salida, `${slug}-1.jpg`)))) continue
       manifiesto[`oposicion/${slug}-1.jpg`] = {
-        programa: 'Abstraer Claves de Oposición',
+        programa: 'Abstraer Claves Relacionales de Oposición',
         grupo: par.dimension,
         categoria: 'oposicion',
         concepto: nombre(slug),

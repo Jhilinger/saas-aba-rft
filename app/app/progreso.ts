@@ -10,11 +10,11 @@ import { MODULOS, type ClaveModulo } from './modulos'
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
 const CONCEPTOS: Record<string, string> = {
-  'Abstraer Claves de Distinción': 'Igual y diferente',
-  'Abstraer Claves de Comparación': 'Más y menos',
-  'Abstraer Claves de Oposición': 'El contrario',
-  'Abstraer Claves Espaciales': 'Encima, debajo, dentro…',
-  'Abstraer Claves Temporales': 'Antes y después',
+  'Abstraer Claves Relacionales de Distinción': 'Igual y diferente',
+  'Abstraer Claves Relacionales de Comparación': 'Más y menos',
+  'Abstraer Claves Relacionales de Oposición': 'El contrario',
+  'Abstraer Claves Relacionales Espaciales': 'Encima, debajo, dentro…',
+  'Abstraer Claves Relacionales Temporales': 'Antes y después',
 }
 
 // Qué cuenta cada programa en el resumen (los que repiten elementos, como

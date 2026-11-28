@@ -1,4 +1,4 @@
-// Genera las parejas causa → efecto de «Abstraer Claves Causales»: la causa se genera y el efecto
+// Genera las parejas causa → efecto de «Abstraer Claves Relacionales Causales»: la causa se genera y el efecto
 // se edita a partir de ella, para que los objetos sean idénticos y solo cambie lo que la causa
 // produce. Guarda en salida/causales/<slug>-causa-1.jpg y <slug>-efecto-1.jpg (salta las que
 // existen), las registra en el manifiesto y deja una lámina de revisión.
