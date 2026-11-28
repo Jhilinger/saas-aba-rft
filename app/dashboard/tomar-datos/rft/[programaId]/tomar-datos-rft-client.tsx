@@ -23,7 +23,7 @@ import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronome
 import { configRespuesta, opcionesDeClase, respuestaEsperada } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
-import PantallaTablet, { esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
+import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import MiniaturaEstimulo from '../../../miniatura-estimulo'
 import { consignaPara, leerConsignasClase, leerConsignasPrograma } from '../../../consignas-rft'
 import { desbloquearAudio, precargarFraseRft } from '../../../voz'
@@ -189,9 +189,12 @@ function SelectorModo({
   apoyoVisual,
   onApoyoVisual,
   soloTableta = false,
+  emparejar,
 }: {
   // Programas verbales del nivel 3: si el bloque se puede presentar en la tableta, solo ahí
   soloTableta?: boolean
+  // Emparejamiento sin respuesta antes del entrenamiento (opción del programa); undefined = no se ofrece
+  emparejar?: { valor: boolean; onCambiar: (v: boolean) => void }
   forma: Forma
   onForma: (f: Forma) => void
   // Fichas iguales (programas verbales); undefined = no se ofrece
@@ -248,6 +251,12 @@ function SelectorModo({
         </button>
       ))}
     </span>
+    )}
+    {modo === 'tableta' && emparejar && (
+      <label className="flex items-center gap-1.5 text-sm text-slate-600" title="Antes del entrenamiento, la tableta enseña cada muestra junto a su pareja, sin respuesta («Este va con este»). No se registra">
+        <input type="checkbox" checked={emparejar.valor} onChange={(e) => emparejar.onCambiar(e.target.checked)} className="h-4 w-4" />
+        Antes, presentar las parejas juntas (sin respuesta; solo en entrenamiento)
+      </label>
     )}
     {modo === 'tableta' && !textoFijo && (
       <label className="flex items-center gap-1.5 text-sm text-slate-600">
@@ -361,6 +370,8 @@ export default function TomarDatosRftClient({
   consignas,
   opcionesClase = false,
   alternarEjemplares = false,
+  cruzarFormas = false,
+  emparejamientoRespondiente = false,
   sinAudio = false,
   textoTablet = true,
   siguientesPasos = [],
@@ -390,6 +401,11 @@ export default function TomarDatosRftClient({
   opcionesClase?: boolean
   // Alternar las fotos 1 y 2 de cada concepto entre ensayos («… con sus Nombres»)
   alternarEjemplares?: boolean
+  // Naming en las dos direcciones (Luciano et al., 2009, 6.1.2): en los grupos
+  // impares se entrena como oyente y se prueba como hablante; en los pares, al revés
+  cruzarFormas?: boolean
+  // Entrenamiento observacional de tipo respondiente antes del bloque (Leader et al., 1996)
+  emparejamientoRespondiente?: boolean
   // Programa sin audio en la tableta: siempre en texto, lo lee el alumno o el terapeuta
   sinAudio?: boolean
   // Clave y opciones también en texto en la tableta (se recuerda en el programa)
@@ -434,6 +450,18 @@ export default function TomarDatosRftClient({
     setFormaBloque(f)
   }
   const [enTableta, setEnTableta] = useState(false)
+  // Emparejamiento sin respuesta antes de un bloque de entrenamiento en la tableta
+  const [emparejarAntes, setEmparejarAntes] = useState(false)
+  const [emparejando, setEmparejando] = useState<{ pares: { a: Estimulo; b: Estimulo }[]; continuar: () => void } | null>(null)
+  // Si toca, presenta antes las parejas y después empieza el bloque
+  const conEmparejamiento = (faseBloque: string, modoBloque: 'material' | 'tableta', origen: string, destino: string, validas: Clase[], empezar: () => void) => {
+    if (!emparejamientoRespondiente || !emparejarAntes || faseBloque !== 'entrenamiento' || modoBloque !== 'tableta') return empezar()
+    const pares = validas
+      .map((c) => ({ a: encontrarEstimulo(c, origen), b: encontrarEstimulo(c, destino) }))
+      .filter((p): p is { a: Estimulo; b: Estimulo } => !!p.a && !!p.b)
+    // Cada pareja dos veces, en orden distinto
+    setEmparejando({ pares: [...pares, ...[...pares].reverse()], continuar: empezar })
+  }
   const [conTextoElegido, setConTexto] = useState(textoTablet)
   // Sin audio (nivel 3 salvo la abstracción de claves): siempre en texto
   const conTexto = sinAudio || conTextoElegido
@@ -515,6 +543,13 @@ export default function TomarDatosRftClient({
 
   // Dominio de la forma de respuesta elegida (oyente y hablante van por separado)
   const dominioForma = dominioFases.filter((d) => (d.forma_respuesta ?? 'oyente') === forma)
+  // Con las formas cruzadas, la de cada grupo y fase: se entrena en una y se prueba en la otra
+  const formaCruzada = (grupo: string, faseBloque: string): Forma | null => {
+    if (!cruzarFormas) return null
+    const entrenada: Forma = grupos.indexOf(grupo) % 2 === 0 ? 'oyente' : 'hablante'
+    return faseBloque === 'entrenamiento' ? entrenada : entrenada === 'oyente' ? 'hablante' : 'oyente'
+  }
+  const dominioCruzado = dominioFases.filter((d) => (d.forma_respuesta ?? 'oyente') === formaCruzada(d.grupo, d.fase))
 
   // Una clase se puede presentar en la tableta si sus dos estímulos se ven o se
   // dicen (con opciones de la propia clase todo se dice en audio)
@@ -535,7 +570,8 @@ export default function TomarDatosRftClient({
   const esDistractorNoEntrenado = (c: Clase) => c.estimulos_rft.length === 1 && !encontrarEstimulo(c, posicionOrigen)
   const clasesSinPosiciones = clasesDelGrupo.length - clasesConPosiciones.length - clasesDelGrupo.filter(esDistractorNoEntrenado).length
 
-  const entrenamientosDominados: ParEntrenado[] = dominioForma
+  // Con las formas cruzadas, el entrenamiento de cualquier forma conecta las posiciones
+  const entrenamientosDominados: ParEntrenado[] = (cruzarFormas ? dominioFases : dominioForma)
     .filter((d) => d.fase === 'entrenamiento')
     .map((d) => ({ grupo: d.grupo, posicion_origen: d.posicion_origen, posicion_destino: d.posicion_destino }))
   const combosDominados = dominioForma
@@ -840,11 +876,13 @@ export default function TomarDatosRftClient({
     }
     const modoInicial = grupoSeleccionado ? modoPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva) : 'material'
     const validas = modoInicial === 'tableta' ? clasesConPosiciones.filter((c) => presentable(c, posicionOrigen, posicionDestino)) : clasesConPosiciones
-    iniciarBloque(
-      validas,
-      modoInicial,
-      grupoSeleccionado ? escalonPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva, modoInicial, validas) : null,
-      menorAMayorPara(posicionDestino, faseEfectiva, modoInicial, validas)
+    conEmparejamiento(faseEfectiva, modoInicial, posicionOrigen, posicionDestino, validas, () =>
+      iniciarBloque(
+        validas,
+        modoInicial,
+        grupoSeleccionado ? escalonPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva, modoInicial, validas) : null,
+        menorAMayorPara(posicionDestino, faseEfectiva, modoInicial, validas)
+      )
     )
   }
 
@@ -852,12 +890,13 @@ export default function TomarDatosRftClient({
     validas: Clase[],
     modoInicial: 'material' | 'tableta' = modo,
     escalon: EscalonActivo | null = null,
-    menorAMayor = false
+    menorAMayor = false,
+    formaInicial: Forma = forma
   ) => {
     // Se llama desde un toque: desbloquea el audio para que las claves grabadas suenen solas
     desbloquearAudio()
     modoBloqueRef.current = modoInicial
-    fijarFormaBloque(forma)
+    fijarFormaBloque(formaInicial)
     fijarApoyoVisualBloque(sinAudio && apoyoVisual)
     fijarEscalon(escalon)
     fijarMenorAMayor(menorAMayor)
@@ -901,12 +940,12 @@ export default function TomarDatosRftClient({
     secuenciaPrograma,
     nivel,
     grupos.map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
-    dominioForma
+    cruzarFormas ? dominioCruzado : dominioForma
   )
   // Solo se da por completada la secuencia si el grupo tiene algo dominado
   const grupoConDatos = dominioForma.some((d) => d.grupo === grupoSeleccionado)
   const recomendacionGrupo = grupoSeleccionado
-    ? recomendarBloque(secuenciaPrograma, nivel, [{ grupo: grupoSeleccionado, posiciones: posicionesDe(grupoSeleccionado) }], dominioForma)
+    ? recomendarBloque(secuenciaPrograma, nivel, [{ grupo: grupoSeleccionado, posiciones: posicionesDe(grupoSeleccionado) }], cruzarFormas ? dominioCruzado : dominioForma)
     : null
   const clasesCon = (grupo: string, origen: string, destino: string) =>
     clases.filter((c) => c.grupo === grupo && encontrarEstimulo(c, origen) && encontrarEstimulo(c, destino))
@@ -979,11 +1018,20 @@ export default function TomarDatosRftClient({
   const apoyoRecomendado = (rec: Recomendacion) => {
     const m = modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase)
     const validas = clasesCon(rec.grupo, rec.paso.origen, rec.paso.destino)
+    const cruzada = formaCruzada(rec.grupo, rec.paso.fase)
     return (
-      <LineaApoyo
-        escalon={escalonPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase, m, validas)?.escalon ?? null}
-        menorAMayor={menorAMayorPara(rec.paso.destino, rec.paso.fase, m, validas)}
-      />
+      <>
+        <LineaApoyo
+          escalon={escalonPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase, m, validas)?.escalon ?? null}
+          menorAMayor={menorAMayorPara(rec.paso.destino, rec.paso.fase, m, validas)}
+        />
+        {cruzada && (
+          <p className="mt-1 text-xs text-indigo-800">
+            {cruzada === 'oyente' ? '👂 Como oyente' : '🗣 Como hablante'}: en este grupo se entrena como{' '}
+            {formaCruzada(rec.grupo, 'entrenamiento') === 'oyente' ? 'oyente y se prueba como hablante' : 'hablante y se prueba como oyente'} (se elige solo al empezar).
+          </p>
+        )}
+      </>
     )
   }
 
@@ -1013,11 +1061,16 @@ export default function TomarDatosRftClient({
     setTipoSonda('normal')
     const modoInicial = modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase)
     const enPantalla = modoInicial === 'tableta' ? clasesTableta(rec.grupo, rec.paso.origen, rec.paso.destino) : validas
-    iniciarBloque(
-      enPantalla,
-      modoInicial,
-      escalonPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase, modoInicial, enPantalla),
-      menorAMayorPara(rec.paso.destino, rec.paso.fase, modoInicial, enPantalla)
+    const formaRec = formaCruzada(rec.grupo, rec.paso.fase) ?? forma
+    setForma(formaRec)
+    conEmparejamiento(rec.paso.fase, modoInicial, rec.paso.origen, rec.paso.destino, enPantalla, () =>
+      iniciarBloque(
+        enPantalla,
+        modoInicial,
+        escalonPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase, modoInicial, enPantalla),
+        menorAMayorPara(rec.paso.destino, rec.paso.fase, modoInicial, enPantalla),
+        formaRec
+      )
     )
   }
 
@@ -1239,6 +1292,21 @@ export default function TomarDatosRftClient({
     )
   }
 
+  if (emparejando) {
+    return (
+      <Emparejamiento
+        pares={emparejando.pares}
+        imagenes={imagenes}
+        sinAudio={sinAudio}
+        onTerminar={() => {
+          const continuar = emparejando.continuar
+          setEmparejando(null)
+          continuar()
+        }}
+      />
+    )
+  }
+
   if (!grupoSeleccionado) {
     return (
       <Panel className="p-4 sm:p-6 space-y-4">
@@ -1256,7 +1324,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined}
               />
             }
           />
@@ -1308,7 +1376,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined}
             />
           }
         />
@@ -1480,7 +1548,7 @@ export default function TomarDatosRftClient({
           <div className="space-y-1">
             <p className="text-sm text-slate-600">Presentación</p>
             <span className="inline-flex rounded-lg bg-slate-100 p-0.5">
-              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
+              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
             </span>
             {(() => {
               const m = modoPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva)

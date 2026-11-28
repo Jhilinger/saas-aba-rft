@@ -1986,8 +1986,10 @@ export type Database = {
           bloques_para_dominio: number
           consignas: Json | null
           created_at: string
+          cruzar_formas: boolean
           direccion_cadena: string | null
           direccion_objetivo: string | null
+          emparejamiento_respondiente: boolean
           ensayos_por_bloque: number
           estado: Database["public"]["Enums"]["estado_programa_alumno"]
           excepcion_por: string | null
@@ -2025,8 +2027,10 @@ export type Database = {
           bloques_para_dominio?: number
           consignas?: Json | null
           created_at?: string
+          cruzar_formas?: boolean
           direccion_cadena?: string | null
           direccion_objetivo?: string | null
+          emparejamiento_respondiente?: boolean
           ensayos_por_bloque?: number
           estado?: Database["public"]["Enums"]["estado_programa_alumno"]
           excepcion_por?: string | null
@@ -2064,8 +2068,10 @@ export type Database = {
           bloques_para_dominio?: number
           consignas?: Json | null
           created_at?: string
+          cruzar_formas?: boolean
           direccion_cadena?: string | null
           direccion_objetivo?: string | null
+          emparejamiento_respondiente?: boolean
           ensayos_por_bloque?: number
           estado?: Database["public"]["Enums"]["estado_programa_alumno"]
           excepcion_por?: string | null
@@ -2139,9 +2145,11 @@ export type Database = {
           creado_por: string
           created_at: string
           criterio_dominio: string | null
+          cruzar_formas: boolean
           direccion_cadena: string | null
           direccion_objetivo: string | null
           dominio_id: string | null
+          emparejamiento_respondiente: boolean
           ensayos_por_bloque: number
           formato_recogida: string
           id: string
@@ -2175,9 +2183,11 @@ export type Database = {
           creado_por: string
           created_at?: string
           criterio_dominio?: string | null
+          cruzar_formas?: boolean
           direccion_cadena?: string | null
           direccion_objetivo?: string | null
           dominio_id?: string | null
+          emparejamiento_respondiente?: boolean
           ensayos_por_bloque?: number
           formato_recogida?: string
           id?: string
@@ -2213,9 +2223,11 @@ export type Database = {
           creado_por?: string
           created_at?: string
           criterio_dominio?: string | null
+          cruzar_formas?: boolean
           direccion_cadena?: string | null
           direccion_objetivo?: string | null
           dominio_id?: string | null
+          emparejamiento_respondiente?: boolean
           ensayos_por_bloque?: number
           formato_recogida?: string
           id?: string

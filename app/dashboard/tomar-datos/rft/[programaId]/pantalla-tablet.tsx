@@ -1192,3 +1192,69 @@ export default function PantallaTablet({
     </AlternarEjemplares.Provider>
   )
 }
+
+// Entrenamiento observacional de tipo respondiente (Leader, Barnes y Smeets, 1996;
+// Luciano et al., 2009, apartado 5): antes del bloque, cada muestra aparece junto a
+// su pareja, sin respuesta, con «Este va con este». No se registra: prepara el
+// entrenamiento por igualación, que es el que cuenta para el dominio
+const EMPAREJADA_VISIBLE = 3000
+const EMPAREJADA_ENTRE = 1000
+export function Emparejamiento({
+  pares,
+  imagenes,
+  sinAudio = false,
+  onTerminar,
+}: {
+  pares: { a: EstimuloTablet; b: EstimuloTablet }[]
+  imagenes: ImagenesBanco
+  sinAudio?: boolean
+  onTerminar: () => void
+}) {
+  const [indice, setIndice] = useState(0)
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    if (indice >= pares.length) {
+      onTerminar()
+      return
+    }
+    if (!sinAudio) void decirFraseRft('Este va con este')
+    const t1 = setTimeout(() => setVisible(false), EMPAREJADA_VISIBLE)
+    const t2 = setTimeout(() => {
+      setVisible(true)
+      setIndice((i) => i + 1)
+    }, EMPAREJADA_VISIBLE + EMPAREJADA_ENTRE)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+    // Solo al cambiar de pareja
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [indice])
+  const par = pares[indice]
+  const l = lado(2, 42)
+  const urlConcepto = (c: string) => urlImagen(imagenes, c, 'entrenamiento')
+  return (
+    <div className="fixed inset-0 z-50 flex select-none flex-col bg-white">
+      <div className="flex items-center justify-between px-3 pt-2 text-xs text-slate-400">
+        <span>Emparejamiento sin respuesta · {Math.min(indice + 1, pares.length)}/{pares.length}</span>
+        <BotonLargo onActivar={onTerminar} className="border border-slate-200 !bg-transparent text-slate-400">
+          Saltar
+        </BotonLargo>
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center gap-[4vmin]">
+        {par && visible && (
+          <>
+            <div className="flex items-center gap-[4vmin]">
+              {[par.a, par.b].map((e, i) => (
+                <div key={i} className="flex items-center justify-center rounded-3xl border-2 border-slate-200 bg-white" style={{ width: l, height: l }}>
+                  <Tarjeta estimulo={e} url={urlImagen(imagenes, e.concepto_imagen, 'entrenamiento')} lado={l} urlConcepto={urlConcepto} />
+                </div>
+              ))}
+            </div>
+            <p className="text-[4vmin] font-medium text-slate-700">Este va con este</p>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

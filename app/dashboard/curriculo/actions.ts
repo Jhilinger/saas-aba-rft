@@ -438,6 +438,8 @@ export async function clonarPrograma(id: string) {
       actividad_tablet: original.actividad_tablet,
       opciones_clase: original.opciones_clase,
       alternar_ejemplares: original.alternar_ejemplares,
+      cruzar_formas: original.cruzar_formas,
+      emparejamiento_respondiente: original.emparejamiento_respondiente,
       orden: null,
       dominio_id: original.dominio_id,
       clinica_id: original.clinica_id,
