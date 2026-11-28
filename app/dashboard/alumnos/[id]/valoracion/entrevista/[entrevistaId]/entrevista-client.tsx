@@ -8,17 +8,18 @@ import PantallaAlumno from '../../estandarizada/[evaluacionId]/pantalla-alumno'
 import { parsearGuion, pasosParaModalidad, type Paso } from '../../estandarizada/guion'
 import { anularEntrevista, finalizarEntrevista, responder } from '../actions'
 import { calcularEstado, ETIQUETA_RESPUESTA, preguntasDesde, respuestaSugerida, RESPUESTAS, type Respuesta, type Respuestas } from '../logica'
-import { NOMBRE_DOMINIO, type Pregunta } from '../preguntas'
+import { NOMBRE_DOMINIO, PREGUNTAS, type Pregunta } from '../preguntas'
 import { textoResultado } from '../resultado'
 
-// «Comprobar ahora»: los primeros ensayos de test del ítem de tableta (sin el
-// entrenamiento por bloques de la antigua evaluación)
+// «Comprobar ahora»: los primeros ensayos de test del ítem de tableta, sin el
+// entrenamiento por bloques de la antigua evaluación salvo que la pregunta lo
+// pida (lo derivado solo se puede probar después de enseñar la otra dirección)
 const ENSAYOS_COMPROBAR = 4
-function pasosComprobar(guion: unknown, modalidad: 'vocal' | 'no_vocal'): Paso[] {
+function pasosComprobar(guion: unknown, modalidad: 'vocal' | 'no_vocal', entrenar: boolean): Paso[] {
   const pasos = pasosParaModalidad(parsearGuion(guion), modalidad)
   let tests = 0
   return pasos.filter((p) => {
-    if (p.fase === 'entrenamiento') return false
+    if (p.fase === 'entrenamiento') return entrenar
     if (p.fase === 'test') return ++tests <= ENSAYOS_COMPROBAR
     return true
   })
@@ -109,7 +110,7 @@ export default function EntrevistaClient({
       {comprobando && guiones[comprobando.item!] !== undefined && (
         <PantallaAlumno
           codigo={comprobando.item!}
-          pasos={pasosComprobar(guiones[comprobando.item!], modalidad)}
+          pasos={pasosComprobar(guiones[comprobando.item!], modalidad, !!comprobando.entrenar)}
           imagenes={imagenes}
           alCancelar={() => setComprobando(null)}
           alTerminar={(resultado) => {
@@ -139,7 +140,7 @@ export default function EntrevistaClient({
       {!cerrada && actual && (
         <Panel className="space-y-4 p-5 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
-            {actual.dominio} · {NOMBRE_DOMINIO[actual.dominio]} · P{actual.n}
+            {actual.dominio} · {NOMBRE_DOMINIO[actual.dominio]} · P{PREGUNTAS.indexOf(actual) + 1}
           </p>
           <p className="text-xl font-semibold leading-snug text-slate-800 sm:text-2xl">{actual.pregunta}</p>
           <p className="rounded-lg bg-indigo-50 px-4 py-3 text-sm text-slate-700">
@@ -173,7 +174,9 @@ export default function EntrevistaClient({
                 🖥 Comprobar ahora
               </Button>
               <span className="text-xs text-slate-500">
-                Si hay dudas, {ENSAYOS_COMPROBAR} ensayos rápidos en la tableta con el alumno. Después elija la respuesta.
+                {actual.entrenar
+                  ? `La tableta enseña primero unas parejas (hasta 3 bloques de 6) y después hace ${ENSAYOS_COMPROBAR} ensayos al revés, sin enseñarlos. Después elija la respuesta.`
+                  : `Si hay dudas, ${ENSAYOS_COMPROBAR} ensayos rápidos en la tableta con el alumno. Después elija la respuesta.`}
               </span>
             </div>
           )}

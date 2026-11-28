@@ -3,7 +3,8 @@
 // sitúa aproximadamente en nivel y dominio. Revisada por el usuario el 2026-11-27.
 // «item»: ítem de tableta de la antigua evaluación para «Comprobar ahora».
 
-export type Pregunta = { n: number; dominio: string; pregunta: string; ejemplo: string; item?: string }
+// «entrenar»: «Comprobar ahora» enseña primero en la tableta (A → B) y luego prueba lo derivado
+export type Pregunta = { n: number; dominio: string; pregunta: string; ejemplo: string; item?: string; entrenar?: boolean }
 
 export const NOMBRE_DOMINIO: Record<string, string> = {
   '1.1': "Atención conjunta y control de estímulo",
@@ -11,9 +12,10 @@ export const NOMBRE_DOMINIO: Record<string, string> = {
   '1.3': "Imitación",
   '1.4': "Rutinas verbales",
   '2.1': "Emparejar lo que es igual",
-  '2.2': "Entender y decir nombres",
-  '2.3': "Preguntas sobre las cosas y lectura",
-  '2.4': "Reaccionar a algo nuevo por lo que se le dice",
+  '2.2': "Emparejar al revés lo aprendido",
+  '2.3': "Entender y decir nombres",
+  '2.4': "Preguntas sobre las cosas y lectura",
+  '2.5': "Reaccionar a algo nuevo por lo que se le dice",
   '3.1': "Igual y diferente",
   '3.2': "Lo contrario",
   '3.3': "Comparar",
@@ -39,14 +41,16 @@ export const PREGUNTAS: Pregunta[] = [
   { n: 9, dominio: '1.4', pregunta: "¿Completa canciones o frases conocidas?", ejemplo: "«Cumpleaños…» → «¡feliz!»; «Uno, dos…» → «tres»." },
   { n: 10, dominio: '1.4', pregunta: "¿Responde a preguntas sobre él mismo?", ejemplo: "«¿Cómo te llamas?», «¿Cuántos años tienes?»." },
   { n: 11, dominio: '2.1', pregunta: "¿Empareja cosas iguales o parecidas?", ejemplo: "Junta dos calcetines iguales, o la foto de un coche con el coche de juguete." },
-  { n: 12, dominio: '2.2', pregunta: "¿Señala o da al menos 10 cosas cuando se las nombran?", ejemplo: "«Dame la pelota», «¿Dónde está el perro?»." },
-  { n: 13, dominio: '2.2', pregunta: "¿Dice el nombre de al menos 10 cosas?", ejemplo: "Ve un perro y dice «perro»; ve la leche y dice «leche»." },
-  { n: 14, dominio: '2.2', pregunta: "¿Dice el nombre de al menos 50 cosas, acciones o personas?", ejemplo: "Comidas, animales, ropa, «come», «salta», «abuela»…" },
-  { n: 15, dominio: '2.2', pregunta: "Cuando aprende una palabra nueva de una forma, ¿la usa de la otra sin que se la enseñen?", ejemplo: "Le dicen «Esto es un koala» y, al preguntarle después «¿Qué es esto?», dice «koala»." },
-  { n: 16, dominio: '2.3', pregunta: "¿Responde a «¿para qué sirve…?» y a cómo son las cosas?", ejemplo: "«¿Para qué sirve una cuchara?» → «para comer»; «¿Cómo es el hielo?» → «frío»." },
-  { n: 17, dominio: '2.3', pregunta: "¿Responde a «¿quién?», «¿dónde?» y «¿cuándo?» sobre cosas que no están delante?", ejemplo: "«¿Quién te ha traído al cole?», «¿Dónde duermes?», «¿Cuándo te bañas?»." },
-  { n: 18, dominio: '2.3', pregunta: "¿Relaciona el número escrito, su nombre y la cantidad (o la palabra escrita, su nombre y lo que es)?", ejemplo: "Ve el «5», dice «cinco» y coge cinco caramelos; o lee «pan» y señala el pan." },
-  { n: 19, dominio: '2.4', pregunta: "Si se le dice que algo nuevo es como otra cosa que conoce, ¿reacciona igual sin haberlo vivido?", ejemplo: "«Este bote tiene lo mismo que el de las galletas» y quiere abrirlo; «El ZUM pica como una abeja» y no lo toca." },
+  // Añadida el 2026-11-28 con el dominio 2.2 (número 43 para no mover las respuestas guardadas)
+  { n: 43, dominio: '2.2', pregunta: "Si se le enseña que una cosa va con otra, ¿la relaciona también al revés sin que se lo enseñen?", ejemplo: "Aprende a poner una tarjeta con dibujo de estrella junto a una con un círculo y, sin enseñárselo, pone el círculo con la estrella. Las familias casi nunca lo saben: use «Comprobar ahora».", item: 'EV-VM-1', entrenar: true },
+  { n: 12, dominio: '2.3', pregunta: "¿Señala o da al menos 10 cosas cuando se las nombran?", ejemplo: "«Dame la pelota», «¿Dónde está el perro?»." },
+  { n: 13, dominio: '2.3', pregunta: "¿Dice el nombre de al menos 10 cosas?", ejemplo: "Ve un perro y dice «perro»; ve la leche y dice «leche»." },
+  { n: 14, dominio: '2.3', pregunta: "¿Dice el nombre de al menos 50 cosas, acciones o personas?", ejemplo: "Comidas, animales, ropa, «come», «salta», «abuela»…" },
+  { n: 15, dominio: '2.3', pregunta: "Cuando aprende una palabra nueva de una forma, ¿la usa de la otra sin que se la enseñen?", ejemplo: "Le dicen «Esto es un koala» y, al preguntarle después «¿Qué es esto?», dice «koala»." },
+  { n: 16, dominio: '2.4', pregunta: "¿Responde a «¿para qué sirve…?» y a cómo son las cosas?", ejemplo: "«¿Para qué sirve una cuchara?» → «para comer»; «¿Cómo es el hielo?» → «frío»." },
+  { n: 17, dominio: '2.4', pregunta: "¿Responde a «¿quién?», «¿dónde?» y «¿cuándo?» sobre cosas que no están delante?", ejemplo: "«¿Quién te ha traído al cole?», «¿Dónde duermes?», «¿Cuándo te bañas?»." },
+  { n: 18, dominio: '2.4', pregunta: "¿Relaciona el número escrito, su nombre y la cantidad (o la palabra escrita, su nombre y lo que es)?", ejemplo: "Ve el «5», dice «cinco» y coge cinco caramelos; o lee «pan» y señala el pan." },
+  { n: 19, dominio: '2.5', pregunta: "Si se le dice que algo nuevo es como otra cosa que conoce, ¿reacciona igual sin haberlo vivido?", ejemplo: "«Este bote tiene lo mismo que el de las galletas» y quiere abrirlo; «El ZUM pica como una abeja» y no lo toca." },
   { n: 20, dominio: '3.1', pregunta: "¿Entiende y usa «igual» y «diferente», también con cosas que solo se le cuentan?", ejemplo: "«¿Estos dos son iguales o diferentes?» con dos cosas parecidas; «El TOK es diferente del PIM. ¿Son iguales?».", item: 'EV-3.1-2' },
   { n: 21, dominio: '3.2', pregunta: "¿Entiende «lo contrario»?", ejemplo: "«¿Qué es lo contrario de frío?» → «caliente»; «Si no está lleno, ¿cómo está?» → «vacío»." },
   { n: 22, dominio: '3.2', pregunta: "¿Usa lo contrario con cosas que no ha visto?", ejemplo: "«La poción PIM hace crecer y la TOK hace lo contrario. ¿Qué hace la TOK?» → «encoger».", item: 'EV-3.2-3' },
