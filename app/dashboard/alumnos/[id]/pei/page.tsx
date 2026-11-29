@@ -9,6 +9,7 @@ import { calcularAvisosSecuencia } from '../../../curriculo/secuencia'
 import { textoResultado } from '../valoracion/entrevista/resultado'
 import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
 import { DIAS_MANTENIMIENTO } from '../../../siguiente-paso'
+import { marcaDeTiempo } from '../../../tomar-datos/cronometro'
 
 export default async function AlumnoPage({
   params,
@@ -70,7 +71,7 @@ export default async function AlumnoPage({
   const { data: bloquesRft } = dominadosRft.length
     ? await supabase.from('bloques_ensayo_rft').select('programa_alumno_id, fase, fecha').in('programa_alumno_id', dominadosRft.map((p) => p.id))
     : { data: [] as { programa_alumno_id: string; fase: string; fecha: string }[] }
-  const hoy = Date.now()
+  const hoy = marcaDeTiempo()
   const mantenimientoPendiente = dominadosRft.flatMap((p) => {
     const delPrograma = (bloquesRft ?? []).filter((b) => b.programa_alumno_id === p.id)
     const ultima = delPrograma.filter((b) => b.fase !== 'mantenimiento').map((b) => b.fecha).sort().at(-1)
