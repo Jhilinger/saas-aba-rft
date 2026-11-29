@@ -163,7 +163,8 @@ export function TarjetaSesion({ sesion, conEnlacePei = true }: { sesion: SesionA
         <ul className="divide-y divide-slate-100">
           {[...activos, ...mantenimiento].map((p) => (
             <li key={p.id} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center">
-              <span className="min-w-0 flex-1">
+              {/* El nombre ocupa lo que haga falta; los botones, como mucho la mitad, y bajan de línea si son muchos */}
+              <span className="min-w-0 flex-1 break-words">
                 <span className="block text-sm font-medium text-slate-800">
                   {p.nombre}
                   {p.estado === 'linea_base' && <span className="ml-2 text-xs font-normal text-sky-700">línea base</span>}
@@ -171,7 +172,7 @@ export function TarjetaSesion({ sesion, conEnlacePei = true }: { sesion: SesionA
                 </span>
                 <span className="block text-xs text-slate-500">{textoUltimoDato(p.ultimoDato)}</span>
               </span>
-              <span className="flex flex-wrap gap-2">
+              <span className="flex min-w-0 flex-wrap gap-2 sm:max-w-[50%] sm:justify-end">
                 {p.acciones.length === 0 ? (
                   <Link href={`/dashboard/programas/${p.id}`} className="text-xs text-slate-500 hover:underline">
                     Sin conjuntos activos

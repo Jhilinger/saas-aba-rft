@@ -85,27 +85,6 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
         </ul>
       )}
 
-      <Link
-        href={`${base}/sesion`}
-        className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-primary)] px-5 py-4 text-white shadow-sm hover:bg-[var(--brand-primary-dark)]"
-      >
-        <span>
-          <span className="block text-lg font-semibold">▶ Tomar datos</span>
-          <span className="block text-sm text-white/80">{enCurso ? `${enCurso} programas en curso` : 'Sin programas en curso todavía'}</span>
-        </span>
-        <span aria-hidden className="text-2xl">→</span>
-      </Link>
-
-      <div className="grid grid-cols-2 gap-3">
-        {ACCESOS.map((a) => (
-          <Link key={a.href} href={a.href} className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[var(--brand-primary)] sm:p-5">
-            <span aria-hidden className="text-2xl">{a.icono}</span>
-            <span className="text-base font-semibold text-slate-800">{a.titulo}</span>
-            <span className="text-xs text-slate-500">{a.texto}</span>
-          </Link>
-        ))}
-      </div>
-
       <div className="flex flex-col items-center gap-6 rounded-2xl border border-slate-200 bg-white px-4 py-8 sm:px-8">
         <div className="text-center">
           <p className="text-3xl font-bold text-[var(--brand-primary)] tabular-nums">
@@ -144,6 +123,27 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
         <p className="max-w-md text-center text-xs text-slate-500">
           Un cuadrado por programa del currículo: el nivel 1 abajo y el 4 arriba. Están rellenos los aprendidos, en la intervención o ya en el punto de partida.
         </p>
+      </div>
+
+      <Link
+        href={`${base}/sesion`}
+        className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-primary)] px-5 py-4 text-white shadow-sm hover:bg-[var(--brand-primary-dark)]"
+      >
+        <span>
+          <span className="block text-lg font-semibold">▶ Tomar datos</span>
+          <span className="block text-sm text-white/80">{enCurso ? `${enCurso} programas en curso` : 'Sin programas en curso todavía'}</span>
+        </span>
+        <span aria-hidden className="text-2xl">→</span>
+      </Link>
+
+      <div className="grid grid-cols-2 gap-3">
+        {ACCESOS.map((a) => (
+          <Link key={a.href} href={a.href} className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[var(--brand-primary)] sm:p-5">
+            <span aria-hidden className="text-2xl">{a.icono}</span>
+            <span className="text-base font-semibold text-slate-800">{a.titulo}</span>
+            <span className="text-xs text-slate-500">{a.texto}</span>
+          </Link>
+        ))}
       </div>
     </div>
   )
