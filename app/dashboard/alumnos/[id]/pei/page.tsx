@@ -8,6 +8,7 @@ import { cargarEstructuraCurriculo, crearCodificador } from '../../../curriculo/
 import { calcularAvisosSecuencia } from '../../../curriculo/secuencia'
 import { textoResultado } from '../valoracion/entrevista/resultado'
 import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
+import { DIAS_MANTENIMIENTO } from '../../../siguiente-paso'
 
 export default async function AlumnoPage({
   params,
@@ -61,6 +62,24 @@ export default async function AlumnoPage({
     .eq('estado', 'finalizada')
     .order('created_at', { ascending: false })
     .limit(5)
+
+  // Sondas de mantenimiento pendientes (programas relacionales dominados): a las 2 y a
+  // las 4 semanas del último bloque (Barry, Neufeld y Stewart, 2024; Tarbox et al., 2011),
+  // con la misma regla que los «siguientes pasos» de cada grupo
+  const dominadosRft = (programas ?? []).filter((p) => p.tipo === 'rft' && (p.estado === 'dominado' || p.estado === 'mantenimiento'))
+  const { data: bloquesRft } = dominadosRft.length
+    ? await supabase.from('bloques_ensayo_rft').select('programa_alumno_id, fase, fecha').in('programa_alumno_id', dominadosRft.map((p) => p.id))
+    : { data: [] as { programa_alumno_id: string; fase: string; fecha: string }[] }
+  const hoy = Date.now()
+  const mantenimientoPendiente = dominadosRft.flatMap((p) => {
+    const delPrograma = (bloquesRft ?? []).filter((b) => b.programa_alumno_id === p.id)
+    const ultima = delPrograma.filter((b) => b.fase !== 'mantenimiento').map((b) => b.fecha).sort().at(-1)
+    if (!ultima) return []
+    const dias = (hoy - new Date(ultima).getTime()) / 86400000
+    const hechas = delPrograma.filter((b) => b.fase === 'mantenimiento' && b.fecha > ultima).length
+    const toca = DIAS_MANTENIMIENTO.findIndex((umbral, i) => dias >= umbral && hechas <= i)
+    return toca >= 0 ? [{ id: p.id, nombre: p.nombre, semanas: DIAS_MANTENIMIENTO[toca] / 7, dias: Math.floor(dias) }] : []
+  })
 
   // Secuencia del currículo: avisos por dominio (no bloquean)
   const avisosSecuencia = calcularAvisosSecuencia(progreso.niveles)
@@ -124,6 +143,21 @@ export default async function AlumnoPage({
   return (
     <section className="space-y-4">
       <h2 className="text-lg font-semibold text-slate-800">Plan Educativo Individualizado (PEI)</h2>
+      {mantenimientoPendiente.length > 0 && (
+        <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="font-medium">Toca comprobar que se mantiene lo aprendido (sonda de mantenimiento, sin ayudas ni refuerzo diferencial):</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            {mantenimientoPendiente.map((m) => (
+              <li key={m.id}>
+                <Link href={`/dashboard/tomar-datos/rft/${m.id}`} className="font-medium underline">
+                  {m.nombre}
+                </Link>{' '}
+                · sonda de las {m.semanas} semanas (último bloque hace {m.dias} días)
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {(entrevistas ?? []).length > 0 && (
         <div className="space-y-1 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
           {(entrevistas ?? []).map((e, i) => (

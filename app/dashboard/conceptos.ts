@@ -16,7 +16,7 @@ export type NivelDistincion = { nombre: string; modo: ModoDistincion; opciones: 
 // orden: ordenar series de ese número de elementos (si hay varios, uno al azar en cada ensayo)
 export type NivelComparacion = { nombre: string; dimensiones: Dimension[]; proporcion: number; intermedio: boolean; orden?: number[] }
 export type NivelOposicion = { nombre: string; opciones: number }
-export type ParEspacial = 'encima_debajo' | 'dentro_fuera' | 'delante_detras'
+export type ParEspacial = 'encima_debajo' | 'dentro_fuera' | 'delante_detras' | 'izquierda_derecha'
 export type NivelEspacial = { nombre: string; pares: ParEspacial[] }
 // orden_presentacion: orden físico en que aparecen dos imágenes sin relación
 // («¿Cuál salió antes?»; Neufeld, Stewart y McElwee, 2023)
@@ -65,8 +65,31 @@ const PARES_ESPACIALES: Record<ParEspacial, [string, string]> = {
   encima_debajo: ['encima', 'debajo'],
   dentro_fuera: ['dentro', 'fuera'],
   delante_detras: ['delante', 'detras'],
+  izquierda_derecha: ['izquierda', 'derecha'],
 }
-const NOMBRE_RELACION: Record<string, string> = { encima: 'encima', debajo: 'debajo', dentro: 'dentro', fuera: 'fuera', delante: 'delante', detras: 'detrás' }
+const NOMBRE_RELACION: Record<string, string> = {
+  encima: 'encima',
+  debajo: 'debajo',
+  dentro: 'dentro',
+  fuera: 'fuera',
+  delante: 'delante',
+  detras: 'detrás',
+  izquierda: 'a la izquierda',
+  derecha: 'a la derecha',
+}
+// Relaciones con escena propia en el banco (espaciales/objeto-relación-referencia)
+const RELACIONES_CON_ESCENA = ['encima', 'debajo', 'dentro', 'fuera', 'delante', 'detras']
+// Izquierda y derecha (May et al., 2017; Luke et al., 2011): dos objetos del banco uno
+// junto al otro en la misma tarjeta, en un orden o en el contrario.
+// [objeto, artículo, imagen, referencia, artículo, imagen, uso]
+const LADO: [string, string, string, string, string, string, 'entrenamiento' | 'generalizacion'][] = [
+  ['pelota', 'la', 'objetos/pelota', 'coche', 'el', 'vehiculos/coche', 'entrenamiento'],
+  ['manzana', 'la', 'alimentos/manzana', 'vaso', 'el', 'utensilios-de-cocina/vaso', 'entrenamiento'],
+  ['gato', 'el', 'animales-de-granja/gato', 'perro', 'el', 'animales-de-granja/perro', 'entrenamiento'],
+  ['peluche', 'el', 'objetos/peluche', 'silla', 'la', 'muebles/silla', 'entrenamiento'],
+  ['helado', 'el', 'alimentos/helado', 'pan', 'el', 'alimentos/pan', 'generalizacion'],
+  ['pato', 'el', 'animales-de-granja/pato', 'vaca', 'la', 'animales-de-granja/vaca', 'generalizacion'],
+]
 
 function fraseEspacial(objeto: string, artObjeto: string, referencia: string, artReferencia: string, relacion: string) {
   const ref = referencia.replace('caja-zapatos', 'caja de zapatos')
@@ -85,11 +108,10 @@ const SECUENCIAS: [string[], 'entrenamiento' | 'generalizacion'][] = [
   [['evaluacion-secuencias/huevo', 'evaluacion-secuencias/huevo-rompiendose', 'evaluacion-secuencias/pollito-nacido'], 'generalizacion'],
 ]
 
-export const CONCEPTOS_ESCENAS = ESCENAS.flatMap(([o, , r, , , sin]) =>
-  Object.keys(NOMBRE_RELACION)
-    .filter((rel) => !sin.includes(rel))
-    .map((rel) => `espaciales/${o}-${rel}-${r}`)
-)
+export const CONCEPTOS_ESCENAS = [
+  ...ESCENAS.flatMap(([o, , r, , , sin]) => RELACIONES_CON_ESCENA.filter((rel) => !sin.includes(rel)).map((rel) => `espaciales/${o}-${rel}-${r}`)),
+  ...LADO.flatMap(([, , a, , , b]) => [a, b]),
+]
 export const CONCEPTOS_SECUENCIAS = SECUENCIAS.flatMap(([c]) => c)
 
 // Pares de opuestos del banco (scripts/imagenes/pares-oposicion.mjs): el mismo
@@ -621,8 +643,17 @@ function oposicion(nivel: NivelOposicion, generalizacion: boolean, n: number, az
 function espacial(nivel: NivelEspacial, generalizacion: boolean, n: number, azar: Azar): EnsayoGenerado[] {
   const escenas = ESCENAS.filter(([, , , , uso]) => uso === (generalizacion ? 'generalizacion' : 'entrenamiento'))
   const polos = alternados<0 | 1>(0, 1, n, azar)
+  const lados = LADO.filter((l) => l[6] === (generalizacion ? 'generalizacion' : 'entrenamiento'))
   return polos.map((polo, i) => {
     const par = PARES_ESPACIALES[nivel.pares[i % nivel.pares.length]]
+    if (par[0] === 'izquierda') {
+      // La misma pareja en los dos órdenes: solo la clave dice cuál
+      const [o, ao, imgO, r, ar, imgR] = lados[Math.floor(azar() * lados.length)]
+      const pedida = par[polo]
+      const izquierda = { pantalla: { par: [{ img: imgO }, { img: imgR }] }, etiqueta: `${o} a la izquierda de ${r}`, correcta: pedida === 'izquierda' }
+      const derecha = { pantalla: { par: [{ img: imgR }, { img: imgO }] }, etiqueta: `${o} a la derecha de ${r}`, correcta: pedida === 'derecha' }
+      return { clave: pedida, consigna: fraseEspacial(o, ao, r, ar, pedida), muestra: null, opciones: barajar([izquierda, derecha], azar) }
+    }
     const posibles = escenas.filter(([, , , , , sin]) => !par.some((r) => sin.includes(r)))
     const [o, ao, r, ar] = posibles[Math.floor(azar() * posibles.length)]
     const pedida = par[polo]

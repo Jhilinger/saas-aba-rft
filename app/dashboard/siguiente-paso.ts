@@ -77,7 +77,7 @@ export const GRUPOS_PARA_RETROCEDER = 2
 export const GRUPOS_PARA_AVANZAR = 2
 export const BLOQUES_ESTANCADO = 8
 export const MEJORA_MINIMA = 10
-const DIAS_MANTENIMIENTO = [14, 28]
+export const DIAS_MANTENIMIENTO = [14, 28]
 
 const NOMBRE_FASE: Record<string, string> = {
   entrenamiento: 'entrenamiento',

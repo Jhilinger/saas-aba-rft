@@ -148,6 +148,14 @@ function calcularFluidez(ensayos: { correcto: boolean; latenciaMs?: number | nul
   return { rapidos: latencias.filter((l) => l < UMBRAL_FLUIDEZ_MS).length, aciertos: latencias.length, medianaMs }
 }
 
+// Cuadrícula de apoyo de los programas espaciales (opciones_por_fase.cuadricula):
+// filas de nombres con cada elemento en su sitio; «» = casilla vacía
+function leerCuadricula(valor: unknown): string[][] | null {
+  const c = (valor as { cuadricula?: unknown } | null)?.cuadricula
+  if (!Array.isArray(c) || !c.length || !c.every((f) => Array.isArray(f) && f.every((x) => typeof x === 'string'))) return null
+  return c as string[][]
+}
+
 function encontrarEstimulo(clase: Clase, posicion: string): Estimulo | undefined {
   return clase.estimulos_rft.find((e) => e.posicion === posicion)
 }
@@ -202,7 +210,10 @@ function SelectorModo({
   onApoyoVisual,
   soloTableta = false,
   emparejar,
+  conCuadricula = false,
 }: {
+  // El apoyo visual es la cuadrícula (programas espaciales) en vez de fichas iguales
+  conCuadricula?: boolean
   // Programas verbales del nivel 3: si el bloque se puede presentar en la tableta, solo ahí
   soloTableta?: boolean
   // Emparejamiento sin respuesta antes del entrenamiento (opción del programa); undefined = no se ofrece
@@ -239,9 +250,16 @@ function SelectorModo({
     </span>
   )
   const selectorApoyo = apoyoVisual !== undefined && onApoyoVisual && (
-    <label className="flex items-center gap-1.5 text-sm text-slate-600" title="Fichas iguales con el nombre debajo, para ver y señalar. Los bloques con fichas no cuentan para el dominio: el apoyo se retira después">
+    <label
+      className="flex items-center gap-1.5 text-sm text-slate-600"
+      title={
+        conCuadricula
+          ? 'La tableta muestra los elementos de la frase en su sitio (cuadrícula). Los bloques con cuadrícula no cuentan para el dominio: el apoyo se retira después'
+          : 'Fichas iguales con el nombre debajo, para ver y señalar. Los bloques con fichas no cuentan para el dominio: el apoyo se retira después'
+      }
+    >
       <input type="checkbox" checked={apoyoVisual} onChange={(e) => onApoyoVisual(e.target.checked)} className="h-4 w-4" />
-      Con fichas iguales (apoyo visual; no cuenta para el dominio)
+      {conCuadricula ? 'Con la cuadrícula' : 'Con fichas iguales'} (apoyo visual; no cuenta para el dominio)
     </label>
   )
   if (!disponible) return <span className="inline-flex flex-wrap items-center gap-3">{selectorForma}{selectorApoyo}</span>
@@ -462,6 +480,7 @@ export default function TomarDatosRftClient({
     setFormaBloque(f)
   }
   const [enTableta, setEnTableta] = useState(false)
+  const conCuadricula = clases.some((c) => !!leerCuadricula(c.opciones_por_fase))
   // Emparejamiento sin respuesta antes de un bloque de entrenamiento en la tableta
   const [emparejarAntes, setEmparejarAntes] = useState(false)
   const [emparejando, setEmparejando] = useState<{ pares: { a: Estimulo; b: Estimulo }[]; continuar: () => void } | null>(null)
@@ -553,6 +572,15 @@ export default function TomarDatosRftClient({
       clasesDelGrupo.flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter(Boolean) as string[])
     ),
   ].sort()
+
+  // Configuración de respuesta de un ensayo: si la clase trae sus propias opciones
+  // para esa fase y combinación (p. ej. «Encima / Debajo…» al preguntar por la
+  // relación en un programa de selección), el ensayo es de opciones
+  const configEnsayo = (clase: Clase, faseEnsayo: string, origen: string, destino: string) => {
+    const propias = opcionesDeClase(clase.opciones_por_fase, faseEnsayo, origen, destino)
+    const delPrograma = configRespuesta(respuesta, faseEnsayo)
+    return propias && delPrograma.tipo === 'seleccion' ? { tipo: 'opciones' as const, opciones: propias } : delPrograma
+  }
 
   // Dominio de la forma de respuesta elegida (oyente y hablante van por separado)
   const dominioForma = dominioFases.filter((d) => (d.forma_respuesta ?? 'oyente') === forma)
@@ -810,7 +838,7 @@ export default function TomarDatosRftClient({
     if (!secuencia) return []
     const claseActual = secuencia[ensayos.length]
     if (!claseActual) return []
-    const cfg = configRespuesta(respuesta, fase)
+    const cfg = configEnsayo(claseActual, fase, posicionOrigen, posicionDestino)
     if (cfg.tipo === 'opciones') {
       // Opciones fijas como palabras (botones de texto); correcta, la respuesta esperada
       const esperadaClase = respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino)
@@ -1345,7 +1373,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula}
               />
             }
           />
@@ -1397,7 +1425,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula}
             />
           }
         />
@@ -1569,7 +1597,7 @@ export default function TomarDatosRftClient({
           <div className="space-y-1">
             <p className="text-sm text-slate-600">Presentación</p>
             <span className="inline-flex rounded-lg bg-slate-100 p-0.5">
-              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
+              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
             </span>
             {(() => {
               const m = modoPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva)
@@ -1638,7 +1666,7 @@ export default function TomarDatosRftClient({
   const esTransformacion = fase === 'transformacion_funciones'
   // La fase elegida decide el tipo de respuesta (las sondas usan el de su fase)
   // Las opciones fijas pueden ser propias de la clase (p. ej. las funciones de su red)
-  const configPrograma = configRespuesta(respuesta, fase)
+  const configPrograma = configEnsayo(claseActual, fase, posicionOrigen, posicionDestino)
   const config = {
     ...configPrograma,
     opciones: opcionesDeClase(claseActual.opciones_por_fase, fase, posicionOrigen, posicionDestino) ?? configPrograma.opciones,
@@ -1686,7 +1714,7 @@ export default function TomarDatosRftClient({
           }
         }
         observacion={!!sinError?.observacion}
-        seleccionOida={!!sinError?.seleccionOida || opcionesClase || configRespuesta(respuesta, fase).tipo === 'opciones'}
+        seleccionOida={!!sinError?.seleccionOida || opcionesClase || configPrograma.tipo === 'opciones'}
         menorAMayor={menorAMayorBloque}
         consigna={consignaActual}
         sinMuestra={opcionesClase}
@@ -1696,6 +1724,7 @@ export default function TomarDatosRftClient({
         conTexto={conTexto}
         hablante={formaBloque === 'hablante'}
         apoyoVisual={apoyoVisualBloque}
+        cuadricula={leerCuadricula(claseActual.opciones_por_fase)}
         ordenEsperado={
           configRespuesta(respuesta, fase).tipo === 'orden'
             ? (respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino) ?? '').split(',').map((x) => x.trim()).filter(Boolean)

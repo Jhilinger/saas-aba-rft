@@ -86,6 +86,28 @@ function Ficha({ nombre, lado: l }: { nombre: string; lado: string }) {
   )
 }
 
+// Apoyo de los programas espaciales: los elementos de la frase en su sitio
+// (filas de arriba abajo; columnas de izquierda a derecha), como la cuadrícula de
+// 2 × 2 de May et al. (2017) para volver a lo no arbitrario
+function Cuadricula({ filas }: { filas: string[][] }) {
+  const columnas = Math.max(...filas.map((f) => f.length))
+  return (
+    <div className="grid gap-[1.2vmin] rounded-[2vmin] border-2 border-amber-300 bg-amber-50 p-[1.5vmin]" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
+      {filas.flatMap((f, i) =>
+        Array.from({ length: columnas }, (_, j) => (
+          <span
+            key={`${i}-${j}`}
+            className={`flex min-h-[9vmin] min-w-[16vmin] items-center justify-center rounded-[1.2vmin] px-[1.5vmin] text-center font-semibold leading-tight ${f[j] ? 'border-2 border-slate-300 bg-white text-slate-800' : ''}`}
+            style={{ fontSize: '3.4vmin' }}
+          >
+            {f[j] ?? ''}
+          </span>
+        ))
+      )}
+    </div>
+  )
+}
+
 function Tarjeta({
   estimulo,
   url,
@@ -163,6 +185,7 @@ function Presentacion({
   etiquetasSecuencia,
   hablante = false,
   apoyoVisual = false,
+  cuadricula = null,
   ordenEsperado,
   onElegir,
   onOpciones,
@@ -198,6 +221,8 @@ function Presentacion({
   hablante?: boolean
   // Fichas iguales con el nombre debajo en vez de botones de texto (programas verbales)
   apoyoVisual?: boolean
+  // Cuadrícula de apoyo (espaciales): con el apoyo visual, en lugar de las fichas
+  cuadricula?: string[][] | null
   // Respuesta de ordenar: tocar las opciones en este orden (nombres)
   ordenEsperado?: string[]
   onElegir: (e: Eleccion) => void
@@ -205,6 +230,8 @@ function Presentacion({
   onOpciones: () => void
 }) {
   const muestraOida = esOido(origen)
+  // Apoyo visual: la cuadrícula si la clase la trae (espaciales); si no, fichas iguales
+  const fichas = apoyoVisual && !cuadricula
   const oidasComoOpciones = !hablante && seleccionOida && !muestraOida && comparativos.length > 1 && comparativos.every((c) => esOido(c.estimulo))
   const respuestaOral = hablante || (!oidasComoOpciones && comparativos.some((c) => esOido(c.estimulo)))
   // Respuesta esperada (hablante): oculta, se ve manteniendo pulsado
@@ -396,7 +423,8 @@ function Presentacion({
             (como la muestra y las comparaciones con imágenes); la frase, sobre fondo gris y
             sin sombra, se distingue de las opciones, que son botones */}
         <div className={`flex flex-1 flex-col overflow-y-auto px-4 pb-2 ${conMuestra ? '' : 'invisible'}`}>
-          <div className="flex flex-1 items-center justify-center py-[3vmin]">
+          <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
+          {apoyoVisual && cuadricula && <Cuadricula filas={cuadricula} />}
           <div
             className={`w-full max-w-[92vw] rounded-[2.5vmin] border-2 bg-slate-50 px-[4vmin] py-[3vmin] ${
               nivel > 0 ? 'animate-pulse border-amber-400' : claveSonando ? 'border-indigo-400 ring-[1vmin] ring-indigo-200' : 'border-slate-200'
@@ -422,8 +450,8 @@ function Presentacion({
                       ? tocarEnOrden(textoOido(c.estimulo.nombre))
                       : onElegir({ correcto: c.esCorrecto, respuesta: textoOido(c.estimulo.nombre), conAyudaPantalla: resaltadaPorDemora }))
                   }
-                  style={apoyoVisual ? { width: ladoOpcion, height: ladoOpcion, ...estiloDistractor(c) } : { fontSize: '5vmin', ...estiloDistractor(c) }}
-                  className={`${apoyoVisual ? 'flex items-center justify-center' : 'min-w-[26vw] px-[4vmin] py-[3vmin]'} rounded-[2.5vmin] border-2 bg-white font-semibold leading-tight text-slate-800 shadow-sm transition-transform active:scale-[0.98] ${
+                  style={fichas ? { width: ladoOpcion, height: ladoOpcion, ...estiloDistractor(c) } : { fontSize: '5vmin', ...estiloDistractor(c) }}
+                  className={`${fichas ? 'flex items-center justify-center' : 'min-w-[26vw] px-[4vmin] py-[3vmin]'} rounded-[2.5vmin] border-2 bg-white font-semibold leading-tight text-slate-800 shadow-sm transition-transform active:scale-[0.98] ${
                     oculta ? 'invisible' : ''
                   } ${
                     resaltada && c.esCorrecto
@@ -438,7 +466,7 @@ function Presentacion({
                       {tocadas.indexOf(textoOido(c.estimulo.nombre)) + 1}
                     </span>
                   )}
-                  {apoyoVisual ? <Ficha nombre={textoOido(c.estimulo.nombre)} lado={ladoOpcion} /> : textoOido(c.estimulo.nombre)}
+                  {fichas ? <Ficha nombre={textoOido(c.estimulo.nombre)} lado={ladoOpcion} /> : textoOido(c.estimulo.nombre)}
                 </button>
               )
             })}
@@ -499,7 +527,7 @@ function Presentacion({
             </p>
           )}
           {/* Hablante con apoyo visual: las fichas a la vista para señalarlas y nombrarlas */}
-          {hablante && apoyoVisual && (
+          {hablante && fichas && (
             <div className="flex flex-wrap justify-center gap-[2.5vmin] pt-[2vmin]">
               {comparativos.map((c) => (
                 <span key={c.claseId} style={{ width: ladoOpcion, height: ladoOpcion }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white">
@@ -756,6 +784,7 @@ function EnsayoTablet({
   etiquetasSecuencia,
   hablante,
   apoyoVisual,
+  cuadricula,
   ordenEsperado,
   onResponder,
   onMuestra,
@@ -781,6 +810,7 @@ function EnsayoTablet({
   etiquetasSecuencia?: string[]
   hablante: boolean
   apoyoVisual: boolean
+  cuadricula: string[][] | null
   ordenEsperado?: string[]
   onResponder: (r: RespuestaTablet) => void
   onMuestra: () => void
@@ -852,6 +882,7 @@ function EnsayoTablet({
       etiquetasSecuencia={modelo ? etiquetasSecuencia : undefined}
       hablante={hablante}
       apoyoVisual={apoyoVisual}
+      cuadricula={cuadricula}
       ordenEsperado={ordenEsperado}
       onElegir={elegir}
       onOpciones={
@@ -891,6 +922,7 @@ export default function PantallaTablet({
   etiquetasSecuencia,
   hablante = false,
   apoyoVisual = false,
+  cuadricula = null,
   ordenEsperado,
   onResponder,
   onMuestra,
@@ -934,6 +966,8 @@ export default function PantallaTablet({
   hablante?: boolean
   // Fichas iguales con el nombre debajo (apoyo visual de los programas verbales)
   apoyoVisual?: boolean
+  // Cuadrícula de apoyo de los programas espaciales
+  cuadricula?: string[][] | null
   // Respuesta de ordenar: tocar las opciones en este orden
   ordenEsperado?: string[]
   onResponder: (correcto: boolean, ayuda: string, respuesta: string | null, extra: Pick<RespuestaTablet, 'nivelAyuda' | 'transferencia'>) => void
@@ -1100,6 +1134,7 @@ export default function PantallaTablet({
         etiquetasSecuencia={etiquetasSecuencia}
         hablante={hablante}
         apoyoVisual={apoyoVisual}
+        cuadricula={cuadricula}
         ordenEsperado={ordenEsperado}
         onResponder={responder}
         onMuestra={onMuestra}
