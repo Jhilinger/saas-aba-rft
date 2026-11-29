@@ -56,13 +56,10 @@ export async function generarInforme(
   }
 
   // --- Datos del alumno y de la clínica ---
-  const [{ data: alumnoBasico }, { data: clinicos }] = await Promise.all([
-    supabase.from('alumnos').select('nombre_anonimizado, fecha_nacimiento, clinica_id').eq('id', alumnoId).single(),
-    supabase.from('alumnos_datos_clinicos').select('diagnostico').eq('alumno_id', alumnoId).maybeSingle(),
-  ])
+  // Sin datos clínicos: la app solo guarda las iniciales y la fecha de nacimiento
+  const { data: alumno } = await supabase.from('alumnos').select('nombre_anonimizado, fecha_nacimiento, clinica_id').eq('id', alumnoId).single()
 
-  if (!alumnoBasico) return { error: 'Alumno no encontrado' }
-  const alumno = { ...alumnoBasico, diagnostico: clinicos?.diagnostico ?? null }
+  if (!alumno) return { error: 'Alumno no encontrado' }
 
   const { data: clinica } = await supabase
     .from('clinicas')
@@ -350,7 +347,7 @@ REGLAS DE CONTENIDO:
 DATOS DEL ALUMNO:
 - Iniciales: ${alumno.nombre_anonimizado}
 - Edad: ${edad} años
-${destinatario === 'formal' && alumno.diagnostico ? `- Diagnóstico: ${alumno.diagnostico}\n` : ''}${textoPreferencias ? `- Reforzadores/preferencias conocidos: ${textoPreferencias}\n` : ''}${textoEvaluacionesPref ? `- Evaluación formal de preferencias en el período: ${textoEvaluacionesPref}\n` : ''}- Centro: ${clinica?.nombre ?? 'Centro de terapia'}
+${textoPreferencias ? `- Reforzadores/preferencias conocidos: ${textoPreferencias}\n` : ''}${textoEvaluacionesPref ? `- Evaluación formal de preferencias en el período: ${textoEvaluacionesPref}\n` : ''}- Centro: ${clinica?.nombre ?? 'Centro de terapia'}
 - Período del informe: ${periodoDesde} a ${periodoHasta}
 
 DATOS DEL PERÍODO (agrupados por área):

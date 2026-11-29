@@ -199,41 +199,18 @@ export async function crearProgramaPersonalizado(
 
 // --- DATOS DEL ALUMNO ---
 
+// Solo las iniciales y la fecha de nacimiento: los datos clínicos o personales no se
+// guardan en la app (decisión del usuario, 2026-11-29)
 export async function editarAlumno(alumnoId: string, formData: FormData) {
   const supabase = await createClient()
-  // Campo vacío = sin dato (null): una fecha o modalidad vacía no es válida
-  const textoONulo = (campo: string) => ((formData.get(campo) as string) ?? '').trim() || null
+  const nombre = ((formData.get('nombre_anonimizado') as string) ?? '').trim()
+  const fecha = ((formData.get('fecha_nacimiento') as string) ?? '').trim()
+  if (!nombre || !fecha) return { error: 'Faltan las iniciales o la fecha de nacimiento' }
 
-  const { error } = await supabase
-    .from('alumnos')
-    .update({
-      nombre_anonimizado: formData.get('nombre_anonimizado') as string,
-      fecha_nacimiento: formData.get('fecha_nacimiento') as string,
-    })
-    .eq('id', alumnoId)
-
+  const { error } = await supabase.from('alumnos').update({ nombre_anonimizado: nombre, fecha_nacimiento: fecha }).eq('id', alumnoId)
   if (error) return { error: error.message }
 
-  // Datos clínicos: tabla aparte, solo visible para el personal (no familias)
-  const { error: errorClinicos } = await supabase.from('alumnos_datos_clinicos').upsert({
-    alumno_id: alumnoId,
-    fecha_inicio_intervencion: textoONulo('fecha_inicio_intervencion'),
-    diagnostico: textoONulo('diagnostico'),
-    modalidad_comunicacion: textoONulo('modalidad_comunicacion'),
-    idiomas_entorno: textoONulo('idiomas_entorno'),
-    colegio: textoONulo('colegio'),
-    otras_terapias: textoONulo('otras_terapias'),
-    medicacion: textoONulo('medicacion'),
-    alergias: textoONulo('alergias'),
-    conductas_riesgo: textoONulo('conductas_riesgo'),
-    contacto_emergencia: textoONulo('contacto_emergencia'),
-    notas_clinicas: textoONulo('notas_clinicas'),
-    updated_at: new Date().toISOString(),
-  })
-
-  if (errorClinicos) return { error: errorClinicos.message }
-
-  revalidatePath(`/dashboard/alumnos/${alumnoId}`)
+  revalidatePath(`/dashboard/alumnos/${alumnoId}`, 'layout')
   revalidatePath('/dashboard/equipo')
   return { success: true }
 }

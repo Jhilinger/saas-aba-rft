@@ -160,7 +160,7 @@ export default function ResumenClient({
     // Al imprimir, los navegadores quitan los fondos: las barras y los cuadros son fondos, así que se fuerzan
     <div className="space-y-5" style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-slate-800">Resumen de {alumno}</h2>
+        <h2 className="text-lg font-semibold text-slate-800">Progreso de {alumno}</h2>
         <button onClick={() => window.print()} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 print:hidden">
           🖨 Imprimir o guardar en PDF
         </button>
@@ -182,30 +182,6 @@ export default function ResumenClient({
           </span>
         ))}
       </div>
-
-      <Panel className="space-y-3 p-4 print:shadow-none">
-        <h3 className="font-semibold text-slate-800">Por niveles</h3>
-        {niveles.map((nv) => {
-          const cs = dominios.filter((d) => d.nivel === nv.numero).flatMap((d) => d.celdas)
-          if (!cs.length) return null
-          return (
-            <div key={nv.numero} className="grid grid-cols-[1fr_3rem] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[14rem_1fr_3rem]">
-              <span className="col-span-2 text-slate-700 sm:col-span-1">
-                Nivel {nv.numero} · {nv.nombre}
-              </span>
-              <div className="flex h-3.5 gap-[2px] overflow-hidden rounded bg-slate-100">
-                {(['intervencion', 'partida', 'adquisicion'] as const).map((e) => {
-                  const k = cs.filter((c) => c.estado === e).length
-                  return k ? (
-                    <span key={e} className="h-full" style={{ width: `${(k / cs.length) * 100}%`, background: ESTADO[e].fondo }} {...props(`Nivel ${nv.numero}: ${k} de ${cs.length} · ${ESTADO[e].label}`)} />
-                  ) : null
-                })}
-              </div>
-              <span className="text-right font-semibold tabular-nums text-slate-800">{nv.porcentaje ?? 0} %</span>
-            </div>
-          )
-        })}
-      </Panel>
 
       <Panel className="space-y-3 p-4 print:shadow-none">
         <div>

@@ -1,10 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
-import Link from 'next/link'
-import { Panel } from '../../../ui'
-import AlumnoSubnav from './alumno-subnav'
-import PuestaEnMarcha from './puesta-en-marcha'
-import { puedeDisenar } from '../../permisos'
+import AlumnoCabecera from './alumno-cabecera'
 
 export default async function AlumnoLayout({
   children,
@@ -37,25 +33,20 @@ export default async function AlumnoLayout({
 
   if (!alumno) notFound()
 
+  // Edad en años y meses (la fecha de nacimiento es el único dato personal)
+  const nacimiento = new Date(alumno.fecha_nacimiento)
+  const hoy = new Date()
+  let meses = (hoy.getFullYear() - nacimiento.getFullYear()) * 12 + hoy.getMonth() - nacimiento.getMonth()
+  if (hoy.getDate() < nacimiento.getDate()) meses--
+  const edad = meses >= 24 ? `${Math.floor(meses / 12)} años${meses % 12 ? ` y ${meses % 12} meses` : ''}` : `${Math.max(0, meses)} meses`
+
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8 print:p-0">
-      <Panel className="p-4 sm:p-5 print:hidden">
-        <Link
-          href={perfil.rol === 'terapeuta' ? '/dashboard/mis-alumnos' : '/dashboard/alumnos'}
-          className="text-sm font-medium text-indigo-600 hover:underline"
-        >
-          ← Volver a {perfil.rol === 'terapeuta' ? 'mis alumnos' : 'alumnos'}
-        </Link>
-        <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{alumno.nombre_anonimizado}</h1>
-        <p className="text-sm text-slate-500">Nacimiento: {new Date(alumno.fecha_nacimiento).toLocaleDateString('es-ES')}</p>
-      </Panel>
-
-      {(await puedeDisenar(supabase)) && <PuestaEnMarcha supabase={supabase} alumnoId={id} />}
-
-      <div className="print:hidden">
-        <AlumnoSubnav alumnoId={id} />
-      </div>
-
+      <AlumnoCabecera
+        alumno={alumno}
+        edad={edad}
+        volver={perfil.rol === 'terapeuta' ? { href: '/dashboard/mis-alumnos', texto: 'Mis alumnos' } : { href: '/dashboard/alumnos', texto: 'Alumnos' }}
+      />
       {children}
     </div>
   )

@@ -78,9 +78,12 @@ export default function ProgresoCurriculo({
   niveles,
   fueraDelCurriculo,
   ocultarSinEnsenar = false,
+  soloExtras = false,
 }: {
   niveles: NivelProgreso[]
   fueraDelCurriculo: ProgramaProgreso[]
+  // En «Progreso» la rejilla ya cuenta lo aprendido: solo la exportación y los complementarios
+  soloExtras?: boolean
   // Vista de familia: los no enseñados cuentan en los % pero no se listan
   ocultarSinEnsenar?: boolean
 }) {
@@ -122,6 +125,31 @@ export default function ProgresoCurriculo({
     }
     descargarCSV(`progreso-${new Date().toISOString().split('T')[0]}.csv`, filas)
   }
+
+  const complementarios = fueraDelCurriculo.length > 0 && (
+    <Panel className="p-4 sm:p-5">
+      <h3 className="font-semibold text-slate-800">Programas complementarios</h3>
+      <p className="text-xs text-slate-500">Programas fuera del currículo. No cuentan en los porcentajes.</p>
+      <ul className="mt-2 divide-y divide-slate-100">
+        {fueraDelCurriculo.map((p) => (
+          <FilaPrograma key={p.id} p={p} />
+        ))}
+      </ul>
+    </Panel>
+  )
+
+  if (soloExtras)
+    return (
+      <div className="space-y-4">
+        {complementarios}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+          <span>Lista de todos los programas del currículo con su estado, para abrirla en una hoja de cálculo.</span>
+          <Button variant="secondary" onClick={exportar} className="px-3 py-1.5 text-xs font-medium">
+            Exportar CSV
+          </Button>
+        </div>
+      </div>
+    )
 
   return (
     <div className="space-y-4">
@@ -222,17 +250,7 @@ export default function ProgresoCurriculo({
         )
       )}
 
-      {fueraDelCurriculo.length > 0 && (
-        <Panel className="p-4 sm:p-5">
-          <h3 className="font-semibold text-slate-800">Programas complementarios</h3>
-          <p className="text-xs text-slate-500">Programas fuera del currículo. No cuentan en los porcentajes.</p>
-          <ul className="mt-2 divide-y divide-slate-100">
-            {fueraDelCurriculo.map((p) => (
-              <FilaPrograma key={p.id} p={p} />
-            ))}
-          </ul>
-        </Panel>
-      )}
+      {complementarios}
     </div>
   )
 }

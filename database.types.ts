@@ -118,62 +118,6 @@ export type Database = {
           },
         ]
       }
-      alumnos_datos_clinicos: {
-        Row: {
-          alergias: string | null
-          alumno_id: string
-          colegio: string | null
-          conductas_riesgo: string | null
-          contacto_emergencia: string | null
-          diagnostico: string | null
-          fecha_inicio_intervencion: string | null
-          idiomas_entorno: string | null
-          medicacion: string | null
-          modalidad_comunicacion: string | null
-          notas_clinicas: string | null
-          otras_terapias: string | null
-          updated_at: string
-        }
-        Insert: {
-          alergias?: string | null
-          alumno_id: string
-          colegio?: string | null
-          conductas_riesgo?: string | null
-          contacto_emergencia?: string | null
-          diagnostico?: string | null
-          fecha_inicio_intervencion?: string | null
-          idiomas_entorno?: string | null
-          medicacion?: string | null
-          modalidad_comunicacion?: string | null
-          notas_clinicas?: string | null
-          otras_terapias?: string | null
-          updated_at?: string
-        }
-        Update: {
-          alergias?: string | null
-          alumno_id?: string
-          colegio?: string | null
-          conductas_riesgo?: string | null
-          contacto_emergencia?: string | null
-          diagnostico?: string | null
-          fecha_inicio_intervencion?: string | null
-          idiomas_entorno?: string | null
-          medicacion?: string | null
-          modalidad_comunicacion?: string | null
-          notas_clinicas?: string | null
-          otras_terapias?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "alumnos_datos_clinicos_alumno_id_fkey"
-            columns: ["alumno_id"]
-            isOneToOne: true
-            referencedRelation: "alumnos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       biblioteca_imagenes: {
         Row: {
           categoria: string

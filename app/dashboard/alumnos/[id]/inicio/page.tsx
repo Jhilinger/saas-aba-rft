@@ -2,9 +2,14 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
+import { cargarSesion } from '../../../sesion-hoy'
+import { cargarMantenimientoPendiente } from '../mantenimiento'
+import PuestaEnMarcha from '../puesta-en-marcha'
+import { puedeDisenar } from '../../../permisos'
 
-// «Inicio» del alumno: lo aprendido del currículo de un vistazo, con la forma del
-// logo. Entre los dos corchetes, un cuadrado por programa del currículo: el nivel 1
+// «Inicio» del alumno (la ficha): lo pendiente, la sesión de hoy y los accesos a
+// PEI, punto de partida, progreso y preferencias; debajo, lo aprendido del
+// currículo de un vistazo, con la forma del logo. Entre los dos corchetes, un cuadrado por programa del currículo: el nivel 1
 // en las filas de abajo, de izquierda a derecha, y encima los niveles 2, 3 y 4.
 // Solo se rellenan los dominados, en intervención o en el punto de partida; el
 // detalle está en «Progreso»
@@ -21,7 +26,26 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id, nombre_anonimizado').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
-  const { niveles } = await cargarProgresoAlumno(supabase, alumno)
+  const disena = await puedeDisenar(supabase)
+  const [{ niveles }, [sesion], { data: delPei }] = await Promise.all([
+    cargarProgresoAlumno(supabase, alumno),
+    cargarSesion(supabase, [{ id: alumno.id, nombre_anonimizado: alumno.nombre_anonimizado }], disena),
+    supabase.from('programas_alumno').select('id, nombre, tipo, estado').eq('alumno_id', alumnoId),
+  ])
+  const mantenimiento = await cargarMantenimientoPendiente(supabase, delPei ?? [])
+  // Lo pendiente, como mucho tres avisos: primero las sondas de mantenimiento
+  const pendientes = [
+    ...mantenimiento.map((m) => ({ texto: `Sonda de mantenimiento de las ${m.semanas} semanas: ${m.nombre}`, href: `/dashboard/tomar-datos/rft/${m.id}` })),
+    ...(sesion?.avisos ?? []),
+  ]
+  const enCurso = (sesion?.activos.length ?? 0) + (sesion?.mantenimiento.length ?? 0)
+  const base = `/dashboard/alumnos/${alumnoId}`
+  const ACCESOS = [
+    { href: `${base}/pei`, titulo: 'PEI', texto: 'Programas que se trabajan', icono: '📋' },
+    { href: `${base}/valoracion`, titulo: 'Punto de partida', texto: 'Entrevista inicial y valoración', icono: '🧭' },
+    { href: `${base}/progreso`, titulo: 'Progreso', texto: 'Resumen, evolución e informes', icono: '📈' },
+    { href: `${base}/preferencias`, titulo: 'Preferencias', texto: 'Reforzadores e intereses', icono: '⭐' },
+  ]
   const programas = niveles.flatMap((n) =>
     n.dominios.flatMap((d) => d.programas.map((p) => ({ nivel: n.numero, codigo: p.codigo, nombre: p.nombre, aprendido: p.estado === 'dominado' })))
   )
@@ -46,6 +70,42 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="space-y-6">
+      {disena && <PuestaEnMarcha supabase={supabase} alumnoId={alumnoId} />}
+
+      {pendientes.length > 0 && (
+        <ul className="space-y-1">
+          {pendientes.slice(0, 3).map((a) => (
+            <li key={`${a.href}-${a.texto}`}>
+              <Link href={a.href} className="block rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 hover:bg-amber-100">
+                {a.texto}
+              </Link>
+            </li>
+          ))}
+          {pendientes.length > 3 && <li className="px-3 text-xs text-slate-500">y {pendientes.length - 3} avisos más en el PEI</li>}
+        </ul>
+      )}
+
+      <Link
+        href={`${base}/sesion`}
+        className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-primary)] px-5 py-4 text-white shadow-sm hover:bg-[var(--brand-primary-dark)]"
+      >
+        <span>
+          <span className="block text-lg font-semibold">▶ Tomar datos</span>
+          <span className="block text-sm text-white/80">{enCurso ? `${enCurso} programas en curso` : 'Sin programas en curso todavía'}</span>
+        </span>
+        <span aria-hidden className="text-2xl">→</span>
+      </Link>
+
+      <div className="grid grid-cols-2 gap-3">
+        {ACCESOS.map((a) => (
+          <Link key={a.href} href={a.href} className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[var(--brand-primary)] sm:p-5">
+            <span aria-hidden className="text-2xl">{a.icono}</span>
+            <span className="text-base font-semibold text-slate-800">{a.titulo}</span>
+            <span className="text-xs text-slate-500">{a.texto}</span>
+          </Link>
+        ))}
+      </div>
+
       <div className="flex flex-col items-center gap-6 rounded-2xl border border-slate-200 bg-white px-4 py-8 sm:px-8">
         <div className="text-center">
           <p className="text-3xl font-bold text-[var(--brand-primary)] tabular-nums">
@@ -85,11 +145,6 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
           Un cuadrado por programa del currículo: el nivel 1 abajo y el 4 arriba. Están rellenos los aprendidos, en la intervención o ya en el punto de partida.
         </p>
       </div>
-      <p className="text-center">
-        <Link href={`/dashboard/alumnos/${alumnoId}/progreso`} className="text-sm font-medium text-[var(--brand-primary)] hover:underline">
-          Ver el detalle en Progreso →
-        </Link>
-      </p>
     </div>
   )
 }

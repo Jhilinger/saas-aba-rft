@@ -35,26 +35,13 @@ function textoUltimoDato(fecha: string | null) {
   return `último dato hace ${dias} días`
 }
 
-export default async function SesionHoy({ supabase, terapeutaId, disena }: { supabase: Supabase; terapeutaId: string; disena: boolean }) {
-  const { data: vinculos } = await supabase
-    .from('alumno_terapeuta')
-    .select('alumnos(id, nombre_anonimizado, activo)')
-    .eq('terapeuta_id', terapeutaId)
+// Programas en curso y avisos de cada alumno (lo usan el inicio del terapeuta y la
+// sesión de un alumno)
+export type AlumnoSesion = { id: string; nombre_anonimizado: string }
+export type SesionAlumno = { alumno: AlumnoSesion; activos: ProgramaHoy[]; mantenimiento: ProgramaHoy[]; avisos: { texto: string; href: string }[] }
 
-  const alumnos = (vinculos ?? [])
-    .map((v) => v.alumnos)
-    .filter((a): a is NonNullable<typeof a> => !!a && a.activo)
-    .sort((a, b) => a.nombre_anonimizado.localeCompare(b.nombre_anonimizado))
+export async function cargarSesion(supabase: Supabase, alumnos: AlumnoSesion[], disena: boolean): Promise<SesionAlumno[]> {
   const alumnoIds = alumnos.map((a) => a.id)
-
-  if (alumnoIds.length === 0) {
-    return (
-      <Panel className="p-6 text-center text-sm text-slate-500">
-        Todavía no tienes alumnos asignados. Pídeselo al administrador de tu clínica.
-      </Panel>
-    )
-  }
-
   const [{ data: programas }, { data: valoraciones }] = await Promise.all([
     supabase
       .from('programas_alumno')
@@ -115,91 +102,126 @@ export default async function SesionHoy({ supabase, terapeutaId, disena }: { sup
   const alertas = disena ? await cargarAlertas(supabase, alumnoIds) : []
   const MAX_ALERTAS_ALUMNO = 3
 
+  return alumnos.map((alumno) => {
+    const lista = porAlumno.get(alumno.id) ?? []
+    const activos = lista.filter((p) => p.estado !== 'mantenimiento')
+    const mantenimiento = lista.filter((p) => p.estado === 'mantenimiento')
+    const avisos: { texto: string; href: string }[] = []
+    if (disena) {
+      if (!conPuntoPartida.has(alumno.id))
+        avisos.push({ texto: 'Sin punto de partida: empieza por la evaluación inicial', href: `/dashboard/alumnos/${alumno.id}/valoracion` })
+      if (activos.length < MIN_PROGRAMAS_ACTIVOS)
+        avisos.push({ texto: `Solo ${activos.length} programas activos en el PEI`, href: `/dashboard/alumnos/${alumno.id}/pei` })
+      const sinDatos = activos.filter((p) => p.acciones.length > 0 && (haceDias(p.ultimoDato) ?? 0) > DIAS_SIN_DATOS)
+      if (sinDatos.length)
+        avisos.push({ texto: `${sinDatos.length} programas sin datos en más de ${DIAS_SIN_DATOS} días`, href: `/dashboard/alumnos/${alumno.id}/pei` })
+      const delAlumno = alertas.filter((u) => u.alumnoId === alumno.id)
+      for (const u of delAlumno.slice(0, MAX_ALERTAS_ALUMNO)) {
+        avisos.push({
+          texto: `${u.alertas.map((a) => ALERTA[a.tipo].titulo).join(', ')}: ${u.programaNombre} (${u.unidad})`,
+          href: u.tipo === 'rft' ? `/dashboard/programas-rft/${u.programaId}` : `/dashboard/programas/${u.programaId}`,
+        })
+      }
+      if (delAlumno.length > MAX_ALERTAS_ALUMNO)
+        avisos.push({ texto: `y ${delAlumno.length - MAX_ALERTAS_ALUMNO} alertas más`, href: `/dashboard/alumnos/${alumno.id}/pei` })
+    }
+
+    return { alumno, activos, mantenimiento, avisos }
+  })
+}
+
+// Tarjeta de un alumno: avisos y programas en curso con acceso a la toma de datos
+// conEnlacePei: cabecera con el nombre y el enlace a la ficha (no en la propia ficha)
+export function TarjetaSesion({ sesion, conEnlacePei = true }: { sesion: SesionAlumno; conEnlacePei?: boolean }) {
+  const { alumno, activos, mantenimiento, avisos } = sesion
+  return (
+    <Panel className="space-y-3 p-4 sm:p-5">
+      {conEnlacePei && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-slate-800">{alumno.nombre_anonimizado}</h2>
+          <Link href={`/dashboard/alumnos/${alumno.id}`} className="text-sm font-medium text-indigo-600 hover:underline">
+            Ver alumno →
+          </Link>
+        </div>
+      )}
+
+      {avisos.length > 0 && (
+        <ul className="space-y-1">
+          {avisos.map((a) => (
+            <li key={`${a.href}-${a.texto}`}>
+              <Link href={a.href} className="block rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-800 hover:bg-amber-100">
+                {a.texto}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {activos.length === 0 && mantenimiento.length === 0 ? (
+        <p className="text-sm text-slate-500">Sin programas en curso.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {[...activos, ...mantenimiento].map((p) => (
+            <li key={p.id} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center">
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-slate-800">
+                  {p.nombre}
+                  {p.estado === 'linea_base' && <span className="ml-2 text-xs font-normal text-sky-700">línea base</span>}
+                  {p.estado === 'mantenimiento' && <span className="ml-2 text-xs font-normal text-blue-700">mantenimiento</span>}
+                </span>
+                <span className="block text-xs text-slate-500">{textoUltimoDato(p.ultimoDato)}</span>
+              </span>
+              <span className="flex flex-wrap gap-2">
+                {p.acciones.length === 0 ? (
+                  <Link href={`/dashboard/programas/${p.id}`} className="text-xs text-slate-500 hover:underline">
+                    Sin conjuntos activos
+                  </Link>
+                ) : (
+                  p.acciones.map((a) => (
+                    <Link
+                      key={a.href}
+                      href={a.href}
+                      className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                    >
+                      {a.label}
+                    </Link>
+                  ))
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+export default async function SesionHoy({ supabase, terapeutaId, disena }: { supabase: Supabase; terapeutaId: string; disena: boolean }) {
+  const { data: vinculos } = await supabase
+    .from('alumno_terapeuta')
+    .select('alumnos(id, nombre_anonimizado, activo)')
+    .eq('terapeuta_id', terapeutaId)
+
+  const alumnos = (vinculos ?? [])
+    .map((v) => v.alumnos)
+    .filter((a): a is NonNullable<typeof a> => !!a && a.activo)
+    .sort((a, b) => a.nombre_anonimizado.localeCompare(b.nombre_anonimizado))
+  const alumnoIds = alumnos.map((a) => a.id)
+
+  if (alumnoIds.length === 0) {
+    return (
+      <Panel className="p-6 text-center text-sm text-slate-500">
+        Todavía no tienes alumnos asignados. Pídeselo al administrador de tu clínica.
+      </Panel>
+    )
+  }
+
+  const sesiones = await cargarSesion(supabase, alumnos, disena)
   return (
     <div className="space-y-4">
-      {alumnos.map((alumno) => {
-        const lista = porAlumno.get(alumno.id) ?? []
-        const activos = lista.filter((p) => p.estado !== 'mantenimiento')
-        const mantenimiento = lista.filter((p) => p.estado === 'mantenimiento')
-        const avisos: { texto: string; href: string }[] = []
-        if (disena) {
-          if (!conPuntoPartida.has(alumno.id))
-            avisos.push({ texto: 'Sin punto de partida: empieza por la evaluación inicial', href: `/dashboard/alumnos/${alumno.id}/valoracion` })
-          if (activos.length < MIN_PROGRAMAS_ACTIVOS)
-            avisos.push({ texto: `Solo ${activos.length} programas activos en el PEI`, href: `/dashboard/alumnos/${alumno.id}/pei` })
-          const sinDatos = activos.filter((p) => p.acciones.length > 0 && (haceDias(p.ultimoDato) ?? 0) > DIAS_SIN_DATOS)
-          if (sinDatos.length)
-            avisos.push({ texto: `${sinDatos.length} programas sin datos en más de ${DIAS_SIN_DATOS} días`, href: `/dashboard/alumnos/${alumno.id}/pei` })
-          const delAlumno = alertas.filter((u) => u.alumnoId === alumno.id)
-          for (const u of delAlumno.slice(0, MAX_ALERTAS_ALUMNO)) {
-            avisos.push({
-              texto: `${u.alertas.map((a) => ALERTA[a.tipo].titulo).join(', ')}: ${u.programaNombre} (${u.unidad})`,
-              href: u.tipo === 'rft' ? `/dashboard/programas-rft/${u.programaId}` : `/dashboard/programas/${u.programaId}`,
-            })
-          }
-          if (delAlumno.length > MAX_ALERTAS_ALUMNO)
-            avisos.push({ texto: `y ${delAlumno.length - MAX_ALERTAS_ALUMNO} alertas más`, href: `/dashboard/alumnos/${alumno.id}/pei` })
-        }
-
-        return (
-          <Panel key={alumno.id} className="space-y-3 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-slate-800">{alumno.nombre_anonimizado}</h2>
-              <Link href={`/dashboard/alumnos/${alumno.id}/pei`} className="text-sm font-medium text-indigo-600 hover:underline">
-                Ver PEI →
-              </Link>
-            </div>
-
-            {avisos.length > 0 && (
-              <ul className="space-y-1">
-                {avisos.map((a) => (
-                  <li key={`${a.href}-${a.texto}`}>
-                    <Link href={a.href} className="block rounded-lg bg-amber-50 px-3 py-1.5 text-sm text-amber-800 hover:bg-amber-100">
-                      {a.texto}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {activos.length === 0 && mantenimiento.length === 0 ? (
-              <p className="text-sm text-slate-500">Sin programas en curso.</p>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {[...activos, ...mantenimiento].map((p) => (
-                  <li key={p.id} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center">
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium text-slate-800">
-                        {p.nombre}
-                        {p.estado === 'linea_base' && <span className="ml-2 text-xs font-normal text-sky-700">línea base</span>}
-                        {p.estado === 'mantenimiento' && <span className="ml-2 text-xs font-normal text-blue-700">mantenimiento</span>}
-                      </span>
-                      <span className="block text-xs text-slate-500">{textoUltimoDato(p.ultimoDato)}</span>
-                    </span>
-                    <span className="flex flex-wrap gap-2">
-                      {p.acciones.length === 0 ? (
-                        <Link href={`/dashboard/programas/${p.id}`} className="text-xs text-slate-500 hover:underline">
-                          Sin conjuntos activos
-                        </Link>
-                      ) : (
-                        p.acciones.map((a) => (
-                          <Link
-                            key={a.href}
-                            href={a.href}
-                            className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-                          >
-                            {a.label}
-                          </Link>
-                        ))
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-        )
-      })}
+      {sesiones.map((s) => (
+        <TarjetaSesion key={s.alumno.id} sesion={s} />
+      ))}
     </div>
   )
 }

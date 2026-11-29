@@ -8,7 +8,6 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 // registrada; los pasos anteriores son recomendaciones, no requisitos.
 export default async function PuestaEnMarcha({ supabase, alumnoId }: { supabase: Supabase; alumnoId: string }) {
   const [
-    { data: clinicos },
     { count: preferencias },
     { count: evaluacionesPref },
     { data: evaluaciones },
@@ -17,10 +16,9 @@ export default async function PuestaEnMarcha({ supabase, alumnoId }: { supabase:
     { data: bloquesAba },
     { data: bloquesRft },
   ] = await Promise.all([
-    supabase.from('alumnos_datos_clinicos').select('diagnostico, modalidad_comunicacion').eq('alumno_id', alumnoId).maybeSingle(),
     supabase.from('preferencias_alumno').select('id', { count: 'exact', head: true }).eq('alumno_id', alumnoId),
     supabase.from('evaluaciones_preferencia').select('id', { count: 'exact', head: true }).eq('alumno_id', alumnoId),
-    supabase.from('evaluaciones').select('estado, colocacion_aplicada_at').eq('alumno_id', alumnoId).neq('estado', 'anulada'),
+    supabase.from('entrevistas_iniciales').select('estado').eq('alumno_id', alumnoId).eq('estado', 'finalizada'),
     supabase.from('evaluaciones_iniciales').select('id', { count: 'exact', head: true }).eq('alumno_id', alumnoId),
     supabase
       .from('programas_alumno')
@@ -43,18 +41,17 @@ export default async function PuestaEnMarcha({ supabase, alumnoId }: { supabase:
   if (conSesiones) return null
 
   const base = `/dashboard/alumnos/${alumnoId}`
-  const evaluada = (evaluaciones ?? []).some((e) => e.estado === 'finalizada')
+  const evaluada = (evaluaciones ?? []).length > 0
   const pasos = [
-    { label: 'Datos clínicos', hecho: !!(clinicos?.diagnostico || clinicos?.modalidad_comunicacion), href: `${base}/datos-clinicos` },
     { label: 'Preferencias', hecho: (preferencias ?? 0) + (evaluacionesPref ?? 0) > 0, href: `${base}/preferencias` },
-    { label: 'Evaluación inicial', hecho: evaluada, href: `${base}/valoracion` },
+    { label: 'Entrevista inicial', hecho: evaluada, href: `${base}/valoracion/entrevista` },
     {
       label: 'Punto de partida',
-      hecho: (evaluaciones ?? []).some((e) => e.colocacion_aplicada_at) || (valoraciones ?? 0) > 0,
+      hecho: (valoraciones ?? 0) > 0,
       href: `${base}/valoracion`,
     },
     { label: 'Programas en el PEI', hecho: (programas ?? 0) > 0, href: `${base}/pei` },
-    { label: 'Primera sesión', hecho: false, href: '/dashboard' },
+    { label: 'Primera sesión', hecho: false, href: `${base}/sesion` },
   ]
   const siguiente = pasos.findIndex((p) => !p.hecho)
 

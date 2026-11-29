@@ -14,16 +14,3 @@ export function enlaceActivo(pathname: string, enlaces: Enlace[]): string | null
   }
   return mejor
 }
-
-export function enlacesAlumno(alumnoId: string): Enlace[] {
-  const base = `/dashboard/alumnos/${alumnoId}`
-  return [
-    { href: `${base}/inicio`, label: 'Inicio' },
-    { href: `${base}/pei`, label: 'PEI' },
-    { href: `${base}/progreso`, label: 'Progreso' },
-    { href: `${base}/valoracion`, label: 'Punto de partida' },
-    { href: `${base}/preferencias`, label: 'Preferencias' },
-    { href: `${base}/informes`, label: 'Informes' },
-    { href: `${base}/datos-clinicos`, label: 'Datos clínicos' },
-  ]
-}

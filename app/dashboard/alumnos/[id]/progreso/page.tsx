@@ -6,6 +6,9 @@ import { calcularIndicadores } from './indicadores'
 import IndicadoresAlumno from './indicadores-alumno'
 import ResumenClient from '../resumen/resumen-client'
 import { cargarResumen } from '../resumen/cargar-resumen'
+import InformesSection from '../informes-section'
+import { listarInformes } from '../informes/actions'
+import { puedeDisenar } from '../../../permisos'
 
 export default async function ProgresoPage({
   params,
@@ -31,27 +34,33 @@ export default async function ProgresoPage({
   const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id, nombre_anonimizado').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
-  const [{ niveles, fueraDelCurriculo }, { indicadores, estancados }, resumen] = await Promise.all([
+  const [{ niveles, fueraDelCurriculo }, { indicadores, estancados }, resumen, informes, { data: clinica }, disena] = await Promise.all([
     cargarProgresoAlumno(supabase, alumno),
     calcularIndicadores(supabase, alumno.id),
     cargarResumen(supabase, alumno),
+    listarInformes(alumno.id),
+    alumno.clinica_id ? supabase.from('clinicas').select('nombre').eq('id', alumno.clinica_id).single() : Promise.resolve({ data: null }),
+    puedeDisenar(supabase),
   ])
 
+  // Resumen (tarjetas, rejilla y evolución), cómo aprende, complementarios y
+  // exportación, e informes; al imprimir sale solo el resumen
   return (
     <div className="space-y-6">
-      {/* Resumen de un vistazo (tarjetas, barras, rejilla y evolución); debajo, el detalle */}
       <ResumenClient {...resumen} />
-      {/* Al imprimir sale solo el resumen */}
       <div className="space-y-6 print:hidden">
-      <h2 className="text-lg font-semibold text-slate-800">Detalle del progreso</h2>
-      <IndicadoresAlumno indicadores={indicadores} estancados={estancados} />
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-800">Qué ha aprendido</h3>
-          <p className="text-xs text-slate-500">Progreso en el currículo por nivel y dominio</p>
-        </div>
-        <ProgresoCurriculo niveles={niveles} fueraDelCurriculo={fueraDelCurriculo} />
-      </section>
+        <IndicadoresAlumno indicadores={indicadores} estancados={estancados} />
+        <ProgresoCurriculo niveles={niveles} fueraDelCurriculo={fueraDelCurriculo} soloExtras />
+        <section id="informes" className="scroll-mt-4 space-y-3">
+          <h3 className="text-base font-semibold text-slate-800">Informes</h3>
+          <InformesSection
+            alumnoId={alumno.id}
+            nombreAlumno={alumno.nombre_anonimizado}
+            nombreClinica={clinica?.nombre ?? 'Centro de terapia'}
+            informesIniciales={informes}
+            soloLectura={!disena}
+          />
+        </section>
       </div>
     </div>
   )
