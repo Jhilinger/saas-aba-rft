@@ -131,8 +131,8 @@ export default function PantallaComponer({
               key={i}
               type="button"
               onClick={() => quitar(i)}
-              className={`flex items-center justify-center rounded-xl border-b-4 font-semibold ${
-                fase === 'bien' ? 'border-emerald-500 text-emerald-700' : 'border-slate-300 text-slate-800'
+              className={`flex items-center justify-center rounded-2xl border-2 px-[2vmin] font-semibold ${
+                fase === 'bien' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : h ? 'border-slate-300 bg-white text-slate-800' : 'border-dashed border-slate-300 bg-slate-50'
               }`}
               style={{ minWidth: tamFicha, height: tamFicha, fontSize: 'min(8vmin, 64px)' }}
               aria-label={h ? `Quitar ${h.texto}` : `Hueco ${i + 1}`}
