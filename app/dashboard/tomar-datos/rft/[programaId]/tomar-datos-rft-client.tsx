@@ -469,7 +469,7 @@ export default function TomarDatosRftClient({
   const [fase, setFase] = useState('entrenamiento')
   const [posicionOrigen, setPosicionOrigen] = useState('')
   const [posicionDestino, setPosicionDestino] = useState('')
-  const [tipoSonda, setTipoSonda] = useState<'normal' | 'generalizacion' | 'mantenimiento'>('normal')
+  const [tipoSonda, setTipoSonda] = useState<'normal' | 'generalizacion' | 'mantenimiento' | 'linea_base'>('normal')
   const [tamanoBloque, setTamanoBloque] = useState(ensayosPorBloqueDefecto)
   // El terapeuta elige la combinación a mano en lugar de la recomendada
   const [manual, setManual] = useState(false)
@@ -668,7 +668,23 @@ export default function TomarDatosRftClient({
     !!posicionOrigen &&
     !!posicionDestino &&
     combosDominados.includes(`${grupoSeleccionado}__${posicionOrigen}__${posicionDestino}`)
-  const faseEfectiva = puedeSonda && tipoSonda !== 'normal' ? tipoSonda : fase
+  // Sonda de línea base de la transformación: el test de transformación antes
+  // de entrenar (o de dominar el entrenamiento), para ver si el alumno ya
+  // responde así por otra vía. No necesita conexión y no cuenta para el dominio
+  const puedeLineaBase =
+    !!grupoSeleccionado &&
+    !!posicionOrigen &&
+    !!posicionDestino &&
+    fase === 'transformacion_funciones' &&
+    !combosDominados.includes(`${grupoSeleccionado}__${posicionOrigen}__${posicionDestino}`)
+  const faseEfectiva =
+    tipoSonda === 'linea_base'
+      ? puedeLineaBase
+        ? 'linea_base'
+        : fase
+      : puedeSonda && tipoSonda !== 'normal'
+        ? tipoSonda
+        : fase
 
   // Un test de vínculo mutuo/combinatorio (o transformación de funciones)
   // solo tiene sentido una vez dominada en entrenamiento una cadena de
@@ -678,7 +694,7 @@ export default function TomarDatosRftClient({
     grupoSeleccionado !== null && (FASES_QUE_REQUIEREN_CONEXION as readonly string[]).includes(fase)
   const grafoEntrenado = grupoSeleccionado ? construirGrafoEntrenado(entrenamientosDominados, grupoSeleccionado) : new Map()
   const conectadas =
-    !requiereConexion || (!!posicionOrigen && !!posicionDestino && estanConectadas(grafoEntrenado, posicionOrigen, posicionDestino))
+    !requiereConexion || faseEfectiva === 'linea_base' || (!!posicionOrigen && !!posicionDestino && estanConectadas(grafoEntrenado, posicionOrigen, posicionDestino))
   const relacionesYaDominadas = grupoSeleccionado
     ? relacionesDominadasTexto(entrenamientosDominados, grupoSeleccionado)
     : []
@@ -1595,6 +1611,31 @@ export default function TomarDatosRftClient({
           </p>
         )}
 
+        {puedeLineaBase && (
+          <div className="space-y-1">
+            <p className="text-sm text-slate-600">Tipo de bloque</p>
+            <div className="flex gap-2">
+              {(['normal', 'linea_base'] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTipoSonda(t)}
+                  className={`flex-1 rounded-lg px-3 py-2 text-xs sm:text-sm font-medium ${
+                    (tipoSonda === 'linea_base') === (t === 'linea_base') ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {t === 'normal' ? 'Test' : 'Sonda de línea base (antes de entrenar)'}
+                </button>
+              ))}
+            </div>
+            {faseEfectiva === 'linea_base' && (
+              <p className="text-xs text-slate-500 bg-slate-50 rounded-lg p-2">
+                Se pasa el test de transformación sin haber entrenado, sin ayudas ni refuerzo diferencial, para comprobar que el alumno no responde ya así
+                por otra vía. Si acierta por encima del azar, cambie los estímulos del grupo. No cuenta para el dominio.
+              </p>
+            )}
+          </div>
+        )}
+
         {requiereConexion && posicionOrigen && posicionDestino && !conectadas && (
           <p className="text-xs font-medium text-rose-700 bg-rose-50 rounded-lg p-2">
             ⚠ Todavía no se puede probar {posicionOrigen}→{posicionDestino}: hace falta dominar antes
@@ -1817,7 +1858,8 @@ export default function TomarDatosRftClient({
         seleccionOida={!!sinError?.seleccionOida || opcionesClase || configPrograma.tipo === 'opciones'}
         menorAMayor={menorAMayorBloque}
         consigna={consignaActual}
-        sinMuestra={opcionesClase}
+        // En la transformación de funciones solo se ven los estímulos de respuesta y la pregunta: la muestra (A) se retira
+        sinMuestra={opcionesClase || fase === 'transformacion_funciones'}
         alternarEjemplares={alternarEjemplares}
         sinVozAutomatica={sinAudio || !!claseActual.generado}
         sinAudio={sinAudio}

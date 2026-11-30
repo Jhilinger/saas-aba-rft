@@ -2511,6 +2511,7 @@ export type Database = {
         | "transformacion_funciones"
         | "generalizacion"
         | "mantenimiento"
+        | "linea_base"
       naturaleza_relacion:
         | "entrenada"
         | "derivada_mutua"
@@ -2683,6 +2684,7 @@ export const Constants = {
         "transformacion_funciones",
         "generalizacion",
         "mantenimiento",
+        "linea_base",
       ],
       naturaleza_relacion: [
         "entrenada",

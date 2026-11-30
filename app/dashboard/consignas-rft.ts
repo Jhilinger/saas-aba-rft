@@ -14,7 +14,7 @@ import type { Json } from '@/database.types'
 
 export type ConsignasPrograma = { pasos: Record<string, string>; alternativas: Record<string, string> }
 
-const FASES_SONDA = ['generalizacion', 'mantenimiento']
+const FASES_SONDA = ['generalizacion', 'mantenimiento', 'linea_base']
 const MAX = 200
 
 export function claveConsigna(fase: string, origen: string, destino: string) {

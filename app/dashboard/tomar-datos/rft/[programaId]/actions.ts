@@ -59,7 +59,7 @@ function textoLimitado(valor: unknown, maximo: number): string | null {
 // seleccionable desde la interfaz (no encaja con el flujo de comparación
 // tipo match-to-sample que usan el resto de fases) — se deja fuera de la
 // lista de fases válidas para que la API tampoco lo acepte.
-const FASES_VALIDAS = ['entrenamiento', 'test_mutuo', 'test_combinatorio', 'transformacion_funciones', 'generalizacion', 'mantenimiento'] as const
+const FASES_VALIDAS = ['entrenamiento', 'test_mutuo', 'test_combinatorio', 'transformacion_funciones', 'generalizacion', 'mantenimiento', 'linea_base'] as const
 type FaseRft = (typeof FASES_VALIDAS)[number]
 const AYUDAS_VALIDAS = ['independiente', 'verbal', 'verbal_parcial', 'gestual', 'visual', 'modelado', 'fisica_parcial', 'fisica_total', 'textual'] as const
 type AyudaRft = (typeof AYUDAS_VALIDAS)[number]
@@ -113,7 +113,7 @@ export async function guardarBloqueRft(
   // miembros. Las sondas (generalizacion/mantenimiento) se dejan pasar
   // siempre: si la combinación llegó a dominarse, ya pasó este filtro
   // cuando se registró como test.
-  if (fase !== 'generalizacion' && fase !== 'mantenimiento') {
+  if (fase !== 'generalizacion' && fase !== 'mantenimiento' && fase !== 'linea_base') {
     const { data: programa } = await supabase
       .from('programas_alumno')
       .select('nivel_rft')

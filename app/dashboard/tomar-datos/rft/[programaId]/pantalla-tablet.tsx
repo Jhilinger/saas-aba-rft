@@ -1072,7 +1072,7 @@ export default function PantallaTablet({
       ) : (
       <div className="flex items-start justify-between gap-2 px-3 pt-2">
         <p className="text-[11px] text-slate-300">
-          {NOMBRE_FASE_SECUENCIA[fase as FaseSecuencia] ?? (fase === 'generalizacion' ? 'Sonda de generalización' : fase === 'mantenimiento' ? 'Sonda de mantenimiento' : fase)} ·{' '}
+          {NOMBRE_FASE_SECUENCIA[fase as FaseSecuencia] ?? (fase === 'generalizacion' ? 'Sonda de generalización' : fase === 'mantenimiento' ? 'Sonda de mantenimiento' : fase === 'linea_base' ? 'Sonda de línea base' : fase)} ·{' '}
           {ensayo + 1}/{total}
           {apoyo && <span className="ml-2">· {apoyo.nombre}</span>}
           {ayuda && <span className="ml-2 font-semibold text-amber-500">ayuda: {etiquetaAyuda(ayuda)}</span>}

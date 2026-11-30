@@ -43,7 +43,7 @@ export function ordenMencion(texto: string | null | undefined): Orden | null {
   return ordenes.every((o) => o === ordenes[0]) ? ordenes[0] : null
 }
 
-const NOMBRE_SONDA: Record<string, string> = { generalizacion: 'Sonda de generalización', mantenimiento: 'Sonda de mantenimiento' }
+const NOMBRE_SONDA: Record<string, string> = { generalizacion: 'Sonda de generalización', mantenimiento: 'Sonda de mantenimiento', linea_base: 'Sonda de línea base' }
 const AVISO_PUNTOS = 20
 const AVISO_MINIMO = 5
 
