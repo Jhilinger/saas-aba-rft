@@ -2,7 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
-import type { Enums } from '@/database.types'
+import type { Enums, Json } from '@/database.types'
 import { duracionValida, latenciaMedia, latenciaValida } from '../../tiempos'
 
 type EnsayoInput = {
@@ -10,6 +10,15 @@ type EnsayoInput = {
   correcto: boolean
   ayuda: string
   latenciaMs?: number | null
+  trazo?: unknown
+}
+// Lo escrito en la tableta: solo si tiene la forma esperada y no es enorme
+function trazoValido(t: unknown): Json | null {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return null
+  const o = t as { k?: unknown; p?: unknown; s?: unknown }
+  if (typeof o.k !== 'string' || typeof o.p !== 'number' || !Array.isArray(o.s)) return null
+  if (!o.s.every((x) => Array.isArray(x) && x.every((n) => Number.isInteger(n)))) return null
+  return JSON.stringify(t).length <= 20000 ? (t as Json) : null
 }
 const AYUDAS_VALIDAS = ['independiente', 'verbal', 'verbal_parcial', 'gestual', 'visual', 'modelado', 'fisica_parcial', 'fisica_total', 'textual'] as const satisfies readonly Enums<'tipo_ayuda'>[]
 const TIPOS_SONDA = ['generalizacion', 'mantenimiento'] as const
@@ -83,6 +92,7 @@ export async function guardarBloqueAba(
       correcto: e.correcto,
       ayuda: e.ayuda as Enums<'tipo_ayuda'>,
       latencia_ms: latencias[i],
+      trazo: trazoValido(e.trazo),
     }))
   )
 

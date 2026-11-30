@@ -4,6 +4,8 @@ import NuevoConjuntoForm from './nuevo-conjunto-form'
 import ConjuntoCard from './conjunto-card'
 import EvolucionChart from './evolucion-chart'
 import { obtenerEvolucionAba } from './evolucion-actions'
+import MuestrasEscritura, { type Muestra } from '../../escritura/muestras'
+import type { TrazoGuardado } from '../../escritura/actividad'
 import DistribucionAyudasChart from '../../distribucion-ayudas-chart'
 import SondasLista from '../../sondas-lista'
 import ObservacionesPendientes from './observaciones-pendientes'
@@ -311,15 +313,29 @@ export default async function ProgramaAlumnoPage({
   const imagenesConjuntos = conActividad
     ? await cargarImagenes(supabase, (conjuntos ?? []).flatMap((c) => c.estimulos_alumno.map((e) => e.concepto_imagen)))
     : {}
-  const conContar = (conjuntos ?? []).some((c) => (c.actividad_tablet as { tipo?: string } | null)?.tipo === 'contar')
+  const tipoDe = (t: string) => (conjuntos ?? []).some((c) => (c.actividad_tablet as { tipo?: string } | null)?.tipo === t)
   const extrasConjunto = {
     conActividad,
-    tipoActividad: (conContar ? 'contar' : 'vasos') as 'vasos' | 'contar',
+    tipoActividad: (tipoDe('trazo') ? 'trazo' : tipoDe('contar') ? 'contar' : 'vasos') as 'vasos' | 'contar' | 'trazo',
     imagenes: imagenesConjuntos,
     conImagenes: disena && !!perfil.clinica_id,
   }
 
   const { conjuntos: datosEvolucion, distribucionAyudas, sondas } = await obtenerEvolucionAba(id)
+
+  // Escribir en la tableta: lo escrito en cada ensayo, para las muestras
+  let muestras: Muestra[] = []
+  const nombresTrazo: Record<string, string> = {}
+  if (extrasConjunto.tipoActividad === 'trazo') {
+    for (const c of conjuntos ?? []) for (const e of c.estimulos_alumno) nombresTrazo[e.concepto_imagen ?? e.nombre] = e.nombre
+    const { data: escritos } = await supabase
+      .from('ensayos_aba_detalle')
+      .select('trazo, correcto, bloques_ensayo!inner(fecha, conjunto_id)')
+      .in('bloques_ensayo.conjunto_id', (conjuntos ?? []).map((c) => c.id))
+      .not('trazo', 'is', null)
+      .limit(1000)
+    muestras = (escritos ?? []).map((e) => ({ trazo: e.trazo as unknown as TrazoGuardado, correcto: e.correcto, fecha: e.bloques_ensayo.fecha }))
+  }
 
   const { data: observacionesPendientes } = await supabase
     .from('observaciones_familia')
@@ -369,6 +385,12 @@ export default async function ProgramaAlumnoPage({
                 }))}
               />
             </Panel>
+            {extrasConjunto.tipoActividad === 'trazo' && (
+              <Panel className="p-3 sm:p-5">
+                <p className="mb-2 text-sm font-semibold text-slate-700">Muestras de escritura</p>
+                <MuestrasEscritura muestras={muestras} nombres={nombresTrazo} />
+              </Panel>
+            )}
             <Panel className="p-3 sm:p-5">
               <DistribucionAyudasChart distribucion={distribucionAyudas} titulo="Distribución de ayudas" />
             </Panel>

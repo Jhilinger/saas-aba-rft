@@ -3,7 +3,7 @@
 import { useState, useTransition, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { guardarBloqueAba } from './actions'
-import { segundosDesde, useCronometroEnsayo } from '../../cronometro'
+import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import VideoDiferido from '../../../video-diferido'
 import { useToast } from '../../../../providers/toast-provider'
 import { Button, Panel } from '../../../../ui'
@@ -13,6 +13,9 @@ import PantallaVasos from './pantalla-vasos'
 import { describirActividad, leerActividad } from '../../../vasos'
 import PantallaContar, { CONSIGNA_CONTAR } from './pantalla-contar'
 import { cantidadEnsayo, describirContar, leerContar } from '../../../contar'
+import PantallaEscritura from './pantalla-escritura'
+import { describirTrazo, leerTrazo, FRASES_ESCRITURA, type TrazoGuardado } from '../../../escritura/actividad'
+import { plantillaDeConcepto } from '../../../escritura/trazos'
 import { urlImagen, type ImagenesBanco } from '../../rft/[programaId]/pantalla-tablet'
 import { desbloquearAudio, precargarFraseRft } from '../../../voz'
 import type { Json } from '@/database.types'
@@ -27,6 +30,8 @@ type EnsayoRegistrado = {
   correcto: boolean
   ayuda: string
   latenciaMs?: number | null
+  // Escribir en la tableta: lo que escribió el alumno
+  trazo?: TrazoGuardado
 }
 
 
@@ -91,7 +96,8 @@ export default function TomarDatosClient({
   // Juego de los vasos o contar en la pantalla, según el conjunto
   const actividad = leerActividad(actividadTablet)
   const contar = leerContar(actividadTablet)
-  const conTableta = !!actividad || !!contar
+  const escritura = leerTrazo(actividadTablet)
+  const conTableta = !!actividad || !!contar || !!escritura
   const enLineaBase = faseConjunto === 'linea_base'
   const puedeSonda = faseConjunto === 'dominado' || faseConjunto === 'mantenimiento'
   const claveProgreso = `aba:${conjuntoId}`
@@ -121,6 +127,21 @@ export default function TomarDatosClient({
   const [enTableta, setEnTableta] = useState(false)
   // Contar en la tableta: cuántos objetos sale en cada ensayo del bloque
   const [cantidades, setCantidades] = useState<number[]>([])
+  // Escribir: ignorar el dedo y la palma y aceptar solo el lápiz (se recuerda en este dispositivo)
+  // (la casilla solo aparece tras elegir «En la tableta», así que leerlo al montar no descuadra la hidratación)
+  const [soloLapiz, setSoloLapiz] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('escritura:soloLapiz') === '1'
+    } catch {
+      return false
+    }
+  })
+  const cambiarSoloLapiz = (v: boolean) => {
+    setSoloLapiz(v)
+    try {
+      localStorage.setItem('escritura:soloLapiz', v ? '1' : '0')
+    } catch {}
+  }
   const [resultado, setResultado] = useState<{ porcentaje: number; dominioLogrado: boolean; tipoSonda: string } | null>(null)
   const [estadoGuardado, setEstadoGuardado] = useState<'idle' | 'pendiente' | 'error'>('idle')
   const [sinConexion, setSinConexion] = useState(false)
@@ -145,7 +166,7 @@ export default function TomarDatosClient({
             conjuntoId,
             programaAlumnoId,
             alumnoId,
-            listaEnsayos.map(({ estimuloId, correcto, ayuda, latenciaMs }) => ({ estimuloId, correcto, ayuda, latenciaMs })),
+            listaEnsayos.map(({ estimuloId, correcto, ayuda, latenciaMs, trazo }) => ({ estimuloId, correcto, ayuda, latenciaMs, ...(trazo ? { trazo } : {}) })),
             notasActuales,
             sondaActual === 'normal' ? undefined : sondaActual,
             duracionSegundos,
@@ -225,7 +246,8 @@ export default function TomarDatosClient({
   const empezarBloque = () => {
     // Desde un toque: desbloquea el audio para la pregunta grabada
     desbloquearAudio()
-    void precargarFraseRft(contar ? CONSIGNA_CONTAR : '¿Dónde está?')
+    if (escritura) FRASES_ESCRITURA.forEach((f) => void precargarFraseRft(f))
+    else void precargarFraseRft(contar ? CONSIGNA_CONTAR : '¿Dónde está?')
     setEnTableta(modo === 'tableta' && conTableta)
     const nueva = generarSecuencia(estimulos, tamanoBloque)
     if (contar) {
@@ -234,7 +256,7 @@ export default function TomarDatosClient({
       setCantidades(lista)
     }
     setSecuencia(nueva)
-    setInicioBloque(Date.now())
+    setInicioBloque(marcaDeTiempo())
     setDuracionBloque(null)
     setEnsayos([])
     setNotas(tipoSonda === 'generalizacion' && contexto.trim() ? `Contexto: ${contexto.trim()}` : '')
@@ -247,12 +269,12 @@ export default function TomarDatosClient({
     setMasAbierto(false)
   }
 
-  const registrar = (correcto: boolean, ayuda: string, latenciaMs?: number, cuentaCorrecciones = correcciones) => {
+  const registrar = (correcto: boolean, ayuda: string, latenciaMs?: number, cuentaCorrecciones = correcciones, trazo?: TrazoGuardado) => {
     if (!secuencia) return
     const actual = secuencia[ensayos.length]
     const nuevos = [
       ...ensayos,
-      { estimuloId: actual.id, estimuloNombre: actual.nombre, correcto, ayuda, latenciaMs: latenciaMs ?? cronometro.leer() },
+      { estimuloId: actual.id, estimuloNombre: actual.nombre, correcto, ayuda, latenciaMs: latenciaMs ?? cronometro.leer(), ...(trazo ? { trazo } : {}) },
     ]
     setEnsayos(nuevos)
     setMostrandoAyudas(false)
@@ -422,8 +444,20 @@ export default function TomarDatosClient({
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {actividad ? `Juego de los vasos: ${describirActividad(actividad)}` : contar ? `Contar en la pantalla: ${describirContar(contar)}` : ''}
+              {actividad
+                ? `Juego de los vasos: ${describirActividad(actividad)}`
+                : contar
+                  ? `Contar en la pantalla: ${describirContar(contar)}`
+                  : escritura
+                    ? `Escribir en la pantalla: ${describirTrazo(escritura)}`
+                    : ''}
             </p>
+            {escritura && modo === 'tableta' && (
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" checked={soloLapiz} onChange={(e) => cambiarSoloLapiz(e.target.checked)} />
+                Solo con lápiz (no cuenta el dedo ni la palma)
+              </label>
+            )}
           </div>
         )}
         <button
@@ -444,6 +478,33 @@ export default function TomarDatosClient({
         <p className="text-slate-500">Guardando bloque...</p>
       </Panel>
     )
+  }
+
+  if (enTableta && escritura) {
+    const plantilla = plantillaDeConcepto(estimuloActual.concepto_imagen)
+    if (plantilla)
+      return (
+        <PantallaEscritura
+          key={ensayos.length}
+          actividad={escritura}
+          plantilla={plantilla}
+          concepto={estimuloActual.concepto_imagen ?? estimuloActual.nombre}
+          ensayo={ensayos.length}
+          total={secuencia.length}
+          conFeedback={!sinAyudas}
+          correccionPosible={!sinAyudas}
+          soloLapiz={soloLapiz}
+          onResponder={(r) => {
+            let cuenta = correcciones
+            if (r.correccion) {
+              cuenta = { total: correcciones.total + 1, bien: correcciones.bien + (r.correccion.bien ? 1 : 0) }
+              setCorrecciones(cuenta)
+            }
+            registrar(r.correcto, 'independiente', r.latenciaMs, cuenta, r.trazo)
+          }}
+          onSalir={() => setEnTableta(false)}
+        />
+      )
   }
 
   if (enTableta && contar) {

@@ -6,6 +6,7 @@ import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { leerActividad } from '../../vasos'
 import { leerContar } from '../../contar'
+import { leerTrazo } from '../../escritura/actividad'
 import type { Json } from '@/database.types'
 
 // Confirma (con el cliente normal, sujeto a RLS) que el usuario autenticado
@@ -166,7 +167,7 @@ export async function actualizarEstadoPrograma(
 export async function guardarActividadConjunto(conjuntoId: string, programaAlumnoId: string, actividad: unknown) {
   if (!(await puedeDisenar(await createClient()))) return { error: SIN_PERMISO_DISENO }
   const supabase = await createClient()
-  const valida = actividad === null ? null : (leerActividad(actividad as Json) ?? leerContar(actividad as Json))
+  const valida = actividad === null ? null : (leerActividad(actividad as Json) ?? leerContar(actividad as Json) ?? leerTrazo(actividad as Json))
   if (actividad !== null && !valida) return { error: 'Actividad no válida' }
   const { data, error } = await supabase
     .from('conjuntos_estimulos_alumno')

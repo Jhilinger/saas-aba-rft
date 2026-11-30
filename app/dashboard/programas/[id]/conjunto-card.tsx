@@ -15,6 +15,8 @@ import ImagenEstimulo from '../../imagen-estimulo'
 import { urlImagen, type ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
 import { MAX_INTERCAMBIOS, NOMBRE_VELOCIDAD, describirActividad, leerActividad, type ActividadVasos, type Velocidad } from '../../vasos'
 import { MAX_OBJETOS, NOMBRE_DISPOSICION, describirContar, leerContar, type ActividadContar, type Disposicion } from '../../contar'
+import { NOMBRE_BANDA, NOMBRE_LETRA, NOMBRE_PASO, NOMBRE_TAMANO, describirTrazo, leerTrazo, type ActividadTrazo, type Banda, type PasoEscritura, type Tamano, type TipoLetra } from '../../escritura/actividad'
+import { plantillaDeConcepto } from '../../escritura/trazos'
 import type { Json } from '@/database.types'
 import { useConfirm } from '../../../providers/confirm-provider'
 import { useToast } from '../../../providers/toast-provider'
@@ -179,6 +181,103 @@ function EditorContar({
   )
 }
 
+// Paso de escritura en la tableta (actividad del conjunto)
+function EditorTrazo({
+  conjuntoId,
+  programaAlumnoId,
+  actividad,
+  soloLectura,
+  conLetra,
+}: {
+  conjuntoId: string
+  programaAlumnoId: string
+  actividad: ActividadTrazo | null
+  soloLectura: boolean
+  conLetra: boolean
+}) {
+  const [valor, setValor] = useState<ActividadTrazo>(actividad ?? { tipo: 'trazo', paso: 1, tamano: 'grande', banda: 'ancha', feedback: true })
+  const [editando, setEditando] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const router = useRouter()
+  const toast = useToast()
+
+  const guardar = (siguiente: ActividadTrazo | null) =>
+    startTransition(async () => {
+      const res = await guardarActividadConjunto(conjuntoId, programaAlumnoId, siguiente)
+      if (res.error) {
+        toast(res.error, 'error')
+        return
+      }
+      setEditando(false)
+      router.refresh()
+    })
+
+  const select = 'rounded border border-slate-300 px-2 py-1 text-sm'
+  return (
+    <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-slate-600">
+          Escribir en la tableta: <strong className="text-slate-800">{actividad ? describirTrazo(actividad) : 'sin configurar'}</strong>
+        </span>
+        {!soloLectura && !editando && (
+          <button onClick={() => setEditando(true)} className="text-xs font-medium text-indigo-600 hover:underline">
+            {actividad ? 'Cambiar' : 'Configurar'}
+          </button>
+        )}
+      </div>
+      {editando && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <select value={valor.paso} onChange={(e) => setValor({ ...valor, paso: Number(e.target.value) as PasoEscritura })} className={select}>
+            {([1, 2, 3, 4, 5] as PasoEscritura[]).map((p) => (
+              <option key={p} value={p}>
+                Paso {p}: {NOMBRE_PASO[p].toLowerCase()}
+              </option>
+            ))}
+          </select>
+          <select value={valor.tamano} onChange={(e) => setValor({ ...valor, tamano: e.target.value as Tamano })} className={select}>
+            {(Object.keys(NOMBRE_TAMANO) as Tamano[]).map((t) => (
+              <option key={t} value={t}>
+                Tamaño {NOMBRE_TAMANO[t]}
+              </option>
+            ))}
+          </select>
+          <select value={valor.banda} onChange={(e) => setValor({ ...valor, banda: e.target.value as Banda })} className={select}>
+            {(Object.keys(NOMBRE_BANDA) as Banda[]).map((b) => (
+              <option key={b} value={b}>
+                {NOMBRE_BANDA[b][0].toUpperCase() + NOMBRE_BANDA[b].slice(1)}
+              </option>
+            ))}
+          </select>
+          {conLetra && (
+            <select value={valor.letra ?? 'palo'} onChange={(e) => setValor({ ...valor, letra: e.target.value as TipoLetra })} className={select}>
+              {(Object.keys(NOMBRE_LETRA) as TipoLetra[]).map((l) => (
+                <option key={l} value={l}>
+                  Letra {NOMBRE_LETRA[l]}
+                </option>
+              ))}
+            </select>
+          )}
+          <label className="flex items-center gap-1 text-slate-600">
+            <input type="checkbox" checked={valor.feedback} onChange={(e) => setValor({ ...valor, feedback: e.target.checked })} />
+            Color al trazar
+          </label>
+          <Button disabled={isPending} onClick={() => guardar(valor)} className="py-1 text-sm">
+            Guardar
+          </Button>
+          {actividad && (
+            <button disabled={isPending} onClick={() => guardar(null)} className="text-xs text-rose-700 hover:underline">
+              Quitar de la tableta
+            </button>
+          )}
+          <button onClick={() => setEditando(false)} className="text-xs text-slate-500 hover:underline">
+            Cancelar
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const ETIQUETA_ESTADO: Record<string, { label: string; color: string }> = {
   linea_base: { label: 'Línea base', color: 'bg-sky-50 text-sky-700' },
   adquisicion: { label: 'En adquisición', color: 'bg-amber-50 text-amber-700' },
@@ -205,7 +304,7 @@ export default function ConjuntoCard({
   // Programa con actividad en tableta: nivel por conjunto e imagen de cada objeto
   conActividad?: boolean
   // Qué actividad: juego de los vasos o contar en la pantalla
-  tipoActividad?: 'vasos' | 'contar'
+  tipoActividad?: 'vasos' | 'contar' | 'trazo'
   imagenes?: ImagenesBanco
   conImagenes?: boolean
 }) {
@@ -308,7 +407,15 @@ export default function ConjuntoCard({
       </div>
 
       {conActividad &&
-        (tipoActividad === 'contar' ? (
+        (tipoActividad === 'trazo' ? (
+          <EditorTrazo
+            conjuntoId={conjunto.id}
+            programaAlumnoId={programaAlumnoId}
+            actividad={leerTrazo(conjunto.actividad_tablet)}
+            soloLectura={soloLectura}
+            conLetra={!conjunto.estimulos_alumno.some((e) => plantillaDeConcepto(e.concepto_imagen))}
+          />
+        ) : tipoActividad === 'contar' ? (
           <EditorContar
             conjuntoId={conjunto.id}
             programaAlumnoId={programaAlumnoId}
@@ -331,7 +438,7 @@ export default function ConjuntoCard({
             className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-sm gap-2"
           >
             <span className="flex min-w-0 items-center gap-2 text-slate-800">
-              {conActividad && (
+              {conActividad && tipoActividad !== 'trazo' && (
                 <ImagenEstimulo
                   tabla="estimulos_alumno"
                   estimuloId={e.id}

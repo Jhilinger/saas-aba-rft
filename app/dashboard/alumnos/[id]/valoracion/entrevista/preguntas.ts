@@ -12,6 +12,7 @@ export const NOMBRE_DOMINIO: Record<string, string> = {
   '1.2': "Peticiones",
   '1.3': "Imitación",
   '1.4': "Rutinas verbales",
+  '1.5': "Trazos y escritura",
   '2.1': "Emparejar lo que es igual",
   '2.2': "Emparejar al revés lo aprendido",
   '2.3': "Entender y decir nombres",
@@ -42,6 +43,7 @@ export const PREGUNTAS: Pregunta[] = [
   { n: 8, dominio: '1.3', pregunta: "¿Repite sonidos o palabras que se le dicen?", ejemplo: "Le dicen «Di pelota» y dice «pelota», aunque no la pronuncie perfecta." },
   { n: 9, dominio: '1.4', pregunta: "¿Completa canciones o frases conocidas?", ejemplo: "«Cumpleaños…» → «¡feliz!»; «Uno, dos…» → «tres»." },
   { n: 10, dominio: '1.4', pregunta: "¿Responde a preguntas sobre él mismo?", ejemplo: "«¿Cómo te llamas?», «¿Cuántos años tienes?»." },
+  { n: 44, dominio: '1.5', pregunta: "¿Copia trazos sencillos o letras con un lápiz?", ejemplo: "Hace una raya o un círculo como el que le dibujan; copia su nombre o algunas letras." },
   { n: 11, dominio: '2.1', pregunta: "¿Empareja cosas iguales o parecidas?", ejemplo: "Junta dos calcetines iguales, o la foto de un coche con el coche de juguete." },
   // Añadida el 2026-11-28 con el dominio 2.2 (número 43 para no mover las respuestas guardadas)
   { n: 43, dominio: '2.2', pregunta: "Si se le enseña que una cosa va con otra, ¿la relaciona también al revés sin que se lo enseñen?", ejemplo: "Aprende a poner una tarjeta con dibujo de estrella junto a una con un círculo y, sin enseñárselo, pone el círculo con la estrella. Las familias casi nunca lo saben: use «Comprobar ahora».", item: 'EV-VM-1', entrenar: true },

@@ -913,6 +913,7 @@ export type Database = {
           id: string
           latencia_ms: number | null
           notas: string | null
+          trazo: Json | null
         }
         Insert: {
           ayuda?: Database["public"]["Enums"]["tipo_ayuda"]
@@ -922,6 +923,7 @@ export type Database = {
           id?: string
           latencia_ms?: number | null
           notas?: string | null
+          trazo?: Json | null
         }
         Update: {
           ayuda?: Database["public"]["Enums"]["tipo_ayuda"]
@@ -931,6 +933,7 @@ export type Database = {
           id?: string
           latencia_ms?: number | null
           notas?: string | null
+          trazo?: Json | null
         }
         Relationships: [
           {
