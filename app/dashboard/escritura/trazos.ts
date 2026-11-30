@@ -3,8 +3,11 @@
 // una caja de altura 1: y = 0 es la línea de arriba de la pauta e y = 1 la de
 // abajo. El ancho depende del trazo.
 
+import { plantillaTexto, type TipoLetra } from './letras'
+
 export type Punto = [number, number]
-export type Plantilla = { ancho: number; trazos: Punto[][] }
+// renglones: alturas de las líneas de la pauta (por defecto, 0 y 1)
+export type Plantilla = { ancho: number; trazos: Punto[][]; renglones?: number[] }
 
 const PASOS_CURVA = 64
 
@@ -67,6 +70,10 @@ export const TRAZOS: Record<string, { nombre: string; crear: () => Plantilla }> 
     nombre: 'Bucles hacia abajo',
     crear: () => normalizar([curva((t) => [0.1 * t - 0.22 * Math.sin(t), 0.45 - 0.45 * Math.cos(t)], 0, 8 * Math.PI, 200)]),
   },
+  cuadrado: { nombre: 'Cuadrado', crear: () => normalizar([[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]]) },
+  rectangulo: { nombre: 'Rectángulo', crear: () => normalizar([[[0, 0.2], [0, 0.8], [1.5, 0.8], [1.5, 0.2], [0, 0.2]]]) },
+  triangulo: { nombre: 'Triángulo', crear: () => normalizar([[[0.55, 0], [0, 1], [1.1, 1], [0.55, 0]]]) },
+  rombo: { nombre: 'Rombo', crear: () => normalizar([[[0.45, 0], [0, 0.5], [0.45, 1], [0.9, 0.5], [0.45, 0]]]) },
   espiral: {
     nombre: 'Espiral',
     crear: () => normalizar([curva((t) => enCirculo(0.5, 0.5, 0.04 + (0.46 * t) / (6 * Math.PI))(t), 0, 6 * Math.PI, 220)]),
@@ -75,7 +82,13 @@ export const TRAZOS: Record<string, { nombre: string; crear: () => Plantilla }> 
 
 // «trazo:muelle-derecha» → plantilla (los estímulos guardan el trazo en concepto_imagen)
 export const PREFIJO_TRAZO = 'trazo:'
+// «texto:ligada:mamá» → la palabra en ese tipo de letra (lo que se guarda al copiar letras)
+export const claveTexto = (texto: string, tipo: TipoLetra) => `texto:${tipo}:${texto}`
 export function plantillaDeConcepto(concepto: string | null | undefined): Plantilla | null {
+  if (concepto?.startsWith('texto:')) {
+    const [, tipo, ...resto] = concepto.split(':')
+    return tipo === 'palo' || tipo === 'script' || tipo === 'ligada' ? plantillaTexto(resto.join(':'), tipo) : null
+  }
   if (!concepto?.startsWith(PREFIJO_TRAZO)) return null
   return TRAZOS[concepto.slice(PREFIJO_TRAZO.length)]?.crear() ?? null
 }

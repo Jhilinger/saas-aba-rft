@@ -30,18 +30,29 @@ function geometria(plantilla: Plantilla, actividad: ActividadTrazo, W: number, H
   // Al copiar, el modelo va arriba a la izquierda y la pauta ocupa el resto
   const zonaY = copia ? H * 0.3 : 0
   const zonaH = H - zonaY
-  let h = ALTURA[actividad.tamano] * zonaH
+  // Lo que ocupa el modelo en vertical, con las letras que suben o bajan del renglón
+  const { yMin, alto } = extension(plantilla)
+  let h = (ALTURA[actividad.tamano] * zonaH) / Math.max(1, alto * 0.8)
   if (plantilla.ancho * h > W * 0.86) h = (W * 0.86) / plantilla.ancho
   const x0 = (W - plantilla.ancho * h) / 2
-  const y0 = zonaY + (zonaH - h) / 2
+  const y0 = zonaY + (zonaH - alto * h) / 2 - yMin * h
   const modelo = aPixeles(plantilla, h, x0, y0)
-  const banda = Math.max(10, ANCHO_BANDA[actividad.banda] * h)
+  // Con minúsculas (tres renglones) las letras son más finas: la banda, más estrecha
+  const factor = (plantilla.renglones?.length ?? 2) > 2 ? 0.6 : 1
+  const banda = Math.max(10, ANCHO_BANDA[actividad.banda] * factor * Math.min(h, ALTURA[actividad.tamano] * zonaH))
   let caja: Geometria['caja'] = null
   if (copia) {
-    const hm = Math.min(H * 0.22, (W * 0.4) / Math.max(plantilla.ancho, 0.4))
-    caja = { x: 24, y: H * 0.04, w: Math.max(plantilla.ancho * hm, 6) + 32, h: hm + 32 }
+    const hm = Math.min((H * 0.22) / alto, (W * 0.4) / Math.max(plantilla.ancho, 0.4))
+    caja = { x: 24, y: H * 0.04, w: Math.max(plantilla.ancho * hm, 6) + 32, h: hm * alto + 32 }
   }
   return { modelo, muestras: modelo.flatMap((t) => remuestrear(t, 3)), banda, h, x0, y0, caja }
+}
+
+// Altura que ocupa la plantilla (unidad = la pauta de 0 a 1)
+function extension(p: Plantilla) {
+  const ys = [...p.trazos.flat().map((q) => q[1]), ...(p.renglones ?? [0, 1])]
+  const yMin = Math.min(...ys)
+  return { yMin, alto: Math.max(...ys) - yMin }
 }
 
 const distanciaMinima = (p: Punto, puntos: Punto[]) => puntos.reduce((d, q) => Math.min(d, Math.hypot(p[0] - q[0], p[1] - q[1])), Infinity)
@@ -74,6 +85,7 @@ export default function PantallaEscritura({
   conFeedback,
   correccionPosible,
   soloLapiz,
+  sugerencia = false,
   onResponder,
   onSalir,
 }: {
@@ -86,6 +98,8 @@ export default function PantallaEscritura({
   conFeedback: boolean
   correccionPosible: boolean
   soloLapiz: boolean
+  // En letras y palabras la nota automática es solo una sugerencia para el terapeuta
+  sugerencia?: boolean
   onResponder: (r: RespuestaEscritura) => void
   onSalir: () => void
 }) {
@@ -168,10 +182,10 @@ export default function PantallaEscritura({
     ctx.lineJoin = 'round'
     const { modelo, banda, h, x0, y0, caja } = geo
 
-    // Pauta: dos renglones a la altura del trazo
+    // Pauta: los renglones del modelo (dos en los trazos y la palo, tres con minúsculas)
     ctx.strokeStyle = COLOR.pauta
     ctx.lineWidth = 2
-    for (const y of [y0, y0 + h]) {
+    for (const y of (plantilla.renglones ?? [0, 1]).map((r) => y0 + r * h)) {
       ctx.beginPath()
       ctx.moveTo(Math.max(16, x0 - h * 0.4), y)
       ctx.lineTo(Math.min(tam.W - 16, x0 + plantilla.ancho * h + h * 0.4), y)
@@ -247,10 +261,11 @@ export default function PantallaEscritura({
       ctx.fill()
       ctx.stroke()
       if (verModelo) {
-        const hm = caja.h - 32
+        const { yMin, alto } = extension(plantilla)
+        const hm = (caja.h - 32) / alto
         ctx.strokeStyle = COLOR.guia
         ctx.lineWidth = Math.max(3, hm * 0.05)
-        aPixeles(plantilla, hm, caja.x + 16, caja.y + 16).forEach((t) => trazar(ctx, t))
+        aPixeles(plantilla, hm, caja.x + 16, caja.y + 16 - yMin * hm).forEach((t) => trazar(ctx, t))
       }
     }
 
@@ -394,7 +409,7 @@ export default function PantallaEscritura({
         {fase === 'resultado' && nota && (
           <>
             <span className="text-xs text-slate-400">
-              Automático: {nota.correcto ? 'correcto' : 'error'} · recorrido {pct(nota.recorrido)} · dentro {pct(nota.dentro)}
+              {sugerencia ? 'Sugerencia' : 'Automático'}: {nota.correcto ? 'correcto' : 'error'} · recorrido {pct(nota.recorrido)} · dentro {pct(nota.dentro)}
               {!nota.inicio && ' · no empieza en el inicio'}
               {nota.inicio && !nota.final && ' · no acaba en el final'}
               {!nota.direccion && ' · dirección contraria'}

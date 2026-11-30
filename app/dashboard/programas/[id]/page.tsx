@@ -5,7 +5,8 @@ import ConjuntoCard from './conjunto-card'
 import EvolucionChart from './evolucion-chart'
 import { obtenerEvolucionAba } from './evolucion-actions'
 import MuestrasEscritura, { type Muestra } from '../../escritura/muestras'
-import type { TrazoGuardado } from '../../escritura/actividad'
+import { NOMBRE_LETRA, type TrazoGuardado } from '../../escritura/actividad'
+import { claveTexto } from '../../escritura/trazos'
 import DistribucionAyudasChart from '../../distribucion-ayudas-chart'
 import SondasLista from '../../sondas-lista'
 import ObservacionesPendientes from './observaciones-pendientes'
@@ -327,7 +328,11 @@ export default async function ProgramaAlumnoPage({
   let muestras: Muestra[] = []
   const nombresTrazo: Record<string, string> = {}
   if (extrasConjunto.tipoActividad === 'trazo') {
-    for (const c of conjuntos ?? []) for (const e of c.estimulos_alumno) nombresTrazo[e.concepto_imagen ?? e.nombre] = e.nombre
+    for (const c of conjuntos ?? [])
+      for (const e of c.estimulos_alumno) {
+        if (e.concepto_imagen) nombresTrazo[e.concepto_imagen] = e.nombre
+        for (const t of ['palo', 'script', 'ligada'] as const) nombresTrazo[claveTexto(e.nombre, t)] = `${e.nombre} (${NOMBRE_LETRA[t]})`
+      }
     const { data: escritos } = await supabase
       .from('ensayos_aba_detalle')
       .select('trazo, correcto, bloques_ensayo!inner(fecha, conjunto_id)')

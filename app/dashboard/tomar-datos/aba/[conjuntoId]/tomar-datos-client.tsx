@@ -15,7 +15,8 @@ import PantallaContar, { CONSIGNA_CONTAR } from './pantalla-contar'
 import { cantidadEnsayo, describirContar, leerContar } from '../../../contar'
 import PantallaEscritura from './pantalla-escritura'
 import { describirTrazo, leerTrazo, FRASES_ESCRITURA, type TrazoGuardado } from '../../../escritura/actividad'
-import { plantillaDeConcepto } from '../../../escritura/trazos'
+import { claveTexto, plantillaDeConcepto } from '../../../escritura/trazos'
+import { plantillaTexto } from '../../../escritura/letras'
 import { urlImagen, type ImagenesBanco } from '../../rft/[programaId]/pantalla-tablet'
 import { desbloquearAudio, precargarFraseRft } from '../../../voz'
 import type { Json } from '@/database.types'
@@ -481,14 +482,18 @@ export default function TomarDatosClient({
   }
 
   if (enTableta && escritura) {
-    const plantilla = plantillaDeConcepto(estimuloActual.concepto_imagen)
+    // Un trazo del banco o, en los programas de copia, el texto del estímulo en el tipo de letra del conjunto
+    const deTrazo = plantillaDeConcepto(estimuloActual.concepto_imagen)
+    const tipoLetra = escritura.letra ?? 'palo'
+    const plantilla = deTrazo ?? plantillaTexto(estimuloActual.nombre, tipoLetra)
     if (plantilla)
       return (
         <PantallaEscritura
           key={ensayos.length}
           actividad={escritura}
           plantilla={plantilla}
-          concepto={estimuloActual.concepto_imagen ?? estimuloActual.nombre}
+          concepto={deTrazo ? estimuloActual.concepto_imagen! : claveTexto(estimuloActual.nombre, tipoLetra)}
+          sugerencia={!deTrazo}
           ensayo={ensayos.length}
           total={secuencia.length}
           conFeedback={!sinAyudas}
