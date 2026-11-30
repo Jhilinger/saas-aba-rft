@@ -5,7 +5,7 @@
 
 import type { Json } from '@/database.types'
 
-export const TIPOS_RESPUESTA = ['seleccion', 'opciones', 'ejecucion', 'abierta', 'orden', 'escritura'] as const
+export const TIPOS_RESPUESTA = ['seleccion', 'opciones', 'ejecucion', 'abierta', 'orden', 'escritura', 'copia', 'componer'] as const
 export type TipoRespuesta = (typeof TIPOS_RESPUESTA)[number]
 
 export const NOMBRE_TIPO_RESPUESTA: Record<TipoRespuesta, string> = {
@@ -18,6 +18,10 @@ export const NOMBRE_TIPO_RESPUESTA: Record<TipoRespuesta, string> = {
   orden: 'Ordenar (tocar en orden)',
   // Escribe el destino al dictado (en la tableta, sobre la pauta; con material, en papel)
   escritura: 'Escribir al dictado',
+  // Copia el modelo que tiene a la vista (en la tableta, sobre la pauta; con material, en papel)
+  copia: 'Copiar el modelo',
+  // Componer con fichas: opciones «silabas» o «letras» y, si se copia con el modelo a la vista, «modelo»
+  componer: 'Componer con fichas',
 }
 
 export type ConfigRespuesta = { tipo: TipoRespuesta; opciones: string[] }
@@ -47,12 +51,17 @@ export function leerRespuestaPorFase(valor: Json | null | undefined): Record<str
   return resultado
 }
 
-// Configuración que se aplica en una fase: la propia de la fase o la general
+// Configuración que se aplica en una fase: la de la combinación («entrenamiento:B→C»,
+// p. ej. copiar dentro de un entrenamiento en el que A → B se elige), la de la
+// fase o la general
 export function configRespuesta(
   programa: { tipo_respuesta: string; opciones_respuesta: string[] | null; respuesta_por_fase: Json | null },
-  fase: string
+  fase: string,
+  origen?: string,
+  destino?: string
 ): ConfigRespuesta {
   const porFase = leerRespuestaPorFase(programa.respuesta_por_fase)
+  if (origen && destino && porFase[`${fase}:${origen}→${destino}`]) return porFase[`${fase}:${origen}→${destino}`]
   if (porFase[fase]) return porFase[fase]
   return {
     tipo: esTipoRespuesta(programa.tipo_respuesta) ? programa.tipo_respuesta : 'seleccion',

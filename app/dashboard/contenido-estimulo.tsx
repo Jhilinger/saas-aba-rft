@@ -51,6 +51,59 @@ export default function ContenidoEstimulo({
       </span>
     )
   }
+  if ('puntos' in estimulo) {
+    // Cuadros de diez: una fila de cinco y otra de cinco por cada diez
+    const n = Math.max(0, Math.min(20, Math.round(estimulo.puntos)))
+    const marcos = n > 10 ? 2 : 1
+    return (
+      <svg viewBox={`0 0 104 ${marcos * 46 - 4}`} style={{ width: f(0.86), height: f(marcos === 2 ? 0.74 : 0.36) }} aria-label={`${n}`}>
+        {Array.from({ length: marcos }, (_, m) =>
+          Array.from({ length: 10 }, (_, i) => {
+            const x = 2 + (i % 5) * 20
+            const y = 2 + m * 46 + Math.floor(i / 5) * 20
+            const lleno = m * 10 + i < n
+            return (
+              <g key={`${m}-${i}`}>
+                <rect x={x} y={y} width={20} height={20} fill="none" stroke="#cbd5e1" strokeWidth={1.2} />
+                {lleno && <circle cx={x + 10} cy={y + 10} r={7} fill="#E07A5F" />}
+              </g>
+            )
+          })
+        )}
+      </svg>
+    )
+  }
+  if ('reloj' in estimulo) {
+    const [h, m] = estimulo.reloj.split(':').map(Number)
+    if (estimulo.digital)
+      return (
+        <span className="rounded-xl bg-slate-800 px-[4%] py-[2%] font-mono font-semibold tabular-nums text-emerald-300" style={{ fontSize: f(0.2) }}>
+          {String(h).padStart(2, '0')}:{String(m).padStart(2, '0')}
+        </span>
+      )
+    // Reloj de agujas: la de las horas avanza con los minutos
+    const aMin = (m / 60) * 2 * Math.PI
+    const aHora = (((h % 12) + m / 60) / 12) * 2 * Math.PI
+    const punta = (a: number, r: number) => [50 + r * Math.sin(a), 50 - r * Math.cos(a)]
+    const [hx, hy] = punta(aHora, 24)
+    const [mx, my] = punta(aMin, 36)
+    return (
+      <svg viewBox="0 0 100 100" style={{ width: f(0.82), height: f(0.82) }} aria-label={estimulo.reloj}>
+        <circle cx="50" cy="50" r="46" fill="#fff" stroke="#0F4C5C" strokeWidth="3" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const [x, y] = punta((i / 12) * 2 * Math.PI, 37)
+          return (
+            <text key={i} x={x} y={y + 3.5} textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">
+              {i === 0 ? 12 : i}
+            </text>
+          )
+        })}
+        <line x1="50" y1="50" x2={hx} y2={hy} stroke="#0F4C5C" strokeWidth="5" strokeLinecap="round" />
+        <line x1="50" y1="50" x2={mx} y2={my} stroke="#E07A5F" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="50" cy="50" r="3" fill="#0F4C5C" />
+      </svg>
+    )
+  }
   if ('externo' in estimulo) {
     return (
       <span className="px-2 text-center text-slate-400" style={{ fontSize: f(0.08) }}>

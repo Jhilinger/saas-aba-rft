@@ -19,6 +19,10 @@ export type EstimuloPantalla =
   | { forma: 'lapiz' | 'torre'; valor: number }
   // Pareja o trío presentados juntos en una tarjeta (analogías)
   | { par: EstimuloPantalla[] }
+  // Cantidad dibujada: puntos en cuadros de diez (1–20)
+  | { puntos: number }
+  // Hora «3:30» en un reloj de agujas o, con digital, en uno digital
+  | { reloj: string; digital?: boolean }
 
 export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
@@ -27,6 +31,8 @@ export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if (typeof o.img === 'string') return true
   if (typeof o.fig === 'string' && typeof o.s === 'string') return true
   if ((o.forma === 'lapiz' || o.forma === 'torre') && typeof o.valor === 'number') return true
+  if (typeof o.puntos === 'number' && o.puntos >= 0 && o.puntos <= 20) return true
+  if (typeof o.reloj === 'string' && /^\d{1,2}:\d{2}$/.test(o.reloj)) return true
   return Array.isArray(o.par) && o.par.length >= 2 && o.par.length <= 3 && o.par.every(esEstimulo)
 }
 

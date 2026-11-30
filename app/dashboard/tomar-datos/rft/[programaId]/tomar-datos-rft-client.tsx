@@ -25,7 +25,8 @@ import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
 import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import PantallaEscritura from '../../aba/[conjuntoId]/pantalla-escritura'
-import { plantillaTexto, type TipoLetra } from '../../../escritura/letras'
+import PantallaComponer from './pantalla-componer'
+import { plantillaTexto, textoParaTipo, type TipoLetra } from '../../../escritura/letras'
 import { NOMBRE_LETRA } from '../../../escritura/actividad'
 import MiniaturaEstimulo from '../../../miniatura-estimulo'
 import { consignaPara, leerConsignasClase, leerConsignasPrograma } from '../../../consignas-rft'
@@ -584,7 +585,7 @@ export default function TomarDatosRftClient({
   const claveProgreso = `rft:${programaAlumnoId}`
 
   // Escribir al dictado: el tipo de letra se elige al empezar y se recuerda por programa en este dispositivo
-  const conDictado = Object.values(leerRespuestaPorFase(respuesta.respuesta_por_fase)).some((c) => c.tipo === 'escritura')
+  const conDictado = Object.values(leerRespuestaPorFase(respuesta.respuesta_por_fase)).some((c) => c.tipo === 'escritura' || c.tipo === 'copia' || c.tipo === 'componer')
   const [letraDictado, setLetraDictado] = useState<TipoLetra>(() => {
     try {
       const v = typeof window !== 'undefined' ? localStorage.getItem(`escritura:letra:${programaAlumnoId}`) : null
@@ -618,7 +619,7 @@ export default function TomarDatosRftClient({
   // relación en un programa de selección), el ensayo es de opciones
   const configEnsayo = (clase: Clase, faseEnsayo: string, origen: string, destino: string) => {
     const propias = opcionesDeClase(clase.opciones_por_fase, faseEnsayo, origen, destino)
-    const delPrograma = configRespuesta(respuesta, faseEnsayo)
+    const delPrograma = configRespuesta(respuesta, faseEnsayo, origen, destino)
     return propias && delPrograma.tipo === 'seleccion' ? { tipo: 'opciones' as const, opciones: propias } : delPrograma
   }
 
@@ -1039,7 +1040,7 @@ export default function TomarDatosRftClient({
   // clases tienen sus estímulos con imagen del banco o como palabras que se
   // dicen; las demás se quedan fuera del bloque (con aviso)
   const tabletaPosible = (grupo: string, origen: string, destino: string, faseBloque: string) => {
-    const tipo = configRespuesta(respuesta, faseBloque).tipo
+    const tipo = configRespuesta(respuesta, faseBloque, origen, destino).tipo
     if (tipo === 'opciones') {
       // Cada clase necesita su frase y su respuesta esperada para corregirse sola
       const conFrase = clasesCon(grupo, origen, destino).filter(
@@ -1053,7 +1054,7 @@ export default function TomarDatosRftClient({
       return opcionesClase && cs.length > 0 && cs.every((c) => c.estimulos_rft.length >= 3 && !!respuestaEsperada(c.respuestas_esperadas, faseBloque, origen, destino))
     }
     // Escribir al dictado: basta con que cada clase tenga el texto que se escribe
-    if (tipo === 'escritura') return clasesCon(grupo, origen, destino).length > 0
+    if (tipo === 'escritura' || tipo === 'copia' || tipo === 'componer') return clasesCon(grupo, origen, destino).length > 0
     if (tipo !== 'seleccion') return false
     const validas = clasesTableta(grupo, origen, destino)
     if (validas.length < 2) return false
@@ -1710,10 +1711,14 @@ export default function TomarDatosRftClient({
   // Las opciones fijas pueden ser propias de la clase (p. ej. las funciones de su red)
   const configPrograma = configEnsayo(claseActual, fase, posicionOrigen, posicionDestino)
   // Escribir al dictado: en la tableta, la pantalla de escritura; con material, como una ejecución (lo hace o no)
-  const escribir = configPrograma.tipo === 'escritura'
+  const copiar = configPrograma.tipo === 'copia'
+  const componer = configPrograma.tipo === 'componer'
+  const escribir = configPrograma.tipo === 'escritura' || copiar
+  // Con material, escribir, copiar o componer se registran como una ejecución (lo hace o no)
+  const produccion = escribir || componer
   const config = {
     ...configPrograma,
-    tipo: escribir ? ('ejecucion' as const) : configPrograma.tipo,
+    tipo: produccion ? ('ejecucion' as const) : configPrograma.tipo,
     opciones: opcionesDeClase(claseActual.opciones_por_fase, fase, posicionOrigen, posicionDestino) ?? configPrograma.opciones,
   }
   const esperada =
@@ -1741,6 +1746,31 @@ export default function TomarDatosRftClient({
     setControlAbierto(false)
   }
 
+  // Texto que se escribe o se compone: el de la grafía del destino (o lo que se oye)
+  const textoDe = (c: Clase) => {
+    const e = encontrarEstimulo(c, posicionDestino)
+    const t = (e?.pantalla as { t?: unknown } | null)?.t
+    return typeof t === 'string' ? t : textoOido(e?.nombre ?? '')
+  }
+  if (enTableta && componer) {
+    const unidad = configPrograma.opciones.includes('letras') ? 'letras' : 'silabas'
+    return (
+      <PantallaComponer
+        key={ensayos.length}
+        objetivo={textoParaTipo(textoDe(claseActual), letraDictado)}
+        unidad={unidad}
+        distractores={clasesValidas.filter((c) => c.id !== claseActual.id).map((c) => textoParaTipo(textoDe(c), letraDictado))}
+        conModelo={configPrograma.opciones.includes('modelo')}
+        consigna={configPrograma.opciones.includes('modelo') ? null : consignaActual}
+        ensayo={ensayos.length}
+        total={secuencia.length}
+        correccionPosible={faseEfectiva === 'entrenamiento'}
+        onResponder={(correcto, r) => registrar(correcto, 'independiente', preguntaRegistro || undefined, r)}
+        onSalir={() => setEnTableta(false)}
+      />
+    )
+  }
+
   if (enTableta && escribir) {
     const destino = encontrarEstimulo(claseActual, posicionDestino)
     const texto = (destino?.pantalla as { t?: unknown } | null)?.t
@@ -1749,7 +1779,7 @@ export default function TomarDatosRftClient({
       return (
         <PantallaEscritura
           key={ensayos.length}
-          actividad={{ tipo: 'trazo', paso: 5, tamano: 'grande', banda: 'media', feedback: false }}
+          actividad={{ tipo: 'trazo', paso: copiar ? 4 : 5, tamano: 'grande', banda: 'media', feedback: false }}
           plantilla={plantilla}
           concepto={`texto:${letraDictado}:${typeof texto === 'string' ? texto : destino?.nombre ?? ''}`}
           ensayo={ensayos.length}
@@ -1758,8 +1788,8 @@ export default function TomarDatosRftClient({
           correccionPosible={faseEfectiva === 'entrenamiento'}
           soloLapiz={false}
           sugerencia
-          dictado
-          consignaHablada={consignaActual}
+          dictado={!copiar}
+          consignaHablada={copiar ? null : consignaActual}
           onResponder={(r) => registrar(r.correcto, 'independiente', preguntaRegistro || undefined, null)}
           onSalir={() => setEnTableta(false)}
         />
@@ -1796,7 +1826,7 @@ export default function TomarDatosRftClient({
         apoyoVisual={apoyoVisualBloque}
         cuadricula={leerCuadricula(claseActual.opciones_por_fase)}
         ordenEsperado={
-          configRespuesta(respuesta, fase).tipo === 'orden'
+          configRespuesta(respuesta, fase, posicionOrigen, posicionDestino).tipo === 'orden'
             ? (respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino) ?? '').split(',').map((x) => x.trim()).filter(Boolean)
             : undefined
         }
