@@ -80,6 +80,25 @@ const NUMEROS: Record<string, Glifo> = {
   '9': { ancho: 0.62, trazos: [trazo(arco(0.3, 0.3, 0.3, 0.3, 10, 370), L([0.6, 0.3], [0.6, 1]))] },
 }
 
+// ── Signos de puntuación (iguales en los tres tipos) ─────────────
+const dieresis = (x: number, y: number): Punto[][] => [punto(x - 0.1, y), punto(x + 0.1, y)]
+const PREGUNTA: Punto[] = trazo(arco(0.25, 0.22, 0.22, 0.2, 150, -60), L([0.27, 0.55], [0.25, 0.72]))
+const PUNTUACION: Record<string, Glifo> = {
+  '.': { ancho: 0.1, trazos: [punto(0.05, 0.95)] },
+  ',': { ancho: 0.1, trazos: [L([0.07, 0.93], [0.02, 1.12])] },
+  ';': { ancho: 0.1, trazos: [punto(0.06, 0.6), L([0.07, 0.93], [0.02, 1.12])] },
+  ':': { ancho: 0.1, trazos: [punto(0.05, 0.6), punto(0.05, 0.95)] },
+  '?': { ancho: 0.5, trazos: [PREGUNTA, punto(0.25, 0.95)] },
+  // ¿ es la ? girada: primero el punto de arriba y después la curva, de arriba abajo
+  '¿': { ancho: 0.5, trazos: [punto(0.25, 0.02), [...PREGUNTA].reverse().map(([x, y]) => [0.5 - x, 1 - y] as Punto)] },
+  '!': { ancho: 0.1, trazos: [L([0.05, 0], [0.05, 0.72]), punto(0.05, 0.95)] },
+  '¡': { ancho: 0.1, trazos: [punto(0.05, 0.02), L([0.05, 0.28], [0.05, 1])] },
+  '-': { ancho: 0.3, trazos: [L([0, 0.6], [0.3, 0.6])] },
+  '(': { ancho: 0.25, trazos: [arco(0.35, 0.5, 0.3, 0.55, 120, 240)] },
+  ')': { ancho: 0.25, trazos: [arco(-0.1, 0.5, 0.3, 0.55, 60, -60)] },
+  "'": { ancho: 0.05, trazos: [L([0.02, 0.02], [0.02, 0.2])] },
+}
+
 // ── Mayúscula de palo (altura 0–1) ───────────────────────────────
 const P_O = arco(0.475, 0.5, 0.475, 0.5, 90, 450)
 const PALO: Record<string, Glifo> = {
@@ -113,6 +132,7 @@ const PALO: Record<string, Glifo> = {
 }
 for (const [con, sin, x] of [['Á', 'A', 0.5], ['É', 'E', 0.3], ['Í', 'I', 0], ['Ó', 'O', 0.47], ['Ú', 'U', 0.4]] as [string, string, number][])
   PALO[con] = { ...PALO[sin], secundarios: [acento(x, -0.28)] }
+PALO['Ü'] = { ...PALO.U, secundarios: dieresis(0.4, -0.18) }
 
 // ── Minúscula escolar (script) ───────────────────────────────────
 const S_O = (cx: number) => arco(cx, 0.75, 0.25, 0.25, 30, 390)
@@ -147,6 +167,7 @@ const SCRIPT: Record<string, Glifo> = {
 }
 for (const [con, sin, x] of [['á', 'a', 0.25], ['é', 'e', 0.25], ['í', 'i', 0], ['ó', 'o', 0.25], ['ú', 'u', 0.25]] as [string, string, number][])
   SCRIPT[con] = { ...SCRIPT[sin], secundarios: [acento(x, 0.3)] }
+SCRIPT['ü'] = { ...SCRIPT.u, secundarios: dieresis(0.25, 0.35) }
 
 // ── Ligada (modelo Rubio) ────────────────────────────────────────
 // Minúsculas: puntos por los que pasa el trazo (curva suave), desde el enlace
@@ -189,6 +210,7 @@ const LIGADA_MIN: Record<string, Ligada> = {
   z: { ancho: 0.45, puntos: P([0, 1], [0.1, 0.65], [0.15, 0.55], [0.38, 0.55], [0.12, 0.98], [0.3, 1.1], [0.36, 1.3], [0.25, 1.45], [0.15, 1.35], [0.3, 1.1], [0.45, 1]) },
 }
 LIGADA_MIN['ñ'] = { ...LIGADA_MIN.n, secundarios: [tilde(0.08, 0.36, 0.35)] }
+LIGADA_MIN['ü'] = { ...LIGADA_MIN.u, secundarios: dieresis(0.24, 0.36) }
 for (const [con, sin, x] of [['á', 'a', 0.28], ['é', 'e', 0.22], ['í', 'i', 0.2], ['ó', 'o', 0.2], ['ú', 'u', 0.24]] as [string, string, number][])
   LIGADA_MIN[con] = { ...LIGADA_MIN[sin], secundarios: [...(LIGADA_MIN[sin].secundarios ?? []).filter(() => sin !== 'i'), acento(x, 0.32)] }
 
@@ -254,7 +276,7 @@ export function plantillaTexto(texto: string, tipo: TipoLetra): Plantilla | null
         x += BLANCO
         continue
       }
-      const g = tabla[ch] ?? NUMEROS[ch]
+      const g = tabla[ch] ?? NUMEROS[ch] ?? PUNTUACION[ch]
       if (!g) continue
       for (const s of [...g.trazos, ...(g.secundarios ?? [])]) trazos.push(s.map(([a, b]) => [a + x, b] as Punto))
       x += g.ancho + ESPACIO
@@ -282,7 +304,7 @@ export function plantillaTexto(texto: string, tipo: TipoLetra): Plantilla | null
         x += min.ancho
         continue
       }
-      // Mayúscula, número o espacio: corta el enlace
+      // Mayúscula, número, signo o espacio: corta el enlace
       if (actual.length) trazos.push(suave(actual))
       actual = []
       anteriorAlta = false
@@ -300,7 +322,7 @@ export function plantillaTexto(texto: string, tipo: TipoLetra): Plantilla | null
         x += may.ancho + 0.05
         continue
       }
-      const num = NUMEROS[ch]
+      const num = NUMEROS[ch] ?? PUNTUACION[ch]
       if (num) {
         for (const s of num.trazos) trazos.push(s.map(([a, b]) => [a + x, b] as Punto))
         x += num.ancho + ESPACIO
@@ -324,7 +346,7 @@ export function plantillaTexto(texto: string, tipo: TipoLetra): Plantilla | null
 
 // Letras disponibles en cada tipo (para la página de revisión)
 export const LETRAS: Record<TipoLetra, string[]> = {
-  palo: [...Object.keys(PALO), ...Object.keys(NUMEROS)],
+  palo: [...Object.keys(PALO), ...Object.keys(NUMEROS), ...Object.keys(PUNTUACION)],
   script: [...Object.keys(SCRIPT), ...Object.keys(NUMEROS)],
   ligada: [...Object.keys(LIGADA_MIN), ...Object.keys(LIGADA_MAY)],
 }
