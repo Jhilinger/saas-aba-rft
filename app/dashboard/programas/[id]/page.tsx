@@ -311,8 +311,10 @@ export default async function ProgramaAlumnoPage({
   const imagenesConjuntos = conActividad
     ? await cargarImagenes(supabase, (conjuntos ?? []).flatMap((c) => c.estimulos_alumno.map((e) => e.concepto_imagen)))
     : {}
+  const conContar = (conjuntos ?? []).some((c) => (c.actividad_tablet as { tipo?: string } | null)?.tipo === 'contar')
   const extrasConjunto = {
     conActividad,
+    tipoActividad: (conContar ? 'contar' : 'vasos') as 'vasos' | 'contar',
     imagenes: imagenesConjuntos,
     conImagenes: disena && !!perfil.clinica_id,
   }

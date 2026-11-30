@@ -14,6 +14,7 @@ import {
 import ImagenEstimulo from '../../imagen-estimulo'
 import { urlImagen, type ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
 import { MAX_INTERCAMBIOS, NOMBRE_VELOCIDAD, describirActividad, leerActividad, type ActividadVasos, type Velocidad } from '../../vasos'
+import { MAX_OBJETOS, NOMBRE_DISPOSICION, describirContar, leerContar, type ActividadContar, type Disposicion } from '../../contar'
 import type { Json } from '@/database.types'
 import { useConfirm } from '../../../providers/confirm-provider'
 import { useToast } from '../../../providers/toast-provider'
@@ -102,6 +103,82 @@ function EditorActividad({
   )
 }
 
+// Escalón de «Contar Objetos» en la tableta (actividad del conjunto)
+function EditorContar({
+  conjuntoId,
+  programaAlumnoId,
+  actividad,
+  soloLectura,
+}: {
+  conjuntoId: string
+  programaAlumnoId: string
+  actividad: ActividadContar | null
+  soloLectura: boolean
+}) {
+  const [valor, setValor] = useState<ActividadContar>(actividad ?? { tipo: 'contar', min: 1, max: 3, disposicion: 'fila' })
+  const [editando, setEditando] = useState(false)
+  const [isPending, startTransition] = useTransition()
+  const router = useRouter()
+  const toast = useToast()
+
+  const guardar = (siguiente: ActividadContar | null) =>
+    startTransition(async () => {
+      const res = await guardarActividadConjunto(conjuntoId, programaAlumnoId, siguiente)
+      if (res.error) {
+        toast(res.error, 'error')
+        return
+      }
+      setEditando(false)
+      router.refresh()
+    })
+
+  const select = 'rounded border border-slate-300 px-2 py-1 text-sm'
+  const numeros = Array.from({ length: MAX_OBJETOS }, (_, i) => i + 1)
+  return (
+    <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-slate-600">
+          Contar en la tableta: <strong className="text-slate-800">{actividad ? describirContar(actividad) : 'sin configurar'}</strong>
+        </span>
+        {!soloLectura && !editando && (
+          <button onClick={() => setEditando(true)} className="text-xs font-medium text-indigo-600 hover:underline">
+            {actividad ? 'Cambiar' : 'Configurar'}
+          </button>
+        )}
+      </div>
+      {editando && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span className="text-slate-600">De</span>
+          <select value={valor.min} onChange={(e) => { const min = Number(e.target.value); setValor({ ...valor, min, max: Math.max(min, valor.max) }) }} className={select}>
+            {numeros.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <span className="text-slate-600">a</span>
+          <select value={valor.max} onChange={(e) => setValor({ ...valor, max: Number(e.target.value) })} className={select}>
+            {numeros.filter((n) => n >= valor.min).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <span className="text-slate-600">objetos,</span>
+          <select value={valor.disposicion} onChange={(e) => setValor({ ...valor, disposicion: e.target.value as Disposicion })} className={select}>
+            {(Object.keys(NOMBRE_DISPOSICION) as Disposicion[]).map((d) => (
+              <option key={d} value={d}>{NOMBRE_DISPOSICION[d]}</option>
+            ))}
+          </select>
+          <Button disabled={isPending} onClick={() => guardar(valor)} className="py-1 text-sm">
+            Guardar
+          </Button>
+          {actividad && (
+            <button disabled={isPending} onClick={() => guardar(null)} className="text-xs text-rose-700 hover:underline">
+              Quitar de la tableta
+            </button>
+          )}
+          <button onClick={() => setEditando(false)} className="text-xs text-slate-500 hover:underline">
+            Cancelar
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 const ETIQUETA_ESTADO: Record<string, { label: string; color: string }> = {
   linea_base: { label: 'Línea base', color: 'bg-sky-50 text-sky-700' },
   adquisicion: { label: 'En adquisición', color: 'bg-amber-50 text-amber-700' },
@@ -116,6 +193,7 @@ export default function ConjuntoCard({
   alumnoId,
   soloLectura = false,
   conActividad = false,
+  tipoActividad = 'vasos',
   imagenes = {},
   conImagenes = false,
 }: {
@@ -126,6 +204,8 @@ export default function ConjuntoCard({
   soloLectura?: boolean
   // Programa con actividad en tableta: nivel por conjunto e imagen de cada objeto
   conActividad?: boolean
+  // Qué actividad: juego de los vasos o contar en la pantalla
+  tipoActividad?: 'vasos' | 'contar'
   imagenes?: ImagenesBanco
   conImagenes?: boolean
 }) {
@@ -227,14 +307,22 @@ export default function ConjuntoCard({
         </div>
       </div>
 
-      {conActividad && (
-        <EditorActividad
-          conjuntoId={conjunto.id}
-          programaAlumnoId={programaAlumnoId}
-          actividad={leerActividad(conjunto.actividad_tablet)}
-          soloLectura={soloLectura}
-        />
-      )}
+      {conActividad &&
+        (tipoActividad === 'contar' ? (
+          <EditorContar
+            conjuntoId={conjunto.id}
+            programaAlumnoId={programaAlumnoId}
+            actividad={leerContar(conjunto.actividad_tablet)}
+            soloLectura={soloLectura}
+          />
+        ) : (
+          <EditorActividad
+            conjuntoId={conjunto.id}
+            programaAlumnoId={programaAlumnoId}
+            actividad={leerActividad(conjunto.actividad_tablet)}
+            soloLectura={soloLectura}
+          />
+        ))}
 
             <ul className="space-y-1">
         {conjunto.estimulos_alumno.map((e) => (

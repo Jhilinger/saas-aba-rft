@@ -11,6 +11,8 @@ import { leerProgreso, guardarProgreso, borrarProgreso, esFalloDeRed } from '../
 import { BannerSinConexion, PantallaGuardadoPendiente } from '../../estado-sincronizacion'
 import PantallaVasos from './pantalla-vasos'
 import { describirActividad, leerActividad } from '../../../vasos'
+import PantallaContar, { CONSIGNA_CONTAR } from './pantalla-contar'
+import { cantidadEnsayo, describirContar, leerContar } from '../../../contar'
 import { urlImagen, type ImagenesBanco } from '../../rft/[programaId]/pantalla-tablet'
 import { desbloquearAudio, precargarFraseRft } from '../../../voz'
 import type { Json } from '@/database.types'
@@ -86,7 +88,10 @@ export default function TomarDatosClient({
   actividadTablet: Json
   imagenes: ImagenesBanco
 }) {
+  // Juego de los vasos o contar en la pantalla, según el conjunto
   const actividad = leerActividad(actividadTablet)
+  const contar = leerContar(actividadTablet)
+  const conTableta = !!actividad || !!contar
   const enLineaBase = faseConjunto === 'linea_base'
   const puedeSonda = faseConjunto === 'dominado' || faseConjunto === 'mantenimiento'
   const claveProgreso = `aba:${conjuntoId}`
@@ -114,6 +119,8 @@ export default function TomarDatosClient({
   // Con material o en la tableta (solo si el conjunto tiene actividad)
   const [modo, setModo] = useState<'material' | 'tableta'>('material')
   const [enTableta, setEnTableta] = useState(false)
+  // Contar en la tableta: cuántos objetos sale en cada ensayo del bloque
+  const [cantidades, setCantidades] = useState<number[]>([])
   const [resultado, setResultado] = useState<{ porcentaje: number; dominioLogrado: boolean; tipoSonda: string } | null>(null)
   const [estadoGuardado, setEstadoGuardado] = useState<'idle' | 'pendiente' | 'error'>('idle')
   const [sinConexion, setSinConexion] = useState(false)
@@ -178,6 +185,7 @@ export default function TomarDatosClient({
       duracionBloque?: number | null
       modo?: 'material' | 'tableta'
       correcciones?: { total: number; bien: number }
+      cantidades?: number[]
     }>(claveProgreso)
     if (guardado) {
       setSecuencia(guardado.secuencia)
@@ -189,6 +197,7 @@ export default function TomarDatosClient({
       setDuracionBloque(guardado.duracionBloque ?? null)
       setModo(guardado.modo ?? 'material')
       setCorrecciones(guardado.correcciones ?? { total: 0, bien: 0 })
+      setCantidades(guardado.cantidades ?? [])
       if (guardado.ensayos.length > 0 && guardado.ensayos.length === guardado.secuencia.length) {
         intentarGuardar(guardado.ensayos, guardado.notas, guardado.tipoSonda ?? 'normal', guardado.duracionBloque ?? null, guardado.modo ?? 'material')
       }
@@ -216,9 +225,15 @@ export default function TomarDatosClient({
   const empezarBloque = () => {
     // Desde un toque: desbloquea el audio para la pregunta grabada
     desbloquearAudio()
-    void precargarFraseRft('¿Dónde está?')
-    setEnTableta(modo === 'tableta' && !!actividad)
-    setSecuencia(generarSecuencia(estimulos, tamanoBloque))
+    void precargarFraseRft(contar ? CONSIGNA_CONTAR : '¿Dónde está?')
+    setEnTableta(modo === 'tableta' && conTableta)
+    const nueva = generarSecuencia(estimulos, tamanoBloque)
+    if (contar) {
+      const lista: number[] = []
+      for (let i = 0; i < nueva.length; i++) lista.push(cantidadEnsayo(contar, lista[i - 1] ?? null))
+      setCantidades(lista)
+    }
+    setSecuencia(nueva)
     setInicioBloque(Date.now())
     setDuracionBloque(null)
     setEnsayos([])
@@ -263,8 +278,8 @@ export default function TomarDatosClient({
   // Guarda el progreso en el dispositivo según se registra cada ensayo
   useEffect(() => {
     if (!secuencia) return
-    guardarProgreso(claveProgreso, { secuencia, ensayos, notas, tamanoBloque, tipoSonda, inicioBloque, duracionBloque, modo, correcciones })
-  }, [secuencia, ensayos, notas, tamanoBloque, tipoSonda, inicioBloque, duracionBloque, modo, correcciones, claveProgreso])
+    guardarProgreso(claveProgreso, { secuencia, ensayos, notas, tamanoBloque, tipoSonda, inicioBloque, duracionBloque, modo, correcciones, cantidades })
+  }, [secuencia, ensayos, notas, tamanoBloque, tipoSonda, inicioBloque, duracionBloque, modo, correcciones, cantidades, claveProgreso])
 
   if (resultado) {
     return (
@@ -390,7 +405,7 @@ export default function TomarDatosClient({
             </button>
           ))}
         </div>
-        {actividad && (
+        {conTableta && (
           <div className="space-y-1">
             <p className="text-sm font-medium text-slate-600">Presentación</p>
             <div className="flex gap-2">
@@ -406,7 +421,9 @@ export default function TomarDatosClient({
                 </button>
               ))}
             </div>
-            <p className="text-xs text-slate-500">Juego de los vasos: {describirActividad(actividad)}</p>
+            <p className="text-xs text-slate-500">
+              {actividad ? `Juego de los vasos: ${describirActividad(actividad)}` : contar ? `Contar en la pantalla: ${describirContar(contar)}` : ''}
+            </p>
           </div>
         )}
         <button
@@ -426,6 +443,23 @@ export default function TomarDatosClient({
       <Panel className="p-8 text-center">
         <p className="text-slate-500">Guardando bloque...</p>
       </Panel>
+    )
+  }
+
+  if (enTableta && contar) {
+    const imagenContar = urlImagen(imagenes, estimuloActual.concepto_imagen ?? null, tipoSonda === 'generalizacion' ? 'generalizacion' : 'entrenamiento', ensayos.length)
+    return (
+      <PantallaContar
+        key={ensayos.length}
+        actividad={contar}
+        cantidad={cantidades[ensayos.length] ?? contar.min}
+        imagen={imagenContar}
+        nombre={estimuloActual.nombre}
+        ensayo={ensayos.length}
+        total={secuencia.length}
+        onResponder={(correcto, latenciaMs) => registrar(correcto, 'independiente', latenciaMs)}
+        onSalir={() => setEnTableta(false)}
+      />
     )
   }
 
