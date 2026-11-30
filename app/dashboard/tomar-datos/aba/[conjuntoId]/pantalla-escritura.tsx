@@ -86,6 +86,8 @@ export default function PantallaEscritura({
   correccionPosible,
   soloLapiz,
   sugerencia = false,
+  dictado = false,
+  consignaHablada = null,
   onResponder,
   onSalir,
 }: {
@@ -100,13 +102,16 @@ export default function PantallaEscritura({
   soloLapiz: boolean
   // En letras y palabras la nota automática es solo una sugerencia para el terapeuta
   sugerencia?: boolean
+  // Al dictado: sin modelo a la vista hasta acabar, y la consigna es la del programa («Escribe…»)
+  dictado?: boolean
+  consignaHablada?: string | null
   onResponder: (r: RespuestaEscritura) => void
   onSalir: () => void
 }) {
   const lienzo = useRef<HTMLCanvasElement>(null)
   const marco = useRef<HTMLDivElement>(null)
   const [tam, setTam] = useState<{ W: number; H: number } | null>(null)
-  const [fase, setFase] = useState<Fase>(actividad.paso === 5 ? 'ver' : 'trazar')
+  const [fase, setFase] = useState<Fase>(actividad.paso === 5 && !dictado ? 'ver' : 'trazar')
   const [dibujo, setDibujo] = useState<Punto[][]>([])
   const [primerIntento, setPrimerIntento] = useState<Punto[][] | null>(null)
   const [nota, setNota] = useState<Puntuacion | null>(null)
@@ -136,6 +141,10 @@ export default function PantallaEscritura({
   // Consigna y, en el paso 5, el modelo a la vista unos segundos
   useEffect(() => {
     inicio.current = performance.now()
+    if (dictado) {
+      if (consignaHablada) void decirFraseRft(consignaHablada)
+      return
+    }
     void decirFraseRft(consignaPaso(actividad.paso))
     if (actividad.paso !== 5) return
     const t = setTimeout(() => {
@@ -144,7 +153,7 @@ export default function PantallaEscritura({
       void decirFraseRft('Ahora tú')
     }, T_VER_MODELO)
     return () => clearTimeout(t)
-  }, [actividad.paso])
+  }, [actividad.paso, dictado, consignaHablada])
 
   // Animación del modelo en la corrección
   useEffect(() => {
@@ -251,7 +260,8 @@ export default function PantallaEscritura({
     }
 
     // Modelo pequeño al copiar (paso 4 siempre; paso 5 al principio y al acabar)
-    if (caja) {
+    // Al dictado, el modelo solo aparece al acabar (y en la corrección)
+    if (caja && (!dictado || fase === 'resultado')) {
       const verModelo = actividad.paso === 4 || fase === 'ver' || fase === 'resultado'
       ctx.fillStyle = verModelo ? '#fff' : COLOR.tapa
       ctx.strokeStyle = COLOR.pauta
@@ -288,7 +298,7 @@ export default function PantallaEscritura({
         }
       }
     }
-  }, [geo, tam, dibujo, fase, animado, actividad.paso, copia, colorear, plantilla])
+  }, [geo, tam, dibujo, fase, animado, actividad.paso, copia, colorear, plantilla, dictado])
 
   useEffect(() => {
     dibujar()
@@ -383,7 +393,8 @@ export default function PantallaEscritura({
           onPointerUp={arriba}
           onPointerCancel={arriba}
         />
-        {fase === 'resultado' && conFeedback && elegido !== null && (
+        {/* En letras decide el terapeuta: el alumno no ve la sugerencia */}
+        {fase === 'resultado' && conFeedback && !sugerencia && elegido !== null && (
           <div className="pointer-events-none absolute inset-x-0 top-2 text-center text-3xl font-bold" style={{ color: elegido ? COLOR.bien : COLOR.fin }}>
             {elegido ? '¡Muy bien!' : '¡Otra vez!'}
           </div>

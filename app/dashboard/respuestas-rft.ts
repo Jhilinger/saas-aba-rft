@@ -5,7 +5,7 @@
 
 import type { Json } from '@/database.types'
 
-export const TIPOS_RESPUESTA = ['seleccion', 'opciones', 'ejecucion', 'abierta', 'orden'] as const
+export const TIPOS_RESPUESTA = ['seleccion', 'opciones', 'ejecucion', 'abierta', 'orden', 'escritura'] as const
 export type TipoRespuesta = (typeof TIPOS_RESPUESTA)[number]
 
 export const NOMBRE_TIPO_RESPUESTA: Record<TipoRespuesta, string> = {
@@ -16,6 +16,8 @@ export const NOMBRE_TIPO_RESPUESTA: Record<TipoRespuesta, string> = {
   // Toca los miembros de la clase en orden (p. ej. las acciones en el orden en que ocurren);
   // la respuesta esperada es la lista en orden, separada por comas
   orden: 'Ordenar (tocar en orden)',
+  // Escribe el destino al dictado (en la tableta, sobre la pauta; con material, en papel)
+  escritura: 'Escribir al dictado',
 }
 
 export type ConfigRespuesta = { tipo: TipoRespuesta; opciones: string[] }

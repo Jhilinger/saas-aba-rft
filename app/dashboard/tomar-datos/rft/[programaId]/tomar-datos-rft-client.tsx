@@ -20,10 +20,13 @@ import {
 } from './relaciones-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
-import { configRespuesta, opcionesDeClase, respuestaEsperada } from '../../../respuestas-rft'
+import { configRespuesta, leerRespuestaPorFase, opcionesDeClase, respuestaEsperada } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
 import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
+import PantallaEscritura from '../../aba/[conjuntoId]/pantalla-escritura'
+import { plantillaTexto, type TipoLetra } from '../../../escritura/letras'
+import { NOMBRE_LETRA } from '../../../escritura/actividad'
 import MiniaturaEstimulo from '../../../miniatura-estimulo'
 import { consignaPara, leerConsignasClase, leerConsignasPrograma } from '../../../consignas-rft'
 import { desbloquearAudio, precargarFraseRft } from '../../../voz'
@@ -211,7 +214,10 @@ function SelectorModo({
   soloTableta = false,
   emparejar,
   conCuadricula = false,
+  letra,
 }: {
+  // Escribir al dictado: tipo de letra del modelo; undefined = no se ofrece
+  letra?: { valor: TipoLetra; onCambiar: (l: TipoLetra) => void }
   // El apoyo visual es la cuadrícula (programas espaciales) en vez de fichas iguales
   conCuadricula?: boolean
   // Programas verbales del nivel 3: si el bloque se puede presentar en la tableta, solo ahí
@@ -281,6 +287,18 @@ function SelectorModo({
         </button>
       ))}
     </span>
+    )}
+    {modo === 'tableta' && letra && (
+      <label className="flex items-center gap-1.5 text-sm text-slate-600">
+        Letra
+        <select value={letra.valor} onChange={(e) => letra.onCambiar(e.target.value as TipoLetra)} className="rounded border border-slate-300 bg-white px-2 py-1 text-sm">
+          {(Object.keys(NOMBRE_LETRA) as TipoLetra[]).map((l) => (
+            <option key={l} value={l}>
+              {NOMBRE_LETRA[l]}
+            </option>
+          ))}
+        </select>
+      </label>
     )}
     {modo === 'tableta' && emparejar && (
       <label className="flex items-center gap-1.5 text-sm text-slate-600" title="Antes del entrenamiento, la tableta enseña cada muestra junto a su pareja, sin respuesta («Este va con este»). No se registra">
@@ -564,6 +582,28 @@ export default function TomarDatosRftClient({
   const toast = useToast()
 
   const claveProgreso = `rft:${programaAlumnoId}`
+
+  // Escribir al dictado: el tipo de letra se elige al empezar y se recuerda por programa en este dispositivo
+  const conDictado = Object.values(leerRespuestaPorFase(respuesta.respuesta_por_fase)).some((c) => c.tipo === 'escritura')
+  const [letraDictado, setLetraDictado] = useState<TipoLetra>(() => {
+    try {
+      const v = typeof window !== 'undefined' ? localStorage.getItem(`escritura:letra:${programaAlumnoId}`) : null
+      return v === 'script' || v === 'ligada' ? v : 'palo'
+    } catch {
+      return 'palo'
+    }
+  })
+  const selectorLetra = conDictado
+    ? {
+        valor: letraDictado,
+        onCambiar: (l: TipoLetra) => {
+          setLetraDictado(l)
+          try {
+            localStorage.setItem(`escritura:letra:${programaAlumnoId}`, l)
+          } catch {}
+        },
+      }
+    : undefined
 
   const grupos = [...new Set(clases.map((c) => c.grupo))]
   const clasesDelGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
@@ -1012,6 +1052,8 @@ export default function TomarDatosRftClient({
       const cs = clasesCon(grupo, origen, destino)
       return opcionesClase && cs.length > 0 && cs.every((c) => c.estimulos_rft.length >= 3 && !!respuestaEsperada(c.respuestas_esperadas, faseBloque, origen, destino))
     }
+    // Escribir al dictado: basta con que cada clase tenga el texto que se escribe
+    if (tipo === 'escritura') return clasesCon(grupo, origen, destino).length > 0
     if (tipo !== 'seleccion') return false
     const validas = clasesTableta(grupo, origen, destino)
     if (validas.length < 2) return false
@@ -1373,7 +1415,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
               />
             }
           />
@@ -1425,7 +1467,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
             />
           }
         />
@@ -1597,7 +1639,7 @@ export default function TomarDatosRftClient({
           <div className="space-y-1">
             <p className="text-sm text-slate-600">Presentación</p>
             <span className="inline-flex rounded-lg bg-slate-100 p-0.5">
-              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
+              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
             </span>
             {(() => {
               const m = modoPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva)
@@ -1667,8 +1709,11 @@ export default function TomarDatosRftClient({
   // La fase elegida decide el tipo de respuesta (las sondas usan el de su fase)
   // Las opciones fijas pueden ser propias de la clase (p. ej. las funciones de su red)
   const configPrograma = configEnsayo(claseActual, fase, posicionOrigen, posicionDestino)
+  // Escribir al dictado: en la tableta, la pantalla de escritura; con material, como una ejecución (lo hace o no)
+  const escribir = configPrograma.tipo === 'escritura'
   const config = {
     ...configPrograma,
+    tipo: escribir ? ('ejecucion' as const) : configPrograma.tipo,
     opciones: opcionesDeClase(claseActual.opciones_por_fase, fase, posicionOrigen, posicionDestino) ?? configPrograma.opciones,
   }
   const esperada =
@@ -1694,6 +1739,31 @@ export default function TomarDatosRftClient({
     setControlPregunta('')
     setControlRespuesta('')
     setControlAbierto(false)
+  }
+
+  if (enTableta && escribir) {
+    const destino = encontrarEstimulo(claseActual, posicionDestino)
+    const texto = (destino?.pantalla as { t?: unknown } | null)?.t
+    const plantilla = plantillaTexto(typeof texto === 'string' ? texto : textoOido(destino?.nombre ?? ''), letraDictado)
+    if (plantilla)
+      return (
+        <PantallaEscritura
+          key={ensayos.length}
+          actividad={{ tipo: 'trazo', paso: 5, tamano: 'grande', banda: 'media', feedback: false }}
+          plantilla={plantilla}
+          concepto={`texto:${letraDictado}:${typeof texto === 'string' ? texto : destino?.nombre ?? ''}`}
+          ensayo={ensayos.length}
+          total={secuencia.length}
+          conFeedback={faseEfectiva === 'entrenamiento'}
+          correccionPosible={faseEfectiva === 'entrenamiento'}
+          soloLapiz={false}
+          sugerencia
+          dictado
+          consignaHablada={consignaActual}
+          onResponder={(r) => registrar(r.correcto, 'independiente', preguntaRegistro || undefined, null)}
+          onSalir={() => setEnTableta(false)}
+        />
+      )
   }
 
   if (enTableta) {
