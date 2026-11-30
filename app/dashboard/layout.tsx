@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import { logout } from '../logout-action'
 import MobileNav from './mobile-nav'
 import DesktopSidebarNav from './desktop-sidebar-nav'
+import OcultoEnRegistro from './oculto-en-registro'
 import AbacontextIcon from '../abacontext-icon'
 import { ConfirmProvider } from '../providers/confirm-provider'
 import { ToastProvider } from '../providers/toast-provider'
@@ -95,6 +96,7 @@ export default async function DashboardLayout({
     <ToastProvider>
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col bg-slate-50 print:bg-white md:flex-row">
+      <OcultoEnRegistro>
       <div className="print:hidden">
         <MobileNav enlaces={enlacesRol} nombre={perfil?.nombre ?? ''} rol={perfil?.rol ?? ''} />
       </div>
@@ -122,6 +124,7 @@ export default async function DashboardLayout({
           </button>
         </form>
       </aside>
+      </OcultoEnRegistro>
 
       <main className="flex-1 min-w-0">{children}</main>
     </div>

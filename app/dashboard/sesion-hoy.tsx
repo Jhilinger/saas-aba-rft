@@ -109,12 +109,14 @@ export async function cargarSesion(supabase: Supabase, alumnos: AlumnoSesion[], 
     const avisos: { texto: string; href: string }[] = []
     if (disena) {
       if (!conPuntoPartida.has(alumno.id))
-        avisos.push({ texto: 'Sin punto de partida: empieza por la evaluación inicial', href: `/dashboard/alumnos/${alumno.id}/valoracion` })
+        avisos.push({ texto: 'Falta el punto de partida: empiece por la entrevista inicial', href: `/dashboard/alumnos/${alumno.id}/valoracion` })
       if (activos.length < MIN_PROGRAMAS_ACTIVOS)
-        avisos.push({ texto: `Solo ${activos.length} programas activos en el PEI`, href: `/dashboard/alumnos/${alumno.id}/pei` })
+        avisos.push({
+          texto: activos.length === 0 ? 'Ningún programa activo en el PEI' : `Solo ${activos.length} ${activos.length === 1 ? 'programa activo' : 'programas activos'} en el PEI`,
+          href: `/dashboard/alumnos/${alumno.id}/pei` })
       const sinDatos = activos.filter((p) => p.acciones.length > 0 && (haceDias(p.ultimoDato) ?? 0) > DIAS_SIN_DATOS)
       if (sinDatos.length)
-        avisos.push({ texto: `${sinDatos.length} programas sin datos en más de ${DIAS_SIN_DATOS} días`, href: `/dashboard/alumnos/${alumno.id}/pei` })
+        avisos.push({ texto: `${sinDatos.length} ${sinDatos.length === 1 ? 'programa' : 'programas'} sin datos en más de ${DIAS_SIN_DATOS} días`, href: `/dashboard/alumnos/${alumno.id}/pei` })
       const delAlumno = alertas.filter((u) => u.alumnoId === alumno.id)
       for (const u of delAlumno.slice(0, MAX_ALERTAS_ALUMNO)) {
         avisos.push({

@@ -482,8 +482,10 @@ export default function TomarDatosClient({
         titulo: tipoSonda === 'generalizacion' ? 'Sonda de generalización:' : 'Sonda de mantenimiento:',
         texto: `sin ayudas; no afecta al criterio de dominio.${contexto.trim() ? ` Contexto: ${contexto.trim()}.` : ''}`,
       })
-    guia.push({ titulo: 'Presente', texto: `«${estimuloActual.nombre}» y dé la instrucción del programa (está en «⋯ › Instrucciones»).` })
-    if (segundosEscalon) guia.push({ titulo: 'Cuente', texto: `con el cronómetro: pulse al dar la instrucción. Lo hace si aguanta los ${segundosEscalon >= 60 ? `${Math.round(segundosEscalon / 6) / 10} min` : `${segundosEscalon} s`}.` })
+    // Con escalón de tiempo, el estímulo es la forma de pedirlo o la situación («Su nombre», «Comida»)
+    if (segundosEscalon) guia.push({ titulo: 'Ahora', texto: `«${estimuloActual.nombre}». Las instrucciones del programa están en «⋯ › Instrucciones».` })
+    else guia.push({ titulo: 'Presente', texto: `«${estimuloActual.nombre}» y dé la instrucción del programa (está en «⋯ › Instrucciones»).` })
+    if (segundosEscalon) guia.push({ titulo: 'Cuente', texto: `con el cronómetro: pulse al dar la instrucción. Lo hace si aguanta ${segundosEscalon >= 60 ? `${Math.round(segundosEscalon / 6) / 10} min` : `${segundosEscalon} s`}.` })
     guia.push({ titulo: 'Marque', texto: 'si lo hace o no.' })
     if (etiquetaAyudaPendiente) guia.push({ titulo: `Ayuda: ${etiquetaAyudaPendiente}.`, texto: 'Se anotará en la próxima respuesta correcta.' })
   }
