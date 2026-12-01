@@ -132,7 +132,7 @@ export async function guardarBloqueRft(
   if (fase !== 'linea_base') {
     const [{ data: clasesPrograma }, { data: dominioPrograma }, { data: progPaso0 }] = await Promise.all([
       supabase.from('clases_rft').select('grupo, estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId),
-      supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento').eq('programa_alumno_id', programaAlumnoId).eq('dominado', true),
+      supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento').eq('programa_alumno_id', programaAlumnoId),
       supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),
     ])
     const clasesGrupo = (clasesPrograma ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))

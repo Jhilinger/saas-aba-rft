@@ -1,4 +1,5 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
+import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -55,6 +56,7 @@ export default async function TomarDatosRftPage({
 
   // Paso 0 con sets generados: deja preparado el set de la clave que toca
   await asegurarSetClave(supabase, programaId)
+  await asegurarGrupoVinculo(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -72,6 +74,29 @@ export default async function TomarDatosRftPage({
     ),
   ].filter((x): x is string => !!x)
   const imagenes = await cargarImagenes(supabase, conceptos)
+
+  // Lo que eligió el niño en la valoración de funciones de cada grupo (el test de
+  // transformación espera el símbolo de lo que eligió): la última respuesta a cada pregunta
+  const { data: valoraciones } = await supabase
+    .from('bloques_ensayo_rft')
+    .select('grupo, fecha, ensayos_rft_detalle(pregunta, respuesta)')
+    .eq('programa_alumno_id', programaId)
+    .eq('fase', 'entrenamiento')
+    .eq('posicion_origen', 'A')
+    .eq('posicion_destino', 'A')
+    .like('grupo', 'Vínculo %')
+    .order('fecha', { ascending: true })
+  // Dominio de los grupos de vínculo, también lo no superado (para saber si un test falló)
+  const { data: dominioVinculo } = await supabase
+    .from('dominio_rft_fases')
+    .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento')
+    .eq('programa_alumno_id', programaId)
+    .like('grupo', 'Vínculo %')
+  const eleccionesPrevias: Record<string, Record<string, string>> = {}
+  for (const b of valoraciones ?? []) {
+    const m = (eleccionesPrevias[b.grupo ?? ''] ??= {})
+    for (const d of b.ensayos_rft_detalle) if (d.pregunta && d.respuesta) m[d.pregunta] = d.respuesta
+  }
 
   const { data: dominioFases } = await supabase
     .from('dominio_rft_fases')
@@ -184,6 +209,8 @@ export default async function TomarDatosRftPage({
         cruzarFormas={programa.cruzar_formas}
         emparejamientoRespondiente={programa.emparejamiento_respondiente}
         textoTablet={programa.texto_tablet}
+        eleccionesPrevias={eleccionesPrevias}
+        dominioVinculo={dominioVinculo ?? []}
         siguientesPasos={siguientesPasos}
       />
       )}

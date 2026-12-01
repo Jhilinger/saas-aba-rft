@@ -18,12 +18,15 @@ import {
   pasoDeSecuenciaHabilitado,
   abstraccionPendiente,
   gruposDeAbstraccion,
+  vinculoCierra,
   relacionesDominadasTexto,
   type ParEntrenado,
 } from './relaciones-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import { esSetClave } from '../../../clave-generada'
+import { preguntasDelGrupo } from '../../../funciones-psicologicas'
+import { esGrupoVinculo } from '../../../vinculo-generado'
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
@@ -363,8 +366,12 @@ function TarjetaRecomendacion({
       <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">Siguiente bloque recomendado</p>
       <div>
         <p className="text-lg font-bold text-slate-800">
-          {NOMBRE_FASE_SECUENCIA[rec.paso.fase]}
-          <AyudaTermino clave={GLOSARIO_POR_FASE[rec.paso.fase] ?? 'entrenamiento'} />{' '}
+          {rec.paso.eleccion === 'valoracion' ? null : (
+            <>
+              {NOMBRE_FASE_SECUENCIA[rec.paso.fase]}
+              <AyudaTermino clave={GLOSARIO_POR_FASE[rec.paso.fase] ?? 'entrenamiento'} />{' '}
+            </>
+          )}
           {rec.paso.nombre ? (
             <>
               {rec.paso.nombre}
@@ -372,7 +379,7 @@ function TarjetaRecomendacion({
           ) : (
             `${rec.paso.origen}→${rec.paso.destino}`
           )}
-          {conGrupo && !esSetClave(rec.grupo) && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
+          {conGrupo && !esSetClave(rec.grupo) && !esGrupoVinculo(rec.grupo) && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
         </p>
         <p className="text-xs text-slate-500">
           Paso {rec.indice + 1} de {rec.total} de la secuencia del programa
@@ -441,6 +448,8 @@ export default function TomarDatosRftClient({
   emparejamientoRespondiente = false,
   sinAudio = false,
   textoTablet = true,
+  eleccionesPrevias = {},
+  dominioVinculo = [],
   siguientesPasos = [],
 }: {
   programaAlumnoId: string
@@ -477,6 +486,9 @@ export default function TomarDatosRftClient({
   sinAudio?: boolean
   // Clave y opciones también en texto en la tableta (se recuerda en el programa)
   textoTablet?: boolean
+  // Vincular mutuamente: lo que eligió el niño en la valoración, por grupo y pregunta
+  eleccionesPrevias?: Record<string, Record<string, string>>
+  dominioVinculo?: { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento: boolean | null }[]
   // Lo que la app propone hacer con los datos (ver siguiente-paso.ts)
   siguientesPasos?: Paso[]
 }) {
@@ -506,6 +518,9 @@ export default function TomarDatosRftClient({
   const [formaBloque, setFormaBloque] = useState<Forma>('oyente')
   // Pasos que mezclan oyente y hablante: la forma de cada ensayo del bloque
   const [formasEnsayos, setFormasEnsayos] = useState<Forma[] | null>(null)
+  // Pasos de elección (vincular mutuamente): la pregunta de cada ensayo y si es entre los
+  // conocidos (valoración) o entre sus símbolos (transformación)
+  const [eleccionBloque, setEleccionBloque] = useState<{ tipo: 'valoracion' | 'transformacion'; preguntas: { pregunta: string; correcto?: string }[] } | null>(null)
   // Fichas iguales como apoyo visual (programas verbales): elegido y del bloque en curso
   const [apoyoVisual, setApoyoVisual] = useState(false)
   const apoyoVisualBloqueRef = useRef(false)
@@ -632,12 +647,15 @@ export default function TomarDatosRftClient({
   const clasesGrupo = clases.map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
   const deAbstraccion = gruposDeAbstraccion(clasesGrupo)
   const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases.map((d) => ({ ...d, dominado: true })), secuenciaPrograma, nivel)
-  const cerrado = (g: string) => abstraccionSinDominar.length > 0 && !deAbstraccion.includes(g)
+  const cerrado = (g: string) =>
+    !deAbstraccion.includes(g) && (abstraccionSinDominar.length > 0 || vinculoCierra(g, clasesGrupo, dominioVinculo))
   // Con la clave ya abstraída, los sets de abstracción que quedan no hacen falta
   const abstraccionCompleta = deAbstraccion.length > 0 && abstraccionSinDominar.length === 0 && clases.some((c) => !deAbstraccion.includes(c.grupo))
   const grupos = (() => {
+    // Orden de las fases: abstraer la clave, vincular mutuamente y el resto
     const todos = [...new Set(clases.map((c) => c.grupo))]
-    return [...todos.filter((g) => deAbstraccion.includes(g)), ...todos.filter((g) => !deAbstraccion.includes(g))]
+    const rango = (g: string) => (deAbstraccion.includes(g) ? 0 : esGrupoVinculo(g) ? 1 : 2)
+    return todos.sort((a, b) => rango(a) - rango(b))
   })()
   const clasesDelGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
   const posicionesDisponibles = [
@@ -1076,6 +1094,20 @@ export default function TomarDatosRftClient({
       secuenciaDelGrupo(secuenciaPrograma, nivel, posicionesDe(pasoBloque.grupo), pasoBloque.grupo).some(
         (p) => p.mezcla && p.fase === pasoBloque.fase && p.origen === pasoBloque.origen && p.destino === pasoBloque.destino
       )
+    const pasoEleccion = pasoBloque.grupo
+      ? secuenciaDelGrupo(secuenciaPrograma, nivel, posicionesDe(pasoBloque.grupo), pasoBloque.grupo).find(
+          (p) => p.eleccion && p.fase === pasoBloque.fase && p.origen === pasoBloque.origen && p.destino === pasoBloque.destino
+        )?.eleccion
+      : undefined
+    if (pasoEleccion && pasoBloque.grupo) {
+      const conceptos = clases.filter((c) => c.grupo === pasoBloque.grupo).map((c) => encontrarEstimulo(c, 'A')?.concepto_imagen).filter((x): x is string => !!x)
+      const banco = preguntasDelGrupo(conceptos)
+      const barajadas = banco.map((p) => ({ p, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.p)
+      setEleccionBloque({
+        tipo: pasoEleccion,
+        preguntas: nuevaSecuencia.map((_, i) => barajadas[i % barajadas.length]).map((p) => ({ pregunta: p.pregunta, correcto: 'correcto' in p ? p.correcto : undefined })),
+      })
+    } else setEleccionBloque(null)
     setFormasEnsayos(
       pasoMezcla && formaInicial === 'oyente'
         ? nuevaSecuencia
@@ -1589,14 +1621,12 @@ export default function TomarDatosRftClient({
     return (
       <Panel className="p-4 sm:p-6 space-y-3">
         <p className="text-sm font-medium text-slate-600">🔒 {grupoSeleccionado}</p>
-        <p className="text-sm text-slate-700">
-          Este grupo se abre cuando el alumno haya abstraído la clave (paso 0). Antes hay que dominar: <strong>{abstraccionSinDominar.join(', ')}</strong>.
-        </p>
+        <p className="text-sm text-slate-700">Este grupo se abre al terminar la fase anterior. La app le lleva a lo que toca ahora.</p>
         <button
-          onClick={() => setGrupoSeleccionado(abstraccionSinDominar[0])}
+          onClick={() => setGrupoSeleccionado(null)}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
         >
-          Ir a {abstraccionSinDominar[0]} →
+          Ver lo que toca →
         </button>
       </Panel>
     )
@@ -2009,6 +2039,29 @@ export default function TomarDatosRftClient({
     // Ensayo de hablante en un bloque mezclado: las dos imágenes juntas, «¿Es esto lo mismo
     // que esto?»; la mitad de las veces iguales y la otra mitad distintas. El alumno lo dice y
     // el terapeuta marca
+    // Ensayo de elección: los tres conocidos o sus tres símbolos, sin muestra; lo correcto, el de
+    // la respuesta normativa o, en la transformación, el símbolo de lo que eligió el niño
+    const eleccionEnsayo = (() => {
+      const q = eleccionBloque?.preguntas[ensayos.length]
+      if (!eleccionBloque || !q || !grupoSeleccionado) return null
+      const delGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
+      const pos = eleccionBloque.tipo === 'valoracion' ? 'A' : 'B'
+      const elegidoA = eleccionesPrevias[grupoSeleccionado]?.[q.pregunta]
+      const esCorrecta = (c: Clase) => {
+        const a = encontrarEstimulo(c, 'A')
+        if (q.correcto) return a?.concepto_imagen === q.correcto
+        if (eleccionBloque.tipo === 'valoracion') return true
+        return elegidoA ? textoOido(a?.nombre ?? '') === elegidoA : true
+      }
+      return {
+        pregunta: q.pregunta,
+        comparativos: delGrupo
+          .map((c) => ({ c, e: encontrarEstimulo(c, pos) }))
+          .filter((x) => !!x.e)
+          .map((x) => ({ claseId: `${x.c.id}-e`, estimulo: x.e!, esCorrecto: esCorrecta(x.c) }))
+          .sort((a, b) => hashEstable(`${ensayos.length}-${a.claseId}`) - hashEstable(`${ensayos.length}-${b.claseId}`)),
+      }
+    })()
     const hablanteEnsayo = formasEnsayos?.[ensayos.length] === 'hablante'
     const ensayoHablante = (() => {
       if (!hablanteEnsayo) return null
@@ -2034,7 +2087,7 @@ export default function TomarDatosRftClient({
     return (
       <PantallaTablet
         origen={ensayoHablante?.origen ?? { ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
-        comparativos={ensayoHablante?.comparativos ?? comparativos}
+        comparativos={eleccionEnsayo?.comparativos ?? ensayoHablante?.comparativos ?? comparativos}
         fase={faseEfectiva}
         ensayo={ensayos.length}
         total={secuencia.length}
@@ -2051,10 +2104,18 @@ export default function TomarDatosRftClient({
         seleccionOida={!!sinError?.seleccionOida || opcionesClase || configPrograma.tipo === 'opciones'}
         menorAMayor={menorAMayorBloque}
         // Ensayo de hablante: sin texto en pantalla; la frase la dice el terapeuta (Instrucciones)
-        consigna={ensayoHablante ? null : consignaActual}
-        instrucciones={ensayoHablante ? 'Señale los dos estímulos y diga «¿Este es lo mismo que este?».' : undefined}
+        consigna={ensayoHablante || eleccionEnsayo ? null : consignaActual}
+        instrucciones={
+          eleccionEnsayo
+            ? `Señale ${eleccionBloque?.tipo === 'valoracion' ? 'las tres imágenes' : 'los tres símbolos'} y pregunte «${eleccionEnsayo.pregunta}».`
+            : ensayoHablante
+              ? 'Señale los dos estímulos y diga «¿Este es lo mismo que este?».'
+              : undefined
+        }
+        notaTerapeuta={eleccionEnsayo ? `«${eleccionEnsayo.pregunta}»` : undefined}
+        etiquetaFase={eleccionEnsayo ? (eleccionBloque?.tipo === 'valoracion' ? 'Valoración de prerrequisitos' : 'Test de transformación') : undefined}
         // En la transformación de funciones solo se ven los estímulos de respuesta y la pregunta: la muestra (A) se retira
-        sinMuestra={opcionesClase || fase === 'transformacion_funciones'}
+        sinMuestra={opcionesClase || fase === 'transformacion_funciones' || !!eleccionEnsayo}
         alternarEjemplares={alternarEjemplares}
         sinVozAutomatica={sinAudio || !!claseActual.generado}
         sinAudio={sinAudio}
@@ -2071,7 +2132,7 @@ export default function TomarDatosRftClient({
         // aprendizaje sin error, que ya tiene su propia forma de evitar el error
         correccion={!escalonBloque}
         ayudasPosibles={ayudasPosibles}
-        onResponder={(correcto, ayuda, respuestaAlumno, extra) => registrar(correcto, ayuda, undefined, respuestaAlumno, extra)}
+        onResponder={(correcto, ayuda, respuestaAlumno, extra) => registrar(correcto, ayuda, eleccionEnsayo?.pregunta, respuestaAlumno, extra)}
         onMuestra={() => cronometro.reiniciar()}
         onPrimeraRespuesta={() => cronometro.capturar()}
         onSalir={() => setEnTableta(false)}

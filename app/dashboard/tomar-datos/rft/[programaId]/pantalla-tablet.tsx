@@ -989,6 +989,8 @@ export default function PantallaTablet({
   cuadricula = null,
   ordenEsperado,
   instrucciones,
+  notaTerapeuta,
+  etiquetaFase,
   onResponder,
   onMuestra,
   onPrimeraRespuesta,
@@ -1029,6 +1031,10 @@ export default function PantallaTablet({
   etiquetasSecuencia?: string[]
   // Respuesta de hablante: sin opciones; el terapeuta puntúa (respuesta esperada oculta)
   // Lo que tiene que hacer y decir el terapeuta (botón «Instrucciones»); sin él, se forma con la consigna
+  // Nota discreta para el terapeuta en la barra de arriba (p. ej. la pregunta que toca)
+  // Nombre del paso en la barra de arriba (si no, el de la fase)
+  etiquetaFase?: string
+  notaTerapeuta?: string
   instrucciones?: string
   hablante?: boolean
   // Fichas iguales con el nombre debajo (apoyo visual de los programas verbales)
@@ -1144,8 +1150,9 @@ export default function PantallaTablet({
       ) : (
       <div className="flex items-start justify-between gap-2 px-3 pt-2">
         <p className="text-[11px] text-slate-300">
-          {NOMBRE_FASE_SECUENCIA[fase as FaseSecuencia] ?? (fase === 'generalizacion' ? 'Sonda de generalización' : fase === 'mantenimiento' ? 'Sonda de mantenimiento' : fase === 'linea_base' ? 'Sonda de línea base' : fase)} ·{' '}
+          {etiquetaFase ?? NOMBRE_FASE_SECUENCIA[fase as FaseSecuencia] ?? (fase === 'generalizacion' ? 'Sonda de generalización' : fase === 'mantenimiento' ? 'Sonda de mantenimiento' : fase === 'linea_base' ? 'Sonda de línea base' : fase)} ·{' '}
           {ensayo + 1}/{total}
+          {notaTerapeuta && <span className="ml-2 text-[13px] text-slate-500">{notaTerapeuta}</span>}
           {apoyo && <span className="ml-2">· {apoyo.nombre}</span>}
           {ayuda && <span className="ml-2 font-semibold text-amber-500">ayuda: {etiquetaAyuda(ayuda)}</span>}
         </p>

@@ -2,6 +2,7 @@ import type { Json } from '@/database.types'
 import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import type { NivelRft } from '../../../niveles-rft'
 import { estadoClave, esSetClave } from '../../../clave-generada'
+import { estadoVinculo, esGrupoVinculo } from '../../../vinculo-generado'
 // Lógica compartida (cliente y servidor) para saber qué combinaciones de
 // posiciones se pueden probar en un grupo, según lo que ya esté dominado en
 // entrenamiento. Un test de vínculo mutuo o combinatorio (y la
@@ -120,5 +121,17 @@ export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo
 }
 
 export function grupoCerrado(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[], secuencia: Json | null | undefined, nivel: NivelRft): boolean {
-  return abstraccionPendiente(clases, dominio, secuencia, nivel).length > 0 && !gruposDeAbstraccion(clases).includes(grupo)
+  if (gruposDeAbstraccion(clases).includes(grupo)) return false
+  if (abstraccionPendiente(clases, dominio, secuencia, nivel).length > 0) return true
+  return vinculoCierra(grupo, clases, dominio)
+}
+
+// «Vincular mutuamente» va antes que el resto de grupos relacionales: mientras no esté
+// aprendida, solo se trabaja el grupo de vínculo que toca
+export function vinculoCierra(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[]): boolean {
+  const vinculos = [...new Set(clases.map((c) => c.grupo))].filter(esGrupoVinculo)
+  if (!vinculos.length) return false
+  const estado = estadoVinculo(vinculos, dominio)
+  if (estado.aprendida) return false
+  return esGrupoVinculo(grupo) ? grupo !== estado.actual : true
 }

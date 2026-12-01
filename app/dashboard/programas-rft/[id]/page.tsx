@@ -1,4 +1,5 @@
 import { asegurarSetClave } from '../../clave-generada-servidor'
+import { asegurarGrupoVinculo } from '../../vinculo-generado-servidor'
 import Link from 'next/link'
 import { claveTemporal, ordenMencion, type FilaClave } from '../../claves-temporales'
 import { tienePlantilla } from '../../generador-rft/plantillas'
@@ -152,6 +153,7 @@ export default async function ProgramaRftPage({
 
   // Paso 0 con sets generados: deja preparado el set de la clave que toca
   await asegurarSetClave(supabase, id)
+  await asegurarGrupoVinculo(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
