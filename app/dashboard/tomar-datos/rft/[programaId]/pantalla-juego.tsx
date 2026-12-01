@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import BotonLargo from '../../../boton-largo'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import type { EstimuloPantalla } from '../../../estimulo-pantalla'
-import { VENTANA_MS, type Juego } from '../../../juegos-funcion'
+import { PAUSA_FIN_MS, VENTANA_MS, type Juego } from '../../../juegos-funcion'
 
 // Pantalla de los juegos de función discriminativa (se monta de nuevo en cada
 // ensayo). Arriba, la señal (A al practicar, B o C en el test); abajo, el juego:
@@ -38,6 +38,9 @@ export default function PantallaJuego({
   const [bien, setBien] = useState<boolean | null>(null)
   const inicio = useRef(0)
   const resuelto = useRef(false)
+  // «Una o dos veces»: toques hasta ahora y temporizador de la pausa final
+  const [toques, setToques] = useState(0)
+  const pausa = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const resolver = (r: string) => {
     if (resuelto.current) return
@@ -45,6 +48,7 @@ export default function PantallaJuego({
     const latencia = Math.max(0, Math.round(performance.now() - inicio.current))
     const correcto =
       juego.tipo === 'tocar' ? (juego.accion === 'tocar') === (r === 'tocar') : r === juego.accion
+    if (pausa.current) clearTimeout(pausa.current)
     setRespuesta(r)
     setBien(correcto)
     setFase('hecho')
@@ -57,7 +61,11 @@ export default function PantallaJuego({
       setFase('jugar')
       inicio.current = performance.now()
     }, T_ANTES)
-    const t2 = setTimeout(() => resolver(juego.tipo === 'tocar' ? 'no_tocar' : 'nada'), T_ANTES + VENTANA_MS[juego.tipo])
+    const t2 = setTimeout(() => {
+      // En «veces» el tiempo solo se agota si no ha empezado a tocar
+      if (juego.tipo === 'veces' && pausa.current) return
+      resolver(juego.tipo === 'tocar' ? 'no_tocar' : 'nada')
+    }, T_ANTES + VENTANA_MS[juego.tipo])
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
@@ -121,6 +129,32 @@ export default function PantallaJuego({
         )}
         {juego.tipo === 'lados' && fase === 'jugar' && (
           <span className="pointer-events-none absolute bottom-[38%] left-1/2 -translate-x-1/2 rounded-full bg-[#0F4C5C]" style={{ width: 'min(10vmin, 70px)', height: 'min(10vmin, 70px)' }} />
+        )}
+        {juego.tipo === 'veces' && fase !== 'antes' && (
+          <button
+            type="button"
+            aria-label="Tambor"
+            onClick={() => {
+              if (resuelto.current) return
+              const n = toques + 1
+              setToques(n)
+              if (pausa.current) clearTimeout(pausa.current)
+              // Tras el tercer toque ya no puede ser correcto: se cierra enseguida
+              pausa.current = setTimeout(() => resolver(n === 1 ? 'una' : n === 2 ? 'dos' : `${n} veces`), n >= 3 ? 200 : PAUSA_FIN_MS)
+            }}
+            className="active:scale-95 transition-transform"
+          >
+            <svg viewBox="0 0 120 100" style={{ width: 'min(34vmin, 260px)' }} aria-hidden>
+              <ellipse cx="60" cy="30" rx="50" ry="16" fill="#F2E6D8" stroke="#B5533E" strokeWidth="4" />
+              <path d="M10 30 V72 A50 16 0 0 0 110 72 V30" fill="#E07A5F" stroke="#B5533E" strokeWidth="4" />
+              <path d="M22 44 L40 84 M60 46 L60 88 M98 44 L80 84" stroke="#F2E6D8" strokeWidth="4" />
+            </svg>
+            <span className="mt-2 flex justify-center gap-2" aria-hidden>
+              {Array.from({ length: toques }, (_, i) => (
+                <span key={i} className="h-3 w-3 rounded-full bg-[#0F4C5C]" />
+              ))}
+            </span>
+          </button>
         )}
         {fase === 'hecho' && conRefuerzo && bien && (
           <span className="pointer-events-none absolute text-5xl font-bold text-[#0F4C5C]">¡Muy bien!</span>
