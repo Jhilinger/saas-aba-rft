@@ -7,7 +7,7 @@ import { construirGrafoEntrenado, estanConectadas, pasoDeSecuenciaHabilitado, ty
 // tiene que decidir qué toca: «Empezar» abre la toma de datos con ese bloque
 // recomendado. Lo que no está en la secuencia (sondas) se lista aparte.
 
-export type PasoGrupo = { fase: string; origen: string; destino: string; ejemplo: string | null }
+export type PasoGrupo = { fase: string; origen: string; destino: string; nombre?: string; ejemplo: string | null }
 
 type DominioFase = {
   grupo: string
@@ -118,7 +118,14 @@ export default function PasosGrupo({
                 <div className="min-w-0">
                   <p className={`font-medium ${actual ? 'text-indigo-800' : 'text-slate-700'}`}>
                     <span className="mr-1 text-slate-400">{i + 1}.</span>
-                    {NOMBRES_FASE[p.fase] ?? p.fase} {p.origen} → {p.destino}
+                    {NOMBRES_FASE[p.fase] ?? p.fase}
+                    {p.nombre ? (
+                      <>
+                        : {p.nombre} <span className="text-xs font-normal text-slate-400">({p.origen} → {p.destino})</span>
+                      </>
+                    ) : (
+                      ` ${p.origen} → ${p.destino}`
+                    )}
                     {cerrado && <span className="ml-2 text-xs font-normal text-slate-400">🔒 se abre al dominar el entrenamiento anterior</span>}
                   </p>
                   {p.ejemplo && <p className="mt-0.5 text-xs text-slate-500">«{p.ejemplo}»</p>}

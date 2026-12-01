@@ -10,7 +10,10 @@ import { FASES_POR_NIVEL, POSICIONES_POR_NIVEL, type NivelRft } from './niveles-
 
 export const FASES_SECUENCIA = ['entrenamiento', 'test_mutuo', 'test_combinatorio', 'transformacion_funciones'] as const
 export type FaseSecuencia = (typeof FASES_SECUENCIA)[number]
-export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string }
+// nombre (opcional): lo que se hace en ese paso, en palabras del terapeuta
+// («Las consecuencias»); se muestra en lugar de las posiciones, que solo
+// identifican el paso (dos tests de transformación A → C y A → D no dicen nada)
+export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string }
 
 export const NOMBRE_FASE_SECUENCIA: Record<FaseSecuencia, string> = {
   entrenamiento: 'Entrenamiento',
@@ -25,10 +28,11 @@ export function leerSecuencia(valor: Json | null | undefined): PasoSecuencia[] {
   if (!Array.isArray(valor)) return []
   return valor.flatMap((p) => {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return []
-    const { fase, origen, destino } = p as Record<string, unknown>
+    const { fase, origen, destino, nombre } = p as Record<string, unknown>
     if (!(FASES_SECUENCIA as readonly unknown[]).includes(fase)) return []
     if (typeof origen !== 'string' || typeof destino !== 'string' || !POSICIONES.includes(origen) || !POSICIONES.includes(destino)) return []
-    return [{ fase: fase as FaseSecuencia, origen, destino }]
+    const conNombre = typeof nombre === 'string' && nombre.trim() ? { nombre: nombre.trim().slice(0, 80) } : {}
+    return [{ fase: fase as FaseSecuencia, origen, destino, ...conNombre }]
   })
 }
 

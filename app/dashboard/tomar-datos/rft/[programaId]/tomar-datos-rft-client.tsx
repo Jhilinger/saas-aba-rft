@@ -359,7 +359,14 @@ function TarjetaRecomendacion({
       <div>
         <p className="text-lg font-bold text-slate-800">
           {NOMBRE_FASE_SECUENCIA[rec.paso.fase]}
-          <AyudaTermino clave={GLOSARIO_POR_FASE[rec.paso.fase] ?? 'entrenamiento'} /> {rec.paso.origen}→{rec.paso.destino}
+          <AyudaTermino clave={GLOSARIO_POR_FASE[rec.paso.fase] ?? 'entrenamiento'} />{' '}
+          {rec.paso.nombre ? (
+            <>
+              {rec.paso.nombre} <span className="text-xs font-normal text-slate-400">({rec.paso.origen}→{rec.paso.destino})</span>
+            </>
+          ) : (
+            `${rec.paso.origen}→${rec.paso.destino}`
+          )}
           {conGrupo && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
         </p>
         <p className="text-xs text-slate-500">
