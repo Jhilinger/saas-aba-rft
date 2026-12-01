@@ -101,7 +101,7 @@ export default function HojaDeRuta({
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${vinculo.aprendida ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
-                {vinculo.aprendida ? '✓ Aprendido' : clave && !clave.abstraida ? 'Se abre al abstraer la clave' : NOMBRE_ESTADO_VINCULO[vinculo.estadoActual ?? 'valoracion']}
+                {vinculo.aprendida ? '✓ Derivado' : clave && !clave.abstraida ? 'Se abre al abstraer la clave' : NOMBRE_ESTADO_VINCULO[vinculo.estadoActual ?? 'valoracion']}
               </span>
               {!vinculo.aprendida && !(clave && !clave.abstraida) && !soloLectura && (
                 <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">

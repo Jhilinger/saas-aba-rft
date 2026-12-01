@@ -6,6 +6,9 @@
 // sondas de generalización y de mantenimiento a las 2 y 4 semanas (Barry et al., 2024).
 // Funciones puras: los datos llegan ya cargados (ver siguiente-paso-datos.ts).
 
+import { esSetClave } from './clave-generada'
+import { esGrupoVinculo } from './vinculo-generado'
+
 export type Forma = 'oyente' | 'hablante'
 
 export type BloquePaso = {
@@ -94,7 +97,8 @@ const media = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / Math.max(xs.leng
 export function siguientesPasos(d: DatosPaso): Paso[] {
   const pasos: Paso[] = []
   const formas: Forma[] = ['oyente', 'hablante']
-  const grupos = d.secuencias.map((s) => s.grupo)
+  // Los grupos que genera la app (sets de la clave, vínculos) llevan su propio recorrido
+  const grupos = d.secuencias.map((s) => s.grupo).filter((g) => !esSetClave(g) && !esGrupoVinculo(g))
   const pasosDe = (g: string) => d.secuencias.find((s) => s.grupo === g)?.pasos ?? []
   const testsDe = (g: string) => pasosDe(g).filter((p) => p.fase !== 'entrenamiento')
   const entrenamientosDe = (g: string) => pasosDe(g).filter((p) => p.fase === 'entrenamiento')

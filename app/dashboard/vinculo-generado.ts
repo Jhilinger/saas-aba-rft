@@ -32,7 +32,7 @@ export const NOMBRE_ESTADO_VINCULO: Record<EstadoGrupoVinculo, string> = {
   aprendiendo: 'Aprendiendo A–B',
   test_mutuo: 'Test de vinculación mutua',
   test_transformacion: 'Test de transformación de funciones',
-  superado: 'Aprendido',
+  superado: 'Derivado',
   fallado: 'Enseñando con retroalimentación',
 }
 

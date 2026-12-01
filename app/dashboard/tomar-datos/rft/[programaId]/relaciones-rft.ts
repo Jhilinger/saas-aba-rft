@@ -132,6 +132,7 @@ export function vinculoCierra(grupo: string, clases: ClaseGrupo[], dominio: Domi
   const vinculos = [...new Set(clases.map((c) => c.grupo))].filter(esGrupoVinculo)
   if (!vinculos.length) return false
   const estado = estadoVinculo(vinculos, dominio)
-  if (estado.aprendida) return false
+  // Derivada la fase, sus grupos (incluidos los que sobraron) quedan cerrados
+  if (estado.aprendida) return esGrupoVinculo(grupo)
   return esGrupoVinculo(grupo) ? grupo !== estado.actual : true
 }
