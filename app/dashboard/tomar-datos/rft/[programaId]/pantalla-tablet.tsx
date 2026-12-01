@@ -1133,7 +1133,8 @@ export default function PantallaTablet({
           )}
           {consignaEnBoton && verConsigna && (
             <span className="absolute right-0 top-full z-10 mt-2 max-w-[70vw] rounded-xl border border-slate-200 bg-white px-4 py-2 text-[2.8vmin] text-slate-700 shadow-lg">
-              Señale la muestra mientras {consigna!.trim().endsWith('?') ? 'pregunta' : 'dice'} «{consigna}»
+              Señale la muestra mientras {consigna!.trim().endsWith('?') ? 'pregunta' : 'dice'} «{consigna}».
+              {fase !== 'entrenamiento' && ' No dé ayudas ni refuerce su respuesta.'}
             </span>
           )}
           <BotonLargo onActivar={() => setMenuAyuda(true)} className="border border-slate-200 !bg-transparent">

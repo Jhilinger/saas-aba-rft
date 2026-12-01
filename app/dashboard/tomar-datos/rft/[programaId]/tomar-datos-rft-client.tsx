@@ -1344,7 +1344,9 @@ export default function TomarDatosRftClient({
         <p className={`text-base sm:text-lg font-semibold ${hayDominio ? 'text-amber-800' : 'text-emerald-800'}`}>
           {hayDominio
             ? resultado.derivado
-              ? `¡Derivado en ${resultado.clasesDominadasAhora.join(', ')}! (superado en un solo bloque, sin ayudas)`
+              ? faseEfectiva === 'generalizacion'
+                ? `¡Generalizado! Superado a la primera, sin ayudas, en ${resultado.clasesDominadasAhora.join(', ')}`
+                : `¡Derivado en ${resultado.clasesDominadasAhora.join(', ')}! (superado en un solo bloque, sin ayudas)`
               : `¡Dominio conseguido en ${resultado.clasesDominadasAhora.join(', ')}!`
             : `Bloque guardado — ${resultado.porcentaje}% de acierto`}
           {hayDominio && <AyudaTermino clave={resultado.derivado ? 'derivado' : 'dominado'} />}

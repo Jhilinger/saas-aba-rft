@@ -20,16 +20,16 @@ type DominioFase = {
 }
 
 const NOMBRES_FASE: Record<string, string> = {
-  entrenamiento: 'Entrenar',
+  entrenamiento: 'Enseñar',
   test_mutuo: 'Test de vínculo mutuo',
   test_combinatorio: 'Test de vínculo combinatorio',
   transformacion_funciones: 'Test de transformación de funciones',
-  generalizacion: 'Sonda de generalización',
+  generalizacion: 'Test de generalización',
   mantenimiento: 'Sonda de mantenimiento',
   linea_base: 'Sonda de línea base',
 }
 
-type Estado = 'derivado' | 'dominado' | 'en_curso' | 'pendiente'
+type Estado = 'derivado' | 'generalizado' | 'dominado' | 'en_curso' | 'pendiente'
 
 function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma: string): Estado {
   const d = dominio.find(
@@ -37,14 +37,16 @@ function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma:
   )
   if (!d) return 'pendiente'
   if (!d.dominado) return 'en_curso'
-  return paso.fase !== 'entrenamiento' && !d.via_entrenamiento ? 'derivado' : 'dominado'
+  if (paso.fase !== 'entrenamiento' && !d.via_entrenamiento) return paso.fase === 'generalizacion' ? 'generalizado' : 'derivado'
+  return 'dominado'
 }
 
 function Insignia({ estado, forma }: { estado: Estado; forma: string }) {
   const icono = forma === 'hablante' ? '🗣' : '👂'
   const estilos: Record<Estado, [string, string]> = {
     derivado: ['bg-indigo-50 text-indigo-700', '✓ Derivado'],
-    dominado: ['bg-emerald-50 text-emerald-700', '✓ Dominado'],
+    generalizado: ['bg-indigo-50 text-indigo-700', '✓ Generalizado'],
+    dominado: ['bg-emerald-50 text-emerald-700', '✓ Aprendido'],
     en_curso: ['bg-amber-50 text-amber-700', 'En curso'],
     pendiente: ['bg-slate-100 text-slate-400', 'Pendiente'],
   }
@@ -52,7 +54,13 @@ function Insignia({ estado, forma }: { estado: Estado; forma: string }) {
   return (
     <span
       className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${clase}`}
-      title={estado === 'derivado' ? 'Superó el test a la primera, sin ayudas: relación emergente sin enseñanza directa' : undefined}
+      title={
+        estado === 'derivado'
+          ? 'Superó el test a la primera, sin ayudas: relación emergente sin enseñanza directa'
+          : estado === 'generalizado'
+            ? 'Superó el test con estímulos que no se han enseñado, a la primera y sin ayudas'
+            : undefined
+      }
     >
       {icono} {texto}
     </span>
@@ -86,7 +94,7 @@ export default function PasosGrupo({
   const delGrupo = dominio.filter((d) => d.grupo === grupo)
   // Formas con datos en el programa (oyente siempre; hablante si ya se ha usado)
   const formas = ['oyente', ...(dominio.some((d) => d.forma_respuesta === 'hablante') ? ['hablante'] : [])]
-  const hecho = (p: PasoGrupo, forma: string) => ['dominado', 'derivado'].includes(estadoDe(dominio, grupo, p, forma))
+  const hecho = (p: PasoGrupo, forma: string) => ['dominado', 'derivado', 'generalizado'].includes(estadoDe(dominio, grupo, p, forma))
   // El siguiente: el primero sin dominar como oyente (la forma con la que se empieza)
   const siguiente = pasos.findIndex((p) => !hecho(p, 'oyente'))
   const entrenados = (forma: string): ParEntrenado[] =>
@@ -110,7 +118,7 @@ export default function PasosGrupo({
         </p>
         <p className="text-xs text-slate-500">
           {esAbstraccion
-            ? 'Sin la clave abstraída no se puede aplicar a estímulos arbitrarios: los demás grupos se abren cuando un set que no se ha entrenado supera el test a la primera.'
+            ? 'Sin la clave abstraída no se puede aplicar a estímulos arbitrarios: los demás grupos se abren cuando un set que no se ha enseñado supera el test de generalización a la primera.'
             : 'Se hacen en este orden. Cada test se abre cuando está dominado el entrenamiento que va antes.'}
         </p>
       </div>
@@ -132,12 +140,12 @@ export default function PasosGrupo({
                 <div className="min-w-0">
                   <p className={`font-medium ${actual ? 'text-indigo-800' : 'text-slate-700'}`}>
                     <span className="mr-1 text-slate-400">{i + 1}.</span>
-                    {p.fase === 'generalizacion' ? 'Test sin refuerzo' : NOMBRES_FASE[p.fase] ?? p.fase}
+                    {NOMBRES_FASE[p.fase] ?? p.fase}
                     {p.nombre ? (
                       <>
                         : {p.nombre}
                       </>
-                    ) : (
+                    ) : p.origen === p.destino ? null : (
                       ` ${p.origen} → ${p.destino}`
                     )}
                     {cerrado && <span className="ml-2 text-xs font-normal text-slate-400">🔒 se abre al dominar el entrenamiento anterior</span>}
@@ -167,7 +175,9 @@ export default function PasosGrupo({
       {siguiente < 0 && !(esAbstraccion && claveAbstraidaPara) && (
         <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           ✓ {grupo} completo.{' '}
-          {siguienteGrupo
+          {siguienteGrupo && esAbstraccion
+            ? `Sigue con ${siguienteGrupo}.`
+            : siguienteGrupo
             ? `Sigue con ${siguienteGrupo}, o pasa una sonda de generalización (otra persona u otro sitio) con este grupo.`
             : 'Pasa una sonda de generalización (otra persona, otro sitio o estímulos nuevos) antes de dar el programa por dominado.'}
         </p>
@@ -179,7 +189,7 @@ export default function PasosGrupo({
             <p key={i} className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
               {NOMBRES_FASE[d.fase] ?? d.fase} {d.posicion_origen} → {d.posicion_destino}
               <Insignia
-                estado={!d.dominado ? 'en_curso' : d.fase !== 'entrenamiento' && !d.via_entrenamiento ? 'derivado' : 'dominado'}
+                estado={!d.dominado ? 'en_curso' : d.fase !== 'entrenamiento' && !d.via_entrenamiento ? (d.fase === 'generalizacion' ? 'generalizado' : 'derivado') : 'dominado'}
                 forma={d.forma_respuesta ?? 'oyente'}
               />
             </p>

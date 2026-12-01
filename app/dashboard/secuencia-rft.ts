@@ -24,7 +24,7 @@ export const NOMBRE_FASE_SECUENCIA: Record<FaseSecuencia, string> = {
   test_mutuo: 'Test mutuo',
   test_combinatorio: 'Test combinatorio',
   transformacion_funciones: 'Transformación',
-  generalizacion: 'Test sin refuerzo',
+  generalizacion: 'Test de generalización',
 }
 
 const POSICIONES = ['A', 'B', 'C', 'D', 'E']

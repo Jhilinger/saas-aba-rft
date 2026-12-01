@@ -32,7 +32,7 @@ GRUPOS = [
 
 # Pasos de cada estructura: (fase, origen, destino, nombre). «comprobar» va siempre primero.
 def pasos(estructura):
-    comp = ('entrenamiento', 'A', 'A', 'comprobar lo que sabe de los conocidos')
+    comp = ('entrenamiento', 'A', 'A', 'lo que es y lo que hace cada conocido (primero se comprueba si ya lo sabe)')
     tB = ('transformacion_funciones', 'B', 'A', 'las funciones del conocido pasan al primer desconocido')
     if estructura == 'lineal':
         return [comp, ('entrenamiento', 'A', 'B', 'el primer desconocido con el conocido'), ('test_mutuo', 'B', 'A', 'al revés'), tB,
