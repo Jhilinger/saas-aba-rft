@@ -121,7 +121,7 @@ export default function PasosGrupo({
                     {NOMBRES_FASE[p.fase] ?? p.fase}
                     {p.nombre ? (
                       <>
-                        : {p.nombre} <span className="text-xs font-normal text-slate-400">({p.origen} → {p.destino})</span>
+                        : {p.nombre}
                       </>
                     ) : (
                       ` ${p.origen} → ${p.destino}`

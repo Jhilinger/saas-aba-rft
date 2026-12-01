@@ -362,7 +362,7 @@ function TarjetaRecomendacion({
           <AyudaTermino clave={GLOSARIO_POR_FASE[rec.paso.fase] ?? 'entrenamiento'} />{' '}
           {rec.paso.nombre ? (
             <>
-              {rec.paso.nombre} <span className="text-xs font-normal text-slate-400">({rec.paso.origen}→{rec.paso.destino})</span>
+              {rec.paso.nombre}
             </>
           ) : (
             `${rec.paso.origen}→${rec.paso.destino}`
