@@ -20,8 +20,9 @@ import PanelSiguientePaso from '../../panel-siguiente-paso'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import SinErrorPanel from './sin-error-panel'
 import ConsignasPanel from './consignas-panel'
-import { leerConsignasClase, leerConsignasPrograma } from '../../consignas-rft'
-import { leerSecuencia, secuenciaGenerica } from '../../secuencia-rft'
+import { consignaPara, leerConsignasClase, leerConsignasPrograma } from '../../consignas-rft'
+import { leerSecuencia, secuenciaDelGrupo, secuenciaGenerica } from '../../secuencia-rft'
+import type { PasoGrupo } from './pasos-grupo'
 import { coerceNivelRft } from '../../niveles-rft'
 import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
@@ -246,6 +247,22 @@ export default async function ProgramaRftPage({
     .eq('programa_alumno_id', id)
 
   const grupos = [...new Set((clases ?? []).map((c) => c.grupo))]
+
+  // Hoja de ruta de cada grupo: los pasos de la secuencia, con una pregunta de ejemplo
+  const consignasPrograma = leerConsignasPrograma(programa.consignas)
+  const pasosPorGrupo: Record<string, PasoGrupo[]> = Object.fromEntries(
+    grupos.map((g) => {
+      const delGrupo = (clases ?? []).filter((c) => c.grupo === g)
+      const posiciones = [...new Set(delGrupo.flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
+      const pasos = secuenciaDelGrupo(programa.secuencia_rft, coerceNivelRft(programa.nivel_rft), posiciones).map((p) => {
+        const clase = delGrupo.find((c) => c.estimulos_rft.some((e) => e.posicion === p.origen) && c.estimulos_rft.some((e) => e.posicion === p.destino))
+        const muestra = clase?.estimulos_rft.find((e) => e.posicion === p.origen)?.nombre ?? ''
+        const ejemplo = clase ? consignaPara(consignasPrograma, leerConsignasClase(clase.consignas), p.fase, p.origen, p.destino, muestra.replace(/^["“«]|["”»]$/g, '')) : null
+        return { ...p, ejemplo }
+      })
+      return [g, pasos]
+    })
+  )
   const diferenciasPlantilla = await avisoPlantilla(supabase, id)
 
   // Fluidez: últimos bloques con datos de tiempo (latencia o duración)
@@ -303,6 +320,7 @@ export default async function ProgramaRftPage({
         porFase={porFase}
         distribucionPorGrupo={distribucionPorGrupo}
         dominioFases={dominioFases ?? []}
+        pasosPorGrupo={pasosPorGrupo}
         porcentajeDominio={programa.porcentaje_dominio}
         nivelRft={programa.nivel_rft}
         conRespuestasEsperadas={usaRespuestasSinSeleccion(programa)}

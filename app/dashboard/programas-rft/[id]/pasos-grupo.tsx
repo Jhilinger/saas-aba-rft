@@ -1,0 +1,166 @@
+import Link from 'next/link'
+import { Panel } from '../../../ui'
+import { construirGrafoEntrenado, estanConectadas, pasoDeSecuenciaHabilitado, type ParEntrenado } from '../../tomar-datos/rft/[programaId]/relaciones-rft'
+
+// Hoja de ruta de un grupo: todos los entrenamientos y tests del programa, en el
+// orden en que se hacen, con su estado y el siguiente resaltado. El terapeuta no
+// tiene que decidir qué toca: «Empezar» abre la toma de datos con ese bloque
+// recomendado. Lo que no está en la secuencia (sondas) se lista aparte.
+
+export type PasoGrupo = { fase: string; origen: string; destino: string; ejemplo: string | null }
+
+type DominioFase = {
+  grupo: string
+  fase: string
+  posicion_origen: string
+  posicion_destino: string
+  forma_respuesta: string
+  dominado: boolean
+  via_entrenamiento: boolean
+}
+
+const NOMBRES_FASE: Record<string, string> = {
+  entrenamiento: 'Entrenar',
+  test_mutuo: 'Test de vínculo mutuo',
+  test_combinatorio: 'Test de vínculo combinatorio',
+  transformacion_funciones: 'Test de transformación de funciones',
+  generalizacion: 'Sonda de generalización',
+  mantenimiento: 'Sonda de mantenimiento',
+  linea_base: 'Sonda de línea base',
+}
+
+const QUE_ES: Record<string, string> = {
+  entrenamiento: 'Se enseña con refuerzo y ayudas hasta el criterio.',
+  test_mutuo: 'Sin enseñarlo: la relación al revés. Primer bloque sin ayudas ni refuerzo.',
+  test_combinatorio: 'Sin enseñarlo: lo que se deriva combinando lo aprendido. Primer bloque sin ayudas ni refuerzo.',
+  transformacion_funciones: 'Sin enseñarlo: la función pasa por la relación. Primer bloque sin ayudas ni refuerzo.',
+}
+
+type Estado = 'derivado' | 'dominado' | 'en_curso' | 'pendiente'
+
+function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma: string): Estado {
+  const d = dominio.find(
+    (x) => x.grupo === grupo && x.fase === paso.fase && x.posicion_origen === paso.origen && x.posicion_destino === paso.destino && (x.forma_respuesta ?? 'oyente') === forma
+  )
+  if (!d) return 'pendiente'
+  if (!d.dominado) return 'en_curso'
+  return paso.fase !== 'entrenamiento' && !d.via_entrenamiento ? 'derivado' : 'dominado'
+}
+
+function Insignia({ estado, forma }: { estado: Estado; forma: string }) {
+  const icono = forma === 'hablante' ? '🗣' : '👂'
+  const estilos: Record<Estado, [string, string]> = {
+    derivado: ['bg-indigo-50 text-indigo-700', '✓ Derivado'],
+    dominado: ['bg-emerald-50 text-emerald-700', '✓ Dominado'],
+    en_curso: ['bg-amber-50 text-amber-700', 'En curso'],
+    pendiente: ['bg-slate-100 text-slate-400', 'Pendiente'],
+  }
+  const [clase, texto] = estilos[estado]
+  return (
+    <span
+      className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${clase}`}
+      title={estado === 'derivado' ? 'Superó el test a la primera, sin ayudas: relación emergente sin enseñanza directa' : undefined}
+    >
+      {icono} {texto}
+    </span>
+  )
+}
+
+export default function PasosGrupo({
+  programaAlumnoId,
+  grupo,
+  grupos,
+  pasos,
+  dominio,
+  soloLectura,
+}: {
+  programaAlumnoId: string
+  grupo: string
+  grupos: string[]
+  pasos: PasoGrupo[]
+  dominio: DominioFase[]
+  soloLectura: boolean
+}) {
+  const delGrupo = dominio.filter((d) => d.grupo === grupo)
+  // Formas con datos en el programa (oyente siempre; hablante si ya se ha usado)
+  const formas = ['oyente', ...(dominio.some((d) => d.forma_respuesta === 'hablante') ? ['hablante'] : [])]
+  const hecho = (p: PasoGrupo, forma: string) => ['dominado', 'derivado'].includes(estadoDe(dominio, grupo, p, forma))
+  // El siguiente: el primero sin dominar como oyente (la forma con la que se empieza)
+  const siguiente = pasos.findIndex((p) => !hecho(p, 'oyente'))
+  const entrenados = (forma: string): ParEntrenado[] =>
+    delGrupo.filter((d) => d.fase === 'entrenamiento' && d.dominado && (d.forma_respuesta ?? 'oyente') === forma)
+  const abierto = (p: PasoGrupo) =>
+    p.fase === 'entrenamiento' ||
+    estanConectadas(construirGrafoEntrenado(entrenados('oyente'), grupo), p.origen, p.destino) ||
+    pasoDeSecuenciaHabilitado(pasos, entrenados('oyente'), grupo, p.fase, p.origen, p.destino)
+  const enSecuencia = new Set(pasos.map((p) => `${p.fase}|${p.origen}|${p.destino}`))
+  const otros = delGrupo.filter((d) => !enSecuencia.has(`${d.fase}|${d.posicion_origen}|${d.posicion_destino}`))
+  const siguienteGrupo = grupos[grupos.indexOf(grupo) + 1]
+  const enlace = `/dashboard/tomar-datos/rft/${programaAlumnoId}?grupo=${encodeURIComponent(grupo)}`
+
+  if (pasos.length === 0) return null
+  return (
+    <Panel className="space-y-3 p-4">
+      <div>
+        <p className="text-sm font-semibold text-slate-700">Pasos de {grupo}</p>
+        <p className="text-xs text-slate-500">Se hacen en este orden. Cada test se abre cuando está dominado el entrenamiento que va antes.</p>
+      </div>
+      <ol className="space-y-2">
+        {pasos.map((p, i) => {
+          const actual = i === siguiente
+          const cerrado = !abierto(p)
+          return (
+            <li
+              key={`${p.fase}-${p.origen}-${p.destino}`}
+              className={`rounded-lg border px-3 py-2 text-sm ${actual ? 'border-indigo-300 bg-indigo-50/60' : 'border-slate-100 bg-slate-50'}`}
+            >
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <p className={`font-medium ${actual ? 'text-indigo-800' : 'text-slate-700'}`}>
+                    <span className="mr-1 text-slate-400">{i + 1}.</span>
+                    {NOMBRES_FASE[p.fase] ?? p.fase} {p.origen} → {p.destino}
+                    {cerrado && <span className="ml-2 text-xs font-normal text-slate-400">🔒 se abre al dominar el entrenamiento anterior</span>}
+                  </p>
+                  {p.ejemplo && <p className="mt-0.5 text-xs text-slate-500">«{p.ejemplo}»</p>}
+                  {actual && QUE_ES[p.fase] && <p className="mt-0.5 text-xs text-indigo-700">{QUE_ES[p.fase]}</p>}
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  {formas.map((f) => (
+                    <Insignia key={f} estado={estadoDe(dominio, grupo, p, f)} forma={f} />
+                  ))}
+                  {actual && !soloLectura && !cerrado && (
+                    <Link href={enlace} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      Empezar →
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      {siguiente < 0 && (
+        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          ✓ {grupo} completo.{' '}
+          {siguienteGrupo
+            ? `Sigue con ${siguienteGrupo}, o pasa una sonda de generalización (otra persona u otro sitio) con este grupo.`
+            : 'Pasa una sonda de generalización (otra persona, otro sitio o estímulos nuevos) antes de dar el programa por dominado.'}
+        </p>
+      )}
+      {otros.length > 0 && (
+        <div className="space-y-1 border-t border-slate-100 pt-2">
+          <p className="text-xs font-semibold text-slate-500">Otros registros</p>
+          {otros.map((d, i) => (
+            <p key={i} className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              {NOMBRES_FASE[d.fase] ?? d.fase} {d.posicion_origen} → {d.posicion_destino}
+              <Insignia
+                estado={!d.dominado ? 'en_curso' : d.fase !== 'entrenamiento' && !d.via_entrenamiento ? 'derivado' : 'dominado'}
+                forma={d.forma_respuesta ?? 'oyente'}
+              />
+            </p>
+          ))}
+        </div>
+      )}
+    </Panel>
+  )
+}

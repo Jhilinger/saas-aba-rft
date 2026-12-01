@@ -15,6 +15,7 @@ import AyudaTermino from '../../ayuda-termino'
 import TablaGruposClases from '../../tabla-grupos-clases'
 import EvolucionNiveles, { type BloqueNivel, type FilaClaveNivel } from '../../evolucion-niveles'
 import { SUFIJO_HABLANTE } from '../../conceptos'
+import PasosGrupo, { type PasoGrupo } from './pasos-grupo'
 
 type Estimulo = { id: string; etiqueta: string; nombre: string; posicion: string | null; concepto_imagen: string | null; pantalla?: unknown }
 type Relacion = { id: string; estimulo_origen_id: string; estimulo_destino_id: string }
@@ -59,6 +60,7 @@ export default function ProgramaRftClient({
   porFase,
   distribucionPorGrupo,
   dominioFases,
+  pasosPorGrupo = {},
   porcentajeDominio,
   nivelRft,
   conRespuestasEsperadas,
@@ -77,6 +79,8 @@ export default function ProgramaRftClient({
   porFase: PorFase
   distribucionPorGrupo: Record<string, DistribucionAyuda[]>
   dominioFases: DominioFase[]
+  // Pasos de la secuencia de cada grupo (hoja de ruta)
+  pasosPorGrupo?: Record<string, PasoGrupo[]>
   porcentajeDominio: number
   nivelRft: string | null
   conRespuestasEsperadas: boolean
@@ -271,7 +275,17 @@ export default function ProgramaRftClient({
         ) : (
           <div className="space-y-4">
             <ClavesTemporales filas={clavesTemporales} grupo={grupoSeleccionado} />
-            {dominioDelGrupo.length > 0 && (
+            {(pasosPorGrupo[grupoSeleccionado]?.length ?? 0) > 0 ? (
+              <PasosGrupo
+                programaAlumnoId={programaAlumnoId}
+                grupo={grupoSeleccionado}
+                grupos={gruposVisibles}
+                pasos={pasosPorGrupo[grupoSeleccionado]}
+                dominio={dominioFases}
+                soloLectura={soloLectura}
+              />
+            ) : (
+              dominioDelGrupo.length > 0 && (
               <Panel className="p-4 space-y-2">
                 <p className="text-sm font-semibold text-slate-700">
                   Dominio por fase — {grupoSeleccionado}
@@ -306,6 +320,7 @@ export default function ProgramaRftClient({
                   ))}
                 </ul>
               </Panel>
+              )
             )}
 
             <EvolucionRftChart porFase={porFaseFiltrado} porcentajeDominio={porcentajeDominio} />
