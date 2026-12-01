@@ -23,6 +23,7 @@ import ConsignasPanel from './consignas-panel'
 import { consignaPara, leerConsignasClase, leerConsignasPrograma } from '../../consignas-rft'
 import { leerSecuencia, secuenciaDelGrupo, secuenciaGenerica } from '../../secuencia-rft'
 import type { PasoGrupo } from './pasos-grupo'
+import { abstraccionPendiente, gruposDeAbstraccion } from '../../tomar-datos/rft/[programaId]/relaciones-rft'
 import { coerceNivelRft } from '../../niveles-rft'
 import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
@@ -248,6 +249,11 @@ export default async function ProgramaRftPage({
 
   const grupos = [...new Set((clases ?? []).map((c) => c.grupo))]
 
+  // Paso 0: grupos de abstracción y los que faltan por dominar antes de abrir los relacionales
+  const clasesGrupo = (clases ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
+  const gruposAbstraccion = gruposDeAbstraccion(clasesGrupo)
+  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases ?? [])
+
   // Hoja de ruta de cada grupo: los pasos de la secuencia, con una pregunta de ejemplo
   const consignasPrograma = leerConsignasPrograma(programa.consignas)
   const pasosPorGrupo: Record<string, PasoGrupo[]> = Object.fromEntries(
@@ -321,6 +327,8 @@ export default async function ProgramaRftPage({
         distribucionPorGrupo={distribucionPorGrupo}
         dominioFases={dominioFases ?? []}
         pasosPorGrupo={pasosPorGrupo}
+        gruposAbstraccion={gruposAbstraccion}
+        abstraccionSinDominar={abstraccionSinDominar}
         porcentajeDominio={programa.porcentaje_dominio}
         nivelRft={programa.nivel_rft}
         conRespuestasEsperadas={usaRespuestasSinSeleccion(programa)}

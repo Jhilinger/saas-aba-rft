@@ -1,6 +1,7 @@
 import type { createClient } from '@/utils/supabase/server'
 import { siguientesPasos, type BloquePaso, type DatosPaso, type DominioPaso, type Forma, type Paso } from './siguiente-paso'
 import { secuenciaDelGrupo } from './secuencia-rft'
+import { grupoCerrado } from './tomar-datos/rft/[programaId]/relaciones-rft'
 import { coerceNivelRft } from './niveles-rft'
 import { faseDeNivel, leerActividadConceptos } from './conceptos'
 import { leerSinError } from './sin-error'
@@ -93,9 +94,13 @@ export async function cargarSiguientesPasos(supabase: Supabase, programaAlumnoId
     posiciones.set(c.grupo, lista)
   }
   const nivel = coerceNivelRft(programa.nivel_rft)
+  const dominioCierre = dominio ?? []
   const secuencias = actividad
     ? actividad.niveles.map((n) => ({ grupo: n.nombre, pasos: [{ fase: faseDeNivel(actividad, n.nombre), origen: 'A', destino: 'A' }] }))
-    : [...posiciones.entries()].map(([grupo, pos]) => ({ grupo, pasos: secuenciaDelGrupo(programa.secuencia_rft, nivel, pos) }))
+    : [...posiciones.entries()]
+        // Paso 0: los grupos relacionales no cuentan hasta abstraer la clave
+        .filter(([grupo]) => !grupoCerrado(grupo, (clases ?? []).map((c) => ({ grupo: c.grupo ?? '', posiciones: c.estimulos_rft.flatMap((e) => (e.posicion ? [e.posicion] : [])) })), dominioCierre))
+        .map(([grupo, pos]) => ({ grupo, pasos: secuenciaDelGrupo(programa.secuencia_rft, nivel, pos) }))
 
   const forma = (f: string): Forma => (f === 'hablante' ? 'hablante' : 'oyente')
   const conGrupo = (bloques ?? []).filter((b) => b.grupo && b.porcentaje !== null)

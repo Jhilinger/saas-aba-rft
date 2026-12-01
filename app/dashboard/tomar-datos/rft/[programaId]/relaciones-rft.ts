@@ -76,3 +76,31 @@ export function pasoDeSecuenciaHabilitado(
     previos.every((p) => entrenados.some((d) => d.grupo === grupo && d.posicion_origen === p.origen && d.posicion_destino === p.destino))
   )
 }
+
+// Paso 0 de los programas por marco: abstraer la clave. Un grupo de abstracción
+// es el que solo tiene clases de un miembro (igualar: «Toca el igual», A → A).
+// Si el programa tiene además grupos relacionales (A, B, C…), esos grupos no se
+// abren hasta dominar todos los de abstracción: sin la clave abstraída no se
+// puede aplicar arbitrariamente.
+export type ClaseGrupo = { grupo: string; posiciones: string[] }
+export type DominioGrupo = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean }
+
+export function gruposDeAbstraccion(clases: ClaseGrupo[]): string[] {
+  const grupos = [...new Set(clases.map((c) => c.grupo))]
+  return grupos.filter((g) => clases.filter((c) => c.grupo === g).every((c) => c.posiciones.every((p) => p === 'A')))
+}
+
+// Grupos de abstracción aún sin dominar (vacío si el programa no tiene grupos
+// relacionales o si la clave ya está abstraída)
+export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo[]): string[] {
+  const abstraccion = gruposDeAbstraccion(clases)
+  const relacionales = [...new Set(clases.map((c) => c.grupo))].filter((g) => !abstraccion.includes(g))
+  if (abstraccion.length === 0 || relacionales.length === 0) return []
+  return abstraccion.filter(
+    (g) => !dominio.some((d) => d.grupo === g && d.fase === 'entrenamiento' && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado)
+  )
+}
+
+export function grupoCerrado(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[]): boolean {
+  return abstraccionPendiente(clases, dominio).length > 0 && !gruposDeAbstraccion(clases).includes(grupo)
+}

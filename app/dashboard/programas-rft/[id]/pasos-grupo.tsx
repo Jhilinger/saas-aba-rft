@@ -66,6 +66,8 @@ export default function PasosGrupo({
   pasos,
   dominio,
   soloLectura,
+  esAbstraccion = false,
+  cerradoPor = [],
 }: {
   programaAlumnoId: string
   grupo: string
@@ -73,6 +75,10 @@ export default function PasosGrupo({
   pasos: PasoGrupo[]
   dominio: DominioFase[]
   soloLectura: boolean
+  // Paso 0: el grupo es de abstracción de la clave
+  esAbstraccion?: boolean
+  // Grupos de abstracción sin dominar que mantienen cerrado este grupo
+  cerradoPor?: string[]
 }) {
   const delGrupo = dominio.filter((d) => d.grupo === grupo)
   // Formas con datos en el programa (oyente siempre; hablante si ya se ha usado)
@@ -95,9 +101,21 @@ export default function PasosGrupo({
   return (
     <Panel className="space-y-3 p-4">
       <div>
-        <p className="text-sm font-semibold text-slate-700">Pasos de {grupo}</p>
-        <p className="text-xs text-slate-500">Se hacen en este orden. Cada test se abre cuando está dominado el entrenamiento que va antes.</p>
+        <p className="text-sm font-semibold text-slate-700">
+          {esAbstraccion ? 'Paso 0 · Abstraer la clave — ' : 'Pasos de '}
+          {grupo}
+        </p>
+        <p className="text-xs text-slate-500">
+          {esAbstraccion
+            ? 'Sin la clave abstraída no se puede aplicar a estímulos arbitrarios: los demás grupos se abren al dominar los de abstracción.'
+            : 'Se hacen en este orden. Cada test se abre cuando está dominado el entrenamiento que va antes.'}
+        </p>
       </div>
+      {cerradoPor.length > 0 && (
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          🔒 Este grupo se abre cuando el alumno haya abstraído la clave. Antes hay que dominar: {cerradoPor.join(', ')}.
+        </p>
+      )}
       <ol className="space-y-2">
         {pasos.map((p, i) => {
           const actual = i === siguiente
@@ -127,7 +145,7 @@ export default function PasosGrupo({
                   {formas.map((f) => (
                     <Insignia key={f} estado={estadoDe(dominio, grupo, p, f)} forma={f} />
                   ))}
-                  {actual && !soloLectura && !cerrado && (
+                  {actual && !soloLectura && !cerrado && cerradoPor.length === 0 && (
                     <Link href={enlace} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
                       Empezar →
                     </Link>

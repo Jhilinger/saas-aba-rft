@@ -61,6 +61,8 @@ export default function ProgramaRftClient({
   distribucionPorGrupo,
   dominioFases,
   pasosPorGrupo = {},
+  gruposAbstraccion = [],
+  abstraccionSinDominar = [],
   porcentajeDominio,
   nivelRft,
   conRespuestasEsperadas,
@@ -81,6 +83,9 @@ export default function ProgramaRftClient({
   dominioFases: DominioFase[]
   // Pasos de la secuencia de cada grupo (hoja de ruta)
   pasosPorGrupo?: Record<string, PasoGrupo[]>
+  // Paso 0 (abstraer la clave): sus grupos y los que faltan por dominar
+  gruposAbstraccion?: string[]
+  abstraccionSinDominar?: string[]
   porcentajeDominio: number
   nivelRft: string | null
   conRespuestasEsperadas: boolean
@@ -283,6 +288,8 @@ export default function ProgramaRftClient({
                 pasos={pasosPorGrupo[grupoSeleccionado]}
                 dominio={dominioFases}
                 soloLectura={soloLectura}
+                esAbstraccion={gruposAbstraccion.includes(grupoSeleccionado)}
+                cerradoPor={gruposAbstraccion.includes(grupoSeleccionado) ? [] : abstraccionSinDominar}
               />
             ) : (
               dominioDelGrupo.length > 0 && (

@@ -16,6 +16,8 @@ import {
   construirGrafoEntrenado,
   estanConectadas,
   pasoDeSecuenciaHabilitado,
+  abstraccionPendiente,
+  gruposDeAbstraccion,
   relacionesDominadasTexto,
   type ParEntrenado,
 } from './relaciones-rft'
@@ -619,7 +621,15 @@ export default function TomarDatosRftClient({
       }
     : undefined
 
-  const grupos = [...new Set(clases.map((c) => c.grupo))]
+  // Paso 0: los grupos de abstracción van primero; los relacionales se abren al dominarlos
+  const clasesGrupo = clases.map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
+  const deAbstraccion = gruposDeAbstraccion(clasesGrupo)
+  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases.map((d) => ({ ...d, dominado: true })))
+  const cerrado = (g: string) => abstraccionSinDominar.length > 0 && !deAbstraccion.includes(g)
+  const grupos = (() => {
+    const todos = [...new Set(clases.map((c) => c.grupo))]
+    return [...todos.filter((g) => deAbstraccion.includes(g)), ...todos.filter((g) => !deAbstraccion.includes(g))]
+  })()
   const clasesDelGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
   const posicionesDisponibles = [
     ...new Set(
@@ -1066,7 +1076,7 @@ export default function TomarDatosRftClient({
   const recomendacionGlobal = recomendarBloque(
     secuenciaPrograma,
     nivel,
-    grupos.map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
+    grupos.filter((g) => !cerrado(g)).map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
     cruzarFormas ? dominioCruzado : dominioForma
   )
   // Solo se da por completada la secuencia si el grupo tiene algo dominado
@@ -1483,15 +1493,39 @@ export default function TomarDatosRftClient({
             <button
               key={g}
               onClick={() => setGrupoSeleccionado(g)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-3 sm:py-2 text-base sm:text-sm font-medium hover:bg-slate-50"
+              disabled={cerrado(g)}
+              title={cerrado(g) ? 'Se abre al abstraer la clave (paso 0)' : undefined}
+              className="rounded-lg border border-slate-300 bg-white px-4 py-3 sm:py-2 text-base sm:text-sm font-medium hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
+              {cerrado(g) && '🔒 '}
               {g}
             </button>
           ))}
         </div>
+        {abstraccionSinDominar.length > 0 && (
+          <p className="text-xs text-slate-500">Los grupos con 🔒 se abren cuando el alumno domine la abstracción de la clave (paso 0): {abstraccionSinDominar.join(', ')}.</p>
+        )}
         {grupos.length === 0 && (
           <p className="text-sm text-slate-500">No hay clases todavía en este programa.</p>
         )}
+      </Panel>
+    )
+  }
+
+  // Grupo relacional antes de abstraer la clave: no se puede trabajar todavía
+  if (!secuencia && grupoSeleccionado && cerrado(grupoSeleccionado)) {
+    return (
+      <Panel className="p-4 sm:p-6 space-y-3">
+        <p className="text-sm font-medium text-slate-600">🔒 {grupoSeleccionado}</p>
+        <p className="text-sm text-slate-700">
+          Este grupo se abre cuando el alumno haya abstraído la clave (paso 0). Antes hay que dominar: <strong>{abstraccionSinDominar.join(', ')}</strong>.
+        </p>
+        <button
+          onClick={() => setGrupoSeleccionado(abstraccionSinDominar[0])}
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
+          Ir a {abstraccionSinDominar[0]} →
+        </button>
       </Panel>
     )
   }

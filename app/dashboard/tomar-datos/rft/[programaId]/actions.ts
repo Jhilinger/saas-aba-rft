@@ -2,7 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { FASES_QUE_REQUIEREN_CONEXION, construirGrafoEntrenado, estanConectadas, pasoDeSecuenciaHabilitado } from './relaciones-rft'
+import { FASES_QUE_REQUIEREN_CONEXION, construirGrafoEntrenado, estanConectadas, grupoCerrado, pasoDeSecuenciaHabilitado } from './relaciones-rft'
 import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { duracionValida, latenciaMedia, latenciaValida } from '../../tiempos'
@@ -123,6 +123,18 @@ export async function guardarBloqueRft(
     const nivel = coerceNivelRft(programa?.nivel_rft)
     if (!FASES_POR_NIVEL[nivel].includes(fase)) {
       return { error: `Un programa de ${NOMBRE_NIVEL_RFT[nivel]} no admite la fase "${fase}"` }
+    }
+  }
+
+  // Paso 0: los grupos relacionales no se trabajan hasta abstraer la clave
+  if (fase !== 'linea_base') {
+    const [{ data: clasesPrograma }, { data: dominioPrograma }] = await Promise.all([
+      supabase.from('clases_rft').select('grupo, estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId),
+      supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado').eq('programa_alumno_id', programaAlumnoId).eq('dominado', true),
+    ])
+    const clasesGrupo = (clasesPrograma ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
+    if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [])) {
+      return { error: `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.` }
     }
   }
 
