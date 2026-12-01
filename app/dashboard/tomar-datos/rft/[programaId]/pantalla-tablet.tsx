@@ -450,7 +450,7 @@ function Presentacion({
             </p>
           </div>
           </div>
-          <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] border-t-2 border-dashed border-slate-200 py-[3vmin]">
+          <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] py-[3vmin]">
           {/* Las opciones, una debajo de otra como en un test (con fichas, en fila) */}
           <div className={`w-full ${fichas ? 'flex max-w-[92vw] flex-wrap justify-center gap-[2.5vmin]' : 'flex max-w-[min(92vw,900px)] flex-col gap-[1.8vmin]'} ${conOpciones ? '' : 'invisible'}`}>
             {comparativos.map((c, i) => {
@@ -704,7 +704,7 @@ function Retroalimentacion({
             </p>
           </div>
           </div>
-          <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] border-t-2 border-dashed border-slate-200 py-[3vmin]">
+          <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] py-[3vmin]">
           <div className="flex w-full max-w-[min(92vw,900px)] flex-col gap-[1.8vmin]">
             {comparativos.map((c, i) => (
               <div
