@@ -122,3 +122,26 @@ export function validarRespuestasEsperadas(valor: unknown): Record<string, strin
   }
   return resultado
 }
+
+// Varias preguntas para una misma clase y combinación (opciones_por_fase.variantes:
+// { "fase:O→D": [{ p: pregunta, r: respuesta }] }): cada vez que la clase sale en
+// el bloque se usa la siguiente (p. ej. las funciones de la ficha del conocido)
+export type Variante = { p: string; r: string }
+export function variantesDeClase(valor: Json | null | undefined, fase: string, origen: string, destino: string): Variante[] {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return []
+  const todas = (valor as Record<string, unknown>).variantes
+  if (!todas || typeof todas !== 'object' || Array.isArray(todas)) return []
+  const lista = (todas as Record<string, unknown>)[`${fase}:${claveCombinacion(origen, destino)}`]
+  if (!Array.isArray(lista)) return []
+  return lista.flatMap((v) => {
+    if (!v || typeof v !== 'object') return []
+    const { p, r } = v as { p?: unknown; r?: unknown }
+    return typeof p === 'string' && typeof r === 'string' ? [{ p, r }] : []
+  })
+}
+
+// La muestra se ve también en la transformación (opciones_por_fase.muestra_visible):
+// la pregunta es sobre el estímulo que se muestra («¿Se come esto?»)
+export function muestraVisible(valor: Json | null | undefined): boolean {
+  return !!valor && typeof valor === 'object' && !Array.isArray(valor) && (valor as Record<string, unknown>).muestra_visible === true
+}

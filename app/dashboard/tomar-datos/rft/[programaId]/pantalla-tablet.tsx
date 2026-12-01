@@ -23,7 +23,8 @@ import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../select
 // pantalla solo muestra la muestra y el terapeuta puntúa.
 
 // pantalla: columna jsonb (texto, figura SVG, n imágenes…); se valida al pintar
-export type EstimuloTablet = { id: string; nombre: string; concepto_imagen: string | null; pantalla: unknown }
+// fija: la muestra se ve en todas las fases, también en la transformación
+export type EstimuloTablet = { id: string; nombre: string; concepto_imagen: string | null; pantalla: unknown; fija?: boolean }
 export type ComparativoTablet = { claseId: string; estimulo: EstimuloTablet; esCorrecto: boolean }
 // concepto → ejemplar → URL pública
 export type ImagenesBanco = Record<string, Record<string, string>>
@@ -48,6 +49,7 @@ function esMuestraEscena(e: { pantalla: unknown }) {
   const p = parsearEstimuloPantalla(e.pantalla)
   return !!p && 'escena' in p
 }
+const esMuestraFija = (e: { pantalla: unknown; fija?: boolean }) => !!e.fija || esMuestraEscena(e)
 
 export function textoOido(nombre: string) {
   return nombre.trim().replace(/^["“«]|["”»]$/g, '')
@@ -259,7 +261,7 @@ function Presentacion({
   // Test de transformación de funciones: sin muestra (se retiran los A); solo
   // las opciones y la pregunta
   const escena = esMuestraEscena(origen)
-  const sinMuestra = !escena && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
+  const sinMuestra = !esMuestraFija(origen) && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
   const [conMuestra, setConMuestra] = useState(false)
   const [observada, setObservada] = useState(false)
   const conOpciones = conMuestra && (respuestaOral || sinMuestra || !observacion || observada)
@@ -390,7 +392,8 @@ function Presentacion({
   // tamaño y misma tarjeta (solo cambia el sitio, arriba)
   const ladoOpcion = lado(Math.max(comparativos.length, 2), 34)
   // La escena es más ancha y deja menos sitio a la frase: algo más baja
-  const ladoMuestra = escena ? lado(2, 28) : ladoOpcion
+  // La escena es más ancha y deja menos sitio a la frase; con la frase escrita, la muestra también va algo más baja
+  const ladoMuestra = escena || (oidasComoOpciones && conTexto) ? lado(2, 28) : ladoOpcion
   const ladoAudio = ladoOpcion
   const alternar = useContext(AlternarEjemplares)
   const urlMuestra = urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)
@@ -435,9 +438,10 @@ function Presentacion({
         <div className={`flex flex-1 flex-col overflow-y-auto px-4 pb-2 ${conMuestra ? '' : 'invisible'}`}>
           <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
           {apoyoVisual && cuadricula && <Cuadricula filas={cuadricula} />}
-          {escena && (
-            <span style={{ width: `calc(${ladoMuestra} * ${ANCHO_ESCENA})`, height: ladoMuestra }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
-              <Tarjeta estimulo={origen} url={null} lado={ladoMuestra} urlConcepto={urlConcepto} />
+          {/* La muestra que se ve (escena, imagen o figura), encima de la frase */}
+          {(escena || (!sinMuestra && esVisible(origen))) && (
+            <span style={{ width: escena ? `calc(${ladoMuestra} * ${ANCHO_ESCENA})` : ladoMuestra, height: ladoMuestra }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
+              <Tarjeta estimulo={origen} url={urlMuestra} lado={ladoMuestra} urlConcepto={urlConcepto} />
             </span>
           )}
           <div
@@ -681,7 +685,7 @@ function Retroalimentacion({
   const oidas = comparativos.length > 1 && comparativos.every((c) => esOido(c.estimulo))
   const respuestaOral = !oidas && comparativos.some((c) => esOido(c.estimulo))
   const escena = esMuestraEscena(origen)
-  const sinMuestra = !escena && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
+  const sinMuestra = !esMuestraFija(origen) && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
   const ladoOpcion = lado(Math.max(comparativos.length, 2), 34)
   // La escena, del mismo tamaño que en la presentación, para que nada se mueva
   const ladoEscena = lado(2, 28)
@@ -693,9 +697,9 @@ function Retroalimentacion({
       <>
         <div className="flex flex-1 flex-col overflow-y-auto px-4 pb-2">
           <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
-          {escena && (
-            <span style={{ width: `calc(${ladoEscena} * ${ANCHO_ESCENA})`, height: ladoEscena }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
-              <Tarjeta estimulo={origen} url={null} lado={ladoEscena} urlConcepto={urlConcepto} />
+          {(escena || (!sinMuestra && esVisible(origen))) && (
+            <span style={{ width: escena ? `calc(${ladoEscena} * ${ANCHO_ESCENA})` : ladoEscena, height: ladoEscena }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
+              <Tarjeta estimulo={origen} url={urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)} lado={ladoEscena} urlConcepto={urlConcepto} />
             </span>
           )}
           <div className="w-full max-w-[92vw] rounded-[2.5vmin] border-2 border-slate-200 bg-slate-50 px-[4vmin] py-[3vmin]">

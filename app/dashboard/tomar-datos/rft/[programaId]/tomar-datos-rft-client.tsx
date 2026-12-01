@@ -23,7 +23,7 @@ import {
 } from './relaciones-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
-import { configRespuesta, leerRespuestaPorFase, opcionesDeClase, respuestaEsperada } from '../../../respuestas-rft'
+import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
 import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
@@ -927,6 +927,16 @@ export default function TomarDatosRftClient({
     })
   }
 
+  // Pregunta del ensayo cuando la clase trae varias (variantes): la siguiente cada vez que
+  // la clase sale en el bloque, empezando en un punto distinto en cada bloque
+  const varianteDe = (clase: Clase, indice: number) => {
+    const lista = variantesDeClase(clase.opciones_por_fase, fase, posicionOrigen, posicionDestino)
+    if (!lista.length || !secuencia) return null
+    const vez = secuencia.slice(0, indice).filter((c) => c.id === clase.id).length
+    const inicio = hashEstable(secuencia.map((c) => c.id).join('|')) % lista.length
+    return lista[(inicio + vez) % lista.length]
+  }
+
   const comparativos = (() => {
     if (!secuencia) return []
     const claseActual = secuencia[ensayos.length]
@@ -934,7 +944,8 @@ export default function TomarDatosRftClient({
     const cfg = configEnsayo(claseActual, fase, posicionOrigen, posicionDestino)
     if (cfg.tipo === 'opciones') {
       // Opciones fijas como palabras (botones de texto); correcta, la respuesta esperada
-      const esperadaClase = respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino)
+      const esperadaClase =
+        varianteDe(claseActual, ensayos.length)?.r ?? respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino)
       const opcionesClaseActual = opcionesDeClase(claseActual.opciones_por_fase, fase, posicionOrigen, posicionDestino) ?? cfg.opciones
       return opcionesClaseActual.map((op, i) => ({
         claseId: `${claseActual.id}-op${i}`,
@@ -1811,7 +1822,8 @@ export default function TomarDatosRftClient({
   // Los ensayos de control (estímulo no entrenado del juego) no tienen origen: se usa el propio estímulo
   const origenActual = (encontrarEstimulo(claseActual, posicionOrigen) ?? encontrarEstimulo(claseActual, posicionDestino))!
   // Clave relacional del ensayo: la dice la tableta y la lee el terapeuta con material
-  const consignaActual = consignaPara(
+  const varianteActual = varianteDe(claseActual, ensayos.length)
+  const consignaActual = varianteActual?.p ?? consignaPara(
     leerConsignasPrograma(consignas),
     leerConsignasClase(claseActual.consignas),
     faseEfectiva,
@@ -1838,7 +1850,7 @@ export default function TomarDatosRftClient({
     opciones: opcionesDeClase(claseActual.opciones_por_fase, fase, posicionOrigen, posicionDestino) ?? configPrograma.opciones,
   }
   const esperada =
-    respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino)
+    varianteActual?.r ?? respuestaEsperada(claseActual.respuestas_esperadas, fase, posicionOrigen, posicionDestino)
   const conPregunta = esTransformacion || config.tipo === 'opciones' || config.tipo === 'abierta'
   const etiquetas =
     config.tipo === 'ejecucion'
@@ -1937,7 +1949,7 @@ export default function TomarDatosRftClient({
   if (enTableta) {
     return (
       <PantallaTablet
-        origen={origenActual}
+        origen={{ ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
         comparativos={comparativos}
         fase={faseEfectiva}
         ensayo={ensayos.length}
