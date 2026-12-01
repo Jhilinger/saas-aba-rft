@@ -1,5 +1,6 @@
 import Figura from './figuras'
 import type { EstimuloPantalla } from './estimulo-pantalla'
+import EscenaPersonajes from './escena-personajes'
 
 // Contenido de un estímulo dentro de una tarjeta de lado `lado` (expresión
 // CSS): emoji, figuras y textos se dimensionan como fracción de ese lado
@@ -14,6 +15,8 @@ export default function ContenidoEstimulo({
   urlImagen: (concepto: string) => string | null | undefined
 }) {
   const f = (k: number) => `calc(${lado} * ${k})`
+  // La escena es más ancha que la tarjeta (ANCHO_ESCENA): quien la contiene le da ese ancho
+  if ('escena' in estimulo) return <EscenaPersonajes escena={estimulo.escena} alto={lado} urlImagen={urlImagen} />
   if ('par' in estimulo) {
     // Pareja: dos huecos de casi media tarjeta; trío: tres de un tercio
     const hueco = estimulo.par.length === 3 ? 0.31 : 0.46

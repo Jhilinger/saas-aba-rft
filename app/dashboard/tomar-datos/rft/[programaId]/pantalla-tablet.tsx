@@ -7,6 +7,7 @@ import { decirElogio, decirFraseRft, leerElogios, precargarElogios } from '../..
 import AjustesVoz from '../../../ajustes-voz'
 import AjustesRefuerzo from '../../../ajustes-refuerzo'
 import { NOMBRE_FASE_SECUENCIA, type FaseSecuencia } from '../../../secuencia-rft'
+import { ANCHO_ESCENA } from '../../../escena'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { presentacionNivel, siguienteNivel } from '../../../sin-error'
@@ -39,6 +40,13 @@ export function esOido(e: { nombre: string; concepto_imagen: string | null; pant
 // Se ve en la pantalla: foto del banco o presentación propia (texto, figura…)
 export function esVisible(e: { concepto_imagen: string | null; pantalla: unknown }) {
   return !!e.concepto_imagen || parsearEstimuloPantalla(e.pantalla) !== null
+}
+
+// Muestra que es una escena de personajes: se ve en todas las fases (también en la
+// transformación, porque la pregunta es sobre ella) y es más ancha que una tarjeta
+function esMuestraEscena(e: { pantalla: unknown }) {
+  const p = parsearEstimuloPantalla(e.pantalla)
+  return !!p && 'escena' in p
 }
 
 export function textoOido(nombre: string) {
@@ -250,7 +258,8 @@ function Presentacion({
   }
   // Test de transformación de funciones: sin muestra (se retiran los A); solo
   // las opciones y la pregunta
-  const sinMuestra = sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral)
+  const escena = esMuestraEscena(origen)
+  const sinMuestra = !escena && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
   const [conMuestra, setConMuestra] = useState(false)
   const [observada, setObservada] = useState(false)
   const conOpciones = conMuestra && (respuestaOral || sinMuestra || !observacion || observada)
@@ -425,6 +434,11 @@ function Presentacion({
         <div className={`flex flex-1 flex-col overflow-y-auto px-4 pb-2 ${conMuestra ? '' : 'invisible'}`}>
           <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
           {apoyoVisual && cuadricula && <Cuadricula filas={cuadricula} />}
+          {escena && (
+            <span style={{ width: `calc(${ladoMuestra} * ${ANCHO_ESCENA})`, height: ladoMuestra }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
+              <Tarjeta estimulo={origen} url={null} lado={ladoMuestra} urlConcepto={urlConcepto} />
+            </span>
+          )}
           <div
             className={`w-full max-w-[92vw] rounded-[2.5vmin] border-2 bg-slate-50 px-[4vmin] py-[3vmin] ${
               nivel > 0 ? 'animate-pulse border-amber-400' : claveSonando ? 'border-indigo-400 ring-[1vmin] ring-indigo-200' : 'border-slate-200'
@@ -514,7 +528,7 @@ function Presentacion({
             <button
               type="button"
               onClick={tocarMuestra}
-              style={{ width: ladoMuestra, height: ladoMuestra }}
+              style={{ width: escena ? `calc(${ladoMuestra} * ${ANCHO_ESCENA})` : ladoMuestra, height: ladoMuestra }}
               className={`flex items-center justify-center rounded-[2.5vmin] border-2 bg-white shadow-sm ${marcoMuestra}`}
             >
               <Tarjeta estimulo={origen} url={urlMuestra} lado={ladoMuestra} urlConcepto={urlConcepto} />
@@ -657,7 +671,8 @@ function Retroalimentacion({
   const muestraOida = esOido(origen)
   const oidas = comparativos.length > 1 && comparativos.every((c) => esOido(c.estimulo))
   const respuestaOral = !oidas && comparativos.some((c) => esOido(c.estimulo))
-  const sinMuestra = sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral)
+  const escena = esMuestraEscena(origen)
+  const sinMuestra = !escena && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
   const ladoOpcion = lado(Math.max(comparativos.length, 2), 34)
   const alternar = useContext(AlternarEjemplares)
   const urlConcepto = (concepto: string) => urlImagen(imagenes, concepto, fase, ensayo, alternar)
@@ -666,7 +681,12 @@ function Retroalimentacion({
     return (
       <>
         <div className="flex flex-1 flex-col overflow-y-auto px-4 pb-2">
-          <div className="flex flex-1 items-center justify-center py-[3vmin]">
+          <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
+          {escena && (
+            <span style={{ width: `calc(${ladoOpcion} * ${ANCHO_ESCENA})`, height: ladoOpcion }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
+              <Tarjeta estimulo={origen} url={null} lado={ladoOpcion} urlConcepto={urlConcepto} />
+            </span>
+          )}
           <div className="w-full max-w-[92vw] rounded-[2.5vmin] border-2 border-slate-200 bg-slate-50 px-[4vmin] py-[3vmin]">
             <p className="text-center font-medium leading-snug text-slate-800" style={{ fontSize: '5vmin' }}>
               {textoClave ?? textoOido(origen.nombre)}
@@ -699,7 +719,7 @@ function Retroalimentacion({
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vmin] overflow-hidden px-4 pb-2">
         <div className="flex flex-col items-center justify-center gap-[2vmin]">
           <div
-            style={{ width: ladoOpcion, height: ladoOpcion }}
+            style={{ width: escena ? `calc(${ladoOpcion} * ${ANCHO_ESCENA})` : ladoOpcion, height: ladoOpcion }}
             className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm"
           >
             {sinMuestra || muestraOida ? (

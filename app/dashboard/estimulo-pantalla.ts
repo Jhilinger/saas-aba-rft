@@ -2,6 +2,8 @@
 // y columna estimulos_rft(_base).pantalla): emoji, texto, imagen del banco,
 // color, figura SVG por semilla, material externo o una pareja.
 
+import { conceptosDeEscena, esEscena, type Escena } from './escena'
+
 export type EstimuloPantalla =
   | { e: string; etiqueta?: string }
   | { t: string }
@@ -23,6 +25,8 @@ export type EstimuloPantalla =
   | { puntos: number }
   // Hora «3:30» en un reloj de agujas o, con digital, en uno digital
   | { reloj: string; digital?: boolean }
+  // Escena de dos personajes (deícticos con personajes)
+  | { escena: Escena }
 
 export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
@@ -33,6 +37,7 @@ export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if ((o.forma === 'lapiz' || o.forma === 'torre') && typeof o.valor === 'number') return true
   if (typeof o.puntos === 'number' && o.puntos >= 0 && o.puntos <= 20) return true
   if (typeof o.reloj === 'string' && /^\d{1,2}:\d{2}$/.test(o.reloj)) return true
+  if (esEscena(o.escena)) return true
   return Array.isArray(o.par) && o.par.length >= 2 && o.par.length <= 3 && o.par.every(esEstimulo)
 }
 
@@ -45,5 +50,6 @@ export function conceptosDePantalla(e: EstimuloPantalla | null): string[] {
   if (!e) return []
   if ('img' in e) return [e.img]
   if ('par' in e) return e.par.flatMap(conceptosDePantalla)
+  if ('escena' in e) return conceptosDeEscena(e.escena)
   return []
 }

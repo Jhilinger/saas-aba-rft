@@ -1064,7 +1064,10 @@ export default function TomarDatosRftClient({
   // Se puede presentar en pantalla si el alumno elige un estímulo y al menos 2
   // clases tienen sus estímulos con imagen del banco o como palabras que se
   // dicen; las demás se quedan fuera del bloque (con aviso)
-  const tabletaPosible = (grupo: string, origen: string, destino: string, faseBloque: string) => {
+  const tabletaPosible = (grupo: string, origen: string, destino: string, faseElegida: string) => {
+    // La sonda de línea base es el test de transformación pasado antes de entrenar:
+    // usa sus frases, respuestas y opciones
+    const faseBloque = faseElegida === 'linea_base' ? 'transformacion_funciones' : faseElegida
     const tipo = configRespuesta(respuesta, faseBloque, origen, destino).tipo
     if (tipo === 'opciones') {
       // Cada clase necesita su frase y su respuesta esperada para corregirse sola
