@@ -25,6 +25,8 @@ type EnsayoInput = {
   respuesta?: string | null
   // Ayudas de menor a mayor: nivel con que acertó tras fallar (1–5)
   nivelAyuda?: number | null
+  // Bloques que mezclan oyente y hablante: la forma de este ensayo
+  forma?: 'oyente' | 'hablante' | null
 }
 
 // Ensayo de transferencia: el mismo ensayo sin ayuda tras acertar con ayuda
@@ -224,6 +226,7 @@ export async function guardarBloqueRft(
       respuesta: textoLimitado(e.respuesta, 500),
       nivel_ayuda: fase === 'entrenamiento' ? nivelAyudaValido(e.nivelAyuda) : null,
       generado: e.generado ?? null,
+      forma_respuesta: e.forma === 'hablante' || e.forma === 'oyente' ? e.forma : null,
     }))
   )
 

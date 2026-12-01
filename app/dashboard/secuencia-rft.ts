@@ -17,7 +17,8 @@ export type FaseSecuencia = (typeof FASES_SECUENCIA)[number]
 // identifican el paso (dos tests de transformación A → C y A → D no dicen nada)
 // grupo (opcional): el paso es solo de ese grupo (p. ej. en el paso 0, el primer set se
 // entrena y los demás solo se prueban); sin él, vale para todos los grupos
-export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string; grupo?: string }
+// mezcla: el bloque mezcla ensayos de oyente y de hablante (Luciano et al., 2009)
+export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string; grupo?: string; mezcla?: boolean }
 
 export const NOMBRE_FASE_SECUENCIA: Record<FaseSecuencia, string> = {
   entrenamiento: 'Enseñar',
@@ -33,12 +34,12 @@ export function leerSecuencia(valor: Json | null | undefined): PasoSecuencia[] {
   if (!Array.isArray(valor)) return []
   return valor.flatMap((p) => {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return []
-    const { fase, origen, destino, nombre, grupo } = p as Record<string, unknown>
+    const { fase, origen, destino, nombre, grupo, mezcla } = p as Record<string, unknown>
     if (!(FASES_SECUENCIA as readonly unknown[]).includes(fase)) return []
     if (typeof origen !== 'string' || typeof destino !== 'string' || !POSICIONES.includes(origen) || !POSICIONES.includes(destino)) return []
     const conNombre = typeof nombre === 'string' && nombre.trim() ? { nombre: nombre.trim().slice(0, 80) } : {}
     const deGrupo = typeof grupo === 'string' && grupo.trim() ? { grupo: grupo.trim() } : {}
-    return [{ fase: fase as FaseSecuencia, origen, destino, ...conNombre, ...deGrupo }]
+    return [{ fase: fase as FaseSecuencia, origen, destino, ...conNombre, ...deGrupo, ...(mezcla === true ? { mezcla: true } : {}) }]
   })
 }
 

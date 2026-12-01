@@ -82,6 +82,8 @@ type EnsayoRft = {
   respuesta?: string | null
   // Ayudas de menor a mayor: nivel con que acertó tras fallar
   nivelAyuda?: number | null
+  // Bloque que mezcla oyente y hablante: la forma de este ensayo
+  forma?: Forma
 }
 
 // Ensayo de transferencia (el mismo ensayo sin ayuda tras acertar con ayuda):
@@ -502,6 +504,8 @@ export default function TomarDatosRftClient({
   const [forma, setForma] = useState<Forma>('oyente')
   const formaBloqueRef = useRef<Forma>('oyente')
   const [formaBloque, setFormaBloque] = useState<Forma>('oyente')
+  // Pasos que mezclan oyente y hablante: la forma de cada ensayo del bloque
+  const [formasEnsayos, setFormasEnsayos] = useState<Forma[] | null>(null)
   // Fichas iguales como apoyo visual (programas verbales): elegido y del bloque en curso
   const [apoyoVisual, setApoyoVisual] = useState(false)
   const apoyoVisualBloqueRef = useRef(false)
@@ -1040,7 +1044,14 @@ export default function TomarDatosRftClient({
     modoInicial: 'material' | 'tableta' = modo,
     escalon: EscalonActivo | null = null,
     menorAMayor = false,
-    formaInicial: Forma = forma
+    formaInicial: Forma = forma,
+    // Paso del bloque (al empezar el recomendado, el estado aún no está actualizado)
+    pasoBloque: { grupo: string | null; fase: string; origen: string; destino: string } = {
+      grupo: grupoSeleccionado,
+      fase,
+      origen: posicionOrigen,
+      destino: posicionDestino,
+    }
   ) => {
     // Se llama desde un toque: desbloquea el audio para que las claves grabadas suenen solas
     desbloquearAudio()
@@ -1055,7 +1066,24 @@ export default function TomarDatosRftClient({
       fase === 'transformacion_funciones' && configRespuesta(respuesta, fase, posicionOrigen, posicionDestino).tipo === 'juego' && modoInicial === 'tableta'
         ? clasesDelGrupo.filter((c) => !encontrarEstimulo(c, posicionOrigen) && !!encontrarEstimulo(c, posicionDestino) && !!leerJuego(c.opciones_por_fase))
         : []
-    setSecuencia(generarSecuenciaClases([...validas, ...controlesJuego], tamanoBloque))
+    const nuevaSecuencia = generarSecuenciaClases([...validas, ...controlesJuego], tamanoBloque)
+    setSecuencia(nuevaSecuencia)
+    // Paso que mezcla oyente y hablante (Luciano et al., 2009): la mitad de los ensayos,
+    // repartidos al azar, son de hablante
+    const pasoMezcla =
+      !!pasoBloque.grupo &&
+      secuenciaDelGrupo(secuenciaPrograma, nivel, posicionesDe(pasoBloque.grupo), pasoBloque.grupo).some(
+        (p) => p.mezcla && p.fase === pasoBloque.fase && p.origen === pasoBloque.origen && p.destino === pasoBloque.destino
+      )
+    setFormasEnsayos(
+      pasoMezcla && formaInicial === 'oyente'
+        ? nuevaSecuencia
+            .map((_, i) => (i % 2 === 0 ? 'oyente' : 'hablante') as Forma)
+            .map((f) => ({ f, k: Math.random() }))
+            .sort((a, b) => a.k - b.k)
+            .map((x) => x.f)
+        : null
+    )
     setInicioBloque(marcaDeTiempo())
     setDuracionBloque(null)
     fijarControles([])
@@ -1243,7 +1271,8 @@ export default function TomarDatosRftClient({
         modoInicial,
         escalonPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase, modoInicial, enPantalla),
         menorAMayorPara(rec.paso.destino, rec.paso.fase, modoInicial, enPantalla),
-        formaRec
+        formaRec,
+        { grupo: rec.grupo, fase: rec.paso.fase, origen: rec.paso.origen, destino: rec.paso.destino }
       )
     )
   }
@@ -1282,6 +1311,7 @@ export default function TomarDatosRftClient({
         latenciaMs: cronometro.leer(),
         respuesta: respuestaAlumno ?? null,
         nivelAyuda: extra.nivelAyuda ?? null,
+        forma: formasEnsayos ? formasEnsayos[ensayos.length] : undefined,
       },
     ]
     setEnsayos(nuevos)
@@ -1975,10 +2005,35 @@ export default function TomarDatosRftClient({
   }
 
   if (enTableta) {
+    // Ensayo de hablante en un bloque mezclado: las dos imágenes juntas, «¿Es esto lo mismo
+    // que esto?»; la mitad de las veces iguales y la otra mitad distintas. El alumno lo dice y
+    // el terapeuta marca
+    const hablanteEnsayo = formasEnsayos?.[ensayos.length] === 'hablante'
+    const ensayoHablante = (() => {
+      if (!hablanteEnsayo) return null
+      const semilla = `${ensayos.length}-${claseActual.id}`
+      const otras = clasesValidas.filter((c) => c.id !== claseActual.id)
+      const igual = hashEstable(semilla + 'i') % 2 === 0 || otras.length === 0
+      const otra = otras.length ? otras[hashEstable(semilla) % otras.length] : claseActual
+      const imagen = (c: Clase) => encontrarEstimulo(c, posicionOrigen)?.concepto_imagen ?? ''
+      return {
+        origen: {
+          ...origenActual,
+          concepto_imagen: null,
+          pantalla: { par: [{ img: imagen(claseActual) }, { img: imagen(igual ? claseActual : otra) }] },
+          fija: true,
+        },
+        comparativos: ['Sí', 'No'].map((op, i) => ({
+          claseId: `${claseActual.id}-h${i}`,
+          estimulo: { id: `${claseActual.id}-h${i}`, posicion: null, nombre: `"${op}"`, concepto_imagen: null, pantalla: null },
+          esCorrecto: (op === 'Sí') === igual,
+        })),
+      }
+    })()
     return (
       <PantallaTablet
-        origen={{ ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
-        comparativos={comparativos}
+        origen={ensayoHablante?.origen ?? { ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
+        comparativos={ensayoHablante?.comparativos ?? comparativos}
         fase={faseEfectiva}
         ensayo={ensayos.length}
         total={secuencia.length}
@@ -1994,14 +2049,14 @@ export default function TomarDatosRftClient({
         observacion={!!sinError?.observacion}
         seleccionOida={!!sinError?.seleccionOida || opcionesClase || configPrograma.tipo === 'opciones'}
         menorAMayor={menorAMayorBloque}
-        consigna={consignaActual}
+        consigna={ensayoHablante ? '¿Es esto lo mismo que esto?' : consignaActual}
         // En la transformación de funciones solo se ven los estímulos de respuesta y la pregunta: la muestra (A) se retira
         sinMuestra={opcionesClase || fase === 'transformacion_funciones'}
         alternarEjemplares={alternarEjemplares}
         sinVozAutomatica={sinAudio || !!claseActual.generado}
         sinAudio={sinAudio}
         conTexto={conTexto}
-        hablante={formaBloque === 'hablante'}
+        hablante={formaBloque === 'hablante' || hablanteEnsayo}
         apoyoVisual={apoyoVisualBloque}
         cuadricula={leerCuadricula(claseActual.opciones_por_fase)}
         ordenEsperado={

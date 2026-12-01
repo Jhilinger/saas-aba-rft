@@ -960,6 +960,7 @@ export type Database = {
           correcto: boolean
           estimulo_destino_id: string | null
           estimulo_origen_id: string | null
+          forma_respuesta: string | null
           generado: Json | null
           id: string
           latencia_ms: number | null
@@ -976,6 +977,7 @@ export type Database = {
           correcto: boolean
           estimulo_destino_id?: string | null
           estimulo_origen_id?: string | null
+          forma_respuesta?: string | null
           generado?: Json | null
           id?: string
           latencia_ms?: number | null
@@ -992,6 +994,7 @@ export type Database = {
           correcto?: boolean
           estimulo_destino_id?: string | null
           estimulo_origen_id?: string | null
+          forma_respuesta?: string | null
           generado?: Json | null
           id?: string
           latencia_ms?: number | null
