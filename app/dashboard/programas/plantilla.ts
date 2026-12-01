@@ -139,6 +139,8 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     estimulos_base: { nombre: string; descripcion: string | null; orden: number; concepto_imagen: string | null }[]
   }[] = []
   let pasosNuevos: { id: string; nombre: string; descripcion: string | null; orden: number }[] = []
+  // Grupos de la copia que la plantilla ya no tiene y sin datos registrados: se quitan al actualizar
+  let gruposSobrantes: string[] = []
 
   if (copia.tipo === 'rft') {
     const [{ data: clasesBase }, { data: clasesCopia }] = await Promise.all([
@@ -151,6 +153,13 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     ])
     const existentes = new Set((clasesCopia ?? []).map((c) => `${c.grupo}__${c.nombre}`))
     clasesNuevas = (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
+    const gruposBase = new Set((clasesBase ?? []).map((c) => c.grupo))
+    const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))].filter((g) => !gruposBase.has(g))
+    if (candidatos.length) {
+      const { data: conDatos } = await supabase.from('bloques_ensayo_rft').select('grupo').eq('programa_alumno_id', copia.id).in('grupo', candidatos)
+      const usados = new Set((conDatos ?? []).map((b) => b.grupo))
+      gruposSobrantes = candidatos.filter((g) => !usados.has(g))
+    }
   } else if (copia.tipo === 'aba_clasico') {
     const [{ data: conjuntosBase }, { data: conjuntosCopia }] = await Promise.all([
       supabase
@@ -179,6 +188,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
       ...clasesNuevas.map((c) => `Clase "${c.nombre}" (${c.grupo})`),
       ...conjuntosNuevos.map((c) => `Conjunto "${c.nombre}"`),
       ...pasosNuevos.map((p) => `Paso "${p.nombre}"`),
+      ...gruposSobrantes.map((g) => `Quitar el grupo "${g}" (ya no está en la plantilla y no tiene datos)`),
     ],
     tipoCambiado: false,
   }
@@ -190,6 +200,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     clasesNuevas,
     conjuntosNuevos,
     pasosNuevos,
+    gruposSobrantes,
     // La plantilla cambió después de la última sincronización (aplicada o descartada)
     plantillaMasReciente,
   }

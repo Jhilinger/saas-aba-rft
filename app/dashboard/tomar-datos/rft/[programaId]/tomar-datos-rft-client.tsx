@@ -1108,6 +1108,13 @@ export default function TomarDatosRftClient({
   // Se puede presentar en pantalla si el alumno elige un estímulo y al menos 2
   // clases tienen sus estímulos con imagen del banco o como palabras que se
   // dicen; las demás se quedan fuera del bloque (con aviso)
+  // «Con fichas iguales» solo tiene sentido si en el paso hay palabras (estímulos que no se ven)
+  const conPalabras = (grupo: string | null, origen: string, destino: string) =>
+    !!grupo &&
+    clasesCon(grupo, origen, destino).some((c) => [origen, destino].some((pos) => {
+      const e = encontrarEstimulo(c, pos)
+      return !!e && !esVisible(e)
+    }))
   const tabletaPosible = (grupo: string, origen: string, destino: string, faseElegida: string) => {
     // La sonda de línea base es el test de transformación pasado antes de entrenar:
     // usa sus frases, respuestas y opciones
@@ -1499,7 +1506,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
               />
             }
           />
@@ -1584,7 +1591,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
             />
           }
         />
@@ -1781,7 +1788,7 @@ export default function TomarDatosRftClient({
           <div className="space-y-1">
             <p className="text-sm text-slate-600">Presentación</p>
             <span className="inline-flex rounded-lg bg-slate-100 p-0.5">
-              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
+              <SelectorModo disponible modo={modo} onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(grupoSeleccionado, posicionOrigen, posicionDestino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra} fuera={fueraDeTableta(grupoSeleccionado, posicionOrigen, posicionDestino)} />
             </span>
             {(() => {
               const m = modoPara(grupoSeleccionado, posicionOrigen, posicionDestino, faseEfectiva)

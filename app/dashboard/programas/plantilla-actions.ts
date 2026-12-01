@@ -12,8 +12,9 @@ function revalidarPrograma(programaAlumnoId: string, alumnoId: string) {
 }
 
 // Aplica a la copia del PEI los campos elegidos de su plantilla y, si se pide,
-// añade las clases/conjuntos/pasos que la plantilla tiene y la copia no. Los
-// datos registrados y las clases existentes del alumno no se tocan.
+// añade las clases/conjuntos/pasos que la plantilla tiene y la copia no, y quita
+// los grupos que la plantilla ya no tiene si no tienen datos. Los datos
+// registrados y las clases con datos del alumno no se tocan.
 export async function actualizarDesdePlantilla(
   programaAlumnoId: string,
   campos: CampoPlantilla[],
@@ -33,7 +34,7 @@ export async function actualizarDesdePlantilla(
   if (comparacion.diferencias.tipoCambiado) {
     return { error: 'La plantilla ha cambiado de tipo: para usar la versión nueva hay que volver a importar el programa.' }
   }
-  const { copia, base, clasesNuevas, conjuntosNuevos, pasosNuevos } = comparacion
+  const { copia, base, clasesNuevas, conjuntosNuevos, pasosNuevos, gruposSobrantes = [] } = comparacion
 
   const cambios = Object.fromEntries(campos.map((campo) => [campo, base[campo]]))
   const { error } = await supabase
@@ -97,6 +98,18 @@ export async function actualizarDesdePlantilla(
           }))
         )
         if (estimulosError) return { error: estimulosError.message }
+      }
+    }
+
+    // Grupos que la plantilla ya no tiene y sin datos registrados
+    if (gruposSobrantes.length) {
+      const { data: clasesSobrantes } = await supabase.from('clases_rft').select('id').eq('programa_alumno_id', copia.id).in('grupo', gruposSobrantes)
+      const ids = (clasesSobrantes ?? []).map((c) => c.id)
+      if (ids.length) {
+        const { error: e1 } = await supabase.from('estimulos_rft').delete().in('clase_id', ids)
+        if (e1) return { error: e1.message }
+        const { error: e2 } = await supabase.from('clases_rft').delete().in('id', ids)
+        if (e2) return { error: e2.message }
       }
     }
 
