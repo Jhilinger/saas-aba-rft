@@ -389,7 +389,8 @@ function Presentacion({
   // La muestra se presenta exactamente igual que las comparaciones: mismo
   // tamaño y misma tarjeta (solo cambia el sitio, arriba)
   const ladoOpcion = lado(Math.max(comparativos.length, 2), 34)
-  const ladoMuestra = ladoOpcion
+  // La escena es más ancha y deja menos sitio a la frase: algo más baja
+  const ladoMuestra = escena ? lado(2, 28) : ladoOpcion
   const ladoAudio = ladoOpcion
   const alternar = useContext(AlternarEjemplares)
   const urlMuestra = urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)
@@ -674,6 +675,8 @@ function Retroalimentacion({
   const escena = esMuestraEscena(origen)
   const sinMuestra = !escena && (sinMuestraForzada || (fase === 'transformacion_funciones' && !respuestaOral))
   const ladoOpcion = lado(Math.max(comparativos.length, 2), 34)
+  // La escena, del mismo tamaño que en la presentación, para que nada se mueva
+  const ladoEscena = lado(2, 28)
   const alternar = useContext(AlternarEjemplares)
   const urlConcepto = (concepto: string) => urlImagen(imagenes, concepto, fase, ensayo, alternar)
   const textoClave = consigna ?? (muestraOida ? textoOido(origen.nombre) : null)
@@ -683,8 +686,8 @@ function Retroalimentacion({
         <div className="flex flex-1 flex-col overflow-y-auto px-4 pb-2">
           <div className="flex flex-1 flex-col items-center justify-center gap-[2.5vmin] py-[3vmin]">
           {escena && (
-            <span style={{ width: `calc(${ladoOpcion} * ${ANCHO_ESCENA})`, height: ladoOpcion }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
-              <Tarjeta estimulo={origen} url={null} lado={ladoOpcion} urlConcepto={urlConcepto} />
+            <span style={{ width: `calc(${ladoEscena} * ${ANCHO_ESCENA})`, height: ladoEscena }} className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm">
+              <Tarjeta estimulo={origen} url={null} lado={ladoEscena} urlConcepto={urlConcepto} />
             </span>
           )}
           <div className="w-full max-w-[92vw] rounded-[2.5vmin] border-2 border-slate-200 bg-slate-50 px-[4vmin] py-[3vmin]">
@@ -719,7 +722,7 @@ function Retroalimentacion({
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vmin] overflow-hidden px-4 pb-2">
         <div className="flex flex-col items-center justify-center gap-[2vmin]">
           <div
-            style={{ width: escena ? `calc(${ladoOpcion} * ${ANCHO_ESCENA})` : ladoOpcion, height: ladoOpcion }}
+            style={{ width: escena ? `calc(${ladoEscena} * ${ANCHO_ESCENA})` : ladoOpcion, height: escena ? ladoEscena : ladoOpcion }}
             className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm"
           >
             {sinMuestra || muestraOida ? (
@@ -727,7 +730,7 @@ function Retroalimentacion({
                 🔊
               </span>
             ) : (
-              <Tarjeta estimulo={origen} url={urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)} lado={ladoOpcion} urlConcepto={urlConcepto} />
+              <Tarjeta estimulo={origen} url={urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)} lado={escena ? ladoEscena : ladoOpcion} urlConcepto={urlConcepto} />
             )}
           </div>
           {conTexto && textoClave && (

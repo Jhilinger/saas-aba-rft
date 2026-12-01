@@ -10,20 +10,33 @@ import { ANCHO_ESCENA, type Escena, type PersonajeEscena } from './escena'
 
 const COLORES = ['#E07A5F', '#3D7EA6', '#81B29A', '#9C6ADE']
 
-// Figura sencilla de frente (viewBox 60×100), con la mano derecha (a la
-// izquierda de la imagen) un poco adelantada para sostener lo que tiene
-function Figura({ color }: { color: string }) {
+// Figura sencilla (viewBox 60×100), de frente o de espaldas. La mano derecha
+// de una figura de frente queda a la izquierda de la imagen (como en un espejo)
+// y la de una de espaldas, a la derecha; mano: la que levanta
+function Figura({ color, espaldas = false, mano }: { color: string; espaldas?: boolean; mano?: 'derecha' | 'izquierda' }) {
+  const izquierdaArriba = !!mano && (espaldas ? mano === 'izquierda' : mano === 'derecha')
+  const derechaArriba = !!mano && !izquierdaArriba
   return (
     <svg viewBox="0 0 60 100" className="h-full w-full" aria-hidden>
       <rect x="17" y="40" width="26" height="36" rx="10" fill={color} />
-      <path d="M19 46 L8 64" stroke={color} strokeWidth="7" strokeLinecap="round" />
-      <path d="M41 46 L52 64" stroke={color} strokeWidth="7" strokeLinecap="round" />
+      <path d={izquierdaArriba ? 'M19 46 L9 18' : 'M19 46 L8 64'} stroke={color} strokeWidth="7" strokeLinecap="round" />
+      <path d={derechaArriba ? 'M41 46 L51 18' : 'M41 46 L52 64'} stroke={color} strokeWidth="7" strokeLinecap="round" />
       <path d="M24 74 L22 96 M36 74 L38 96" stroke="#475569" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="30" cy="22" r="16" fill="#F6D7B8" />
-      <path d="M14 20 Q30 0 46 20 Q38 10 30 12 Q22 10 14 20 Z" fill="#5B4636" />
-      <circle cx="24" cy="23" r="2.2" fill="#1e293b" />
-      <circle cx="36" cy="23" r="2.2" fill="#1e293b" />
-      <path d="M25 30 Q30 33 35 30" stroke="#1e293b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      {espaldas ? (
+        <>
+          <circle cx="14.5" cy="23" r="3" fill="#F6D7B8" />
+          <circle cx="45.5" cy="23" r="3" fill="#F6D7B8" />
+          <circle cx="30" cy="22" r="16" fill="#5B4636" />
+        </>
+      ) : (
+        <>
+          <circle cx="30" cy="22" r="16" fill="#F6D7B8" />
+          <path d="M14 20 Q30 0 46 20 Q38 10 30 12 Q22 10 14 20 Z" fill="#5B4636" />
+          <circle cx="24" cy="23" r="2.2" fill="#1e293b" />
+          <circle cx="36" cy="23" r="2.2" fill="#1e293b" />
+          <path d="M25 30 Q30 33 35 30" stroke="#1e293b" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+        </>
+      )}
     </svg>
   )
 }
@@ -90,7 +103,7 @@ function Mitad({
           </span>
         )}
         <span className="relative" style={{ width: f(0.36), height: f(0.6) }}>
-          <Figura color={color} />
+          <Figura color={color} mano={personaje.mano} />
           {personaje.tiene && (
             <span className="absolute" style={{ left: f(-0.2), bottom: f(0.04) }}>
               <Imagen concepto={personaje.tiene} urlImagen={urlImagen} tam={f(0.28)} />
@@ -99,6 +112,64 @@ function Mitad({
         </span>
       </div>
     </div>
+  )
+}
+
+// Frente a frente, visto por encima del hombro del primero (de espaldas, abajo):
+// el segundo, de cara, al otro lado de una mesa; en la mesa, la tarjeta de pie,
+// con la cara que ve el primero
+function FrenteAFrente({ escena, alto, urlImagen }: { escena: Escena; alto: string; urlImagen: (c: string) => string | null | undefined }) {
+  const f = (k: number) => `calc(${alto} * ${k})`
+  const [cerca, lejos] = escena.p
+  const color = (p: PersonajeEscena | undefined, i: number) => COLORES[(p?.c ?? i) % COLORES.length]
+  const centro = escena.centro
+  const nombre = (p: PersonajeEscena, i: number) => (
+    <span className="rounded-full px-[0.8em] font-bold text-white" style={{ background: color(p, i), fontSize: f(0.08) }}>
+      {p.n}
+    </span>
+  )
+  // Los nombres, a la izquierda de cada figura; la mesa tapa las piernas del de enfrente
+  return (
+    <span className="relative block overflow-hidden" style={{ width: f(ANCHO_ESCENA * 0.96), height: f(0.94) }}>
+      {lejos && (
+        <>
+          <span className="absolute left-1/2 -translate-x-1/2" style={{ top: f(0.0), width: f(0.25), height: f(0.42) }}>
+            <Figura color={color(lejos, 1)} mano={lejos.mano} />
+          </span>
+          <span className="absolute" style={{ top: f(0.08), right: `calc(50% + ${f(0.17)})` }}>
+            {nombre(lejos, 1)}
+          </span>
+        </>
+      )}
+      {/* La mesa */}
+      <span className="absolute left-[6%] right-[6%] rounded-md bg-[#C9A27A]" style={{ top: f(0.36), height: f(0.08) }} />
+      {centro && (
+        <span
+          className="absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-lg border-2 border-slate-300 bg-white shadow"
+          style={{ top: f(0.21), width: f(0.22), height: f(0.17) }}
+        >
+          {centro.img ? (
+            <span style={{ transform: centro.girada ? 'rotate(180deg)' : undefined }}>
+              <Imagen concepto={centro.img} urlImagen={urlImagen} tam={f(0.15)} />
+            </span>
+          ) : (
+            <span className="font-bold leading-none text-slate-800" style={{ fontSize: f(0.14), transform: centro.girada ? 'rotate(180deg)' : undefined }}>
+              {centro.t ?? centro.e}
+            </span>
+          )}
+        </span>
+      )}
+      {cerca && (
+        <>
+          <span className="absolute left-1/2 -translate-x-1/2" style={{ top: f(0.47), width: f(0.34), height: f(0.57) }}>
+            <Figura color={color(cerca, 0)} espaldas mano={cerca.mano} />
+          </span>
+          <span className="absolute" style={{ top: f(0.62), right: `calc(50% + ${f(0.24)})` }}>
+            {nombre(cerca, 0)}
+          </span>
+        </>
+      )}
+    </span>
   )
 }
 
@@ -112,6 +183,7 @@ export default function EscenaPersonajes({
   alto: string
   urlImagen: (concepto: string) => string | null | undefined
 }) {
+  if (escena.frente) return <FrenteAFrente escena={escena} alto={alto} urlImagen={urlImagen} />
   return (
     <span className="flex overflow-hidden rounded-[2vmin]" style={{ width: `calc(${alto} * ${ANCHO_ESCENA * 0.96})`, height: `calc(${alto} * 0.94)` }}>
       {escena.p.map((p, i) => (
