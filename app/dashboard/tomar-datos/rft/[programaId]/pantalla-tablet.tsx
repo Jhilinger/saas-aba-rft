@@ -299,7 +299,7 @@ function Presentacion({
   const lecturaClave = useRef(0)
   const textoClave = consigna ?? (muestraOida ? textoOido(origen.nombre) : null)
   // Muestra que se ve y consigna escrita: la consigna la dice el terapeuta (se consulta con el
-  // botón «Consigna» de arriba) y las opciones van bajo una línea
+  // botón «Instrucciones» de arriba) y las opciones van bajo una línea
   const textoArriba = conTexto && !!textoClave && !sinMuestra && !muestraOida && !respuestaOral
   const hablar = () => {
     const texto = textoClave
@@ -1128,12 +1128,12 @@ export default function PantallaTablet({
           {/* La consigna la dice el terapeuta: aquí se consulta si hace falta */}
           {consignaEnBoton && (
             <BotonLargo onActivar={() => setVerConsigna((v) => !v)} className="border border-slate-200 !bg-transparent">
-              Consigna
+              Instrucciones
             </BotonLargo>
           )}
           {consignaEnBoton && verConsigna && (
             <span className="absolute right-0 top-full z-10 mt-2 max-w-[70vw] rounded-xl border border-slate-200 bg-white px-4 py-2 text-[2.8vmin] text-slate-700 shadow-lg">
-              «{consigna}»
+              Señale la muestra mientras {consigna!.trim().endsWith('?') ? 'pregunta' : 'dice'} «{consigna}»
             </span>
           )}
           <BotonLargo onActivar={() => setMenuAyuda(true)} className="border border-slate-200 !bg-transparent">
