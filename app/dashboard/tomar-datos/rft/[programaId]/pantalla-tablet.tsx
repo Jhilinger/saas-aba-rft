@@ -298,6 +298,9 @@ function Presentacion({
   const [claveSonando, setClaveSonando] = useState(false)
   const lecturaClave = useRef(0)
   const textoClave = consigna ?? (muestraOida ? textoOido(origen.nombre) : null)
+  // Muestra que se ve y consigna escrita: la consigna la dice el terapeuta (se consulta con el
+  // botón «Consigna» de arriba) y las opciones van bajo una línea
+  const textoArriba = conTexto && !!textoClave && !sinMuestra && !muestraOida && !respuestaOral
   const hablar = () => {
     const texto = textoClave
     if (!texto || sinAudio) return
@@ -548,7 +551,7 @@ function Presentacion({
             </button>
           )}
           {/* Alumno lector: la clave también escrita, a la vista todo el ensayo */}
-          {conTexto && textoClave && (
+          {conTexto && textoClave && !textoArriba && (
             <p className="max-w-[80vw] text-center font-medium leading-snug text-slate-800" style={{ fontSize: hablante ? '5vmin' : '3.6vmin' }}>
               {textoClave}
             </p>
@@ -568,6 +571,7 @@ function Presentacion({
         {/* Las opciones ocupan su sitio desde el principio para que nada se mueva */}
         {!respuestaOral && (
           <div className={`flex flex-col items-center gap-[2.5vmin] ${conOpciones ? '' : 'invisible'}`}>
+            {textoArriba && <div className="w-[min(92vw,900px)] border-t-2 border-dashed border-slate-200" aria-hidden />}
             <div className="flex flex-wrap justify-center gap-[2.5vmin]">
               {comparativos.map((c, i) => {
                 const oculta = !c.esCorrecto && !visibles.has(c.claseId)
@@ -692,6 +696,7 @@ function Retroalimentacion({
   const alternar = useContext(AlternarEjemplares)
   const urlConcepto = (concepto: string) => urlImagen(imagenes, concepto, fase, ensayo, alternar)
   const textoClave = consigna ?? (muestraOida ? textoOido(origen.nombre) : null)
+  const textoArriba = conTexto && !!textoClave && !sinMuestra && !muestraOida && !respuestaOral
   if (oidas && conTexto) {
     return (
       <>
@@ -746,13 +751,15 @@ function Retroalimentacion({
               <Tarjeta estimulo={origen} url={urlImagen(imagenes, origen.concepto_imagen, fase, ensayo, alternar)} lado={escena ? ladoEscena : ladoOpcion} urlConcepto={urlConcepto} />
             )}
           </div>
-          {conTexto && textoClave && (
+          {conTexto && textoClave && !textoArriba && (
             <p className="max-w-[80vw] text-center font-medium leading-snug text-slate-800" style={{ fontSize: '3.6vmin' }}>
               {textoClave}
             </p>
           )}
         </div>
         {!respuestaOral && (
+          <div className="flex flex-col items-center gap-[2.5vmin]">
+          {textoArriba && <div className="w-[min(92vw,900px)] border-t-2 border-dashed border-slate-200" aria-hidden />}
           <div className="flex flex-wrap justify-center gap-[2.5vmin]">
             {comparativos.map((c) => (
               <div
@@ -783,6 +790,7 @@ function Retroalimentacion({
                 )}
               </div>
             ))}
+          </div>
           </div>
         )}
       </div>
@@ -1016,6 +1024,9 @@ export default function PantallaTablet({
   const [ayuda, setAyuda] = useState<string | null>(null)
   const [menuAyuda, setMenuAyuda] = useState(false)
   const [menuVoz, setMenuVoz] = useState(false)
+  // Consigna escrita y muestra e opciones que se ven: la dice el terapeuta; botón para consultarla
+  const [verConsigna, setVerConsigna] = useState(false)
+  const consignaEnBoton = conTexto && !!consigna && esVisible(origen) && !hablante && comparativos.some((c) => esVisible(c.estimulo))
   // Elogio hablado («¡Muy bien!») al acertar en entrenamiento; en la app
   // infantil lo dice la propia sesión
   const [elogios, setElogios] = useState(leerElogios)
@@ -1113,7 +1124,18 @@ export default function PantallaTablet({
           {apoyo && <span className="ml-2">· {apoyo.nombre}</span>}
           {ayuda && <span className="ml-2 font-semibold text-amber-500">ayuda: {etiquetaAyuda(ayuda)}</span>}
         </p>
-        <span className="flex gap-2">
+        <span className="relative flex gap-2">
+          {/* La consigna la dice el terapeuta: aquí se consulta si hace falta */}
+          {consignaEnBoton && (
+            <BotonLargo onActivar={() => setVerConsigna((v) => !v)} className="border border-slate-200 !bg-transparent">
+              Consigna
+            </BotonLargo>
+          )}
+          {consignaEnBoton && verConsigna && (
+            <span className="absolute right-0 top-full z-10 mt-2 max-w-[70vw] rounded-xl border border-slate-200 bg-white px-4 py-2 text-[2.8vmin] text-slate-700 shadow-lg">
+              «{consigna}»
+            </span>
+          )}
           <BotonLargo onActivar={() => setMenuAyuda(true)} className="border border-slate-200 !bg-transparent">
             Ayuda
           </BotonLargo>
