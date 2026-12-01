@@ -29,13 +29,6 @@ const NOMBRES_FASE: Record<string, string> = {
   linea_base: 'Sonda de línea base',
 }
 
-const QUE_ES: Record<string, string> = {
-  entrenamiento: 'Se enseña con refuerzo y ayudas hasta el criterio.',
-  test_mutuo: 'Sin enseñarlo: la relación al revés. Primer bloque sin ayudas ni refuerzo.',
-  test_combinatorio: 'Sin enseñarlo: lo que se deriva combinando lo aprendido. Primer bloque sin ayudas ni refuerzo.',
-  transformacion_funciones: 'Sin enseñarlo: la función pasa por la relación. Primer bloque sin ayudas ni refuerzo.',
-}
-
 type Estado = 'derivado' | 'dominado' | 'en_curso' | 'pendiente'
 
 function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma: string): Estado {
@@ -129,7 +122,6 @@ export default function PasosGrupo({
                     {cerrado && <span className="ml-2 text-xs font-normal text-slate-400">🔒 se abre al dominar el entrenamiento anterior</span>}
                   </p>
                   {p.ejemplo && <p className="mt-0.5 text-xs text-slate-500">«{p.ejemplo}»</p>}
-                  {actual && QUE_ES[p.fase] && <p className="mt-0.5 text-xs text-indigo-700">{QUE_ES[p.fase]}</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   {formas.map((f) => (
