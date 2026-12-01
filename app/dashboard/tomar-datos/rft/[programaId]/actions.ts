@@ -2,7 +2,8 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { FASES_QUE_REQUIEREN_CONEXION, construirGrafoEntrenado, estanConectadas } from './relaciones-rft'
+import { FASES_QUE_REQUIEREN_CONEXION, construirGrafoEntrenado, estanConectadas, pasoDeSecuenciaHabilitado } from './relaciones-rft'
+import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { duracionValida, latenciaMedia, latenciaValida } from '../../tiempos'
 import { leerEscalonBloque } from '../../../sin-error'
@@ -141,7 +142,17 @@ export async function guardarBloqueRft(
       .eq('dominado', true)
 
     const grafo = construirGrafoEntrenado(entrenamientosDominados ?? [], grupo)
-    if (!estanConectadas(grafo, posicionOrigen, posicionDestino)) {
+    // O un paso de la secuencia del programa con sus entrenamientos previos dominados
+    const delPrograma = async () => {
+      const [{ data: prog }, { data: clasesGrupo }] = await Promise.all([
+        supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),
+        supabase.from('clases_rft').select('estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo),
+      ])
+      const posiciones = [...new Set((clasesGrupo ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
+      const pasos = secuenciaDelGrupo(prog?.secuencia_rft, coerceNivelRft(prog?.nivel_rft), posiciones)
+      return pasoDeSecuenciaHabilitado(pasos, entrenamientosDominados ?? [], grupo, fase, posicionOrigen, posicionDestino)
+    }
+    if (!estanConectadas(grafo, posicionOrigen, posicionDestino) && !(await delPrograma())) {
       return {
         error: `Todavía no se puede probar ${posicionOrigen}→${posicionDestino}: hace falta dominar antes en entrenamiento${forma === 'hablante' ? ' (como hablante)' : ''} una cadena de relaciones que las conecte.`,
       }

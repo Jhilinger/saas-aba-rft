@@ -55,3 +55,24 @@ export function estanConectadas(grafo: Map<string, Set<string>>, origen: string,
 export function relacionesDominadasTexto(pares: ParEntrenado[], grupo: string): string[] {
   return pares.filter((p) => p.grupo === grupo).map((p) => `${p.posicion_origen}→${p.posicion_destino}`)
 }
+
+// Un test que el propio programa pone en su secuencia (p. ej. en las deícticas,
+// la escena A y las respuestas B, C, D: la transformación A → D) se puede pasar
+// en cuanto están dominados los entrenamientos que la secuencia pone antes,
+// aunque ninguna relación entrenada una sus dos posiciones
+export function pasoDeSecuenciaHabilitado(
+  pasos: { fase: string; origen: string; destino: string }[],
+  entrenados: ParEntrenado[],
+  grupo: string,
+  fase: string,
+  origen: string,
+  destino: string
+): boolean {
+  const i = pasos.findIndex((p) => p.fase === fase && p.origen === origen && p.destino === destino)
+  if (i <= 0) return false
+  const previos = pasos.slice(0, i).filter((p) => p.fase === 'entrenamiento')
+  return (
+    previos.length > 0 &&
+    previos.every((p) => entrenados.some((d) => d.grupo === grupo && d.posicion_origen === p.origen && d.posicion_destino === p.destino))
+  )
+}

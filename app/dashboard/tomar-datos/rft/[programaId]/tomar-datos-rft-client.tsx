@@ -15,6 +15,7 @@ import {
   FASES_QUE_REQUIEREN_CONEXION,
   construirGrafoEntrenado,
   estanConectadas,
+  pasoDeSecuenciaHabilitado,
   relacionesDominadasTexto,
   type ParEntrenado,
 } from './relaciones-rft'
@@ -22,7 +23,7 @@ import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../nive
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import { configRespuesta, leerRespuestaPorFase, opcionesDeClase, respuestaEsperada } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
-import { NOMBRE_FASE_SECUENCIA, recomendarBloque, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
+import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
 import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import PantallaEscritura from '../../aba/[conjuntoId]/pantalla-escritura'
 import PantallaComponer from './pantalla-componer'
@@ -698,8 +699,19 @@ export default function TomarDatosRftClient({
   const requiereConexion =
     grupoSeleccionado !== null && (FASES_QUE_REQUIEREN_CONEXION as readonly string[]).includes(fase)
   const grafoEntrenado = grupoSeleccionado ? construirGrafoEntrenado(entrenamientosDominados, grupoSeleccionado) : new Map()
+  // Un test se puede pasar si una cadena de relaciones entrenadas une sus dos posiciones
+  // o si es un paso de la secuencia del propio programa y ya están dominados los
+  // entrenamientos que esa secuencia pone antes (p. ej. en las deícticas, la escena A y
+  // las respuestas B, C, D: la transformación A → D va después del entrenamiento A → B)
+  const testHabilitado = (grupo: string, faseTest: string, origen: string, destino: string) => {
+    if (estanConectadas(construirGrafoEntrenado(entrenamientosDominados, grupo), origen, destino)) return true
+    const posiciones = [...new Set(clases.filter((c) => c.grupo === grupo).flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
+    return pasoDeSecuenciaHabilitado(secuenciaDelGrupo(secuenciaPrograma, nivel, posiciones), entrenamientosDominados, grupo, faseTest, origen, destino)
+  }
   const conectadas =
-    !requiereConexion || faseEfectiva === 'linea_base' || (!!posicionOrigen && !!posicionDestino && estanConectadas(grafoEntrenado, posicionOrigen, posicionDestino))
+    !requiereConexion ||
+    faseEfectiva === 'linea_base' ||
+    (!!grupoSeleccionado && !!posicionOrigen && !!posicionDestino && testHabilitado(grupoSeleccionado, fase, posicionOrigen, posicionDestino))
   const relacionesYaDominadas = grupoSeleccionado
     ? relacionesDominadasTexto(entrenamientosDominados, grupoSeleccionado)
     : []
@@ -1168,7 +1180,7 @@ export default function TomarDatosRftClient({
       return
     }
     const requiere = (FASES_QUE_REQUIEREN_CONEXION as readonly string[]).includes(rec.paso.fase)
-    if (requiere && !estanConectadas(construirGrafoEntrenado(entrenamientosDominados, rec.grupo), rec.paso.origen, rec.paso.destino)) {
+    if (requiere && !testHabilitado(rec.grupo, rec.paso.fase, rec.paso.origen, rec.paso.destino)) {
       toast('Antes hay que dominar en entrenamiento una cadena de relaciones que conecte esas posiciones.', 'error')
       return
     }
