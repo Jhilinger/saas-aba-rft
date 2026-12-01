@@ -17,6 +17,12 @@ export default function ContenidoEstimulo({
   const f = (k: number) => `calc(${lado} * ${k})`
   // La escena es más ancha que la tarjeta (ANCHO_ESCENA): quien la contiene le da ese ancho
   if ('escena' in estimulo) return <EscenaPersonajes escena={estimulo.escena} alto={lado} urlImagen={urlImagen} />
+  if ('sim' in estimulo)
+    return (
+      <span className="leading-none text-black" style={{ fontFamily: 'var(--font-simbolos), serif', fontSize: f(0.62) }}>
+        {estimulo.sim}
+      </span>
+    )
   if ('par' in estimulo) {
     // Pareja: dos huecos de casi media tarjeta; trío: tres de un tercio
     const hueco = estimulo.par.length === 3 ? 0.31 : 0.46

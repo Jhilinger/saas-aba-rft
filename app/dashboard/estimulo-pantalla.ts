@@ -27,6 +27,8 @@ export type EstimuloPantalla =
   | { reloj: string; digital?: boolean }
   // Escena de dos personajes (deícticos con personajes)
   | { escena: Escena }
+  // Símbolo arbitrario sin función (alquímico, astronómico…), en negro
+  | { sim: string }
 
 export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false
@@ -38,6 +40,7 @@ export function esEstimulo(v: unknown): v is EstimuloPantalla {
   if (typeof o.puntos === 'number' && o.puntos >= 0 && o.puntos <= 20) return true
   if (typeof o.reloj === 'string' && /^\d{1,2}:\d{2}$/.test(o.reloj)) return true
   if (esEscena(o.escena)) return true
+  if (typeof o.sim === 'string' && o.sim.length > 0 && o.sim.length <= 4) return true
   return Array.isArray(o.par) && o.par.length >= 2 && o.par.length <= 3 && o.par.every(esEstimulo)
 }
 

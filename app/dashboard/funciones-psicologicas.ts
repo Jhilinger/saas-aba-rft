@@ -25,6 +25,7 @@ export type Etiqueta =
   | 'juguete'
   | 'animal_domestico'
   | 'animal_salvaje'
+  | 'animal_zoo'
   | 'peligro'
   | 'senal_parar'
   | 'senal_pasar'
@@ -91,6 +92,12 @@ export const PLANTILLAS: Record<Etiqueta, Plantilla[]> = {
     { tipo: 'respondiente', pregunta: '¿Te da miedo esto?' },
     { tipo: 'consecuente', pregunta: '¿Te gustaría ver esto en el zoo?' },
     { tipo: 'respondiente', pregunta: '¿Te gusta esto?' },
+  ],
+  animal_zoo: [
+    { tipo: 'respondiente', pregunta: '¿Te gusta esto?' },
+    { tipo: 'consecuente', pregunta: '¿Te gustaría ver esto en el zoo?' },
+    { tipo: 'respondiente', pregunta: '¿Te da miedo esto?' },
+    { tipo: 'discriminativa', pregunta: 'Si ves esto en el zoo, ¿te acercas a mirarlo?' },
   ],
   peligro: [
     { tipo: 'evitacion', pregunta: '¿Te alejarías de esto?', esperada: 'Sí' },
@@ -304,6 +311,14 @@ const POR_CATEGORIA: Record<string, Etiqueta> = {
   emociones: 'emocion_otro',
 }
 const POR_CONCEPTO: Record<string, Etiqueta | null> = {
+  // Animales salvajes que no son peligrosos: no cuentan como aversivos
+  ...Object.fromEntries(
+    ['jirafa', 'koala', 'avestruz', 'cebra', 'canguro', 'camello', 'ciervo', 'panda', 'mono', 'buho', 'aguila', 'tortuga', 'zorro', 'elefante'].map((a) => [`animales-salvajes/${a}`, 'animal_zoo' as Etiqueta])
+  ),
+  // Utensilios de cocina: solo los de comer cuentan como neutros claros
+  ...Object.fromEntries(
+    ['bol', 'cazo', 'colador', 'embudo', 'espatula', 'jarra', 'olla', 'rallador', 'rodillo', 'sarten', 'servilleta', 'tetera'].map((u) => [`utensilios-de-cocina/${u}`, null])
+  ),
   'alimentos/agua': 'bebida',
   'alimentos/leche': 'bebida',
   'alimentos/zumo': 'bebida',
