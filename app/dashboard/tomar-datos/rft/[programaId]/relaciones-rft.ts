@@ -1,3 +1,6 @@
+import type { Json } from '@/database.types'
+import { secuenciaDelGrupo } from '../../../secuencia-rft'
+import type { NivelRft } from '../../../niveles-rft'
 // Lógica compartida (cliente y servidor) para saber qué combinaciones de
 // posiciones se pueden probar en un grupo, según lo que ya esté dominado en
 // entrenamiento. Un test de vínculo mutuo o combinatorio (y la
@@ -77,30 +80,39 @@ export function pasoDeSecuenciaHabilitado(
   )
 }
 
-// Paso 0 de los programas por marco: abstraer la clave. Un grupo de abstracción
-// es el que solo tiene clases de un miembro (igualar: «Toca el igual», A → A).
-// Si el programa tiene además grupos relacionales (A, B, C…), esos grupos no se
-// abren hasta dominar todos los de abstracción: sin la clave abstraída no se
-// puede aplicar arbitrariamente.
+// Paso 0 de los programas por marco: abstraer la clave (Luciano et al., 2009,
+// 6.1.1). Un grupo de abstracción es el que solo tiene clases de un miembro
+// (igualar, A → A). Si el programa tiene además grupos relacionales (A, B, C…),
+// esos grupos no se abren hasta que la clave esté abstraída: sin ella no se
+// puede aplicar arbitrariamente. La clave está abstraída cuando un set que no se
+// ha entrenado (su secuencia no tiene entrenamiento, solo el test sin refuerzo)
+// supera el test a la primera, sin ayudas (DERIVADO). En programas cuya
+// abstracción solo tiene entrenamiento, basta con dominarla.
 export type ClaseGrupo = { grupo: string; posiciones: string[] }
-export type DominioGrupo = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean }
+export type DominioGrupo = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento?: boolean | null }
 
 export function gruposDeAbstraccion(clases: ClaseGrupo[]): string[] {
   const grupos = [...new Set(clases.map((c) => c.grupo))]
   return grupos.filter((g) => clases.filter((c) => c.grupo === g).every((c) => c.posiciones.every((p) => p === 'A')))
 }
 
-// Grupos de abstracción aún sin dominar (vacío si el programa no tiene grupos
-// relacionales o si la clave ya está abstraída)
-export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo[]): string[] {
+// Grupos de abstracción que quedan por hacer mientras la clave no esté abstraída
+// (vacío si el programa no tiene grupos relacionales o si ya lo está)
+export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo[], secuencia: Json | null | undefined, nivel: NivelRft): string[] {
   const abstraccion = gruposDeAbstraccion(clases)
   const relacionales = [...new Set(clases.map((c) => c.grupo))].filter((g) => !abstraccion.includes(g))
   if (abstraccion.length === 0 || relacionales.length === 0) return []
-  return abstraccion.filter(
-    (g) => !dominio.some((d) => d.grupo === g && d.fase === 'entrenamiento' && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado)
+  const pasos = (g: string) => secuenciaDelGrupo(secuencia, nivel, ['A'], g)
+  const hecho = (g: string, fase: string) => dominio.some((d) => d.grupo === g && d.fase === fase && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado)
+  const sinEntrenar = abstraccion.filter((g) => !pasos(g).some((p) => p.fase === 'entrenamiento'))
+  if (sinEntrenar.length === 0) return abstraccion.filter((g) => !hecho(g, 'entrenamiento'))
+  const abstraida = sinEntrenar.some((g) =>
+    dominio.some((d) => d.grupo === g && d.fase === 'generalizacion' && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado && !d.via_entrenamiento)
   )
+  if (abstraida) return []
+  return abstraccion.filter((g) => !pasos(g).every((p) => hecho(g, p.fase)))
 }
 
-export function grupoCerrado(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[]): boolean {
-  return abstraccionPendiente(clases, dominio).length > 0 && !gruposDeAbstraccion(clases).includes(grupo)
+export function grupoCerrado(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[], secuencia: Json | null | undefined, nivel: NivelRft): boolean {
+  return abstraccionPendiente(clases, dominio, secuencia, nivel).length > 0 && !gruposDeAbstraccion(clases).includes(grupo)
 }

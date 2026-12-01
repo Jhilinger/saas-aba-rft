@@ -63,7 +63,7 @@ function VistaEstimulo({ estimulo, imagenes }: { estimulo: Estimulo; imagenes: I
 }
 // generado: la clase la creó el generador de grupos (sin voz grabada)
 type Clase = { id: string; nombre: string; grupo: string; respuestas_esperadas: Json; opciones_por_fase?: Json; consignas: Json; generado?: Json | null; estimulos_rft: Estimulo[] }
-type DominioFase = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; forma_respuesta?: string }
+type DominioFase = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; forma_respuesta?: string; via_entrenamiento?: boolean }
 // Oyente: elige entre opciones; hablante: responde sin opciones y el terapeuta puntúa
 type Forma = 'oyente' | 'hablante'
 
@@ -624,8 +624,10 @@ export default function TomarDatosRftClient({
   // Paso 0: los grupos de abstracción van primero; los relacionales se abren al dominarlos
   const clasesGrupo = clases.map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
   const deAbstraccion = gruposDeAbstraccion(clasesGrupo)
-  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases.map((d) => ({ ...d, dominado: true })))
+  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases.map((d) => ({ ...d, dominado: true })), secuenciaPrograma, nivel)
   const cerrado = (g: string) => abstraccionSinDominar.length > 0 && !deAbstraccion.includes(g)
+  // Con la clave ya abstraída, los sets de abstracción que quedan no hacen falta
+  const abstraccionCompleta = deAbstraccion.length > 0 && abstraccionSinDominar.length === 0 && clases.some((c) => !deAbstraccion.includes(c.grupo))
   const grupos = (() => {
     const todos = [...new Set(clases.map((c) => c.grupo))]
     return [...todos.filter((g) => deAbstraccion.includes(g)), ...todos.filter((g) => !deAbstraccion.includes(g))]
@@ -723,7 +725,7 @@ export default function TomarDatosRftClient({
   const testHabilitado = (grupo: string, faseTest: string, origen: string, destino: string) => {
     if (estanConectadas(construirGrafoEntrenado(entrenamientosDominados, grupo), origen, destino)) return true
     const posiciones = [...new Set(clases.filter((c) => c.grupo === grupo).flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
-    return pasoDeSecuenciaHabilitado(secuenciaDelGrupo(secuenciaPrograma, nivel, posiciones), entrenamientosDominados, grupo, faseTest, origen, destino)
+    return pasoDeSecuenciaHabilitado(secuenciaDelGrupo(secuenciaPrograma, nivel, posiciones, grupo), entrenamientosDominados, grupo, faseTest, origen, destino)
   }
   const conectadas =
     !requiereConexion ||
@@ -1076,7 +1078,7 @@ export default function TomarDatosRftClient({
   const recomendacionGlobal = recomendarBloque(
     secuenciaPrograma,
     nivel,
-    grupos.filter((g) => !cerrado(g)).map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
+    grupos.filter((g) => !cerrado(g) && !(abstraccionCompleta && deAbstraccion.includes(g))).map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
     cruzarFormas ? dominioCruzado : dominioForma
   )
   // Solo se da por completada la secuencia si el grupo tiene algo dominado

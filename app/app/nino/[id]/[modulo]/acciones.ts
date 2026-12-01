@@ -138,7 +138,7 @@ export async function prepararSesion(alumnoId: string, claveModulo: string): Pro
     const pendienteDe = (grupo: string): Eleccion | null => {
       const delGrupo = clasesCopia.filter((c) => c.grupo === grupo)
       const posiciones = [...new Set(delGrupo.flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((p): p is string => !!p)))]
-      const paso = secuenciaDelGrupo(copia.secuencia_rft, nivel, posiciones).filter((p) => enTableta(delGrupo, p, !!copia.opciones_clase)).find((p) => !hecho.has(`${grupo}|${p.fase}|${p.origen}|${p.destino}`))
+      const paso = secuenciaDelGrupo(copia.secuencia_rft, nivel, posiciones, grupo).filter((p) => enTableta(delGrupo, p, !!copia.opciones_clase)).find((p) => !hecho.has(`${grupo}|${p.fase}|${p.origen}|${p.destino}`))
       if (!paso) return null
       // Regla de los dos intentos en los tests
       const fallidos = datos.bloques.filter(

@@ -252,7 +252,7 @@ export default async function ProgramaRftPage({
   // Paso 0: grupos de abstracción y los que faltan por dominar antes de abrir los relacionales
   const clasesGrupo = (clases ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
   const gruposAbstraccion = gruposDeAbstraccion(clasesGrupo)
-  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases ?? [])
+  const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases ?? [], programa.secuencia_rft, coerceNivelRft(programa.nivel_rft))
 
   // Hoja de ruta de cada grupo: los pasos de la secuencia, con una pregunta de ejemplo
   const consignasPrograma = leerConsignasPrograma(programa.consignas)
@@ -260,7 +260,7 @@ export default async function ProgramaRftPage({
     grupos.map((g) => {
       const delGrupo = (clases ?? []).filter((c) => c.grupo === g)
       const posiciones = [...new Set(delGrupo.flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
-      const pasos = secuenciaDelGrupo(programa.secuencia_rft, coerceNivelRft(programa.nivel_rft), posiciones).map((p) => {
+      const pasos = secuenciaDelGrupo(programa.secuencia_rft, coerceNivelRft(programa.nivel_rft), posiciones, g).map((p) => {
         const clase = delGrupo.find((c) => c.estimulos_rft.some((e) => e.posicion === p.origen) && c.estimulos_rft.some((e) => e.posicion === p.destino))
         const muestra = clase?.estimulos_rft.find((e) => e.posicion === p.origen)?.nombre ?? ''
         const ejemplo = clase ? consignaPara(consignasPrograma, leerConsignasClase(clase.consignas), p.fase, p.origen, p.destino, muestra.replace(/^["“«]|["”»]$/g, '')) : null

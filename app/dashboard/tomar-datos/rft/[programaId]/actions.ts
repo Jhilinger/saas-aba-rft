@@ -128,12 +128,13 @@ export async function guardarBloqueRft(
 
   // Paso 0: los grupos relacionales no se trabajan hasta abstraer la clave
   if (fase !== 'linea_base') {
-    const [{ data: clasesPrograma }, { data: dominioPrograma }] = await Promise.all([
+    const [{ data: clasesPrograma }, { data: dominioPrograma }, { data: progPaso0 }] = await Promise.all([
       supabase.from('clases_rft').select('grupo, estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId),
-      supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado').eq('programa_alumno_id', programaAlumnoId).eq('dominado', true),
+      supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento').eq('programa_alumno_id', programaAlumnoId).eq('dominado', true),
+      supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),
     ])
     const clasesGrupo = (clasesPrograma ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
-    if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [])) {
+    if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [], progPaso0?.secuencia_rft, coerceNivelRft(progPaso0?.nivel_rft))) {
       return { error: `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.` }
     }
   }
@@ -161,7 +162,7 @@ export async function guardarBloqueRft(
         supabase.from('clases_rft').select('estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo),
       ])
       const posiciones = [...new Set((clasesGrupo ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
-      const pasos = secuenciaDelGrupo(prog?.secuencia_rft, coerceNivelRft(prog?.nivel_rft), posiciones)
+      const pasos = secuenciaDelGrupo(prog?.secuencia_rft, coerceNivelRft(prog?.nivel_rft), posiciones, grupo)
       return pasoDeSecuenciaHabilitado(pasos, entrenamientosDominados ?? [], grupo, fase, posicionOrigen, posicionDestino)
     }
     if (!estanConectadas(grafo, posicionOrigen, posicionDestino) && !(await delPrograma())) {

@@ -68,6 +68,7 @@ export default function PasosGrupo({
   soloLectura,
   esAbstraccion = false,
   cerradoPor = [],
+  claveAbstraidaPara,
 }: {
   programaAlumnoId: string
   grupo: string
@@ -79,6 +80,8 @@ export default function PasosGrupo({
   esAbstraccion?: boolean
   // Grupos de abstracción sin dominar que mantienen cerrado este grupo
   cerradoPor?: string[]
+  // Clave ya abstraída: primer grupo relacional, al que se pasa
+  claveAbstraidaPara?: string
 }) {
   const delGrupo = dominio.filter((d) => d.grupo === grupo)
   // Formas con datos en el programa (oyente siempre; hablante si ya se ha usado)
@@ -107,7 +110,7 @@ export default function PasosGrupo({
         </p>
         <p className="text-xs text-slate-500">
           {esAbstraccion
-            ? 'Sin la clave abstraída no se puede aplicar a estímulos arbitrarios: los demás grupos se abren al dominar los de abstracción.'
+            ? 'Sin la clave abstraída no se puede aplicar a estímulos arbitrarios: los demás grupos se abren cuando un set que no se ha entrenado supera el test a la primera.'
             : 'Se hacen en este orden. Cada test se abre cuando está dominado el entrenamiento que va antes.'}
         </p>
       </div>
@@ -129,7 +132,7 @@ export default function PasosGrupo({
                 <div className="min-w-0">
                   <p className={`font-medium ${actual ? 'text-indigo-800' : 'text-slate-700'}`}>
                     <span className="mr-1 text-slate-400">{i + 1}.</span>
-                    {NOMBRES_FASE[p.fase] ?? p.fase}
+                    {p.fase === 'generalizacion' ? 'Test sin refuerzo' : NOMBRES_FASE[p.fase] ?? p.fase}
                     {p.nombre ? (
                       <>
                         : {p.nombre}
@@ -145,7 +148,7 @@ export default function PasosGrupo({
                   {formas.map((f) => (
                     <Insignia key={f} estado={estadoDe(dominio, grupo, p, f)} forma={f} />
                   ))}
-                  {actual && !soloLectura && !cerrado && cerradoPor.length === 0 && (
+                  {actual && !soloLectura && !cerrado && cerradoPor.length === 0 && !(esAbstraccion && claveAbstraidaPara) && (
                     <Link href={enlace} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
                       Empezar →
                     </Link>
@@ -156,7 +159,12 @@ export default function PasosGrupo({
           )
         })}
       </ol>
-      {siguiente < 0 && (
+      {esAbstraccion && claveAbstraidaPara && (
+        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          ✓ Clave abstraída: los demás sets de abstracción ya no hacen falta. Sigue con {claveAbstraidaPara}.
+        </p>
+      )}
+      {siguiente < 0 && !(esAbstraccion && claveAbstraidaPara) && (
         <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           ✓ {grupo} completo.{' '}
           {siguienteGrupo

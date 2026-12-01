@@ -289,6 +289,9 @@ export default function ProgramaRftClient({
                 dominio={dominioFases}
                 soloLectura={soloLectura}
                 esAbstraccion={gruposAbstraccion.includes(grupoSeleccionado)}
+                claveAbstraidaPara={
+                  gruposAbstraccion.length > 0 && abstraccionSinDominar.length === 0 ? gruposVisibles.find((g) => !gruposAbstraccion.includes(g)) : undefined
+                }
                 cerradoPor={gruposAbstraccion.includes(grupoSeleccionado) ? [] : abstraccionSinDominar}
               />
             ) : (

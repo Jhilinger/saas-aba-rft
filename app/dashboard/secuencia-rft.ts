@@ -8,18 +8,23 @@ import { FASES_POR_NIVEL, POSICIONES_POR_NIVEL, type NivelRft } from './niveles-
 // regla genérica: entrenamiento lineal (A→B, B→C…), tests mutuos de lo
 // entrenado y tests combinatorios de lo no entrenado.
 
-export const FASES_SECUENCIA = ['entrenamiento', 'test_mutuo', 'test_combinatorio', 'transformacion_funciones'] as const
+// generalizacion: test sin refuerzo con estímulos que no se han entrenado (p. ej. la
+// abstracción de la clave con un set nuevo, Luciano et al., 2009, 6.1.1)
+export const FASES_SECUENCIA = ['entrenamiento', 'test_mutuo', 'test_combinatorio', 'transformacion_funciones', 'generalizacion'] as const
 export type FaseSecuencia = (typeof FASES_SECUENCIA)[number]
 // nombre (opcional): lo que se hace en ese paso, en palabras del terapeuta
 // («Las consecuencias»); se muestra en lugar de las posiciones, que solo
 // identifican el paso (dos tests de transformación A → C y A → D no dicen nada)
-export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string }
+// grupo (opcional): el paso es solo de ese grupo (p. ej. en el paso 0, el primer set se
+// entrena y los demás solo se prueban); sin él, vale para todos los grupos
+export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string; grupo?: string }
 
 export const NOMBRE_FASE_SECUENCIA: Record<FaseSecuencia, string> = {
   entrenamiento: 'Entrenamiento',
   test_mutuo: 'Test mutuo',
   test_combinatorio: 'Test combinatorio',
   transformacion_funciones: 'Transformación',
+  generalizacion: 'Test sin refuerzo',
 }
 
 const POSICIONES = ['A', 'B', 'C', 'D', 'E']
@@ -28,11 +33,12 @@ export function leerSecuencia(valor: Json | null | undefined): PasoSecuencia[] {
   if (!Array.isArray(valor)) return []
   return valor.flatMap((p) => {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return []
-    const { fase, origen, destino, nombre } = p as Record<string, unknown>
+    const { fase, origen, destino, nombre, grupo } = p as Record<string, unknown>
     if (!(FASES_SECUENCIA as readonly unknown[]).includes(fase)) return []
     if (typeof origen !== 'string' || typeof destino !== 'string' || !POSICIONES.includes(origen) || !POSICIONES.includes(destino)) return []
     const conNombre = typeof nombre === 'string' && nombre.trim() ? { nombre: nombre.trim().slice(0, 80) } : {}
-    return [{ fase: fase as FaseSecuencia, origen, destino, ...conNombre }]
+    const deGrupo = typeof grupo === 'string' && grupo.trim() ? { grupo: grupo.trim() } : {}
+    return [{ fase: fase as FaseSecuencia, origen, destino, ...conNombre, ...deGrupo }]
   })
 }
 
@@ -63,9 +69,11 @@ export function secuenciaGenerica(nivel: NivelRft, posiciones: string[]): PasoSe
 
 // Secuencia que se sigue en un grupo: los pasos del programa cuyas posiciones
 // existen en el grupo o, si no queda ninguno, la regla genérica
-export function secuenciaDelGrupo(valor: Json | null | undefined, nivel: NivelRft, posicionesGrupo: string[]): PasoSecuencia[] {
+export function secuenciaDelGrupo(valor: Json | null | undefined, nivel: NivelRft, posicionesGrupo: string[], grupo?: string): PasoSecuencia[] {
   const disponibles = new Set(posicionesGrupo)
-  const delPrograma = leerSecuencia(valor).filter((p) => disponibles.has(p.origen) && disponibles.has(p.destino))
+  const delPrograma = leerSecuencia(valor).filter(
+    (p) => disponibles.has(p.origen) && disponibles.has(p.destino) && (!p.grupo || p.grupo === grupo)
+  )
   return delPrograma.length ? delPrograma : secuenciaGenerica(nivel, posicionesGrupo)
 }
 
@@ -129,7 +137,7 @@ export function recomendarBloque(
   const hecho = new Set(dominados.map((d) => `${d.grupo}|${d.fase}|${d.posicion_origen}|${d.posicion_destino}`))
   for (const { grupo, posiciones } of grupos) {
     if (posiciones.length === 0) continue
-    const pasos = secuenciaDelGrupo(valor, nivel, posiciones)
+    const pasos = secuenciaDelGrupo(valor, nivel, posiciones, grupo)
     const indice = pasos.findIndex((p) => !hecho.has(`${grupo}|${p.fase}|${p.origen}|${p.destino}`))
     if (indice >= 0) return { grupo, paso: pasos[indice], indice, total: pasos.length }
   }

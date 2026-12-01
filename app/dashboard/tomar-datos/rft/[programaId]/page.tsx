@@ -71,7 +71,7 @@ export default async function TomarDatosRftPage({
 
   const { data: dominioFases } = await supabase
     .from('dominio_rft_fases')
-    .select('grupo, fase, posicion_origen, posicion_destino, forma_respuesta')
+    .select('grupo, fase, posicion_origen, posicion_destino, forma_respuesta, via_entrenamiento')
     .eq('programa_alumno_id', programaId)
     .eq('dominado', true)
 
