@@ -391,3 +391,82 @@ export function preguntasDe(concepto: string): Plantilla[] {
     gesto ? { ...p, pregunta: p.pregunta.replace('{accion}', gesto.accion).replace('{contrario}', gesto.contrario) } : p
   )
 }
+
+// ── Formato de elección (decidido con el usuario; Luciano et al., 2009: «¿qué caja
+// eliges?»). Se ven los tres conocidos del grupo (en la valoración) o sus tres símbolos
+// (en el test de transformación) y el terapeuta hace una pregunta «¿cuál…?». En la
+// valoración se registra lo que elige el niño; en el test, lo correcto es el símbolo del
+// conocido que eligió él. Las normativas («¿De cuál te alejarías?») tienen además una
+// respuesta correcta en la valoración.
+
+export type Polo = 'apetitivo' | 'aversivo' | 'neutro'
+
+// Polo de cada etiqueta: el grupo junta uno de cada, para que elegir signifique algo
+export const POLO: Partial<Record<Etiqueta, Polo>> = {
+  comestible: 'apetitivo',
+  bebida: 'apetitivo',
+  juguete: 'apetitivo',
+  pantalla: 'apetitivo',
+  fiesta: 'apetitivo',
+  flor: 'apetitivo',
+  peligro: 'aversivo',
+  animal_salvaje: 'aversivo',
+  animal_marino_peligro: 'aversivo',
+  planta_pincha: 'aversivo',
+  aparato_ruido: 'aversivo',
+  utensilio: 'neutro',
+  material_escolar: 'neutro',
+  ropa: 'neutro',
+}
+
+export type PreguntaEleccion = {
+  tipo: TipoFuncion
+  pregunta: string
+  // Etiquetas que responden la pregunta. Si hay exactamente un conocido del grupo con
+  // una de ellas, la pregunta es normativa (tiene respuesta correcta en la valoración)
+  objetivo?: Etiqueta[]
+  // Pregunta de preferencias (del niño): vale con cualquier grupo, sin respuesta correcta
+  personal?: boolean
+}
+
+const AVERSIVOS: Etiqueta[] = ['peligro', 'animal_salvaje', 'animal_marino_peligro', 'planta_pincha', 'aparato_ruido']
+
+export const PREGUNTAS_ELECCION: PreguntaEleccion[] = [
+  { tipo: 'consecuente', pregunta: '¿Cuál te gustaría que te dieran?', personal: true },
+  { tipo: 'respondiente', pregunta: '¿Cuál te pone más contento?', personal: true },
+  { tipo: 'respondiente', pregunta: '¿Cuál te da miedo?', objetivo: AVERSIVOS },
+  { tipo: 'evitacion', pregunta: '¿De cuál te alejarías?', objetivo: AVERSIVOS },
+  { tipo: 'consecuente', pregunta: '¿Cuál te puede hacer daño?', objetivo: AVERSIVOS },
+  { tipo: 'discriminativa', pregunta: '¿Con cuál no jugarías nunca?', objetivo: AVERSIVOS },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucha hambre, ¿cuál quieres?', objetivo: ['comestible'] },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucha sed, ¿cuál quieres?', objetivo: ['bebida'] },
+  { tipo: 'motivacional', pregunta: 'Si estás muy aburrido, ¿cuál quieres?', objetivo: ['juguete', 'pantalla'] },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucho sueño, ¿cuál quieres?', objetivo: ['descanso'] },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucho frío, ¿cuál te pones?', objetivo: ['ropa_frio'] },
+  { tipo: 'discriminativa', pregunta: 'Si es la hora de comer, ¿cuál necesitas?', objetivo: ['utensilio'] },
+  { tipo: 'discriminativa', pregunta: 'Si la maestra dice «a trabajar», ¿cuál coges?', objetivo: ['material_escolar'] },
+  { tipo: 'discriminativa', pregunta: '¿Cuál te dice que pares?', objetivo: ['senal_parar'] },
+  { tipo: 'discriminativa', pregunta: '¿Cuál te dice que puedes cruzar?', objetivo: ['senal_pasar'] },
+]
+
+// Preguntas que sirven para un grupo: las personales siempre; las normativas, si
+// exactamente uno de sus conocidos tiene una etiqueta objetivo
+export function preguntasDelGrupo(conceptos: string[]): (PreguntaEleccion & { correcto?: string })[] {
+  const etiquetas = conceptos.map((c) => etiquetaDe(c))
+  return PREGUNTAS_ELECCION.flatMap((p) => {
+    if (p.personal) return [p]
+    const cumplen = conceptos.filter((_, i) => etiquetas[i] && p.objetivo!.includes(etiquetas[i]!))
+    return cumplen.length === 1 ? [{ ...p, correcto: cumplen[0] }] : []
+  })
+}
+
+// Tres conocidos que contrastan: uno apetitivo, uno aversivo y uno neutro, sin repetir
+// los ya usados; null si no quedan
+export function componerGrupo(disponibles: string[], usados: Set<string>, azar = Math.random): string[] | null {
+  const elegir = (polo: Polo) => {
+    const lista = disponibles.filter((c) => !usados.has(c) && POLO[etiquetaDe(c) ?? ('' as Etiqueta)] === polo)
+    return lista.length ? lista[Math.floor(azar() * lista.length)] : null
+  }
+  const grupo = [elegir('apetitivo'), elegir('aversivo'), elegir('neutro')]
+  return grupo.every(Boolean) ? (grupo as string[]) : null
+}
