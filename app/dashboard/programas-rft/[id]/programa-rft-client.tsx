@@ -15,7 +15,8 @@ import AyudaTermino from '../../ayuda-termino'
 import TablaGruposClases from '../../tabla-grupos-clases'
 import EvolucionNiveles, { type BloqueNivel, type FilaClaveNivel } from '../../evolucion-niveles'
 import { SUFIJO_HABLANTE } from '../../conceptos'
-import PasosGrupo, { type PasoGrupo } from './pasos-grupo'
+import { type PasoGrupo } from './pasos-grupo'
+import HojaDeRuta from './hoja-de-ruta'
 
 type Estimulo = { id: string; etiqueta: string; nombre: string; posicion: string | null; concepto_imagen: string | null; pantalla?: unknown }
 type Relacion = { id: string; estimulo_origen_id: string; estimulo_destino_id: string }
@@ -280,19 +281,15 @@ export default function ProgramaRftClient({
         ) : (
           <div className="space-y-4">
             <ClavesTemporales filas={clavesTemporales} grupo={grupoSeleccionado} />
-            {(pasosPorGrupo[grupoSeleccionado]?.length ?? 0) > 0 ? (
-              <PasosGrupo
+            {Object.values(pasosPorGrupo).some((p) => p.length > 0) ? (
+              <HojaDeRuta
                 programaAlumnoId={programaAlumnoId}
-                grupo={grupoSeleccionado}
                 grupos={gruposVisibles}
-                pasos={pasosPorGrupo[grupoSeleccionado]}
+                pasosPorGrupo={pasosPorGrupo}
                 dominio={dominioFases}
                 soloLectura={soloLectura}
-                esAbstraccion={gruposAbstraccion.includes(grupoSeleccionado)}
-                claveAbstraidaPara={
-                  gruposAbstraccion.length > 0 && abstraccionSinDominar.length === 0 ? gruposVisibles.find((g) => !gruposAbstraccion.includes(g)) : undefined
-                }
-                cerradoPor={gruposAbstraccion.includes(grupoSeleccionado) ? [] : abstraccionSinDominar}
+                gruposAbstraccion={gruposAbstraccion}
+                abstraccionSinDominar={abstraccionSinDominar}
               />
             ) : (
               dominioDelGrupo.length > 0 && (

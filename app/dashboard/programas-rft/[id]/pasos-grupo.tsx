@@ -9,7 +9,7 @@ import { construirGrafoEntrenado, estanConectadas, pasoDeSecuenciaHabilitado, ty
 
 export type PasoGrupo = { fase: string; origen: string; destino: string; nombre?: string; ejemplo: string | null }
 
-type DominioFase = {
+export type DominioFase = {
   grupo: string
   fase: string
   posicion_origen: string
@@ -29,9 +29,9 @@ const NOMBRES_FASE: Record<string, string> = {
   linea_base: 'Sonda de línea base',
 }
 
-type Estado = 'derivado' | 'generalizado' | 'dominado' | 'en_curso' | 'pendiente'
+export type Estado = 'derivado' | 'generalizado' | 'dominado' | 'en_curso' | 'pendiente'
 
-function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma: string): Estado {
+export function estadoDe(dominio: DominioFase[], grupo: string, paso: PasoGrupo, forma: string): Estado {
   const d = dominio.find(
     (x) => x.grupo === grupo && x.fase === paso.fase && x.posicion_origen === paso.origen && x.posicion_destino === paso.destino && (x.forma_respuesta ?? 'oyente') === forma
   )

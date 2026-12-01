@@ -1,0 +1,104 @@
+'use client'
+
+import { useState } from 'react'
+import { Panel } from '../../../ui'
+import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-grupo'
+
+// Hoja de ruta del programa: todas las etapas (grupos) en orden, la app lleva el
+// recorrido. La etapa que toca se ve abierta, con su paso siguiente y «Empezar»;
+// las terminadas se pliegan y las que vienen esperan (con candado si dependen
+// de abstraer la clave). El terapeuta no tiene que elegir grupo.
+
+type Etapa = { grupo: string; estado: 'hecha' | 'actual' | 'cerrada' | 'pendiente'; hechos: number; total: number }
+
+export default function HojaDeRuta({
+  programaAlumnoId,
+  grupos,
+  pasosPorGrupo,
+  dominio,
+  soloLectura,
+  gruposAbstraccion,
+  abstraccionSinDominar,
+}: {
+  programaAlumnoId: string
+  grupos: string[]
+  pasosPorGrupo: Record<string, PasoGrupo[]>
+  dominio: DominioFase[]
+  soloLectura: boolean
+  gruposAbstraccion: string[]
+  abstraccionSinDominar: string[]
+}) {
+  const claveAbstraida = gruposAbstraccion.length > 0 && abstraccionSinDominar.length === 0
+  const hecho = (g: string, p: PasoGrupo) => ['dominado', 'derivado', 'generalizado'].includes(estadoDe(dominio, g, p, 'oyente'))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0)
+  const base: Etapa[] = conPasos.map((g) => {
+    const pasos = pasosPorGrupo[g]
+    const hechos = pasos.filter((p) => hecho(g, p)).length
+    const esAbs = gruposAbstraccion.includes(g)
+    // Con la clave abstraída, los sets de abstracción que faltan no hacen falta
+    const completa = hechos === pasos.length || (esAbs && claveAbstraida)
+    const cerrada = !esAbs && abstraccionSinDominar.length > 0
+    return { grupo: g, estado: completa ? 'hecha' : cerrada ? 'cerrada' : 'pendiente', hechos, total: pasos.length }
+  })
+  // La etapa que toca: la primera pendiente
+  const iActual = base.findIndex((e) => e.estado === 'pendiente')
+  const etapas = base.map((e, i) => (i === iActual ? { ...e, estado: 'actual' as const } : e))
+  const [abiertas, setAbiertas] = useState<string[]>([])
+  const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
+  const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
+  if (etapas.length === 0) return null
+  const todas = etapas.every((e) => e.estado === 'hecha')
+
+  return (
+    <Panel className="space-y-2 p-4">
+      <div>
+        <p className="text-sm font-semibold text-slate-700">Hoja de ruta</p>
+        <p className="text-xs text-slate-500">La app lleva el recorrido: trabaje la etapa abierta con «Empezar». Lo terminado se pliega; toque una etapa para ver sus pasos.</p>
+      </div>
+      {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Todas las etapas terminadas.</p>}
+      <ol className="space-y-2">
+        {etapas.map((e) => {
+          const esAbs = gruposAbstraccion.includes(e.grupo)
+          return (
+            <li key={e.grupo}>
+              {e.estado !== 'actual' && (
+                <button
+                  type="button"
+                  onClick={() => alternar(e.grupo)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${
+                    e.estado === 'hecha' ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-slate-100 bg-slate-50 text-slate-500'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    {esAbs && <span className="mr-1 text-slate-400">Paso 0 ·</span>}
+                    {e.estado === 'cerrada' && '🔒 '}
+                    {e.grupo}
+                  </span>
+                  <span className="shrink-0 text-xs">
+                    {e.estado === 'hecha' ? '✓ Terminada' : e.estado === 'cerrada' ? 'Se abre al abstraer la clave' : `${e.hechos} de ${e.total}`}
+                    <span className="ml-2 text-slate-400">{abierta(e) ? '▲' : '▼'}</span>
+                  </span>
+                </button>
+              )}
+              {abierta(e) && (
+                <div className={e.estado === 'actual' ? '' : 'mt-2'}>
+                  <PasosGrupo
+                    programaAlumnoId={programaAlumnoId}
+                    grupo={e.grupo}
+                    grupos={grupos}
+                    pasos={pasosPorGrupo[e.grupo]}
+                    dominio={dominio}
+                    soloLectura={soloLectura || e.estado !== 'actual'}
+                    esAbstraccion={esAbs}
+                    claveAbstraidaPara={claveAbstraida ? grupos.find((g) => !gruposAbstraccion.includes(g)) : undefined}
+                    cerradoPor={esAbs ? [] : abstraccionSinDominar}
+                  />
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+    </Panel>
+  )
+}

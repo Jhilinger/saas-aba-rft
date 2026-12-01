@@ -551,6 +551,8 @@ export default function TomarDatosRftClient({
   }
   const transferenciasRef = useRef<TransferenciaRft[]>([])
   const [secuencia, setSecuencia] = useState<Clase[] | null>(null)
+  // Lista de grupos para elegir a mano (oculta cuando hay un bloque recomendado)
+  const [verGrupos, setVerGrupos] = useState(false)
   const [ensayos, setEnsayos] = useState<EnsayoRft[]>([])
   const [mostrandoAyudas, setMostrandoAyudas] = useState(false)
   // Registro con material (misma pantalla que la tableta): ayuda elegida antes
@@ -1394,12 +1396,15 @@ export default function TomarDatosRftClient({
               setSecuencia(null)
               setEstadoGuardado('idle')
               setManual(false)
+              // La app decide lo que toca: repetir, el paso siguiente o la red siguiente
+              setGrupoSeleccionado(null)
+              setVerGrupos(false)
               // Trae lo dominado con este bloque para recomendar el siguiente
               router.refresh()
             }}
             className="py-3 sm:py-2 text-base sm:text-sm"
           >
-            Registrar otro bloque
+            Siguiente bloque →
           </Button>
           <Button
             variant="secondary"
@@ -1500,6 +1505,13 @@ export default function TomarDatosRftClient({
           />
         )}
         <PanelSiguientePaso pasos={siguientesPasos} onPreparar={preparar} />
+        {/* Con un bloque recomendado, elegir grupo queda a un toque (la app lleva el recorrido) */}
+        {recomendacionGlobal && !verGrupos ? (
+          <button onClick={() => setVerGrupos(true)} className="text-xs text-slate-400 hover:text-slate-600">
+            Elegir otro grupo →
+          </button>
+        ) : (
+        <>
         <p className="text-sm font-medium text-slate-600">
           {recomendacionGlobal ? 'O elige un grupo:' : '¿Qué grupo de clases vas a trabajar?'}
         </p>
@@ -1519,6 +1531,8 @@ export default function TomarDatosRftClient({
         </div>
         {abstraccionSinDominar.length > 0 && (
           <p className="text-xs text-slate-500">Los grupos con 🔒 se abren cuando el alumno domine la abstracción de la clave (paso 0): {abstraccionSinDominar.join(', ')}.</p>
+        )}
+        </>
         )}
         {grupos.length === 0 && (
           <p className="text-sm text-slate-500">No hay clases todavía en este programa.</p>
