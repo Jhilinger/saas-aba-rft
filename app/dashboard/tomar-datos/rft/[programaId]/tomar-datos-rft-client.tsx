@@ -26,6 +26,9 @@ import { NOMBRE_FASE_SECUENCIA, recomendarBloque, type FaseSecuencia, type Recom
 import PantallaTablet, { Emparejamiento, esOido, esVisible, textoOido, urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import PantallaEscritura from '../../aba/[conjuntoId]/pantalla-escritura'
 import PantallaComponer from './pantalla-componer'
+import PantallaJuego from './pantalla-juego'
+import { leerJuego } from '../../../juegos-funcion'
+import { parsearEstimuloPantalla, type EstimuloPantalla } from '../../../estimulo-pantalla'
 import { plantillaTexto, textoParaTipo, type TipoLetra } from '../../../escritura/letras'
 import { NOMBRE_LETRA } from '../../../escritura/actividad'
 import MiniaturaEstimulo from '../../../miniatura-estimulo'
@@ -399,6 +402,8 @@ function LineaApoyo({ escalon, menorAMayor }: { escalon: Escalon | null; menorAM
   }
   return null
 }
+
+const NOMBRE_SONDA_RFT: Record<string, string> = { generalizacion: 'sonda de generalización', mantenimiento: 'sonda de mantenimiento', linea_base: 'sonda de línea base' }
 
 export default function TomarDatosRftClient({
   programaAlumnoId,
@@ -1001,7 +1006,11 @@ export default function TomarDatosRftClient({
     fijarMenorAMayor(menorAMayor)
     transferenciasRef.current = []
     setEnTableta(modoInicial === 'tableta')
-    setSecuencia(generarSecuenciaClases(validas, tamanoBloque))
+    const controlesJuego =
+      fase === 'transformacion_funciones' && configRespuesta(respuesta, fase, posicionOrigen, posicionDestino).tipo === 'juego' && modoInicial === 'tableta'
+        ? clasesDelGrupo.filter((c) => !encontrarEstimulo(c, posicionOrigen) && !!encontrarEstimulo(c, posicionDestino) && !!leerJuego(c.opciones_por_fase))
+        : []
+    setSecuencia(generarSecuenciaClases([...validas, ...controlesJuego], tamanoBloque))
     setInicioBloque(marcaDeTiempo())
     setDuracionBloque(null)
     fijarControles([])
@@ -1071,6 +1080,11 @@ export default function TomarDatosRftClient({
     }
     // Escribir al dictado: basta con que cada clase tenga el texto que se escribe
     if (tipo === 'escritura' || tipo === 'copia' || tipo === 'componer') return clasesCon(grupo, origen, destino).length > 0
+    // Juego: solo los grupos cuyas clases dicen qué hacer ante su señal
+    if (tipo === 'juego') {
+      const cs = clasesCon(grupo, origen, destino)
+      return cs.length > 0 && cs.every((c) => !!leerJuego(c.opciones_por_fase))
+    }
     if (tipo !== 'seleccion') return false
     const validas = clasesTableta(grupo, origen, destino)
     if (validas.length < 2) return false
@@ -1184,8 +1198,9 @@ export default function TomarDatosRftClient({
   ) => {
     if (!secuencia) return
     const claseActual = secuencia[ensayos.length]
-    const origen = encontrarEstimulo(claseActual, posicionOrigen)!
     const destino = encontrarEstimulo(claseActual, posicionDestino)!
+    // Ensayos de control (estímulo no entrenado, sin origen): se anota el propio estímulo
+    const origen = encontrarEstimulo(claseActual, posicionOrigen) ?? destino
     if (extra.transferencia) {
       transferenciasRef.current = [
         ...transferenciasRef.current,
@@ -1370,7 +1385,7 @@ export default function TomarDatosRftClient({
         <div>
           <p className="font-semibold text-slate-800">Hay un bloque sin terminar en este dispositivo</p>
           <p className="text-sm text-slate-600">
-            {pendiente.grupoSeleccionado} · {NOMBRE_FASE_SECUENCIA[pendiente.fase as FaseSecuencia] ?? pendiente.fase}{' '}
+            {pendiente.grupoSeleccionado} · {NOMBRE_FASE_SECUENCIA[pendiente.fase as FaseSecuencia] ?? NOMBRE_SONDA_RFT[pendiente.fase] ?? pendiente.fase}{' '}
             {pendiente.posicionOrigen}→{pendiente.posicionDestino} · {pendiente.ensayos.length} de {pendiente.secuencia.length} ensayos
           </p>
         </div>
@@ -1735,7 +1750,8 @@ export default function TomarDatosRftClient({
     )
   }
 
-  const origenActual = encontrarEstimulo(claseActual, posicionOrigen)!
+  // Los ensayos de control (estímulo no entrenado del juego) no tienen origen: se usa el propio estímulo
+  const origenActual = (encontrarEstimulo(claseActual, posicionOrigen) ?? encontrarEstimulo(claseActual, posicionDestino))!
   // Clave relacional del ensayo: la dice la tableta y la lee el terapeuta con material
   const consignaActual = consignaPara(
     leerConsignasPrograma(consignas),
@@ -1754,9 +1770,10 @@ export default function TomarDatosRftClient({
   // Escribir al dictado: en la tableta, la pantalla de escritura; con material, como una ejecución (lo hace o no)
   const copiar = configPrograma.tipo === 'copia'
   const componer = configPrograma.tipo === 'componer'
+  const jugar = configPrograma.tipo === 'juego'
   const escribir = configPrograma.tipo === 'escritura' || copiar
   // Con material, escribir, copiar o componer se registran como una ejecución (lo hace o no)
-  const produccion = escribir || componer
+  const produccion = escribir || componer || jugar
   const config = {
     ...configPrograma,
     tipo: produccion ? ('ejecucion' as const) : configPrograma.tipo,
@@ -1793,6 +1810,28 @@ export default function TomarDatosRftClient({
     const t = (e?.pantalla as { t?: unknown } | null)?.t
     return typeof t === 'string' ? t : textoOido(e?.nombre ?? '')
   }
+  if (enTableta && jugar) {
+    const juego = leerJuego(claseActual.opciones_por_fase)
+    const e = encontrarEstimulo(claseActual, posicionDestino)
+    if (juego && e) {
+      const senal: EstimuloPantalla =
+        parsearEstimuloPantalla(e.pantalla) ?? (e.concepto_imagen ? { img: e.concepto_imagen } : { t: textoOido(e.nombre) })
+      return (
+        <PantallaJuego
+          key={ensayos.length}
+          juego={juego}
+          senal={senal}
+          urlImagen={(c) => urlImagen(imagenes, c, faseEfectiva, ensayos.length)}
+          ensayo={ensayos.length}
+          total={secuencia.length}
+          conRefuerzo={faseEfectiva === 'entrenamiento'}
+          onResponder={(correcto, _lat, r) => registrar(correcto, 'independiente', preguntaRegistro || undefined, r)}
+          onSalir={() => setEnTableta(false)}
+        />
+      )
+    }
+  }
+
   if (enTableta && componer) {
     const unidad = configPrograma.opciones.includes('letras') ? 'letras' : 'silabas'
     return (
