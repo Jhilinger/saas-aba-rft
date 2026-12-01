@@ -50,6 +50,11 @@ function esMuestraEscena(e: { pantalla: unknown }) {
   return !!p && 'escena' in p
 }
 const esMuestraFija = (e: { pantalla: unknown; fija?: boolean }) => !!e.fija || esMuestraEscena(e)
+// Muestra más ancha que una tarjeta: la escena y la pareja de imágenes
+function esMuestraAncha(e: { pantalla: unknown }) {
+  const p = parsearEstimuloPantalla(e.pantalla)
+  return !!p && ('escena' in p || 'par' in p)
+}
 
 export function textoOido(nombre: string) {
   return nombre.trim().replace(/^["“«]|["”»]$/g, '')
@@ -130,6 +135,18 @@ function Tarjeta({
   urlConcepto: (concepto: string) => string | null
 }) {
   const pantalla = parsearEstimuloPantalla(estimulo.pantalla)
+  // Pareja (ensayo de hablante «¿Es esto lo mismo que esto?»): las dos a tamaño de opción,
+  // en una tarjeta el doble de ancha
+  if (pantalla && 'par' in pantalla)
+    return (
+      <span className="flex items-center justify-center" style={{ gap: `calc(${l} * 0.08)` }}>
+        {pantalla.par.map((e, i) => (
+          <span key={i} className="flex items-center justify-center" style={{ width: `calc(${l} * 0.86)`, height: `calc(${l} * 0.86)` }}>
+            <ContenidoEstimulo estimulo={e} lado={`calc(${l} * 0.86)`} urlImagen={urlConcepto} />
+          </span>
+        ))}
+      </span>
+    )
   if (pantalla) return <ContenidoEstimulo estimulo={pantalla} lado={l} urlImagen={urlConcepto} />
   if (url) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -544,7 +561,7 @@ function Presentacion({
             <button
               type="button"
               onClick={tocarMuestra}
-              style={{ width: escena ? `calc(${ladoMuestra} * ${ANCHO_ESCENA})` : ladoMuestra, height: ladoMuestra }}
+              style={{ width: esMuestraAncha(origen) ? `calc(${ladoMuestra} * ${ANCHO_ESCENA})` : ladoMuestra, height: ladoMuestra }}
               className={`flex items-center justify-center rounded-[2.5vmin] border-2 bg-white shadow-sm ${marcoMuestra}`}
             >
               <Tarjeta estimulo={origen} url={urlMuestra} lado={ladoMuestra} urlConcepto={urlConcepto} />
@@ -740,7 +757,10 @@ function Retroalimentacion({
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vmin] overflow-hidden px-4 pb-2">
         <div className="flex flex-col items-center justify-center gap-[2vmin]">
           <div
-            style={{ width: escena ? `calc(${ladoEscena} * ${ANCHO_ESCENA})` : ladoOpcion, height: escena ? ladoEscena : ladoOpcion }}
+            style={{
+              width: escena ? `calc(${ladoEscena} * ${ANCHO_ESCENA})` : esMuestraAncha(origen) ? `calc(${ladoOpcion} * ${ANCHO_ESCENA})` : ladoOpcion,
+              height: escena ? ladoEscena : ladoOpcion,
+            }}
             className="flex items-center justify-center rounded-[2.5vmin] border-2 border-slate-200 bg-white shadow-sm"
           >
             {sinMuestra || muestraOida ? (
