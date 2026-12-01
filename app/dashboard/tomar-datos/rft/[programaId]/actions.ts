@@ -300,7 +300,22 @@ export async function guardarBloqueRft(
   // Esta combinación (grupo + fase + posiciones) acaba de pasar a dominada
   let dominadoAhora = false
 
-  if (FASES_QUE_EVALUAN_DOMINIO.includes(fase)) {
+  // La generalización cuenta para el dominio cuando es un paso de la secuencia del
+  // programa (p. ej. el test sin refuerzo con un set nuevo del paso 0); como sonda
+  // suelta sobre algo ya dominado, no
+  let generalizacionDeSecuencia = false
+  if (fase === 'generalizacion') {
+    const [{ data: prog }, { data: clasesGrupo }] = await Promise.all([
+      supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),
+      supabase.from('clases_rft').select('estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo),
+    ])
+    const posiciones = [...new Set((clasesGrupo ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x)))]
+    generalizacionDeSecuencia = secuenciaDelGrupo(prog?.secuencia_rft, coerceNivelRft(prog?.nivel_rft), posiciones, grupo).some(
+      (p) => p.fase === 'generalizacion' && p.origen === posicionOrigen && p.destino === posicionDestino
+    )
+  }
+
+  if (FASES_QUE_EVALUAN_DOMINIO.includes(fase) || generalizacionDeSecuencia) {
     const { data: antes } = await supabase
       .from('dominio_rft_fases')
       .select('dominado')
