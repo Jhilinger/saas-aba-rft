@@ -451,7 +451,8 @@ function Presentacion({
           </div>
           </div>
           <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] border-t-2 border-dashed border-slate-200 py-[3vmin]">
-          <div className={`flex w-full max-w-[92vw] flex-wrap justify-center gap-[2.5vmin] ${conOpciones ? '' : 'invisible'}`}>
+          {/* Las opciones, una debajo de otra como en un test (con fichas, en fila) */}
+          <div className={`w-full ${fichas ? 'flex max-w-[92vw] flex-wrap justify-center gap-[2.5vmin]' : 'flex max-w-[min(92vw,900px)] flex-col gap-[1.8vmin]'} ${conOpciones ? '' : 'invisible'}`}>
             {comparativos.map((c, i) => {
               const oculta = !c.esCorrecto && !visibles.has(c.claseId)
               return (
@@ -465,8 +466,8 @@ function Presentacion({
                       ? tocarEnOrden(textoOido(c.estimulo.nombre))
                       : onElegir({ correcto: c.esCorrecto, respuesta: textoOido(c.estimulo.nombre), conAyudaPantalla: resaltadaPorDemora }))
                   }
-                  style={fichas ? { width: ladoOpcion, height: ladoOpcion, ...estiloDistractor(c) } : { fontSize: '5vmin', ...estiloDistractor(c) }}
-                  className={`${fichas ? 'flex items-center justify-center' : 'min-w-[26vw] px-[4vmin] py-[3vmin]'} rounded-[2.5vmin] border-2 bg-white font-semibold leading-tight text-slate-800 shadow-sm transition-transform active:scale-[0.98] ${
+                  style={fichas ? { width: ladoOpcion, height: ladoOpcion, ...estiloDistractor(c) } : { fontSize: '4.2vmin', ...estiloDistractor(c) }}
+                  className={`${fichas ? 'flex items-center justify-center' : 'flex w-full items-center gap-[2.5vmin] px-[3vmin] py-[2vmin] text-left'} rounded-[2.5vmin] border-2 bg-white font-semibold leading-tight text-slate-800 shadow-sm transition-transform active:scale-[0.98] ${
                     oculta ? 'invisible' : ''
                   } ${
                     resaltada && c.esCorrecto
@@ -481,7 +482,14 @@ function Presentacion({
                       {tocadas.indexOf(textoOido(c.estimulo.nombre)) + 1}
                     </span>
                   )}
-                  {fichas ? <Ficha nombre={textoOido(c.estimulo.nombre)} lado={ladoOpcion} /> : textoOido(c.estimulo.nombre)}
+                  {fichas ? (
+                    <Ficha nombre={textoOido(c.estimulo.nombre)} lado={ladoOpcion} />
+                  ) : (
+                    <>
+                      <span className="shrink-0 font-bold text-slate-400">{String.fromCharCode(97 + i)})</span>
+                      <span>{textoOido(c.estimulo.nombre)}</span>
+                    </>
+                  )}
                 </button>
               )
             })}
@@ -697,16 +705,17 @@ function Retroalimentacion({
           </div>
           </div>
           <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] border-t-2 border-dashed border-slate-200 py-[3vmin]">
-          <div className="flex w-full max-w-[92vw] flex-wrap justify-center gap-[2.5vmin]">
-            {comparativos.map((c) => (
+          <div className="flex w-full max-w-[min(92vw,900px)] flex-col gap-[1.8vmin]">
+            {comparativos.map((c, i) => (
               <div
                 key={c.claseId}
-                style={{ fontSize: '5vmin' }}
-                className={`min-w-[26vw] rounded-[2.5vmin] border-2 bg-white px-[4vmin] py-[3vmin] text-center font-semibold leading-tight text-slate-800 shadow-sm ${
+                style={{ fontSize: '4.2vmin' }}
+                className={`flex w-full items-center gap-[2.5vmin] rounded-[2.5vmin] border-2 bg-white px-[3vmin] py-[2vmin] text-left font-semibold leading-tight text-slate-800 shadow-sm ${
                   c.esCorrecto ? 'border-emerald-500 ring-[1vmin] ring-emerald-300' : 'invisible'
                 }`}
               >
-                {textoOido(c.estimulo.nombre)}
+                <span className="shrink-0 font-bold text-slate-400">{String.fromCharCode(97 + i)})</span>
+                <span>{textoOido(c.estimulo.nombre)}</span>
               </div>
             ))}
           </div>

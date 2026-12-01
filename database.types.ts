@@ -1958,6 +1958,7 @@ export type Database = {
           programa_base_id: string | null
           respuesta_por_fase: Json
           secuencia_rft: Json | null
+          solo_texto: boolean
           sin_error: Json | null
           terapeuta_id: string
           texto_tablet: boolean
@@ -1999,6 +2000,7 @@ export type Database = {
           programa_base_id?: string | null
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
+          solo_texto?: boolean
           sin_error?: Json | null
           terapeuta_id: string
           texto_tablet?: boolean
@@ -2040,6 +2042,7 @@ export type Database = {
           programa_base_id?: string | null
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
+          solo_texto?: boolean
           sin_error?: Json | null
           terapeuta_id?: string
           texto_tablet?: boolean
@@ -2111,6 +2114,7 @@ export type Database = {
           porcentaje_dominio: number
           respuesta_por_fase: Json
           secuencia_rft: Json | null
+          solo_texto: boolean
           tipo: Database["public"]["Enums"]["tipo_programa"]
           tipo_relacion: Database["public"]["Enums"]["tipo_relacion_rft"] | null
           tipo_respuesta: string
@@ -2149,6 +2153,7 @@ export type Database = {
           porcentaje_dominio?: number
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
+          solo_texto?: boolean
           tipo: Database["public"]["Enums"]["tipo_programa"]
           tipo_relacion?:
             | Database["public"]["Enums"]["tipo_relacion_rft"]
@@ -2189,6 +2194,7 @@ export type Database = {
           porcentaje_dominio?: number
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
+          solo_texto?: boolean
           tipo?: Database["public"]["Enums"]["tipo_programa"]
           tipo_relacion?:
             | Database["public"]["Enums"]["tipo_relacion_rft"]
