@@ -775,7 +775,7 @@ export default function TomarDatosRftClient({
             origen,
             destino,
             escalon ? activo!.comparaciones : numComparativos,
-            listaEnsayos.map(({ claseId, estimuloOrigenId, estimuloDestinoId, pregunta, correcto, ayuda, latenciaMs, respuesta, nivelAyuda }) => ({
+            listaEnsayos.map(({ claseId, estimuloOrigenId, estimuloDestinoId, pregunta, correcto, ayuda, latenciaMs, respuesta, nivelAyuda, forma }) => ({
               claseId,
               estimuloOrigenId,
               estimuloDestinoId,
@@ -785,6 +785,7 @@ export default function TomarDatosRftClient({
               latenciaMs,
               respuesta,
               nivelAyuda,
+              forma,
             })),
             notasActuales,
             duracionSegundos,
