@@ -23,11 +23,11 @@ FICHAS = {f['concepto']: f for f in ns['F']}
 PROGRAMA = 'Marco de Coordinación (piloto)'
 
 GRUPOS = [
-    ('Grupo 1: en cadena', 'lineal', ['alimentos/manzana', 'animales-de-granja/perro', 'objetos/pelota']),
-    ('Grupo 2: el conocido en el centro', 'nodo_conocido', ['alimentos/chocolate', 'objetos/pompas-de-jabon', 'objetos/globo']),
-    ('Grupo 3: un desconocido en el centro', 'nodo_desconocido', ['peligros/fuego', 'peligros/abeja', 'peligros/cuchillo']),
-    ('Grupo 4: dos hacia uno', 'muchos_a_uno', ['emociones/contento', 'emociones/triste', 'emociones/asustado']),
-    ('Grupo 5: generalización', 'lineal', ['senales/semaforo-en-rojo', 'senales/semaforo-en-verde', 'senales/gesto-de-silencio']),
+    ('Red 1 · manzana, perro, pelota', 'lineal', ['alimentos/manzana', 'animales-de-granja/perro', 'objetos/pelota']),
+    ('Red 2 · chocolate, pompas, globo', 'nodo_conocido', ['alimentos/chocolate', 'objetos/pompas-de-jabon', 'objetos/globo']),
+    ('Red 3 · fuego, abeja, cuchillo', 'nodo_desconocido', ['peligros/fuego', 'peligros/abeja', 'peligros/cuchillo']),
+    ('Red 4 · caras contenta, triste, asustada', 'muchos_a_uno', ['emociones/contento', 'emociones/triste', 'emociones/asustado']),
+    ('Red 5 · semáforos y silencio (generalización)', 'lineal', ['senales/semaforo-en-rojo', 'senales/semaforo-en-verde', 'senales/gesto-de-silencio']),
 ]
 
 # Pasos de cada estructura: (fase, origen, destino, nombre). «comprobar» va siempre primero.
