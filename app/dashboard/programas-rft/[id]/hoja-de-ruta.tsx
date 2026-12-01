@@ -54,7 +54,6 @@ export default function HojaDeRuta({
   if (etapas.length === 0 && !clave) return null
   const todas = etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
-  const enseñados = clave?.sets.filter((x) => x.rol === 'enseñar' && x.resultado === 'aprendido').length ?? 0
 
   return (
     <Panel className="space-y-2 p-4">
@@ -64,34 +63,29 @@ export default function HojaDeRuta({
       </div>
       {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Todas las etapas terminadas.</p>}
       <ol className="space-y-2">
-        {clave &&
-          (clave.abstraida ? (
-            <li className="flex items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-emerald-50/50 px-3 py-2 text-sm text-slate-600">
-              <span>Paso 0 · Abstraer la clave relacional</span>
-              <span className="text-xs">✓ Clave abstraída</span>
-            </li>
-          ) : (
-            <li className="rounded-lg border border-indigo-300 bg-indigo-50/60 px-3 py-3 text-sm">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="font-medium text-indigo-800">Paso 0 · Abstraer la clave relacional</p>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    {setActual?.rol === 'probar'
-                      ? `Test de generalización con imágenes nuevas, sin ayudas ni refuerzo (${clave.superadasSeguidas} de 2 seguidos superados).`
-                      : 'Enseñar la clave con un set de imágenes, hasta 2 bloques seguidos al 90 %.'}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    Hasta ahora: {enseñados} {enseñados === 1 ? 'set enseñado' : 'sets enseñados'}, {clave.sets.filter((x) => x.resultado === 'superado').length} superados a la primera. Las imágenes las elige la app.
-                  </p>
-                </div>
-                {!soloLectura && (
-                  <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="shrink-0 self-start rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
-                    Empezar →
-                  </Link>
-                )}
-              </div>
-            </li>
-          ))}
+        {clave && (
+          <li
+            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+              clave.abstraida ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-indigo-300 bg-indigo-50/60'
+            }`}
+          >
+            <span className={clave.abstraida ? '' : 'font-medium text-indigo-800'}>Abstraer clave relacional</span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                  clave.abstraida ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'
+                }`}
+              >
+                {clave.abstraida ? '✓ Aprendida' : setActual?.rol === 'probar' ? 'Generalizando' : 'Enseñando'}
+              </span>
+              {!clave.abstraida && !soloLectura && (
+                <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                  Empezar →
+                </Link>
+              )}
+            </span>
+          </li>
+        )}
         {etapas.map((e) => {
           const esAbs = gruposAbstraccion.includes(e.grupo)
           return (
