@@ -1,6 +1,7 @@
 import type { Json } from '@/database.types'
 import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import type { NivelRft } from '../../../niveles-rft'
+import { estadoClave, esSetClave } from '../../../clave-generada'
 // Lógica compartida (cliente y servidor) para saber qué combinaciones de
 // posiciones se pueden probar en un grupo, según lo que ya esté dominado en
 // entrenamiento. Un test de vínculo mutuo o combinatorio (y la
@@ -102,6 +103,11 @@ export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo
   const abstraccion = gruposDeAbstraccion(clases)
   const relacionales = [...new Set(clases.map((c) => c.grupo))].filter((g) => !abstraccion.includes(g))
   if (abstraccion.length === 0 || relacionales.length === 0) return []
+  // Sets que genera la app: la clave está abstraída con dos pruebas seguidas superadas
+  if (abstraccion.some(esSetClave)) {
+    const estado = estadoClave(abstraccion, dominio)
+    return estado.abstraida ? [] : [estado.actual ?? estado.sets.at(-1)?.grupo ?? abstraccion[0]]
+  }
   const pasos = (g: string) => secuenciaDelGrupo(secuencia, nivel, ['A'], g)
   const hecho = (g: string, fase: string) => dominio.some((d) => d.grupo === g && d.fase === fase && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado)
   const sinEntrenar = abstraccion.filter((g) => !pasos(g).some((p) => p.fase === 'entrenamiento'))

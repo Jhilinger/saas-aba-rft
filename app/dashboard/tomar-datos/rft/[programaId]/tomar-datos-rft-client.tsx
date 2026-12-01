@@ -23,6 +23,7 @@ import {
 } from './relaciones-rft'
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
+import { esSetClave } from '../../../clave-generada'
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
@@ -369,7 +370,7 @@ function TarjetaRecomendacion({
           ) : (
             `${rec.paso.origen}→${rec.paso.destino}`
           )}
-          {conGrupo && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
+          {conGrupo && !esSetClave(rec.grupo) && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
         </p>
         <p className="text-xs text-slate-500">
           Paso {rec.indice + 1} de {rec.total} de la secuencia del programa
@@ -1091,7 +1092,11 @@ export default function TomarDatosRftClient({
   const recomendacionGlobal = recomendarBloque(
     secuenciaPrograma,
     nivel,
-    grupos.filter((g) => !cerrado(g) && !(abstraccionCompleta && deAbstraccion.includes(g))).map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
+    grupos
+      .filter((g) => !cerrado(g) && !(abstraccionCompleta && deAbstraccion.includes(g)))
+      // De los sets que genera la app para la clave, solo el que toca
+      .filter((g) => !esSetClave(g) || abstraccionSinDominar.includes(g))
+      .map((g) => ({ grupo: g, posiciones: posicionesDe(g) })),
     cruzarFormas ? dominioCruzado : dominioForma
   )
   // Solo se da por completada la secuencia si el grupo tiene algo dominado

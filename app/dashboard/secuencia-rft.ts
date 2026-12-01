@@ -20,7 +20,7 @@ export type FaseSecuencia = (typeof FASES_SECUENCIA)[number]
 export type PasoSecuencia = { fase: FaseSecuencia; origen: string; destino: string; nombre?: string; grupo?: string }
 
 export const NOMBRE_FASE_SECUENCIA: Record<FaseSecuencia, string> = {
-  entrenamiento: 'Entrenamiento',
+  entrenamiento: 'Enseñar',
   test_mutuo: 'Test mutuo',
   test_combinatorio: 'Test combinatorio',
   transformacion_funciones: 'Transformación',
@@ -69,10 +69,19 @@ export function secuenciaGenerica(nivel: NivelRft, posiciones: string[]): PasoSe
 
 // Secuencia que se sigue en un grupo: los pasos del programa cuyas posiciones
 // existen en el grupo o, si no queda ninguno, la regla genérica
+// El grupo de un paso puede llevar comodines «*» (p. ej. «Clave * · enseñar» vale para
+// todos los sets de enseñanza de la clave que genera la app)
+export function grupoCoincide(patron: string, grupo: string | undefined): boolean {
+  if (!grupo) return false
+  if (!patron.includes('*')) return patron === grupo
+  const re = new RegExp('^' + patron.split('*').map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$')
+  return re.test(grupo)
+}
+
 export function secuenciaDelGrupo(valor: Json | null | undefined, nivel: NivelRft, posicionesGrupo: string[], grupo?: string): PasoSecuencia[] {
   const disponibles = new Set(posicionesGrupo)
   const delPrograma = leerSecuencia(valor).filter(
-    (p) => disponibles.has(p.origen) && disponibles.has(p.destino) && (!p.grupo || p.grupo === grupo)
+    (p) => disponibles.has(p.origen) && disponibles.has(p.destino) && (!p.grupo || grupoCoincide(p.grupo, grupo))
   )
   return delPrograma.length ? delPrograma : secuenciaGenerica(nivel, posicionesGrupo)
 }
@@ -90,7 +99,8 @@ export function formatearSecuencia(pasos: PasoSecuencia[]): string {
 }
 
 const FASE_POR_TEXTO: [RegExp, FaseSecuencia][] = [
-  [/^entrenamiento$/, 'entrenamiento'],
+  [/^(entrenamiento|ense[ñn]ar)$/, 'entrenamiento'],
+  [/^(test de generalizaci[oó]n|generalizaci[oó]n)$/, 'generalizacion'],
   [/^test (de v[ií]nculo )?mutuo$/, 'test_mutuo'],
   [/^test (de v[ií]nculo )?combinatorio$/, 'test_combinatorio'],
   [/^transformaci[oó]n( de funciones)?$/, 'transformacion_funciones'],

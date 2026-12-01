@@ -1,3 +1,4 @@
+import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -51,6 +52,9 @@ export default async function TomarDatosRftPage({
   if (!programa) notFound()
 
   const alumnoNombre = programa.alumnos?.nombre_anonimizado ?? ''
+
+  // Paso 0 con sets generados: deja preparado el set de la clave que toca
+  await asegurarSetClave(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
