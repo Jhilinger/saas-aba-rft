@@ -988,6 +988,7 @@ export default function PantallaTablet({
   apoyoVisual = false,
   cuadricula = null,
   ordenEsperado,
+  instrucciones,
   onResponder,
   onMuestra,
   onPrimeraRespuesta,
@@ -1027,6 +1028,8 @@ export default function PantallaTablet({
   // Rótulos de la secuencia al corregir («antes», «después»)
   etiquetasSecuencia?: string[]
   // Respuesta de hablante: sin opciones; el terapeuta puntúa (respuesta esperada oculta)
+  // Lo que tiene que hacer y decir el terapeuta (botón «Instrucciones»); sin él, se forma con la consigna
+  instrucciones?: string
   hablante?: boolean
   // Fichas iguales con el nombre debajo (apoyo visual de los programas verbales)
   apoyoVisual?: boolean
@@ -1045,8 +1048,10 @@ export default function PantallaTablet({
   const [menuAyuda, setMenuAyuda] = useState(false)
   const [menuVoz, setMenuVoz] = useState(false)
   // Consigna escrita y muestra e opciones que se ven: la dice el terapeuta; botón para consultarla
-  const [verConsigna, setVerConsigna] = useState(false)
-  const consignaEnBoton = conTexto && !!consigna && esVisible(origen) && !hablante && comparativos.some((c) => esVisible(c.estimulo))
+  // Abierto en un ensayo concreto: al pasar al siguiente se cierra solo
+  const [consignaVistaEn, setConsignaVistaEn] = useState<number | null>(null)
+  const verConsigna = consignaVistaEn === ensayo
+  const consignaEnBoton = !!instrucciones || (conTexto && !!consigna && esVisible(origen) && !hablante && comparativos.some((c) => esVisible(c.estimulo)))
   // Elogio hablado («¡Muy bien!») al acertar en entrenamiento; en la app
   // infantil lo dice la propia sesión
   const [elogios, setElogios] = useState(leerElogios)
@@ -1147,13 +1152,13 @@ export default function PantallaTablet({
         <span className="relative flex gap-2">
           {/* La consigna la dice el terapeuta: aquí se consulta si hace falta */}
           {consignaEnBoton && (
-            <BotonLargo onActivar={() => setVerConsigna((v) => !v)} className="border border-slate-200 !bg-transparent">
+            <BotonLargo onActivar={() => setConsignaVistaEn((v) => (v === ensayo ? null : ensayo))} className="border border-slate-200 !bg-transparent">
               Instrucciones
             </BotonLargo>
           )}
           {consignaEnBoton && verConsigna && (
             <span className="absolute right-0 top-full z-10 mt-2 max-w-[70vw] rounded-xl border border-slate-200 bg-white px-4 py-2 text-[2.8vmin] text-slate-700 shadow-lg">
-              Señale la muestra mientras {consigna!.trim().endsWith('?') ? 'pregunta' : 'dice'} «{consigna}».
+              {instrucciones ?? `Señale la muestra y diga «${consigna}».`}
               {fase !== 'entrenamiento' && ' No dé ayudas ni refuerce su respuesta.'}
             </span>
           )}

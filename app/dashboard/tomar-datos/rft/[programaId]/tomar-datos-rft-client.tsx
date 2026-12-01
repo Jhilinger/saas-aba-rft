@@ -2050,7 +2050,9 @@ export default function TomarDatosRftClient({
         observacion={!!sinError?.observacion}
         seleccionOida={!!sinError?.seleccionOida || opcionesClase || configPrograma.tipo === 'opciones'}
         menorAMayor={menorAMayorBloque}
-        consigna={ensayoHablante ? '¿Es esto lo mismo que esto?' : consignaActual}
+        // Ensayo de hablante: sin texto en pantalla; la frase la dice el terapeuta (Instrucciones)
+        consigna={ensayoHablante ? null : consignaActual}
+        instrucciones={ensayoHablante ? 'Señale los dos estímulos y diga «¿Este es lo mismo que este?».' : undefined}
         // En la transformación de funciones solo se ven los estímulos de respuesta y la pregunta: la muestra (A) se retira
         sinMuestra={opcionesClase || fase === 'transformacion_funciones'}
         alternarEjemplares={alternarEjemplares}
