@@ -135,7 +135,7 @@ function Tarjeta({
   urlConcepto: (concepto: string) => string | null
 }) {
   const pantalla = parsearEstimuloPantalla(estimulo.pantalla)
-  // Pareja (ensayo de hablante «¿Es esto lo mismo que esto?»): las dos a tamaño de opción,
+  // Pareja (ensayo de hablante «¿Son lo mismo o son diferentes?»): las dos a tamaño de opción,
   // en una tarjeta el doble de ancha
   if (pantalla && 'par' in pantalla)
     return (

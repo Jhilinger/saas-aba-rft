@@ -228,7 +228,10 @@ function SelectorModo({
   emparejar,
   conCuadricula = false,
   letra,
+  formaFija,
 }: {
+  // La forma la pone el paso (mezcla de oyente y hablante, o elección): sin selector
+  formaFija?: string
   // Escribir al dictado: tipo de letra del modelo; undefined = no se ofrece
   letra?: { valor: TipoLetra; onCambiar: (l: TipoLetra) => void }
   // El apoyo visual es la cuadrícula (programas espaciales) en vez de fichas iguales
@@ -254,7 +257,9 @@ function SelectorModo({
   conTexto: boolean
   onTexto: (v: boolean) => void
 }) {
-  const selectorForma = (
+  const selectorForma = formaFija ? (
+    <span className="text-sm font-medium text-slate-600">{formaFija}</span>
+  ) : (
     <span className="flex rounded-lg bg-white p-0.5 text-sm">
       {(['oyente', 'hablante'] as const).map((f) => (
         <button
@@ -1333,6 +1338,9 @@ export default function TomarDatosRftClient({
     return origen && destino ? `${origen.nombre} → ${destino.nombre}` : null
   }
 
+  // Pasos en que la forma de respuesta no la elige el terapeuta
+  const formaFijaDe = (paso: Recomendacion['paso']) =>
+    paso.mezcla ? '👂🗣 Oyente y hablante, mezclados' : paso.eleccion ? '👂 Elige entre opciones' : undefined
   const empezarRecomendado = (rec: Recomendacion) => {
     const validas = clasesCon(rec.grupo, rec.paso.origen, rec.paso.destino)
     if (validas.length < 2) {
@@ -1351,7 +1359,7 @@ export default function TomarDatosRftClient({
     setTipoSonda('normal')
     const modoInicial = modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase)
     const enPantalla = modoInicial === 'tableta' ? clasesTableta(rec.grupo, rec.paso.origen, rec.paso.destino) : validas
-    const formaRec = formaCruzada(rec.grupo, rec.paso.fase) ?? forma
+    const formaRec = rec.paso.mezcla || rec.paso.eleccion ? 'oyente' : (formaCruzada(rec.grupo, rec.paso.fase) ?? forma)
     setForma(formaRec)
     conEmparejamiento(rec.paso.fase, modoInicial, rec.paso.origen, rec.paso.destino, enPantalla, () =>
       iniciarBloque(
@@ -1692,7 +1700,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGlobal.paso)} letra={selectorLetra}
               />
             }
           />
@@ -1775,7 +1783,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} letra={selectorLetra}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGrupo.paso)} letra={selectorLetra}
             />
           }
         />
@@ -2154,9 +2162,9 @@ export default function TomarDatosRftClient({
   }
 
   if (enTableta) {
-    // Ensayo de hablante en un bloque mezclado: las dos imágenes juntas, «¿Es esto lo mismo
-    // que esto?»; la mitad de las veces iguales y la otra mitad distintas. El alumno lo dice y
-    // el terapeuta marca
+    // Ensayo de hablante en un bloque mezclado: las dos imágenes juntas, «¿Son lo mismo o son
+    // diferentes?»; la mitad de las veces iguales y la otra mitad distintas. El alumno dice la
+    // clave y el terapeuta marca
     // Ensayo de elección: los tres conocidos o sus tres símbolos, sin muestra; en la
     // transformación, lo correcto es el símbolo de lo que eligió el niño
     const eleccionEnsayo = (() => {
@@ -2188,18 +2196,26 @@ export default function TomarDatosRftClient({
       const otras = clasesValidas.filter((c) => c.id !== claseActual.id)
       const igual = hashEstable(semilla + 'i') % 2 === 0 || otras.length === 0
       const otra = otras.length ? otras[hashEstable(semilla) % otras.length] : claseActual
-      const imagen = (c: Clase) => encontrarEstimulo(c, posicionOrigen)?.concepto_imagen ?? ''
+      // Lo que se ve de cada miembro: la imagen del banco o su estímulo de pantalla (símbolo)
+      const vista = (c: Clase, pos: string) => {
+        const e = encontrarEstimulo(c, pos)
+        return (e?.pantalla as Json | null) ?? { img: e?.concepto_imagen ?? '' }
+      }
       return {
+        // La muestra con su par (misma clase) o con el de otra clase: en la abstracción, dos
+        // imágenes; en el vínculo, el conocido y un símbolo
         origen: {
           ...origenActual,
           concepto_imagen: null,
-          pantalla: { par: [{ img: imagen(claseActual) }, { img: imagen(igual ? claseActual : otra) }] },
+          pantalla: { par: [vista(claseActual, posicionOrigen), vista(igual ? claseActual : otra, posicionDestino)] },
           fija: true,
         },
-        comparativos: ['Sí', 'No'].map((op, i) => ({
+        // El alumno responde con la clave (Luciano et al., 2009: preguntas con las dos claves,
+        // como «¿Esta está lo mismo o lo opuesto?» o «¿tiene esta pila más o tiene menos?»)
+        comparativos: ['Lo mismo', 'Diferentes'].map((op, i) => ({
           claseId: `${claseActual.id}-h${i}`,
           estimulo: { id: `${claseActual.id}-h${i}`, posicion: null, nombre: `"${op}"`, concepto_imagen: null, pantalla: null },
-          esCorrecto: (op === 'Sí') === igual,
+          esCorrecto: (op === 'Lo mismo') === igual,
         })),
       }
     })()
@@ -2229,7 +2245,7 @@ export default function TomarDatosRftClient({
           eleccionEnsayo
             ? `Señale ${eleccionBloque?.tipo === 'valoracion' ? 'las tres imágenes' : 'los tres símbolos'} y pregunte «${eleccionEnsayo.pregunta}».`
             : ensayoHablante
-              ? 'Señale los dos estímulos y diga «¿Este es lo mismo que este?».'
+              ? 'Señale los dos estímulos y pregunte «¿Son lo mismo o son diferentes?». Debe responder «lo mismo» o «diferentes».'
               : undefined
         }
         notaTerapeuta={eleccionEnsayo ? `«${eleccionEnsayo.pregunta}»` : undefined}
