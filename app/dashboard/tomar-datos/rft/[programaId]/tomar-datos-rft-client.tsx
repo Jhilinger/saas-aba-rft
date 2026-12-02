@@ -1542,40 +1542,15 @@ export default function TomarDatosRftClient({
                 ? `¡Generalizado! Superado a la primera, sin ayudas, en ${resultado.clasesDominadasAhora.join(', ')}`
                 : `¡Derivado en ${resultado.clasesDominadasAhora.join(', ')}! (superado en un solo bloque, sin ayudas)`
               : `¡Dominio conseguido en ${resultado.clasesDominadasAhora.join(', ')}!`
-            : `Bloque guardado — ${resultado.porcentaje}% de acierto`}
+            : 'Bloque guardado'}
           {hayDominio && <AyudaTermino clave={resultado.derivado ? 'derivado' : 'dominado'} />}
         </p>
-        {hayDominio && (
-          <p className="text-sm text-amber-700">{resultado.porcentaje}% de acierto en este último bloque</p>
-        )}
+        {/* Los datos del bloque (acierto, transferencia, fluidez, controles) se revisan en los
+            gráficos y el informe; aquí solo lo que cambia el bloque siguiente */}
         {resultado.escalon && sinError && (() => {
           const { indice, movimiento } = siguienteEscalon(sinError, resultado.escalon)
-          return (
-            <p className="text-sm text-slate-600">
-              {resultado.escalon.nombre}: {resultado.escalon.aciertos_con_apoyo}% de aciertos con o sin ayuda en pantalla
-              {movimiento && <strong className="block text-amber-800">{textoMovimiento(movimiento, sinError.escalones[indice])}</strong>}
-              {!resultado.escalon.final && <span className="block text-xs text-slate-500">Los bloques con apoyo no cuentan para el dominio.</span>}
-            </p>
-          )
+          return movimiento ? <p className="text-sm font-semibold text-amber-800">{textoMovimiento(movimiento, sinError.escalones[indice])}</p> : null
         })()}
-        {resultado.transferencias.total > 0 && (
-          <p className="text-sm text-slate-600">
-            Ensayos de transferencia: {resultado.transferencias.aciertos}/{resultado.transferencias.total} correctos sin ayuda (no
-            cuentan para el %)
-          </p>
-        )}
-        {resultado.fluidez && (
-          <p className="text-sm text-slate-600">
-            Fluidez: {resultado.fluidez.rapidos} de {resultado.fluidez.aciertos} aciertos en menos de {UMBRAL_FLUIDEZ_MS / 1000} s (mediana{' '}
-            {(resultado.fluidez.medianaMs / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} s)
-            <AyudaTermino clave="fluidez" />
-          </p>
-        )}
-        {resultado.controles.total > 0 && (
-          <p className="text-sm text-slate-600">
-            Ensayos de control: {resultado.controles.aciertos}/{resultado.controles.total} correctos (no cuentan para el dominio)
-          </p>
-        )}
         {pasosTrasBloque === null ? (
           <p className="text-xs text-slate-400">Calculando el siguiente paso…</p>
         ) : (
