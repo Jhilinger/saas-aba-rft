@@ -762,6 +762,13 @@ export default function TomarDatosRftClient({
     ? relacionesDominadasTexto(entrenamientosDominados, grupoSeleccionado)
     : []
 
+  // Inicio del bloque: identifica el bloque al guardarlo, para que un reintento (p. ej. tras
+  // perderse la respuesta del servidor) no lo duplique
+  const inicioBloqueRef = useRef<number | null>(null)
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null)
+  useEffect(() => {
+    inicioBloqueRef.current = inicioBloque
+  }, [inicioBloque])
   const intentarGuardar = useCallback(
     (
       listaEnsayos: EnsayoRft[],
@@ -815,10 +822,12 @@ export default function TomarDatosRftClient({
             transferenciasRef.current,
             conTexto,
             formaBloqueRef.current,
-            apoyoVisualBloqueRef.current
+            apoyoVisualBloqueRef.current,
+            inicioBloqueRef.current
           )
           if (res.error) {
             setEstadoGuardado('error')
+            setErrorGuardado(res.error)
             toast(res.error, 'error')
             return
           }
@@ -1356,6 +1365,34 @@ export default function TomarDatosRftClient({
     )
   }
 
+  // «Siguiente bloque»: el número de ensayos y el modo se eligen una vez, al principio;
+  // después la app encadena los bloques en la tableta sin volver a la tarjeta. Se vuelve
+  // a la tarjeta solo si lo que toca no es de tableta o es una valoración (revisión del
+  // terapeuta con «Cambiar»)
+  const [encadenar, setEncadenar] = useState(false)
+  const [refrescando, startRefresco] = useTransition()
+  const siguienteBloque = () => {
+    setResultado(null)
+    setSecuencia(null)
+    setEstadoGuardado('idle')
+    setManual(false)
+    setGrupoSeleccionado(null)
+    setVerGrupos(false)
+    setEncadenar(true)
+    // Trae lo dominado con este bloque (y los grupos que genere la app) para recomendar el siguiente
+    startRefresco(() => router.refresh())
+  }
+  useEffect(() => {
+    if (!encadenar || refrescando) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEncadenar(false)
+    const rec = recomendacionGlobal
+    if (!rec || rec.paso.eleccion === 'valoracion') return
+    if (modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase) !== 'tableta') return
+    empezarRecomendado(rec)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [encadenar, refrescando])
+
   const registrar = (
     correcto: boolean,
     ayuda: string,
@@ -1475,17 +1512,7 @@ export default function TomarDatosRftClient({
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-2">
-          <Button
-            onClick={() => {
-              setResultado(null)
-              setSecuencia(null)
-              setEstadoGuardado('idle')
-              setManual(false)
-              setGrupoSeleccionado(null)
-              setVerGrupos(false)
-              router.refresh()
-            }}
-          >
+          <Button onClick={siguienteBloque}>
             Siguiente bloque →
           </Button>
         </div>
@@ -1548,17 +1575,7 @@ export default function TomarDatosRftClient({
         )}
         <div className="flex flex-col sm:flex-row justify-center gap-3">
           <Button
-            onClick={() => {
-              setResultado(null)
-              setSecuencia(null)
-              setEstadoGuardado('idle')
-              setManual(false)
-              // La app decide lo que toca: repetir, el paso siguiente o la red siguiente
-              setGrupoSeleccionado(null)
-              setVerGrupos(false)
-              // Trae lo dominado con este bloque para recomendar el siguiente
-              router.refresh()
-            }}
+            onClick={siguienteBloque}
             className="py-3 sm:py-2 text-base sm:text-sm"
           >
             Siguiente bloque →
@@ -1584,6 +1601,17 @@ export default function TomarDatosRftClient({
           intentarGuardar(ensayos, notas, grupoSeleccionado!, faseEfectiva, posicionOrigen, posicionDestino, clasesValidas.length, duracionBloque)
         }
         onVolver={() => router.push(`/dashboard/programas-rft/${programaAlumnoId}`)}
+        mensaje={errorGuardado}
+        onDescartar={() => {
+          borrarProgreso(claveProgreso)
+          setPendiente(null)
+          setErrorGuardado(null)
+          setSecuencia(null)
+          setEnsayos([])
+          setEstadoGuardado('idle')
+          setGrupoSeleccionado(null)
+          router.refresh()
+        }}
       />
     )
   }
@@ -1636,6 +1664,14 @@ export default function TomarDatosRftClient({
           continuar()
         }}
       />
+    )
+  }
+
+  if (encadenar) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500" aria-live="polite">
+        Preparando el siguiente bloque…
+      </div>
     )
   }
 

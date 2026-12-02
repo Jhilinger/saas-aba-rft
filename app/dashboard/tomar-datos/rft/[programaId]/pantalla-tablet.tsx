@@ -1092,8 +1092,9 @@ export default function PantallaTablet({
   const alContinuar = useRef<(() => void) | null>(null)
 
   const responder = ({ correcto, respuesta, conAyudaPantalla, nivelAyuda, transferencia, delTerapeuta }: RespuestaTablet) => {
-    // Si puntúa el terapeuta, el ensayo siguiente espera a «Siguiente ensayo»
-    if (delTerapeuta && ensayo < total - 1) setEsperandoSiguiente({ correcto })
+    // Si puntúa el terapeuta un error en la enseñanza, el ensayo siguiente espera a
+    // «Siguiente ensayo» (tiempo para corregir); si no, sigue solo
+    if (delTerapeuta && !correcto && fase === 'entrenamiento' && ensayo < total - 1) setEsperandoSiguiente({ correcto })
     setPausaSiguiente(!infantil && correcto && fase === 'entrenamiento' ? PAUSA_TRAS_ELOGIO : PAUSA_ENTRE_ENSAYOS)
     // La ayuda anotada solo cuenta en un acierto (un error se registra sin ayuda);
     // un acierto después de resaltarse la correcta es un acierto con ayuda visual
@@ -1123,7 +1124,8 @@ export default function PantallaTablet({
       // Intermitente: elogio y sonido solo en algunos aciertos (las estrellas, en todos)
       const reforzar = tocaReforzar(refuerzo.intermitente, sinRefuerzo.current)
       if (refuerzo.sonido && reforzar) sonarAcierto()
-      setRetro({ origen, comparativos, consigna, ensayo })
+      // Como hablante (puntúa el terapeuta) no se enseña la opción correcta: solo el elogio
+      if (!delTerapeuta) setRetro({ origen, comparativos, consigna, ensayo })
       const fin = elogios && reforzar ? Promise.all([decirElogio(), esperar(900)]) : esperar(900)
       // En el último ensayo del bloque, el registro (que cierra la tableta y
       // pasa a los resultados) espera a que termine el elogio. La latencia ya

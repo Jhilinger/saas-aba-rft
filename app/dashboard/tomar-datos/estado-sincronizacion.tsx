@@ -16,11 +16,17 @@ export function PantallaGuardadoPendiente({
   onReintentar,
   onVolver,
   reintentando,
+  mensaje,
+  onDescartar,
 }: {
   tipo: 'pendiente' | 'error'
   onReintentar: () => void
   onVolver: () => void
   reintentando: boolean
+  // Motivo del rechazo (error del servidor, no de conexión)
+  mensaje?: string | null
+  // Si el servidor no lo admite, reintentar no sirve: se puede descartar
+  onDescartar?: () => void
 }) {
   const pendiente = tipo === 'pendiente'
   return (
@@ -37,6 +43,7 @@ export function PantallaGuardadoPendiente({
           ? 'Este bloque ya está guardado en tu dispositivo. En cuanto vuelva la conexión se sincronizará solo — también puedes reintentarlo ahora.'
           : 'Tus datos siguen a salvo en este dispositivo. Puedes reintentar cuando quieras.'}
       </p>
+      {!pendiente && mensaje && <p className="text-sm font-medium text-rose-800">{mensaje}</p>}
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <Button onClick={onReintentar} disabled={reintentando} className="py-3 text-base sm:py-2 sm:text-sm">
           {reintentando ? 'Reintentando...' : 'Reintentar ahora'}
@@ -44,6 +51,17 @@ export function PantallaGuardadoPendiente({
         <Button variant="secondary" onClick={onVolver} className="py-3 text-base sm:py-2 sm:text-sm">
           Volver al programa
         </Button>
+        {!pendiente && onDescartar && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (confirm('¿Descartar este bloque? Sus ensayos no se guardarán.')) onDescartar()
+            }}
+            className="py-3 text-base sm:py-2 sm:text-sm"
+          >
+            Descartar el bloque
+          </Button>
+        )}
       </div>
     </div>
   )

@@ -17,6 +17,13 @@ import { nombreConcepto } from '../../../vinculo-generado-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
+// Id del bloque a partir del programa y del inicio del bloque (los últimos 12 dígitos del
+// uuid del programa se cambian por la marca de tiempo en hexadecimal)
+function idDeBloque(programaAlumnoId: string, inicio: number | null): string | null {
+  if (!inicio || !Number.isFinite(inicio) || !/^[0-9a-f-]{36}$/i.test(programaAlumnoId)) return null
+  return programaAlumnoId.slice(0, 24) + Math.floor(inicio).toString(16).padStart(12, '0').slice(-12)
+}
+
 type EnsayoInput = {
   claseId: string | null
   estimuloOrigenId: string | null
@@ -102,7 +109,9 @@ export async function guardarBloqueRft(
   // dominio de cada combinación se lleva por separado para cada forma
   formaRespuesta: 'oyente' | 'hablante' = 'oyente',
   // Fichas iguales como apoyo visual (programas verbales): no cuenta para el dominio
-  apoyoVisual = false
+  apoyoVisual = false,
+  // Marca de tiempo del inicio del bloque: lo identifica (reintentos sin duplicar)
+  inicioBloque: number | null = null
 ) {
   const forma = formaRespuesta === 'hablante' ? 'hablante' : 'oyente'
   const supabase = await createClient()
@@ -110,6 +119,22 @@ export async function guardarBloqueRft(
   if (!user) return { error: 'No autenticado' }
 
   if (ensayos.length === 0) return { error: 'No hay ensayos que guardar' }
+
+  // Reintento de un bloque que ya se guardó (se perdió la respuesta): se da por guardado
+  const idBloque = idDeBloque(programaAlumnoId, inicioBloque)
+  if (idBloque) {
+    const { data: yaGuardado } = await supabase.from('bloques_ensayo_rft').select('aciertos, total_ensayos').eq('id', idBloque).maybeSingle()
+    if (yaGuardado) {
+      return {
+        success: true,
+        porcentaje: Math.round((yaGuardado.aciertos / Math.max(yaGuardado.total_ensayos, 1)) * 100),
+        clasesDominadasAhora: [] as string[],
+        derivado: false,
+        dominadoAhora: false,
+        valoracion: null,
+      }
+    }
+  }
   if (!FASES_VALIDAS.includes(fase as FaseRft)) return { error: 'Fase no válida' }
   if (ensayos.some((ensayo) => !AYUDAS_VALIDAS.includes(ensayo.ayuda as AyudaRft))) {
     return { error: 'Tipo de ayuda no válido' }
@@ -141,7 +166,11 @@ export async function guardarBloqueRft(
     ])
     const clasesGrupo = (clasesPrograma ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
     if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [], progPaso0?.secuencia_rft, coerceNivelRft(progPaso0?.nivel_rft))) {
-      return { error: `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.` }
+      return {
+        error: leerVinculo(grupo)
+          ? `«${grupo}» ya no está abierto: la app ha pasado a otro grupo. Descarte este bloque.`
+          : `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.`,
+      }
     }
   }
 
@@ -189,6 +218,7 @@ export async function guardarBloqueRft(
   const { data: bloque, error: bloqueError } = await supabase
     .from('bloques_ensayo_rft')
     .insert({
+      ...(idBloque ? { id: idBloque } : {}),
       duracion_segundos: duracionValida(duracionSegundos),
       latencia_media_ms: latenciaMedia(latencias),
       // Los ensayos de control se guardan aparte: no cuentan para el % ni el dominio
