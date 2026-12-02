@@ -4,8 +4,6 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import BotonLargo from '../../../boton-largo'
 import { PAUSA_ENTRE_ENSAYOS } from '../../../etapas-ensayo'
 import { decirElogio, decirFraseRft, leerElogios, precargarElogios } from '../../../voz'
-import AjustesVoz from '../../../ajustes-voz'
-import AjustesRefuerzo from '../../../ajustes-refuerzo'
 import { NOMBRE_FASE_SECUENCIA, type FaseSecuencia } from '../../../secuencia-rft'
 import { ANCHO_ESCENA } from '../../../escena'
 import ContenidoEstimulo from '../../../contenido-estimulo'
@@ -1065,7 +1063,6 @@ export default function PantallaTablet({
 }) {
   const [ayuda, setAyuda] = useState<string | null>(null)
   const [menuAyuda, setMenuAyuda] = useState(false)
-  const [menuVoz, setMenuVoz] = useState(false)
   // Consigna escrita y muestra e opciones que se ven: la dice el terapeuta; botón para consultarla
   // Abierto en un ensayo concreto: al pasar al siguiente se cierra solo
   const consignaEnBoton = !!instrucciones || (conTexto && !!consigna && esVisible(origen) && !hablante && comparativos.some((c) => esVisible(c.estimulo)))
@@ -1076,7 +1073,7 @@ export default function PantallaTablet({
     : null
   // Elogio hablado («¡Muy bien!») al acertar en entrenamiento; en la app
   // infantil lo dice la propia sesión
-  const [elogios, setElogios] = useState(leerElogios)
+  const [elogios] = useState(leerElogios)
   useEffect(() => {
     precargarElogios()
   }, [])
@@ -1097,7 +1094,7 @@ export default function PantallaTablet({
   // Economía de fichas (solo terapeuta y entrenamiento): una estrella por acierto,
   // la última encendida destella, y al acabar el bloque una pantalla de premio
   // mientras el terapeuta da el reforzador de respaldo
-  const [refuerzo, setRefuerzo] = useState<PreferenciasRefuerzo>(leerRefuerzo)
+  const [refuerzo] = useState<PreferenciasRefuerzo>(leerRefuerzo)
   const conFichas = !infantil && refuerzo.fichas && fase === 'entrenamiento'
   // Aciertos seguidos sin elogio (refuerzo intermitente)
   const sinRefuerzo = useRef({ n: 0 })
@@ -1181,9 +1178,6 @@ export default function PantallaTablet({
         <span className="relative flex gap-2">
           <BotonLargo onActivar={() => setMenuAyuda(true)} className="border border-slate-200 !bg-transparent">
             Ayuda
-          </BotonLargo>
-          <BotonLargo onActivar={() => setMenuVoz(true)} className="border border-slate-200 !bg-transparent">
-            {infantil ? 'Voz' : 'Voz y refuerzo'}
           </BotonLargo>
           <BotonLargo onActivar={onSalir} className="border border-slate-200 !bg-transparent">
             Salir
@@ -1284,26 +1278,6 @@ export default function PantallaTablet({
           >
             Continuar (mantener pulsado)
           </BotonLargo>
-        </div>
-      )}
-
-      {menuVoz && (
-        <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-sm space-y-2 rounded-2xl bg-white p-4 text-sm">
-            {infantil ? (
-              <AjustesVoz />
-            ) : (
-              <AjustesRefuerzo
-                onCambio={({ elogios: e, refuerzo: r }) => {
-                  setElogios(e)
-                  setRefuerzo(r)
-                }}
-              />
-            )}
-            <button onClick={() => setMenuVoz(false)} className="w-full rounded-lg px-3 py-2 text-slate-500">
-              Volver
-            </button>
-          </div>
         </div>
       )}
 

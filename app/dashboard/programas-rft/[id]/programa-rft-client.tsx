@@ -17,6 +17,7 @@ import EvolucionNiveles, { type BloqueNivel, type FilaClaveNivel } from '../../e
 import { SUFIJO_HABLANTE } from '../../conceptos'
 import { type PasoGrupo } from './pasos-grupo'
 import HojaDeRuta from './hoja-de-ruta'
+import AjustesRefuerzo from '../../ajustes-refuerzo'
 
 type Estimulo = { id: string; etiqueta: string; nombre: string; posicion: string | null; concepto_imagen: string | null; pantalla?: unknown }
 type Relacion = { id: string; estimulo_origen_id: string; estimulo_destino_id: string }
@@ -281,6 +282,8 @@ export default function ProgramaRftClient({
         ) : (
           <div className="space-y-4">
             <ClavesTemporales filas={clavesTemporales} grupo={grupoSeleccionado} />
+            {/* Voz y refuerzo de la tableta: se ajustan aquí, no durante el bloque (se guardan en el dispositivo) */}
+            {!soloLectura && <AjustesRefuerzo plegable />}
             {Object.values(pasosPorGrupo).some((p) => p.length > 0) ? (
               <HojaDeRuta
                 programaAlumnoId={programaAlumnoId}
