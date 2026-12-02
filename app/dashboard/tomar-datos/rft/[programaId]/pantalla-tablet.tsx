@@ -209,6 +209,7 @@ function Presentacion({
   secuencia,
   etiquetasSecuencia,
   hablante = false,
+  corrigiendo = false,
   apoyoVisual = false,
   cuadricula = null,
   ordenEsperado,
@@ -244,6 +245,8 @@ function Presentacion({
   etiquetasSecuencia?: string[]
   // Respuesta de hablante: sin opciones; el alumno responde y el terapeuta puntúa
   hablante?: boolean
+  // Hablante: el terapeuta ya marcó el error y está corrigiendo (sin ✓/✗; la respuesta a la vista)
+  corrigiendo?: boolean
   // Fichas iguales con el nombre debajo en vez de botones de texto (programas verbales)
   apoyoVisual?: boolean
   // Cuadrícula de apoyo (espaciales): con el apoyo visual, en lugar de las fichas
@@ -656,7 +659,9 @@ function Presentacion({
       <div className="flex min-h-12 justify-end gap-2 px-3 pb-2">
         {respuestaOral && conMuestra && (
           <>
-            {hablante && esperada && (
+            {corrigiendo ? (
+              esperada && <span className="mr-auto self-center text-sm text-slate-600">Respuesta: <strong className="text-slate-800">{textoOido(esperada)}</strong></span>
+            ) : hablante && esperada && (
               <button
                 type="button"
                 onPointerDown={() => setVerEsperada(true)}
@@ -670,6 +675,7 @@ function Presentacion({
               </button>
             )}
             {/* Los marca el terapeuta: un toque basta */}
+            {!corrigiendo && (<>
             <button
               type="button"
               onClick={() => onElegir({ correcto: true, respuesta: null, conAyudaPantalla: false, delTerapeuta: true })}
@@ -684,6 +690,7 @@ function Presentacion({
             >
               ✗ Incorrecto
             </button>
+            </>)}
           </>
         )}
       </div>
@@ -858,6 +865,7 @@ function EnsayoTablet({
   correccion,
   etiquetasSecuencia,
   hablante,
+  corrigiendo,
   apoyoVisual,
   cuadricula,
   ordenEsperado,
@@ -884,6 +892,7 @@ function EnsayoTablet({
   correccion: boolean
   etiquetasSecuencia?: string[]
   hablante: boolean
+  corrigiendo?: boolean
   apoyoVisual: boolean
   cuadricula: string[][] | null
   ordenEsperado?: string[]
@@ -956,6 +965,7 @@ function EnsayoTablet({
       secuencia={modelo || (correccion && transferencia) ? secuencia : transferencia || nivel > 0 ? undefined : secuencia}
       etiquetasSecuencia={modelo ? etiquetasSecuencia : undefined}
       hablante={hablante}
+      corrigiendo={corrigiendo}
       apoyoVisual={apoyoVisual}
       cuadricula={cuadricula}
       ordenEsperado={ordenEsperado}
@@ -1089,7 +1099,9 @@ export default function PantallaTablet({
   // Tras un error y en los tests, la de siempre (igual aciertes o falles)
   const [pausaSiguiente, setPausaSiguiente] = useState(PAUSA_ENTRE_ENSAYOS)
   // Tras puntuar el terapeuta: resultado a la vista hasta que pulse «Siguiente ensayo»
-  const [esperandoSiguiente, setEsperandoSiguiente] = useState<{ correcto: boolean } | null>(null)
+  // Error de hablante en la enseñanza: el ensayo sigue a la vista para corregir con las
+  // imágenes; se registra y se pasa al pulsar «Siguiente ensayo»
+  const [esperandoSiguiente, setEsperandoSiguiente] = useState<{ seguir: () => void } | null>(null)
 
   // Economía de fichas (solo terapeuta y entrenamiento): una estrella por acierto,
   // la última encendida destella, y al acabar el bloque una pantalla de premio
@@ -1105,9 +1117,6 @@ export default function PantallaTablet({
   const alContinuar = useRef<(() => void) | null>(null)
 
   const responder = ({ correcto, respuesta, conAyudaPantalla, nivelAyuda, transferencia, delTerapeuta }: RespuestaTablet) => {
-    // Si puntúa el terapeuta un error en la enseñanza, el ensayo siguiente espera a
-    // «Siguiente ensayo» (tiempo para corregir); si no, sigue solo
-    if (delTerapeuta && !correcto && fase === 'entrenamiento' && ensayo < total - 1) setEsperandoSiguiente({ correcto })
     setPausaSiguiente(!infantil && correcto && fase === 'entrenamiento' ? PAUSA_TRAS_ELOGIO : PAUSA_ENTRE_ENSAYOS)
     // La ayuda anotada solo cuenta en un acierto (un error se registra sin ayuda);
     // un acierto después de resaltarse la correcta es un acierto con ayuda visual
@@ -1148,6 +1157,11 @@ export default function PantallaTablet({
         else setRetro(null)
       })
       if (ultimo) return
+    }
+    // Error marcado por el terapeuta en la enseñanza: se corrige con el ensayo a la vista
+    if (delTerapeuta && !correcto && fase === 'entrenamiento') {
+      setEsperandoSiguiente({ seguir: () => (ultimo ? cerrar() : registrar()) })
+      return
     }
     if (ultimo) cerrar()
     else registrar()
@@ -1197,15 +1211,6 @@ export default function PantallaTablet({
           sinMuestra={sinMuestra}
           conTexto={conTexto}
         />
-      ) : esperandoSiguiente ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-[3vmin] px-4">
-          <p className={`font-semibold ${esperandoSiguiente.correcto ? 'text-emerald-600' : 'text-rose-600'}`} style={{ fontSize: '3vmin' }}>
-            {esperandoSiguiente.correcto ? '✓ Registrado como correcto' : '✗ Registrado como incorrecto'}
-          </p>
-          <BotonLargo onActivar={() => setEsperandoSiguiente(null)} className="border border-slate-200">
-            Siguiente ensayo (mantener pulsado)
-          </BotonLargo>
-        </div>
       ) : (
       <EnsayoTablet
         key={ensayo}
@@ -1228,6 +1233,7 @@ export default function PantallaTablet({
         correccion={correccion && fase === 'entrenamiento' && !menorAMayor && !hablante && !ordenEsperado}
         etiquetasSecuencia={etiquetasSecuencia}
         hablante={hablante}
+        corrigiendo={!!esperandoSiguiente}
         apoyoVisual={apoyoVisual}
         cuadricula={cuadricula}
         ordenEsperado={ordenEsperado}
@@ -1235,6 +1241,23 @@ export default function PantallaTablet({
         onMuestra={onMuestra}
         onPrimeraRespuesta={onPrimeraRespuesta}
       />
+      )}
+
+      {esperandoSiguiente && (
+        <div className="absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 border-t border-slate-100 bg-white px-3 py-3">
+          <p className="mr-auto text-sm text-rose-700">✗ Incorrecto: corrija con las imágenes a la vista y pase al siguiente.</p>
+          <button
+            type="button"
+            onClick={() => {
+              const { seguir } = esperandoSiguiente
+              setEsperandoSiguiente(null)
+              seguir()
+            }}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 active:bg-slate-100"
+          >
+            Siguiente ensayo →
+          </button>
+        </div>
       )}
 
       {/* Estrellas abajo, centradas en su propia fila: no compiten con los controles del
