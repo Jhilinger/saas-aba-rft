@@ -14,7 +14,7 @@ export function usaVinculoGenerado(secuencia: unknown) {
 // Nombre del concepto: el del banco (con tildes); si no lo hay, el del archivo
 export const nombreConcepto = (c: string, nombres?: Map<string, string>) => {
   const delBanco = nombres?.get(c)
-  if (delBanco) return delBanco
+  if (delBanco) return delBanco.charAt(0).toUpperCase() + delBanco.slice(1)
   const n = c.split('/').pop()!.replace(/-/g, ' ')
   return n.charAt(0).toUpperCase() + n.slice(1)
 }

@@ -3,6 +3,7 @@ import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import type { NivelRft } from '../../../niveles-rft'
 import { estadoClave, esSetClave } from '../../../clave-generada'
 import { estadoVinculo, esGrupoVinculo } from '../../../vinculo-generado'
+import { estadoRed, esGrupoRed } from '../../../red-generada'
 // Lógica compartida (cliente y servidor) para saber qué combinaciones de
 // posiciones se pueden probar en un grupo, según lo que ya esté dominado en
 // entrenamiento. Un test de vínculo mutuo o combinatorio (y la
@@ -123,7 +124,7 @@ export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo
 export function grupoCerrado(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[], secuencia: Json | null | undefined, nivel: NivelRft): boolean {
   if (gruposDeAbstraccion(clases).includes(grupo)) return false
   if (abstraccionPendiente(clases, dominio, secuencia, nivel).length > 0) return true
-  return vinculoCierra(grupo, clases, dominio)
+  return vinculoCierra(grupo, clases, dominio) || redCierra(grupo, clases, dominio)
 }
 
 // «Vincular mutuamente» va antes que el resto de grupos relacionales: mientras no esté
@@ -135,4 +136,15 @@ export function vinculoCierra(grupo: string, clases: ClaseGrupo[], dominio: Domi
   // Derivada la fase, sus grupos (incluidos los que sobraron) quedan cerrados
   if (estado.aprendida) return esGrupoVinculo(grupo)
   return esGrupoVinculo(grupo) ? grupo !== estado.actual : true
+}
+
+// «Vincular combinatoriamente» va después de «Vincular mutuamente» (vinculoCierra ya la
+// cierra mientras tanto): solo se trabaja la red que toca y, hasta derivarla, ningún otro
+// grupo relacional
+export function redCierra(grupo: string, clases: ClaseGrupo[], dominio: DominioGrupo[]): boolean {
+  const redes = [...new Set(clases.map((c) => c.grupo))].filter(esGrupoRed)
+  if (!redes.length || esGrupoVinculo(grupo)) return false
+  const estado = estadoRed(redes, dominio)
+  if (estado.derivada) return esGrupoRed(grupo)
+  return esGrupoRed(grupo) ? grupo !== estado.actual : true
 }

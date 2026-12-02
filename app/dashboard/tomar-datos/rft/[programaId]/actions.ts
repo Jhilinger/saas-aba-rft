@@ -12,6 +12,7 @@ import type { Json } from '@/database.types'
 import { cargarSiguientesPasos } from '../../../siguiente-paso-datos'
 import type { Paso } from '../../../siguiente-paso'
 import { leerVinculo } from '../../../vinculo-generado'
+import { leerRed } from '../../../red-generada'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
 
@@ -167,7 +168,7 @@ export async function guardarBloqueRft(
     const clasesGrupo = (clasesPrograma ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
     if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [], progPaso0?.secuencia_rft, coerceNivelRft(progPaso0?.nivel_rft))) {
       return {
-        error: leerVinculo(grupo)
+        error: leerVinculo(grupo) || leerRed(grupo)
           ? `«${grupo}» ya no está abierto: la app ha pasado a otro grupo. Descarte este bloque.`
           : `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.`,
       }
@@ -356,7 +357,7 @@ export async function guardarBloqueRft(
   // respuestas correctas, se mira si el niño responde de forma consistente. Si no, el
   // grupo se descarta (fila no dominada con via_entrenamiento) y la app prepara otro
   let valoracion: ReturnType<typeof valoracionConsistente> | null = null
-  const esValoracion = leerVinculo(grupo)?.rol === 'nuevo' && fase === 'entrenamiento' && posicionOrigen === 'A' && posicionDestino === 'A'
+  const esValoracion = (leerVinculo(grupo)?.rol === 'nuevo' || leerRed(grupo)?.rol === 'nueva') && fase === 'entrenamiento' && posicionOrigen === 'A' && posicionDestino === 'A'
   if (esValoracion) {
     valoracion = valoracionConsistente(
       ensayos.flatMap((e) => (e.pregunta && e.respuesta ? [{ pregunta: e.pregunta, respuesta: e.respuesta }] : []))
@@ -466,7 +467,7 @@ export async function cambiarConocido(programaAlumnoId: string, claseId: string)
     .select('id, grupo, estimulos_rft(id, posicion, etiqueta, concepto_imagen)')
     .eq('programa_alumno_id', programaAlumnoId)
   const clase = (clases ?? []).find((c) => c.id === claseId)
-  if (!clase || leerVinculo(clase.grupo)?.rol !== 'nuevo') return { error: 'Ese conocido no se puede cambiar' }
+  if (!clase || (leerVinculo(clase.grupo)?.rol !== 'nuevo' && leerRed(clase.grupo)?.rol !== 'nueva')) return { error: 'Ese conocido no se puede cambiar' }
   const { count } = await supabase
     .from('bloques_ensayo_rft')
     .select('id', { count: 'exact', head: true })

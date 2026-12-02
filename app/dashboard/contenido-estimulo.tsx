@@ -121,7 +121,7 @@ export default function ContenidoEstimulo({
     )
   }
   if ('img' in estimulo) {
-    const url = urlImagen(estimulo.img)
+    const url = (estimulo.ejemplar ? urlImagen(`${estimulo.img}#${estimulo.ejemplar}`) : null) ?? urlImagen(estimulo.img)
     const n = Math.max(1, Math.min(estimulo.n ?? 1, 9))
     if (url && n > 1) {
       // Cantidades: n copias de la misma imagen en una cuadrícula

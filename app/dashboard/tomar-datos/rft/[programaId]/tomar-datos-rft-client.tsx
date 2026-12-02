@@ -19,6 +19,7 @@ import {
   abstraccionPendiente,
   gruposDeAbstraccion,
   vinculoCierra,
+  redCierra,
   relacionesDominadasTexto,
   type ParEntrenado,
 } from './relaciones-rft'
@@ -27,6 +28,12 @@ import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronome
 import { esSetClave } from '../../../clave-generada'
 import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
+import { esGrupoRed, estadoRed, redDeValoracion } from '../../../red-generada'
+
+// Grupos que genera la app para las fases por marco (vínculos y redes)
+const esGenerado = (g: string) => esGrupoVinculo(g) || esGrupoRed(g)
+// La valoración que vale para un grupo (los repasos usan la de su grupo nuevo)
+const valoracionDe = (g: string) => (esGrupoRed(g) ? redDeValoracion(g) : grupoDeValoracion(g))
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
@@ -384,7 +391,7 @@ function TarjetaRecomendacion({
           ) : (
             `${rec.paso.origen}→${rec.paso.destino}`
           )}
-          {conGrupo && !esSetClave(rec.grupo) && !esGrupoVinculo(rec.grupo) && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
+          {conGrupo && !esSetClave(rec.grupo) && !esGenerado(rec.grupo) && <span className="font-normal text-slate-500"> · {rec.grupo}</span>}
         </p>
         <p className="text-xs text-slate-500">
           Paso {rec.indice + 1} de {rec.total} de la secuencia del programa
@@ -655,13 +662,13 @@ export default function TomarDatosRftClient({
   const deAbstraccion = gruposDeAbstraccion(clasesGrupo)
   const abstraccionSinDominar = abstraccionPendiente(clasesGrupo, dominioFases.map((d) => ({ ...d, dominado: true })), secuenciaPrograma, nivel)
   const cerrado = (g: string) =>
-    !deAbstraccion.includes(g) && (abstraccionSinDominar.length > 0 || vinculoCierra(g, clasesGrupo, dominioVinculo))
+    !deAbstraccion.includes(g) && (abstraccionSinDominar.length > 0 || vinculoCierra(g, clasesGrupo, dominioVinculo) || redCierra(g, clasesGrupo, dominioVinculo))
   // Con la clave ya abstraída, los sets de abstracción que quedan no hacen falta
   const abstraccionCompleta = deAbstraccion.length > 0 && abstraccionSinDominar.length === 0 && clases.some((c) => !deAbstraccion.includes(c.grupo))
   const grupos = (() => {
     // Orden de las fases: abstraer la clave, vincular mutuamente y el resto
     const todos = [...new Set(clases.map((c) => c.grupo))]
-    const rango = (g: string) => (deAbstraccion.includes(g) ? 0 : esGrupoVinculo(g) ? 1 : 2)
+    const rango = (g: string) => (deAbstraccion.includes(g) ? 0 : esGrupoVinculo(g) ? 1 : esGrupoRed(g) ? 2 : 3)
     return todos.sort((a, b) => rango(a) - rango(b))
   })()
   const clasesDelGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
@@ -1120,7 +1127,7 @@ export default function TomarDatosRftClient({
       const conceptos = clases.filter((c) => c.grupo === pasoBloque.grupo).map((c) => encontrarEstimulo(c, 'A')?.concepto_imagen).filter((x): x is string => !!x)
       // Valoración: cada pregunta dos veces, para ver si responde lo mismo. Transformación:
       // las preguntas que se le hicieron en la valoración
-      const hechas = Object.keys(eleccionesPrevias[grupoDeValoracion(pasoBloque.grupo)] ?? {})
+      const hechas = Object.keys(eleccionesPrevias[valoracionDe(pasoBloque.grupo)] ?? {})
       const barajadas = hechas.map((p) => ({ p, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.p)
       const preguntas =
         pasoEleccion === 'valoracion' || barajadas.length === 0
@@ -1339,8 +1346,16 @@ export default function TomarDatosRftClient({
   }
 
   // Pasos en que la forma de respuesta no la elige el terapeuta
-  const formaFijaDe = (paso: Recomendacion['paso']) =>
-    paso.mezcla ? '👂🗣 Oyente y hablante, mezclados' : paso.eleccion ? '👂 Elige entre opciones' : undefined
+  // (en los grupos que genera la app para vincular, solo oyente: la clave ya se abstrajo
+  // como oyente y como hablante)
+  const formaFijaDe = (rec: Recomendacion) =>
+    rec.paso.mezcla
+      ? '👂🗣 Oyente y hablante, mezclados'
+      : rec.paso.eleccion
+        ? '👂 Elige entre opciones'
+        : esGenerado(rec.grupo)
+          ? '👂 Oyente'
+          : undefined
   const empezarRecomendado = (rec: Recomendacion) => {
     const validas = clasesCon(rec.grupo, rec.paso.origen, rec.paso.destino)
     if (validas.length < 2) {
@@ -1359,7 +1374,7 @@ export default function TomarDatosRftClient({
     setTipoSonda('normal')
     const modoInicial = modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase)
     const enPantalla = modoInicial === 'tableta' ? clasesTableta(rec.grupo, rec.paso.origen, rec.paso.destino) : validas
-    const formaRec = rec.paso.mezcla || rec.paso.eleccion ? 'oyente' : (formaCruzada(rec.grupo, rec.paso.fase) ?? forma)
+    const formaRec = rec.paso.mezcla || rec.paso.eleccion || esGenerado(rec.grupo) ? 'oyente' : (formaCruzada(rec.grupo, rec.paso.fase) ?? forma)
     setForma(formaRec)
     conEmparejamiento(rec.paso.fase, modoInicial, rec.paso.origen, rec.paso.destino, enPantalla, () =>
       iniciarBloque(
@@ -1410,7 +1425,11 @@ export default function TomarDatosRftClient({
   // Test mutuo superado en «Vincular mutuamente»: el test de transformación va seguido,
   // en la misma sesión, para que no se pierda lo derivado (aviso breve y se empieza solo)
   const transformacionSeguida =
-    pasoCerrado && !!resultado?.derivado && faseEfectiva === 'test_mutuo' && !!grupoSeleccionado && esGrupoVinculo(grupoSeleccionado)
+    pasoCerrado &&
+    !!resultado?.derivado &&
+    !!grupoSeleccionado &&
+    ((faseEfectiva === 'test_mutuo' && esGrupoVinculo(grupoSeleccionado)) ||
+      (faseEfectiva === 'test_combinatorio' && posicionOrigen === 'C' && esGrupoRed(grupoSeleccionado)))
   useEffect(() => {
     if (!transformacionSeguida) return
     const t = setTimeout(siguienteBloque, 2500)
@@ -1554,7 +1573,9 @@ export default function TomarDatosRftClient({
   if (resultado && transformacionSeguida) {
     return (
       <div className="space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center sm:p-6" aria-live="polite">
-        <p className="text-base font-semibold text-amber-800 sm:text-lg">Test de vinculación mutua superado</p>
+        <p className="text-base font-semibold text-amber-800 sm:text-lg">
+          {faseEfectiva === 'test_combinatorio' ? 'Test de vinculación combinatoria superado' : 'Test de vinculación mutua superado'}
+        </p>
         <p className="text-sm text-amber-800">Ahora, seguido: test de transformación de funciones</p>
       </div>
     )
@@ -1577,6 +1598,8 @@ export default function TomarDatosRftClient({
           const vinculos = clases.map((c) => c.grupo).filter(esGrupoVinculo)
           if (esSetClave(g) && abstraccionSinDominar.length === 0) return <p className="text-sm text-amber-800">Abstraer clave relacional terminado</p>
           if (esGrupoVinculo(g) && vinculos.length && estadoVinculo(vinculos, dominioVinculo).aprendida) return <p className="text-sm text-amber-800">Vincular mutuamente terminado</p>
+          const redes = clases.map((c) => c.grupo).filter(esGrupoRed)
+          if (esGrupoRed(g) && redes.length && estadoRed(redes, dominioVinculo).derivada) return <p className="text-sm text-amber-800">Vincular combinatoriamente terminado</p>
           const rec = recomendacionGlobal
           return rec ? <p className="text-sm text-amber-800">Siguiente: {nombrePaso(rec.paso)}</p> : null
         })()}
@@ -1710,7 +1733,7 @@ export default function TomarDatosRftClient({
                 disponible={tabletaPosible(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino, recomendacionGlobal.paso.fase)}
                 fuera={fueraDeTableta(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino)}
                 modo={modo}
-                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGlobal.paso)} letra={selectorLetra}
+                onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGlobal.grupo, recomendacionGlobal.paso.origen, recomendacionGlobal.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGlobal)} letra={selectorLetra}
               />
             }
           />
@@ -1793,7 +1816,7 @@ export default function TomarDatosRftClient({
               disponible={tabletaPosible(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino, recomendacionGrupo.paso.fase)}
               fuera={fueraDeTableta(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino)}
               modo={modo}
-              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGrupo.paso)} letra={selectorLetra}
+              onCambiar={setModo} conTexto={conTexto} onTexto={cambiarTexto} textoFijo={sinAudio} forma={forma} onForma={setForma} apoyoVisual={sinAudio && conPalabras(recomendacionGrupo.grupo, recomendacionGrupo.paso.origen, recomendacionGrupo.paso.destino) ? apoyoVisual : undefined} onApoyoVisual={setApoyoVisual} soloTableta={soloTableta} emparejar={emparejamientoRespondiente ? { valor: emparejarAntes, onCambiar: setEmparejarAntes } : undefined} conCuadricula={conCuadricula} formaFija={formaFijaDe(recomendacionGrupo)} letra={selectorLetra}
             />
           }
         />
@@ -2181,9 +2204,9 @@ export default function TomarDatosRftClient({
       const q = eleccionBloque?.preguntas[ensayos.length]
       if (!eleccionBloque || !q || !grupoSeleccionado) return null
       const delGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
-      const pos = eleccionBloque.tipo === 'valoracion' ? 'A' : 'B'
+      const pos = eleccionBloque.tipo === 'valoracion' ? 'A' : posicionDestino
       // El repaso de funciones usa la valoración de su grupo nuevo
-      const elegidoA = eleccionesPrevias[grupoDeValoracion(grupoSeleccionado)]?.[q.pregunta]
+      const elegidoA = eleccionesPrevias[valoracionDe(grupoSeleccionado)]?.[q.pregunta]
       // Valoración: no hay respuesta correcta, se registra lo que elige. Transformación: lo
       // esperado es el símbolo del conocido que eligió él en la valoración
       const esCorrecta = (c: Clase) => {

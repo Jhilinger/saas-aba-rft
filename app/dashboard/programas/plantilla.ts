@@ -3,6 +3,8 @@ import type { Json } from '@/database.types'
 import { esTipoRespuesta, leerRespuestaPorFase, NOMBRE_TIPO_RESPUESTA } from '../respuestas-rft'
 import { formatearSecuencia, leerSecuencia } from '../secuencia-rft'
 import { esSetClave } from '../clave-generada'
+import { esGrupoVinculo } from '../vinculo-generado'
+import { esGrupoRed } from '../red-generada'
 import { leerConsignasPrograma } from '../consignas-rft'
 import { leerActividadConceptos } from '../conceptos'
 
@@ -156,7 +158,9 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     clasesNuevas = (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
     const gruposBase = new Set((clasesBase ?? []).map((c) => c.grupo))
     // Los sets de la clave los genera la app en cada PEI: no son sobrantes
-    const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))].filter((g) => !gruposBase.has(g) && !esSetClave(g))
+    const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))]
+      // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
+      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g))
     if (candidatos.length) {
       const { data: conDatos } = await supabase.from('bloques_ensayo_rft').select('grupo').eq('programa_alumno_id', copia.id).in('grupo', candidatos)
       const usados = new Set((conDatos ?? []).map((b) => b.grupo))

@@ -69,6 +69,7 @@ export default function ProgramaRftClient({
   nivelRft,
   conRespuestasEsperadas,
   soloLectura = false,
+  pasosRed = false,
   imagenes,
   conImagenes,
   alternarEjemplares = false,
@@ -92,6 +93,8 @@ export default function ProgramaRftClient({
   nivelRft: string | null
   conRespuestasEsperadas: boolean
   soloLectura?: boolean
+  // El programa genera redes («Vincular combinatoriamente»)
+  pasosRed?: boolean
   imagenes: ImagenesBanco
   conImagenes: boolean
   alternarEjemplares?: boolean
@@ -293,6 +296,7 @@ export default function ProgramaRftClient({
                 soloLectura={soloLectura}
                 gruposAbstraccion={gruposAbstraccion}
                 abstraccionSinDominar={abstraccionSinDominar}
+                pasosRed={pasosRed}
               />
             ) : (
               dominioDelGrupo.length > 0 && (

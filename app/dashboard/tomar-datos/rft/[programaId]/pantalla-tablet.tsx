@@ -67,8 +67,11 @@ export function textoOido(nombre: string) {
 // múltiples ejemplares del mismo nombre («Vincular Mutuamente … con sus Nombres»)
 export function urlImagen(imagenes: ImagenesBanco, concepto: string | null, fase: string, ensayo = 0, alternar = false) {
   if (!concepto) return null
-  const ejemplares = imagenes[concepto]
+  // «concepto#2»: una foto concreta del objeto (la pide el estímulo)
+  const [base, fija] = concepto.split('#')
+  const ejemplares = imagenes[base]
   if (!ejemplares) return null
+  if (fija) return ejemplares[fija] ?? ejemplares['1'] ?? null
   if (fase === 'generalizacion') return ejemplares['3'] ?? ejemplares['1'] ?? null
   if (alternar && ensayo % 2 === 1) return ejemplares['2'] ?? ejemplares['1'] ?? null
   return ejemplares['1'] ?? null

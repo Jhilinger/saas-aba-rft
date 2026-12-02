@@ -9,7 +9,8 @@ export type EstimuloPantalla =
   | { t: string }
   // Imagen del banco (biblioteca_imagenes); n copias para cantidades; escala
   // (0,2–1) para tamaños y tono (grados) para el mismo objeto en otro color
-  | { img: string; n?: number; etiqueta?: string; escala?: number; tono?: number }
+  // ejemplar: otra foto del mismo objeto (p. ej. la 2), para el puente de lo físico a lo arbitrario
+  | { img: string; n?: number; etiqueta?: string; escala?: number; tono?: number; ejemplar?: number }
   | { color: string }
   // v: variante fija de la figura (ej. familia de forma de las abstractas);
   // c: color (índice de tono) para distinguir figuras de un mismo programa

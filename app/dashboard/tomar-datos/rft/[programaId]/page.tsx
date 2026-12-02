@@ -1,5 +1,6 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
+import { asegurarRed } from '../../../red-generada-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -57,6 +58,7 @@ export default async function TomarDatosRftPage({
   // Paso 0 con sets generados: deja preparado el set de la clave que toca
   await asegurarSetClave(supabase, programaId)
   await asegurarGrupoVinculo(supabase, programaId)
+  await asegurarRed(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -84,14 +86,14 @@ export default async function TomarDatosRftPage({
     .eq('fase', 'entrenamiento')
     .eq('posicion_origen', 'A')
     .eq('posicion_destino', 'A')
-    .like('grupo', 'Vínculo %')
+    .or('grupo.like."Vínculo %",grupo.like."Red %"')
     .order('fecha', { ascending: true })
-  // Dominio de los grupos de vínculo, también lo no superado (para saber si un test falló)
+  // Dominio de los grupos de vínculo y de las redes, también lo no superado (para saber si un test falló)
   const { data: dominioVinculo } = await supabase
     .from('dominio_rft_fases')
     .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento')
     .eq('programa_alumno_id', programaId)
-    .like('grupo', 'Vínculo %')
+    .or('grupo.like."Vínculo %",grupo.like."Red %"')
   const eleccionesPrevias: Record<string, Record<string, string>> = {}
   for (const b of valoraciones ?? []) {
     const m = (eleccionesPrevias[b.grupo ?? ''] ??= {})
