@@ -26,7 +26,7 @@ import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../nive
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import { esSetClave } from '../../../clave-generada'
 import { preguntasValoracion } from '../../../funciones-psicologicas'
-import { esGrupoVinculo } from '../../../vinculo-generado'
+import { esGrupoVinculo, estadoVinculo } from '../../../vinculo-generado'
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
@@ -1401,6 +1401,19 @@ export default function TomarDatosRftClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [encadenar, refrescando])
 
+  // Al cerrar un paso, se recargan los datos mientras se ve el aviso, para decir qué viene
+  const pasoCerrado = !!resultado && resultado.clasesDominadasAhora.length > 0
+  useEffect(() => {
+    if (pasoCerrado) startRefresco(() => router.refresh())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pasoCerrado])
+  // Nombre del paso para el terapeuta, como en la hoja de ruta
+  const nombrePaso = (paso: Recomendacion['paso']) => {
+    const fase = NOMBRE_FASE_SECUENCIA[paso.fase] ?? paso.fase
+    if (!paso.nombre) return `${fase} ${paso.origen}→${paso.destino}`
+    return /^(test|valoración|aprendiendo)/i.test(paso.nombre) ? paso.nombre.charAt(0).toUpperCase() + paso.nombre.slice(1) : `${fase}: ${paso.nombre}`
+  }
+
   const registrar = (
     correcto: boolean,
     ayuda: string,
@@ -1534,17 +1547,20 @@ export default function TomarDatosRftClient({
       <div className={`rounded-2xl border p-4 sm:p-6 text-center space-y-3 ${
         hayDominio ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'
       }`}>
-        {hayDominio && <p className="text-2xl">🎉</p>}
         <p className={`text-base sm:text-lg font-semibold ${hayDominio ? 'text-amber-800' : 'text-emerald-800'}`}>
-          {hayDominio
-            ? resultado.derivado
-              ? faseEfectiva === 'generalizacion'
-                ? `¡Generalizado! Superado a la primera, sin ayudas, en ${resultado.clasesDominadasAhora.join(', ')}`
-                : `¡Derivado en ${resultado.clasesDominadasAhora.join(', ')}! (superado en un solo bloque, sin ayudas)`
-              : `¡Dominio conseguido en ${resultado.clasesDominadasAhora.join(', ')}!`
-            : 'Bloque guardado'}
+          {hayDominio ? (resultado.derivado ? (faseEfectiva === 'generalizacion' ? '¡Generalizado!' : '¡Derivado!') : '¡Conseguido!') : 'Bloque guardado'}
           {hayDominio && <AyudaTermino clave={resultado.derivado ? 'derivado' : 'dominado'} />}
         </p>
+        {/* Lo que viene: la etapa terminada o el paso siguiente */}
+        {hayDominio && (() => {
+          if (refrescando) return <p className="text-sm text-slate-500">…</p>
+          const g = grupoSeleccionado ?? ''
+          const vinculos = clases.map((c) => c.grupo).filter(esGrupoVinculo)
+          if (esSetClave(g) && abstraccionSinDominar.length === 0) return <p className="text-sm text-amber-800">Abstraer clave relacional terminado</p>
+          if (esGrupoVinculo(g) && vinculos.length && estadoVinculo(vinculos, dominioVinculo).aprendida) return <p className="text-sm text-amber-800">Vincular mutuamente terminado</p>
+          const rec = recomendacionGlobal
+          return rec ? <p className="text-sm text-amber-800">Siguiente: {nombrePaso(rec.paso)}</p> : null
+        })()}
         {/* Los datos del bloque (acierto, transferencia, fluidez, controles) se revisan en los
             gráficos y el informe; aquí solo lo que cambia el bloque siguiente */}
         {resultado.escalon && sinError && (() => {
