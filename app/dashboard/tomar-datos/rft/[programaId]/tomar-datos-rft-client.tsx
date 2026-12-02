@@ -26,7 +26,7 @@ import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../nive
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import { esSetClave } from '../../../clave-generada'
 import { preguntasValoracion } from '../../../funciones-psicologicas'
-import { esGrupoVinculo, estadoVinculo } from '../../../vinculo-generado'
+import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
 import { NOMBRE_FASE_SECUENCIA, recomendarBloque, secuenciaDelGrupo, type FaseSecuencia, type Recomendacion } from '../../../secuencia-rft'
@@ -1120,7 +1120,7 @@ export default function TomarDatosRftClient({
       const conceptos = clases.filter((c) => c.grupo === pasoBloque.grupo).map((c) => encontrarEstimulo(c, 'A')?.concepto_imagen).filter((x): x is string => !!x)
       // Valoración: cada pregunta dos veces, para ver si responde lo mismo. Transformación:
       // las preguntas que se le hicieron en la valoración
-      const hechas = Object.keys(eleccionesPrevias[pasoBloque.grupo] ?? {})
+      const hechas = Object.keys(eleccionesPrevias[grupoDeValoracion(pasoBloque.grupo)] ?? {})
       const barajadas = hechas.map((p) => ({ p, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.p)
       const preguntas =
         pasoEleccion === 'valoracion' || barajadas.length === 0
@@ -1407,6 +1407,16 @@ export default function TomarDatosRftClient({
     if (pasoCerrado) startRefresco(() => router.refresh())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pasoCerrado])
+  // Test mutuo superado en «Vincular mutuamente»: el test de transformación va seguido,
+  // en la misma sesión, para que no se pierda lo derivado (aviso breve y se empieza solo)
+  const transformacionSeguida =
+    pasoCerrado && !!resultado?.derivado && faseEfectiva === 'test_mutuo' && !!grupoSeleccionado && esGrupoVinculo(grupoSeleccionado)
+  useEffect(() => {
+    if (!transformacionSeguida) return
+    const t = setTimeout(siguienteBloque, 2500)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [transformacionSeguida])
   // Nombre del paso para el terapeuta, como en la hoja de ruta
   const nombrePaso = (paso: Recomendacion['paso']) => {
     const fase = NOMBRE_FASE_SECUENCIA[paso.fase] ?? paso.fase
@@ -1537,6 +1547,15 @@ export default function TomarDatosRftClient({
             Siguiente bloque →
           </Button>
         </div>
+      </div>
+    )
+  }
+
+  if (resultado && transformacionSeguida) {
+    return (
+      <div className="space-y-2 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-center sm:p-6" aria-live="polite">
+        <p className="text-base font-semibold text-amber-800 sm:text-lg">Test de vinculación mutua superado</p>
+        <p className="text-sm text-amber-800">Ahora, seguido: test de transformación de funciones</p>
       </div>
     )
   }
@@ -2163,7 +2182,8 @@ export default function TomarDatosRftClient({
       if (!eleccionBloque || !q || !grupoSeleccionado) return null
       const delGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
       const pos = eleccionBloque.tipo === 'valoracion' ? 'A' : 'B'
-      const elegidoA = eleccionesPrevias[grupoSeleccionado]?.[q.pregunta]
+      // El repaso de funciones usa la valoración de su grupo nuevo
+      const elegidoA = eleccionesPrevias[grupoDeValoracion(grupoSeleccionado)]?.[q.pregunta]
       // Valoración: no hay respuesta correcta, se registra lo que elige. Transformación: lo
       // esperado es el símbolo del conocido que eligió él en la valoración
       const esCorrecta = (c: Clase) => {
@@ -2240,7 +2260,7 @@ export default function TomarDatosRftClient({
               : undefined
         }
         notaTerapeuta={eleccionEnsayo ? `«${eleccionEnsayo.pregunta}»` : undefined}
-        etiquetaFase={eleccionEnsayo ? (eleccionBloque?.tipo === 'valoracion' ? 'Valoración de prerrequisitos' : 'Test de transformación') : undefined}
+        etiquetaFase={eleccionEnsayo ? (eleccionBloque?.tipo === 'valoracion' ? 'Valoración de prerrequisitos' : faseEfectiva === 'entrenamiento' ? 'Enseñar funciones' : 'Test de transformación') : undefined}
         // En la transformación de funciones solo se ven los estímulos de respuesta y la pregunta: la muestra (A) se retira
         sinMuestra={opcionesClase || fase === 'transformacion_funciones' || !!eleccionEnsayo}
         alternarEjemplares={alternarEjemplares}

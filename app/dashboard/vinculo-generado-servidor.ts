@@ -47,7 +47,7 @@ export async function asegurarGrupoVinculo(supabase: Supabase, programaAlumnoId:
     return true
   }
 
-  // Repaso del grupo que falló: los mismos estímulos, para enseñarlo con retroalimentación
+  // Repaso del grupo que falló (de B→A o de funciones): los mismos estímulos, para enseñarlo con retroalimentación
   if (estado.crear.repasoDe) {
     const de = estado.crear.repasoDe
     const n = Number(/Vínculo (\d+)/.exec(de)?.[1] ?? 0)
@@ -59,7 +59,7 @@ export async function asegurarGrupoVinculo(supabase: Supabase, programaAlumnoId:
         const b = c.estimulos_rft.find((e) => e.posicion === 'B')
         return a?.concepto_imagen && b ? [{ a: { nombre: a.nombre, concepto: a.concepto_imagen }, b: { nombre: b.nombre, pantalla: b.pantalla as Json } }] : []
       })
-    if (pares.length) await insertarGrupo(nombreVinculo(n, 'repaso'), pares)
+    if (pares.length) await insertarGrupo(nombreVinculo(n, estado.crear.rolRepaso ?? 'repaso'), pares)
   }
 
   if (estado.crear.nuevo) {
