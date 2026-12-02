@@ -141,12 +141,13 @@ export default function PantallaHablante({
             </>
           ) : (
             <>
-              <BotonLargo onActivar={() => setPuntuado(false)} className="!bg-rose-100 text-rose-800">
+              {/* Los marca el terapeuta: un toque basta («Cambiar» lo deshace) */}
+              <button type="button" onClick={() => setPuntuado(false)} className="rounded-lg bg-rose-100 px-3 py-2 text-xs font-medium text-rose-800 active:bg-rose-200">
                 ✗ Incorrecta
-              </BotonLargo>
-              <BotonLargo onActivar={() => setPuntuado(true)} className="!bg-emerald-100 text-emerald-800">
+              </button>
+              <button type="button" onClick={() => setPuntuado(true)} className="rounded-lg bg-emerald-100 px-3 py-2 text-xs font-medium text-emerald-800 active:bg-emerald-200">
                 ✓ Correcta
-              </BotonLargo>
+              </button>
             </>
           )}
         </div>

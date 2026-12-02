@@ -671,8 +671,21 @@ function Presentacion({
                 {verEsperada ? <span className="font-semibold text-slate-800">{textoOido(esperada)}</span> : '👁 Respuesta (mantener pulsado)'}
               </button>
             )}
-            <BotonLargo onActivar={() => onElegir({ correcto: true, respuesta: null, conAyudaPantalla: false, delTerapeuta: true })}>✓ Correcto</BotonLargo>
-            <BotonLargo onActivar={() => onElegir({ correcto: false, respuesta: null, conAyudaPantalla: false, delTerapeuta: true })}>✗ Incorrecto</BotonLargo>
+            {/* Los marca el terapeuta: un toque basta */}
+            <button
+              type="button"
+              onClick={() => onElegir({ correcto: true, respuesta: null, conAyudaPantalla: false, delTerapeuta: true })}
+              className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 active:bg-emerald-100"
+            >
+              ✓ Correcto
+            </button>
+            <button
+              type="button"
+              onClick={() => onElegir({ correcto: false, respuesta: null, conAyudaPantalla: false, delTerapeuta: true })}
+              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 active:bg-rose-100"
+            >
+              ✗ Incorrecto
+            </button>
           </>
         )}
       </div>
@@ -1055,9 +1068,12 @@ export default function PantallaTablet({
   const [menuVoz, setMenuVoz] = useState(false)
   // Consigna escrita y muestra e opciones que se ven: la dice el terapeuta; botón para consultarla
   // Abierto en un ensayo concreto: al pasar al siguiente se cierra solo
-  const [consignaVistaEn, setConsignaVistaEn] = useState<number | null>(null)
-  const verConsigna = consignaVistaEn === ensayo
   const consignaEnBoton = !!instrucciones || (conTexto && !!consigna && esVisible(origen) && !hablante && comparativos.some((c) => esVisible(c.estimulo)))
+  // La instrucción para el terapeuta, siempre a la vista en la barra superior (lo que
+  // tiene que señalar y decir; en los tests, que no ayude ni refuerce)
+  const instruccionArriba = consignaEnBoton
+    ? `${instrucciones ?? `Señale la muestra y diga «${consigna}».`}${fase !== 'entrenamiento' ? ' No dé ayudas ni refuerce su respuesta.' : ''}`
+    : null
   // Elogio hablado («¡Muy bien!») al acertar en entrenamiento; en la app
   // infantil lo dice la propia sesión
   const [elogios, setElogios] = useState(leerElogios)
@@ -1151,26 +1167,18 @@ export default function PantallaTablet({
         </div>
       ) : (
       <div className="flex items-start justify-between gap-2 px-3 pt-2">
-        <p className="text-[11px] text-slate-300">
+        <p className="min-w-0 flex-1 text-[11px] text-slate-300">
           {etiquetaFase ?? NOMBRE_FASE_SECUENCIA[fase as FaseSecuencia] ?? (fase === 'generalizacion' ? 'Sonda de generalización' : fase === 'mantenimiento' ? 'Sonda de mantenimiento' : fase === 'linea_base' ? 'Sonda de línea base' : fase)} ·{' '}
           {ensayo + 1}/{total}
-          {notaTerapeuta && <span className="ml-2 text-[13px] text-slate-500">{notaTerapeuta}</span>}
+          {instruccionArriba ? (
+            <span className="ml-2 text-[15px] text-slate-600">{instruccionArriba}</span>
+          ) : (
+            notaTerapeuta && <span className="ml-2 text-[13px] text-slate-500">{notaTerapeuta}</span>
+          )}
           {apoyo && <span className="ml-2">· {apoyo.nombre}</span>}
           {ayuda && <span className="ml-2 font-semibold text-amber-500">ayuda: {etiquetaAyuda(ayuda)}</span>}
         </p>
         <span className="relative flex gap-2">
-          {/* La consigna la dice el terapeuta: aquí se consulta si hace falta */}
-          {consignaEnBoton && (
-            <BotonLargo onActivar={() => setConsignaVistaEn((v) => (v === ensayo ? null : ensayo))} className="border border-slate-200 !bg-transparent">
-              Instrucciones
-            </BotonLargo>
-          )}
-          {consignaEnBoton && verConsigna && (
-            <span className="absolute right-0 top-full z-10 mt-2 max-w-[70vw] rounded-xl border border-slate-200 bg-white px-4 py-2 text-[2.8vmin] text-slate-700 shadow-lg">
-              {instrucciones ?? `Señale la muestra y diga «${consigna}».`}
-              {fase !== 'entrenamiento' && ' No dé ayudas ni refuerce su respuesta.'}
-            </span>
-          )}
           <BotonLargo onActivar={() => setMenuAyuda(true)} className="border border-slate-200 !bg-transparent">
             Ayuda
           </BotonLargo>
