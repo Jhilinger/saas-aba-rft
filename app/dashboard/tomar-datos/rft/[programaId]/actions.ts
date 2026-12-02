@@ -446,7 +446,8 @@ export async function cambiarConocido(programaAlumnoId: string, claseId: string)
   const a = clase.estimulos_rft.find((e) => e.posicion === 'A')
   if (!a?.concepto_imagen) return { error: 'Ese conocido no se puede cambiar' }
   const usados = new Set((clases ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.concepto_imagen).filter((x): x is string => !!x)))
-  const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto').eq('uso', 'entrenamiento').is('clinica_id', null)
+  const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
+  const nombres = new Map((banco ?? []).map((b) => [b.concepto, b.nombre]))
   const disponibles = [...new Set((banco ?? []).map((b) => b.concepto))].filter((c) => etiquetaDe(c))
   const nuevo = sustitutoDe(a.concepto_imagen, disponibles, usados)
   if (!nuevo) return { error: 'No quedan más conocidos de ese tipo en el banco' }
@@ -455,7 +456,7 @@ export async function cambiarConocido(programaAlumnoId: string, claseId: string)
   const { error: errorBaja } = await supabase.from('estimulos_rft').delete().eq('id', a.id)
   if (errorBaja) return { error: errorBaja.message }
   const alta = (concepto: string) =>
-    supabase.from('estimulos_rft').insert({ clase_id: clase.id, etiqueta: a.etiqueta, nombre: nombreConcepto(concepto), posicion: 'A', concepto_imagen: concepto })
+    supabase.from('estimulos_rft').insert({ clase_id: clase.id, etiqueta: a.etiqueta, nombre: nombreConcepto(concepto, nombres), posicion: 'A', concepto_imagen: concepto })
   const { error } = await alta(nuevo)
   if (error) {
     await alta(a.concepto_imagen)

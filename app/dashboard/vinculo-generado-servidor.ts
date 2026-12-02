@@ -11,7 +11,10 @@ export function usaVinculoGenerado(secuencia: unknown) {
   return leerSecuencia(secuencia as never).some((p) => p.grupo?.startsWith('Vínculo *'))
 }
 
-export const nombreConcepto = (c: string) => {
+// Nombre del concepto: el del banco (con tildes); si no lo hay, el del archivo
+export const nombreConcepto = (c: string, nombres?: Map<string, string>) => {
+  const delBanco = nombres?.get(c)
+  if (delBanco) return delBanco
   const n = c.split('/').pop()!.replace(/-/g, ' ')
   return n.charAt(0).toUpperCase() + n.slice(1)
 }
@@ -64,14 +67,15 @@ export async function asegurarGrupoVinculo(supabase: Supabase, programaAlumnoId:
     const usadosSimbolos = new Set(
       (clases ?? []).flatMap((c) => c.estimulos_rft.map((e) => (e.pantalla as { sim?: string } | null)?.sim).filter((x): x is string => !!x))
     )
-    const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto').eq('uso', 'entrenamiento').is('clinica_id', null)
+    const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
+    const nombres = new Map((banco ?? []).map((b) => [b.concepto, b.nombre]))
     const disponibles = [...new Set((banco ?? []).map((b) => b.concepto))].filter((c) => etiquetaDe(c))
     const conocidos = componerGrupo(disponibles, usadosConceptos)
     const simbolos = elegirSimbolos(usadosSimbolos)
     if (!conocidos || !simbolos) return
     await insertarGrupo(
       nombreVinculo(estado.siguienteN, 'nuevo'),
-      conocidos.map((c, i) => ({ a: { nombre: nombreConcepto(c), concepto: c }, b: { nombre: `Símbolo ${simbolos[i]}`, pantalla: { sim: simbolos[i] } } }))
+      conocidos.map((c, i) => ({ a: { nombre: nombreConcepto(c, nombres), concepto: c }, b: { nombre: `Símbolo ${simbolos[i]}`, pantalla: { sim: simbolos[i] } } }))
     )
   }
 }

@@ -38,6 +38,9 @@ export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: str
   if (!estado.crear) return
 
   let conceptos: string[]
+  // Nombres del banco (con tildes)
+  const { data: nombresBanco } = await supabase.from('biblioteca_imagenes').select('concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
+  const nombres = new Map((nombresBanco ?? []).map((b) => [b.concepto, b.nombre]))
   if (estado.crear.mismasImagenesDe) {
     const de = estado.crear.mismasImagenesDe
     conceptos = (clases ?? []).filter((c) => c.grupo === de).flatMap((c) => c.estimulos_rft.map((e) => e.concepto_imagen).filter((x): x is string => !!x))
@@ -73,7 +76,7 @@ export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: str
       .select('id')
       .single()
     if (error || !clase) return
-    const nombre = concepto.split('/').pop()!.replace(/-/g, ' ')
+    const nombre = (nombres.get(concepto) ?? concepto.split('/').pop()!.replace(/-/g, ' ')).toLowerCase()
     await supabase.from('estimulos_rft').insert({
       clase_id: clase.id,
       etiqueta: `A${estado.siguienteN}.${i + 1}`,
