@@ -3,7 +3,7 @@
 import AjustesRefuerzo from '../../../ajustes-refuerzo'
 import { useState, useTransition, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { guardarBloqueRft, guardarTextoTablet, obtenerSiguientesPasos } from './actions'
+import { guardarBloqueRft, guardarTextoTablet, obtenerSiguientesPasos, cambiarConocido } from './actions'
 import PanelSiguientePaso from '../../../panel-siguiente-paso'
 import type { AccionPaso, Paso } from '../../../siguiente-paso'
 import VideoDiferido from '../../../video-diferido'
@@ -25,7 +25,7 @@ import {
 import { coerceNivelRft, FASES_POR_NIVEL, NOMBRE_NIVEL_RFT } from '../../../niveles-rft'
 import { marcaDeTiempo, segundosDesde, useCronometroEnsayo } from '../../cronometro'
 import { esSetClave } from '../../../clave-generada'
-import { preguntasDelGrupo } from '../../../funciones-psicologicas'
+import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo } from '../../../vinculo-generado'
 import { configRespuesta, leerRespuestaPorFase, muestraVisible, opcionesDeClase, respuestaEsperada, variantesDeClase } from '../../../respuestas-rft'
 import type { Json } from '@/database.types'
@@ -520,7 +520,7 @@ export default function TomarDatosRftClient({
   const [formasEnsayos, setFormasEnsayos] = useState<Forma[] | null>(null)
   // Pasos de elección (vincular mutuamente): la pregunta de cada ensayo y si es entre los
   // conocidos (valoración) o entre sus símbolos (transformación)
-  const [eleccionBloque, setEleccionBloque] = useState<{ tipo: 'valoracion' | 'transformacion'; preguntas: { pregunta: string; correcto?: string }[] } | null>(null)
+  const [eleccionBloque, setEleccionBloque] = useState<{ tipo: 'valoracion' | 'transformacion'; preguntas: { pregunta: string }[] } | null>(null)
   // Fichas iguales como apoyo visual (programas verbales): elegido y del bloque en curso
   const [apoyoVisual, setApoyoVisual] = useState(false)
   const apoyoVisualBloqueRef = useRef(false)
@@ -597,6 +597,7 @@ export default function TomarDatosRftClient({
     escalon: EscalonBloque | null
     transferencias: { total: number; aciertos: number }
     fluidez: { rapidos: number; aciertos: number; medianaMs: number } | null
+    valoracion: { consistente: boolean; cambiantes: string[]; mezclados: string[] } | null
   } | null>(null)
   // Respuesta de opciones elegida, a falta de marcar ✓/✗ (si la clase no tiene respuesta esperada)
   const [respuestaPendiente, setRespuestaPendiente] = useState<string | null>(null)
@@ -617,6 +618,7 @@ export default function TomarDatosRftClient({
     setControles(lista)
   }
   const router = useRouter()
+  const [cambiando, setCambiando] = useState<string | null>(null)
   const toast = useToast()
 
   const claveProgreso = `rft:${programaAlumnoId}`
@@ -838,6 +840,7 @@ export default function TomarDatosRftClient({
               aciertos: transferenciasRef.current.filter((t) => t.correcto).length,
             },
             fluidez: calcularFluidez(listaEnsayos),
+            valoracion: res.valoracion ?? null,
           })
         } catch (e) {
           if (esFalloDeRed(e)) {
@@ -1101,12 +1104,15 @@ export default function TomarDatosRftClient({
       : undefined
     if (pasoEleccion && pasoBloque.grupo) {
       const conceptos = clases.filter((c) => c.grupo === pasoBloque.grupo).map((c) => encontrarEstimulo(c, 'A')?.concepto_imagen).filter((x): x is string => !!x)
-      const banco = preguntasDelGrupo(conceptos)
-      const barajadas = banco.map((p) => ({ p, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.p)
-      setEleccionBloque({
-        tipo: pasoEleccion,
-        preguntas: nuevaSecuencia.map((_, i) => barajadas[i % barajadas.length]).map((p) => ({ pregunta: p.pregunta, correcto: 'correcto' in p ? p.correcto : undefined })),
-      })
+      // Valoración: cada pregunta dos veces, para ver si responde lo mismo. Transformación:
+      // las preguntas que se le hicieron en la valoración
+      const hechas = Object.keys(eleccionesPrevias[pasoBloque.grupo] ?? {})
+      const barajadas = hechas.map((p) => ({ p, k: Math.random() })).sort((a, b) => a.k - b.k).map((x) => x.p)
+      const preguntas =
+        pasoEleccion === 'valoracion' || barajadas.length === 0
+          ? preguntasValoracion(conceptos, nuevaSecuencia.length)
+          : nuevaSecuencia.map((_, i) => barajadas[i % barajadas.length])
+      setEleccionBloque({ tipo: pasoEleccion, preguntas: preguntas.map((pregunta) => ({ pregunta })) })
     } else setEleccionBloque(null)
     setFormasEnsayos(
       pasoMezcla && formaInicial === 'oyente'
@@ -1251,6 +1257,46 @@ export default function TomarDatosRftClient({
     modoBloque === 'tableta' &&
     validas.every((c) => esVisible(encontrarEstimulo(c, destino)!))
   const apoyoRecomendado = (rec: Recomendacion) => {
+    // Antes de valorar: el terapeuta revisa los tres conocidos y cambia los que no
+    // encajan con este niño (no los conoce, no le gusta, le da miedo…)
+    if (rec.paso.eleccion === 'valoracion' && !eleccionesPrevias[rec.grupo]) {
+      const delGrupo = clases.filter((c) => c.grupo === rec.grupo).sort((a, b) => a.nombre.localeCompare(b.nombre))
+      return (
+        <div className="mt-2 space-y-2 rounded-lg bg-white p-3">
+          <p className="text-sm text-slate-700">
+            Antes de empezar, revise los tres conocidos: ¿los conoce? ¿Hay alguno que no le guste o que le dé miedo cuando no debería? Cambie los que no encajen con este niño.
+          </p>
+          <ul className="flex flex-wrap gap-3">
+            {delGrupo.map((c) => {
+              const a = encontrarEstimulo(c, 'A')
+              if (!a) return null
+              return (
+                <li key={c.id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1.5">
+                  <VistaEstimulo estimulo={a} imagenes={imagenes} />
+                  <span className="text-sm text-slate-700">{a.nombre}</span>
+                  <button
+                    type="button"
+                    disabled={cambiando !== null}
+                    onClick={() => {
+                      setCambiando(c.id)
+                      cambiarConocido(programaAlumnoId, c.id)
+                        .then((r) => {
+                          if (r.error) toast(r.error, 'error')
+                          else router.refresh()
+                        })
+                        .finally(() => setCambiando(null))
+                    }}
+                    className="rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                  >
+                    {cambiando === c.id ? 'Cambiando…' : 'Cambiar'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )
+    }
     const m = modoPara(rec.grupo, rec.paso.origen, rec.paso.destino, rec.paso.fase)
     const validas = clasesCon(rec.grupo, rec.paso.origen, rec.paso.destino)
     const cruzada = formaCruzada(rec.grupo, rec.paso.fase)
@@ -1410,6 +1456,42 @@ export default function TomarDatosRftClient({
       transferencias: transferenciasRef.current,
     })
   }, [secuencia, ensayos, notas, grupoSeleccionado, faseEfectiva, posicionOrigen, posicionDestino, tamanoBloque, inicioBloque, duracionBloque, controles, claveProgreso, escalonBloque, menorAMayorBloque])
+
+  // Valoración de prerrequisitos: no hay acierto, sino consistencia
+  if (resultado?.valoracion) {
+    const v = resultado.valoracion
+    return (
+      <div className={`space-y-3 rounded-2xl border p-4 text-center sm:p-6 ${v.consistente ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
+        <p className={`text-base font-semibold sm:text-lg ${v.consistente ? 'text-emerald-800' : 'text-slate-700'}`}>
+          {v.consistente ? 'Valoración hecha: responde de forma consistente' : 'Valoración hecha: no responde de forma consistente'}
+        </p>
+        {v.consistente ? (
+          <p className="text-sm text-slate-600">Sus respuestas quedan registradas: en el test de transformación se le harán las mismas preguntas con los símbolos.</p>
+        ) : (
+          <div className="space-y-1 text-sm text-slate-600">
+            {v.cambiantes.length > 0 && <p>Respondió distinto al repetir: {v.cambiantes.map((q) => `«${q}»`).join(', ')}.</p>}
+            {v.mezclados.length > 0 && <p>Eligió lo mismo para lo que le gusta y para lo que le da miedo: {v.mezclados.join(', ')}.</p>}
+            <p>La app prepara otros tres conocidos para volver a valorar. No hay que enseñar nada.</p>
+          </div>
+        )}
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button
+            onClick={() => {
+              setResultado(null)
+              setSecuencia(null)
+              setEstadoGuardado('idle')
+              setManual(false)
+              setGrupoSeleccionado(null)
+              setVerGrupos(false)
+              router.refresh()
+            }}
+          >
+            Siguiente bloque →
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   if (resultado) {
     const hayDominio = resultado.clasesDominadasAhora.length > 0
@@ -2039,17 +2121,18 @@ export default function TomarDatosRftClient({
     // Ensayo de hablante en un bloque mezclado: las dos imágenes juntas, «¿Es esto lo mismo
     // que esto?»; la mitad de las veces iguales y la otra mitad distintas. El alumno lo dice y
     // el terapeuta marca
-    // Ensayo de elección: los tres conocidos o sus tres símbolos, sin muestra; lo correcto, el de
-    // la respuesta normativa o, en la transformación, el símbolo de lo que eligió el niño
+    // Ensayo de elección: los tres conocidos o sus tres símbolos, sin muestra; en la
+    // transformación, lo correcto es el símbolo de lo que eligió el niño
     const eleccionEnsayo = (() => {
       const q = eleccionBloque?.preguntas[ensayos.length]
       if (!eleccionBloque || !q || !grupoSeleccionado) return null
       const delGrupo = clases.filter((c) => c.grupo === grupoSeleccionado)
       const pos = eleccionBloque.tipo === 'valoracion' ? 'A' : 'B'
       const elegidoA = eleccionesPrevias[grupoSeleccionado]?.[q.pregunta]
+      // Valoración: no hay respuesta correcta, se registra lo que elige. Transformación: lo
+      // esperado es el símbolo del conocido que eligió él en la valoración
       const esCorrecta = (c: Clase) => {
         const a = encontrarEstimulo(c, 'A')
-        if (q.correcto) return a?.concepto_imagen === q.correcto
         if (eleccionBloque.tipo === 'valoracion') return true
         return elegidoA ? textoOido(a?.nombre ?? '') === elegidoA : true
       }
@@ -2088,7 +2171,8 @@ export default function TomarDatosRftClient({
       <PantallaTablet
         origen={ensayoHablante?.origen ?? { ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
         comparativos={eleccionEnsayo?.comparativos ?? ensayoHablante?.comparativos ?? comparativos}
-        fase={faseEfectiva}
+        // La valoración se pasa como una sonda: sin corrección, ayudas ni refuerzo
+        fase={eleccionBloque?.tipo === 'valoracion' && eleccionEnsayo ? 'linea_base' : faseEfectiva}
         ensayo={ensayos.length}
         total={secuencia.length}
         imagenes={imagenes}

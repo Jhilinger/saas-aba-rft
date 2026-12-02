@@ -319,6 +319,8 @@ const POR_CONCEPTO: Record<string, Etiqueta | null> = {
   ...Object.fromEntries(
     ['bol', 'cazo', 'colador', 'embudo', 'espatula', 'jarra', 'olla', 'rallador', 'rodillo', 'sarten', 'servilleta', 'tetera'].map((u) => [`utensilios-de-cocina/${u}`, null])
   ),
+  // Material escolar que corta o pincha: no es neutro para todos los niños
+  ...Object.fromEntries(['tijeras', 'grapadora', 'compas', 'sacapuntas'].map((m) => [`material-escolar/${m}`, null])),
   'alimentos/agua': 'bebida',
   'alimentos/leche': 'bebida',
   'alimentos/zumo': 'bebida',
@@ -440,22 +442,25 @@ export type PreguntaEleccion = {
   // Etiquetas que responden la pregunta. Si hay exactamente un conocido del grupo con
   // una de ellas, la pregunta es normativa (tiene respuesta correcta en la valoración)
   objetivo?: Etiqueta[]
-  // Pregunta de preferencias (del niño): vale con cualquier grupo, sin respuesta correcta
+  // Pregunta de preferencias (del niño): vale con cualquier grupo
   personal?: boolean
+  // Hacia qué lado lleva: un mismo conocido no puede ser, para el niño, a la vez de los
+  // dos lados (lo que le gusta y lo que le da miedo)
+  lado?: 'apetitivo' | 'aversivo'
 }
 
 const AVERSIVOS: Etiqueta[] = ['peligro', 'animal_salvaje', 'animal_marino_peligro', 'planta_pincha', 'aparato_ruido']
 
 export const PREGUNTAS_ELECCION: PreguntaEleccion[] = [
-  { tipo: 'consecuente', pregunta: '¿Cuál te gustaría que te dieran?', personal: true },
-  { tipo: 'respondiente', pregunta: '¿Cuál te pone más contento?', personal: true },
-  { tipo: 'respondiente', pregunta: '¿Cuál te da miedo?', objetivo: AVERSIVOS },
-  { tipo: 'evitacion', pregunta: '¿De cuál te alejarías?', objetivo: AVERSIVOS },
-  { tipo: 'consecuente', pregunta: '¿Cuál te puede hacer daño?', objetivo: AVERSIVOS },
-  { tipo: 'discriminativa', pregunta: '¿Con cuál no jugarías nunca?', objetivo: AVERSIVOS },
-  { tipo: 'motivacional', pregunta: 'Si tienes mucha hambre, ¿cuál quieres?', objetivo: ['comestible'] },
-  { tipo: 'motivacional', pregunta: 'Si tienes mucha sed, ¿cuál quieres?', objetivo: ['bebida'] },
-  { tipo: 'motivacional', pregunta: 'Si estás muy aburrido, ¿cuál quieres?', objetivo: ['juguete', 'pantalla'] },
+  { tipo: 'consecuente', pregunta: '¿Cuál te gustaría que te dieran?', personal: true, lado: 'apetitivo' },
+  { tipo: 'respondiente', pregunta: '¿Cuál te pone más contento?', personal: true, lado: 'apetitivo' },
+  { tipo: 'respondiente', pregunta: '¿Cuál te da miedo?', objetivo: AVERSIVOS, lado: 'aversivo' },
+  { tipo: 'evitacion', pregunta: '¿De cuál te alejarías?', objetivo: AVERSIVOS, lado: 'aversivo' },
+  { tipo: 'consecuente', pregunta: '¿Cuál te puede hacer daño?', objetivo: AVERSIVOS, lado: 'aversivo' },
+  { tipo: 'discriminativa', pregunta: '¿Con cuál no jugarías nunca?', objetivo: AVERSIVOS, lado: 'aversivo' },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucha hambre, ¿cuál quieres?', objetivo: ['comestible'], lado: 'apetitivo' },
+  { tipo: 'motivacional', pregunta: 'Si tienes mucha sed, ¿cuál quieres?', objetivo: ['bebida'], lado: 'apetitivo' },
+  { tipo: 'motivacional', pregunta: 'Si estás muy aburrido, ¿cuál quieres?', objetivo: ['juguete', 'pantalla'], lado: 'apetitivo' },
   { tipo: 'motivacional', pregunta: 'Si tienes mucho sueño, ¿cuál quieres?', objetivo: ['descanso'] },
   { tipo: 'motivacional', pregunta: 'Si tienes mucho frío, ¿cuál te pones?', objetivo: ['ropa_frio'] },
   { tipo: 'discriminativa', pregunta: 'Si es la hora de comer, ¿cuál necesitas?', objetivo: ['utensilio'] },
@@ -464,8 +469,9 @@ export const PREGUNTAS_ELECCION: PreguntaEleccion[] = [
   { tipo: 'discriminativa', pregunta: '¿Cuál te dice que puedes cruzar?', objetivo: ['senal_pasar'] },
 ]
 
-// Preguntas que sirven para un grupo: las personales siempre; las normativas, si
-// exactamente uno de sus conocidos tiene una etiqueta objetivo
+// Preguntas que sirven para un grupo: las personales siempre; las demás, si exactamente
+// uno de sus conocidos tiene una etiqueta objetivo («correcto» es solo lo que suele
+// responderse: en la valoración se registra lo que elige el niño, sin corregir)
 export function preguntasDelGrupo(conceptos: string[]): (PreguntaEleccion & { correcto?: string })[] {
   const etiquetas = conceptos.map((c) => etiquetaDe(c))
   return PREGUNTAS_ELECCION.flatMap((p) => {
@@ -484,4 +490,47 @@ export function componerGrupo(disponibles: string[], usados: Set<string>, azar =
   }
   const grupo = [elegir('apetitivo'), elegir('aversivo'), elegir('neutro')]
   return grupo.every(Boolean) ? (grupo as string[]) : null
+}
+
+// Preguntas de un bloque de valoración: hasta 5 distintas (repartidas entre los lados),
+// cada una dos veces y nunca seguidas, para ver si el niño responde lo mismo
+export function preguntasValoracion(conceptos: string[], total = 10, azar = Math.random): string[] {
+  const barajar = <T,>(xs: T[]) => xs.map((x) => ({ x, k: azar() })).sort((a, b) => a.k - b.k).map((y) => y.x)
+  const banco = barajar(preguntasDelGrupo(conceptos))
+  const distintas = Math.max(1, Math.floor(total / 2))
+  // Por turnos: una de lo que le gusta, una de lo que le da miedo, una de las demás…
+  const montones = [banco.filter((q) => q.lado === 'apetitivo'), banco.filter((q) => q.lado === 'aversivo'), banco.filter((q) => !q.lado)]
+  const elegidas: typeof banco = []
+  while (elegidas.length < distintas && montones.some((m) => m.length)) {
+    for (const m of montones) if (m.length && elegidas.length < distintas) elegidas.push(m.shift()!)
+  }
+  // Que la misma pregunta no salga dos veces seguidas: se baraja hasta conseguirlo
+  const doble = [...elegidas, ...elegidas].map((p) => p.pregunta)
+  let lista = barajar(doble).slice(0, total)
+  for (let intento = 0; intento < 100 && lista.some((q, i) => i > 0 && q === lista[i - 1]); intento++) lista = barajar(doble).slice(0, total)
+  return lista
+}
+
+// Criterio de la valoración (decidido con el usuario el 2026-12-02): no hay respuestas
+// correctas; se cumple si el niño responde lo mismo cada vez que se repite una pregunta y
+// ningún conocido queda a la vez del lado de lo que le gusta y de lo que le da miedo
+export function valoracionConsistente(respuestas: { pregunta: string; respuesta: string }[]) {
+  const porPregunta = new Map<string, Set<string>>()
+  for (const r of respuestas) {
+    if (!porPregunta.has(r.pregunta)) porPregunta.set(r.pregunta, new Set())
+    porPregunta.get(r.pregunta)!.add(r.respuesta)
+  }
+  const cambiantes = [...porPregunta].filter(([, rs]) => rs.size > 1).map(([q]) => q)
+  const lado = (q: string) => PREGUNTAS_ELECCION.find((p) => p.pregunta === q)?.lado
+  const deLado = (l: 'apetitivo' | 'aversivo') => new Set(respuestas.filter((r) => lado(r.pregunta) === l).map((r) => r.respuesta))
+  const aversivos = deLado('aversivo')
+  const mezclados = [...deLado('apetitivo')].filter((x) => aversivos.has(x))
+  return { consistente: cambiantes.length === 0 && mezclados.length === 0, cambiantes, mezclados }
+}
+
+// Otro conocido del mismo lado para sustituir uno del grupo (revisión del terapeuta)
+export function sustitutoDe(concepto: string, disponibles: string[], usados: Set<string>, azar = Math.random): string | null {
+  const polo = POLO[etiquetaDe(concepto) ?? ('' as Etiqueta)]
+  const lista = disponibles.filter((c) => !usados.has(c) && c !== concepto && POLO[etiquetaDe(c) ?? ('' as Etiqueta)] === polo)
+  return lista.length ? lista[Math.floor(azar() * lista.length)] : null
 }

@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { FASES_QUE_REQUIEREN_CONEXION, construirGrafoEntrenado, estanConectadas, grupoCerrado, pasoDeSecuenciaHabilitado } from './relaciones-rft'
 import { secuenciaDelGrupo } from '../../../secuencia-rft'
@@ -10,6 +11,9 @@ import { leerEscalonBloque } from '../../../sin-error'
 import type { Json } from '@/database.types'
 import { cargarSiguientesPasos } from '../../../siguiente-paso-datos'
 import type { Paso } from '../../../siguiente-paso'
+import { leerVinculo } from '../../../vinculo-generado'
+import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
+import { nombreConcepto } from '../../../vinculo-generado-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -318,7 +322,33 @@ export async function guardarBloqueRft(
     )
   }
 
-  if (FASES_QUE_EVALUAN_DOMINIO.includes(fase) || generalizacionDeSecuencia) {
+  // Valoración de prerrequisitos de «Vincular mutuamente»: un solo bloque; no hay
+  // respuestas correctas, se mira si el niño responde de forma consistente. Si no, el
+  // grupo se descarta (fila no dominada con via_entrenamiento) y la app prepara otro
+  let valoracion: ReturnType<typeof valoracionConsistente> | null = null
+  const esValoracion = leerVinculo(grupo)?.rol === 'nuevo' && fase === 'entrenamiento' && posicionOrigen === 'A' && posicionDestino === 'A'
+  if (esValoracion) {
+    valoracion = valoracionConsistente(
+      ensayos.flatMap((e) => (e.pregunta && e.respuesta ? [{ pregunta: e.pregunta, respuesta: e.respuesta }] : []))
+    )
+    // dominio_rft_fases solo se escribe con la función de la base (RLS); el bloque ya se
+    // guardó con el cliente del usuario, lo que confirma su acceso al programa
+    const { error: errorDominio } = await createAdminClient().from('dominio_rft_fases').upsert(
+      {
+        programa_alumno_id: programaAlumnoId,
+        grupo,
+        fase: 'entrenamiento',
+        posicion_origen: 'A',
+        posicion_destino: 'A',
+        forma_respuesta: forma,
+        dominado: valoracion.consistente,
+        via_entrenamiento: !valoracion.consistente,
+      },
+      { onConflict: 'programa_alumno_id,grupo,fase,posicion_origen,posicion_destino,forma_respuesta' }
+    )
+    if (errorDominio) return { error: errorDominio.message }
+    dominadoAhora = valoracion.consistente
+  } else if (FASES_QUE_EVALUAN_DOMINIO.includes(fase) || generalizacionDeSecuencia) {
     const { data: antes } = await supabase
       .from('dominio_rft_fases')
       .select('dominado')
@@ -377,6 +407,7 @@ export async function guardarBloqueRft(
     clasesDominadasAhora,
     derivado,
     dominadoAhora,
+    valoracion,
   }
 }
 
@@ -392,4 +423,44 @@ export async function guardarTextoTablet(programaAlumnoId: string, conTexto: boo
 export async function obtenerSiguientesPasos(programaAlumnoId: string): Promise<Paso[]> {
   const supabase = await createClient()
   return cargarSiguientesPasos(supabase, programaAlumnoId)
+}
+
+// Revisión del terapeuta antes de la valoración: cambia un conocido del grupo por otro
+// del mismo lado (apetitivo, aversivo o neutro), p. ej. si al niño no le gusta el queso
+export async function cambiarConocido(programaAlumnoId: string, claseId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const { data: clases } = await supabase
+    .from('clases_rft')
+    .select('id, grupo, estimulos_rft(id, posicion, etiqueta, concepto_imagen)')
+    .eq('programa_alumno_id', programaAlumnoId)
+  const clase = (clases ?? []).find((c) => c.id === claseId)
+  if (!clase || leerVinculo(clase.grupo)?.rol !== 'nuevo') return { error: 'Ese conocido no se puede cambiar' }
+  const { count } = await supabase
+    .from('bloques_ensayo_rft')
+    .select('id', { count: 'exact', head: true })
+    .eq('programa_alumno_id', programaAlumnoId)
+    .eq('grupo', clase.grupo)
+  if (count) return { error: 'El grupo ya tiene datos: no se puede cambiar' }
+  const a = clase.estimulos_rft.find((e) => e.posicion === 'A')
+  if (!a?.concepto_imagen) return { error: 'Ese conocido no se puede cambiar' }
+  const usados = new Set((clases ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.concepto_imagen).filter((x): x is string => !!x)))
+  const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto').eq('uso', 'entrenamiento').is('clinica_id', null)
+  const disponibles = [...new Set((banco ?? []).map((b) => b.concepto))].filter((c) => etiquetaDe(c))
+  const nuevo = sustitutoDe(a.concepto_imagen, disponibles, usados)
+  if (!nuevo) return { error: 'No quedan más conocidos de ese tipo en el banco' }
+  // estimulos_rft no admite UPDATE por RLS y solo hay un A por clase: se borra y se crea
+  // el nuevo (el grupo aún no tiene datos); si falla, se deja el que había
+  const { error: errorBaja } = await supabase.from('estimulos_rft').delete().eq('id', a.id)
+  if (errorBaja) return { error: errorBaja.message }
+  const alta = (concepto: string) =>
+    supabase.from('estimulos_rft').insert({ clase_id: clase.id, etiqueta: a.etiqueta, nombre: nombreConcepto(concepto), posicion: 'A', concepto_imagen: concepto })
+  const { error } = await alta(nuevo)
+  if (error) {
+    await alta(a.concepto_imagen)
+    return { error: error.message }
+  }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
 }

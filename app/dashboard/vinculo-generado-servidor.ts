@@ -11,7 +11,7 @@ export function usaVinculoGenerado(secuencia: unknown) {
   return leerSecuencia(secuencia as never).some((p) => p.grupo?.startsWith('Vínculo *'))
 }
 
-const nombreConcepto = (c: string) => {
+export const nombreConcepto = (c: string) => {
   const n = c.split('/').pop()!.replace(/-/g, ' ')
   return n.charAt(0).toUpperCase() + n.slice(1)
 }

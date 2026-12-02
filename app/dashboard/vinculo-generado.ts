@@ -8,7 +8,10 @@
 //   Si un test no se supera a la primera, ese grupo se enseña con retroalimentación
 //   («Vínculo NN · repaso», mismos estímulos) y se empieza un grupo nuevo (Luciano et al.,
 //   2009: entrenar y volver a probar con un set nuevo).
-//   La fase está aprendida cuando un grupo supera a la primera los dos tests.
+//   La fase está derivada cuando un grupo supera a la primera los dos tests.
+//   La valoración no se corrige: si el niño no responde de forma consistente (ver
+//   valoracionConsistente), el grupo se descarta y se valora uno nuevo, sin repaso. Se
+//   marca con la fila de dominio A→A no dominada y via_entrenamiento = true.
 
 export type RolVinculo = 'nuevo' | 'repaso'
 
@@ -25,7 +28,7 @@ export const esGrupoVinculo = (grupo: string) => leerVinculo(grupo) !== null
 
 type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento?: boolean | null }
 
-export type EstadoGrupoVinculo = 'valoracion' | 'aprendiendo' | 'test_mutuo' | 'test_transformacion' | 'superado' | 'fallado'
+export type EstadoGrupoVinculo = 'valoracion' | 'aprendiendo' | 'test_mutuo' | 'test_transformacion' | 'superado' | 'fallado' | 'descartado'
 
 export const NOMBRE_ESTADO_VINCULO: Record<EstadoGrupoVinculo, string> = {
   valoracion: 'Valoración de prerrequisitos',
@@ -34,6 +37,7 @@ export const NOMBRE_ESTADO_VINCULO: Record<EstadoGrupoVinculo, string> = {
   test_transformacion: 'Test de transformación de funciones',
   superado: 'Derivado',
   fallado: 'Enseñando con retroalimentación',
+  descartado: 'Valoración de prerrequisitos',
 }
 
 // Estado de un grupo «nuevo» según su dominio
@@ -44,7 +48,9 @@ function estadoGrupo(g: string, dominio: Dominio[]): EstadoGrupoVinculo {
     const f = fila(fase, o, d)
     return !f ? 'pendiente' : f.dominado && !f.via_entrenamiento ? 'superado' : 'fallado'
   }
-  if (!fila('entrenamiento', 'A', 'A')?.dominado) return 'valoracion'
+  const valoracion = fila('entrenamiento', 'A', 'A')
+  if (valoracion && !valoracion.dominado && valoracion.via_entrenamiento) return 'descartado'
+  if (!valoracion?.dominado) return 'valoracion'
   if (!fila('entrenamiento', 'A', 'B')?.dominado) return 'aprendiendo'
   const mutuo = test('test_mutuo', 'B', 'A')
   if (mutuo === 'pendiente') return 'test_mutuo'
@@ -67,14 +73,17 @@ export function estadoVinculo(grupos: string[], dominio: Dominio[]) {
   // Lo que toca: un repaso pendiente, o el último grupo nuevo sin terminar
   const repasoPendiente = lista.find((x) => x.rol === 'repaso' && !repasoHecho(x.grupo))
   const ultimo = nuevos.at(-1)
-  const actual = aprendida ? null : repasoPendiente?.grupo ?? (ultimo && ultimo.estado !== 'fallado' ? ultimo.grupo : null)
-  const estadoActual: EstadoGrupoVinculo | null = aprendida ? 'superado' : repasoPendiente ? 'fallado' : ultimo && ultimo.estado !== 'fallado' ? ultimo.estado : null
+  const abierto = !!ultimo && ultimo.estado !== 'fallado' && ultimo.estado !== 'descartado'
+  const actual = aprendida ? null : repasoPendiente?.grupo ?? (abierto ? ultimo!.grupo : null)
+  const estadoActual: EstadoGrupoVinculo | null = aprendida ? 'superado' : repasoPendiente ? 'fallado' : abierto ? ultimo!.estado : ultimo ? 'valoracion' : null
   // Qué crear: el primer grupo; tras un fallo, su repaso y un grupo nuevo
   const crear: { nuevo: boolean; repasoDe?: string } | null = aprendida
     ? null
     : !ultimo
       ? { nuevo: true }
-      : ultimo.estado === 'fallado'
+      : ultimo.estado === 'descartado'
+        ? { nuevo: true }
+        : ultimo.estado === 'fallado'
         ? { nuevo: true, repasoDe: lista.some((x) => x.rol === 'repaso' && x.n === ultimo.n) ? undefined : ultimo.grupo }
         : null
   return { nuevos, aprendida, actual, estadoActual, crear, siguienteN: (ultimo?.n ?? 0) + 1 }
