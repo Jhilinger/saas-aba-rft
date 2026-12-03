@@ -84,10 +84,9 @@ export default function PrimerosPasosAdminPage() {
             tú tienes visibilidad completa de toda la clínica desde el menú lateral.
           </p>
           <p className="mt-2">
-            Un último paso recomendado: entra en{' '}
-            <Link href="/dashboard/familia" className="text-indigo-600 hover:underline">Familia</Link>{' '}
-            para vincular las cuentas de las familias de tus alumnos, así podrán ver el progreso
-            y los informes desde su propio portal.
+            Las familias no tienen acceso a la aplicación: los terapeutas les entregan los informes y
+            los gráficos impresos cuando lo consideran oportuno. Los informes «Para la familia» y el
+            gráfico del recorrido de cada programa se pueden imprimir o descargar.
           </p>
         </section>
       </div>

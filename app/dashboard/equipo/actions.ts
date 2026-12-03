@@ -139,9 +139,9 @@ export async function toggleTambienTerapeuta(valorActual: boolean) {
   revalidatePath('/dashboard/equipo')
   return { success: true }
 }
-// --- Corregir / eliminar perfiles (terapeutas y familias) ---
+// --- Corregir / eliminar perfiles de terapeutas ---
 
-// Corrige el nombre de un terapeuta o familiar de la clínica (RLS + trigger
+// Corrige el nombre de un terapeuta de la clínica (RLS + trigger
 // perfiles_proteger_campos limitan qué perfiles y campos puede tocar)
 export async function editarNombrePerfil(id: string, nombre: string) {
   const perfilActual = await getPerfilActual()
@@ -156,11 +156,10 @@ export async function editarNombrePerfil(id: string, nombre: string) {
   if (!data?.length) return { error: 'No se ha podido actualizar el perfil' }
 
   revalidatePath('/dashboard/equipo')
-  revalidatePath('/dashboard/familia')
   return { success: true }
 }
 
-// Elimina del todo (cuenta de acceso incluida) un terapeuta o familiar creado
+// Elimina del todo (cuenta de acceso incluida) un terapeuta creado
 // por error. Si ya tiene actividad registrada, la función SQL lo impide y
 // devuelve el motivo: en ese caso hay que desactivarlo.
 export async function eliminarPerfil(id: string) {
@@ -169,7 +168,6 @@ export async function eliminarPerfil(id: string) {
   if (error) return { error: error.message }
 
   revalidatePath('/dashboard/equipo')
-  revalidatePath('/dashboard/familia')
   revalidatePath('/dashboard/alumnos')
   return { success: true }
 }

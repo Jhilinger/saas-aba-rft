@@ -1,29 +1,14 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import { puedeDisenar, SIN_PERMISO_DISENO } from '../../../../permisos'
 import { revalidatePath } from 'next/cache'
 
 // Estos componentes de registro (ABC, tasa, duración, intervalo, latencia) se
-// usan en la página de programa ABA (terapeuta y familia) para cualquier
-// programa aba_clasico con formato_recogida distinto de ensayo_discreto.
-// router.refresh() ya refresca la ruta actual; esto solo evita dejar
-// cachés obsoletas de la otra vista (terapeuta vs familia) del mismo programa.
+// usan en la página de programa ABA para cualquier programa aba_clasico con
+// formato_recogida distinto de ensayo_discreto.
+// router.refresh() ya refresca la ruta actual; esto evita dejar cachés obsoletas.
 function revalidarRegistroConducta(alumnoId: string, programaAlumnoId: string) {
   revalidatePath(`/dashboard/programas/${programaAlumnoId}`)
-  revalidatePath(`/dashboard/mi-hijo/programa/${programaAlumnoId}`)
-}
-
-export async function toggleVisibleFamiliaPrograma(programaAlumnoId: string, alumnoId: string, valor: boolean) {
-  if (!(await puedeDisenar(await createClient()))) return { error: SIN_PERMISO_DISENO }
-  const supabase = await createClient()
-  const { error } = await supabase
-    .from('programas_alumno')
-    .update({ visible_familia: valor })
-    .eq('id', programaAlumnoId)
-  if (error) return { error: error.message }
-  revalidarRegistroConducta(alumnoId, programaAlumnoId)
-  return { success: true }
 }
 
 export async function crearRegistroAbc(

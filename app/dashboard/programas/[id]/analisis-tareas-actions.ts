@@ -7,7 +7,6 @@ import type { Enums } from '@/database.types'
 
 function revalidarAnalisisTareas(programaAlumnoId: string) {
   revalidatePath(`/dashboard/programas/${programaAlumnoId}`)
-  revalidatePath(`/dashboard/mi-hijo/programa/${programaAlumnoId}`)
 }
 
 export async function crearPasoAlumno(programaAlumnoId: string, nombre: string, descripcion: string) {

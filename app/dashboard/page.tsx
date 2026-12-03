@@ -52,15 +52,6 @@ export default async function DashboardPage() {
         </section>
       )}
       {perfil.rol === 'superadmin' && <InicioSuperadmin />}
-      {perfil.rol === 'familia' && (
-        <p className="text-slate-600">
-          Ve a{' '}
-          <Link href="/dashboard/mi-hijo" className="text-indigo-600 underline underline-offset-2 hover:text-indigo-800">
-            Mi hijo/a
-          </Link>{' '}
-          para ver su progreso.
-        </p>
-      )}
     </div>
   )
 }
@@ -242,11 +233,6 @@ async function InicioSuperadmin() {
     .select('id', { count: 'exact', head: true })
     .eq('rol', 'terapeuta')
 
-  const { count: totalFamilias } = await supabase
-    .from('perfiles')
-    .select('id', { count: 'exact', head: true })
-    .eq('rol', 'familia')
-
   const { count: informesEsteMes } = await supabase
     .from('informes')
     .select('id', { count: 'exact', head: true })
@@ -278,14 +264,10 @@ async function InicioSuperadmin() {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <Panel className="p-4 sm:p-5 border-t-4" style={{ borderTopColor: 'var(--brand-primary)' }}>
           <p className="text-2xl sm:text-3xl font-bold text-slate-800">{totalTerapeutas ?? 0}</p>
           <p className="text-sm text-slate-500">Terapeutas (total)</p>
-        </Panel>
-        <Panel className="p-4 sm:p-5 border-t-4" style={{ borderTopColor: 'var(--brand-accent)' }}>
-          <p className="text-2xl sm:text-3xl font-bold text-slate-800">{totalFamilias ?? 0}</p>
-          <p className="text-sm text-slate-500">Familias (total)</p>
         </Panel>
         <Panel className="p-4 sm:p-5 border-t-4" style={{ borderTopColor: 'var(--brand-primary)' }}>
           <p className="text-2xl sm:text-3xl font-bold text-slate-800">{informesEsteMes ?? 0}</p>

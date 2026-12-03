@@ -9,7 +9,6 @@ import { NOMBRE_LETRA, type TrazoGuardado } from '../../escritura/actividad'
 import { claveTexto } from '../../escritura/trazos'
 import DistribucionAyudasChart from '../../distribucion-ayudas-chart'
 import SondasLista from '../../sondas-lista'
-import ObservacionesPendientes from './observaciones-pendientes'
 import ProgramaAbaTabs from './programa-aba-tabs'
 import EstadoProgramaSelector from './estado-programa-selector'
 import VideoDiferido from '../../video-diferido'
@@ -21,7 +20,6 @@ import LatenciaClient from '../../alumnos/[id]/conducta/[programaId]/latencia-cl
 import GraficoConducta from '../../alumnos/[id]/conducta/[programaId]/grafico-conducta'
 import PasosTareaPanel from './pasos-tarea-panel'
 import AnalisisTareasClient from './analisis-tareas-client'
-import ToggleVisibleFamilia from './toggle-visible-familia'
 import AvisoPlantilla from '../aviso-plantilla'
 import { avisoPlantilla } from '../plantilla'
 import { Breadcrumb, Panel } from '../../../ui'
@@ -56,7 +54,7 @@ export default async function ProgramaAlumnoPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, formato_recogida, direccion_objetivo, direccion_cadena, visible_familia, alumnos(nombre_anonimizado), programas_base(video_url)'
+      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, formato_recogida, direccion_objetivo, direccion_cadena, alumnos(nombre_anonimizado), programas_base(video_url)'
     )
     .eq('id', id)
     .single()
@@ -140,14 +138,6 @@ export default async function ProgramaAlumnoPage({
           variante={programa.formato_recogida === 'ensayo_discreto' ? 'habilidad' : 'conducta'}
           soloLectura={!disena}
         />
-        {programa.formato_recogida !== 'ensayo_discreto' && (
-          <ToggleVisibleFamilia
-            programaAlumnoId={programa.id}
-            alumnoId={programa.alumno_id}
-            visibleFamilia={programa.visible_familia}
-            soloLectura={!disena}
-          />
-        )}
       </div>
     </div>
   )
@@ -342,13 +332,6 @@ export default async function ProgramaAlumnoPage({
     muestras = (escritos ?? []).map((e) => ({ trazo: e.trazo as unknown as TrazoGuardado, correcto: e.correcto, fecha: e.bloques_ensayo.fecha }))
   }
 
-  const { data: observacionesPendientes } = await supabase
-    .from('observaciones_familia')
-    .select('id, texto, consiguio, fecha_evento, created_at, perfiles!observaciones_familia_perfil_id_fkey(nombre)')
-    .eq('programa_alumno_id', id)
-    .eq('estado', 'pendiente')
-    .order('created_at', { ascending: false })
-
   const enLineaBase = (conjuntos ?? []).filter((c) => c.estado === 'linea_base')
   const enAdquisicion = (conjuntos ?? []).filter((c) => c.estado !== 'dominado' && c.estado !== 'linea_base')
   const dominados = (conjuntos ?? []).filter((c) => c.estado === 'dominado')
@@ -359,22 +342,6 @@ export default async function ProgramaAlumnoPage({
       {aviso}
       {alertas}
       {infoPanel}
-      {observacionesPendientes && observacionesPendientes.length > 0 && (
-        <ObservacionesPendientes
-          observaciones={observacionesPendientes.map((o) => ({
-            id: o.id,
-            texto: o.texto,
-            consiguio: o.consiguio,
-            fechaEvento: o.fecha_evento,
-            autorNombre: o.perfiles?.nombre ?? 'Familia',
-          }))}
-          conjuntosElegibles={(conjuntos ?? [])
-            .filter((c) => c.estado === 'dominado' || c.estado === 'mantenimiento')
-            .map((c) => ({ id: c.id, nombre: c.nombre }))}
-          programaAlumnoId={id}
-          alumnoId={programa.alumno_id}
-        />
-      )}
       <ProgramaAbaTabs
        evolucion={
           <div className="space-y-4">

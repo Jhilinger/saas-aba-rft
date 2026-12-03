@@ -9,7 +9,7 @@ const ARTICULOS_POR_ROL: Record<string, Articulo[]> = {
     {
       href: '/dashboard/ayuda/primeros-pasos-admin',
       titulo: 'Primeros pasos como administrador',
-      resumen: 'Crea tu equipo de terapeutas, da de alta a tus alumnos y vincula a las familias.',
+      resumen: 'Crea tu equipo de terapeutas, da de alta a tus alumnos y configura el currículo.',
     },
     {
       href: '/dashboard/ayuda/facturacion-admin',
@@ -37,13 +37,6 @@ const ARTICULOS_POR_ROL: Record<string, Articulo[]> = {
       href: '/dashboard/ayuda/glosario-rft',
       titulo: 'Glosario RFT',
       resumen: 'Clases, posiciones, fases, derivado y dominado, sondas y ensayos de control, explicados para el día a día.',
-    },
-  ],
-    familia: [
-    {
-      href: '/dashboard/ayuda/guia-familia',
-      titulo: 'Guía para familias',
-      resumen: 'Progreso, informes y registros de conducta.',
     },
   ],
 }

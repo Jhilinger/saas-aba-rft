@@ -28,7 +28,7 @@ export default function InformesLoteAdminPage() {
           <p className="mt-2">
             Los informes se generan con inteligencia artificial a partir de los datos de progreso
             reales de cada alumno, y quedan disponibles después en la ficha individual de cada uno,
-            así como en el portal de su familia.
+            desde donde se pueden imprimir o descargar para entregarlos a la familia.
           </p>
         </section>
 

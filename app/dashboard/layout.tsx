@@ -28,7 +28,6 @@ function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
       { href: '/dashboard/informes-lote', label: 'Informes en lote', grupo: 'centro' },
       { href: '/dashboard/equipo', label: 'Terapeutas', grupo: 'perfiles' },
       { href: '/dashboard/alumnos', label: 'Alumnos', grupo: 'perfiles' },
-      { href: '/dashboard/familia', label: 'Familia', grupo: 'perfiles' },
       { href: '/dashboard/ayuda', label: 'Ayuda' }
     ]
     if (tambienTerapeuta) {
@@ -46,14 +45,6 @@ function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
       { href: '/dashboard/mis-alumnos', label: 'Mis Alumnos' },
       { href: '/dashboard/curriculo-base', label: 'Currículo' },
       { href: '/dashboard/mis-programas', label: 'Mis programas' },
-      { href: '/dashboard/ayuda', label: 'Ayuda' }
-    ]
-  }
-
-    if (rol === 'familia') {
-    return [
-      { href: '/dashboard/mi-hijo', label: 'Progreso' },
-      { href: '/dashboard/mi-hijo/informes', label: 'Informes' },
       { href: '/dashboard/ayuda', label: 'Ayuda' }
     ]
   }
@@ -77,9 +68,13 @@ export default async function DashboardLayout({
     .eq('id', user.id)
     .single()
 
-  // Las cuentas de familia y de escuela usan la app infantil, no el panel
+  // Sin acceso para familias (decidido el 2026-12-03: reciben los informes impresos a través
+  // de los terapeutas) ni para las antiguas cuentas de familia o escuela
   const tipoCuenta = (perfil?.clinicas as { tipo: string } | null)?.tipo
-  if (tipoCuenta === 'familia' || tipoCuenta === 'escuela') redirect('/app')
+  if (perfil?.rol === 'familia' || tipoCuenta === 'familia' || tipoCuenta === 'escuela') {
+    await supabase.auth.signOut()
+    redirect('/login?error=' + encodeURIComponent('Este acceso ya no está disponible. Tu centro te dará los informes de tu hijo o hija.'))
+  }
 
   if (perfil && perfil.activo === false) {
     await supabase.auth.signOut()
