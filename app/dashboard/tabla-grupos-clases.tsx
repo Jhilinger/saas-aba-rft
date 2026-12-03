@@ -12,15 +12,29 @@ export type ClaseTabla = { id: string; nombre: string; grupo: string; estimulos:
 
 const natural = (a: string, b: string) => a.localeCompare(b, 'es', { numeric: true })
 
-export default function TablaGruposClases({ clases, imagenes }: { clases: ClaseTabla[]; imagenes: ImagenesBanco }) {
-  const grupos = [...new Set(clases.map((c) => c.grupo))].sort(natural)
+export default function TablaGruposClases({
+  clases,
+  imagenes,
+  titulos,
+  orden,
+}: {
+  clases: ClaseTabla[]
+  imagenes: ImagenesBanco
+  // Nombre que ve el terapeuta de cada grupo (por defecto, el del grupo)
+  titulos?: Record<string, string>
+  // Orden de los grupos (por defecto, alfabético)
+  orden?: string[]
+}) {
+  const grupos = [...new Set(clases.map((c) => c.grupo))].sort((a, b) =>
+    orden ? (orden.indexOf(a) + 1 || 1e9) - (orden.indexOf(b) + 1 || 1e9) || natural(a, b) : natural(a, b)
+  )
   const posiciones = [...new Set(clases.flatMap((c) => c.estimulos.map((e) => e.posicion).filter((p): p is string => !!p)))].sort()
 
   return (
     <div className="space-y-5">
       {grupos.map((g) => (
         <div key={g} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <p className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">{g}</p>
+          <p className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">{titulos?.[g] ?? g}</p>
           <table className="w-full text-left text-xs">
             <thead className="text-slate-500">
               <tr>

@@ -1,0 +1,45 @@
+// Nombre de un grupo para el terapeuta. Los grupos que genera la app tienen un nombre
+// interno («Clave 01 · probar», «Vínculo 02 · repaso», «Red 01 · puente 1») que la app usa
+// para llevar el recorrido y que no se enseña; aquí se traduce al que se ve, desde los
+// textos (decidido con el usuario el 2026-12-03). Los grupos hechos a mano se ven tal cual.
+
+import { leerSet } from './clave-generada'
+import { leerVinculo } from './vinculo-generado'
+import { leerRed } from './red-generada'
+import { t } from './textos'
+
+const G = t.grupos
+
+export function nombreGrupo(grupo: string): string {
+  const set = leerSet(grupo)
+  if (set) return `${G.set(set.n)} · ${set.rol === 'enseñar' ? G.roles.ensenar : G.roles.probar}`
+  const v = leerVinculo(grupo)
+  if (v) {
+    const rol = v.rol === 'repaso' ? G.roles.ensenarBA : v.rol === 'funciones' ? G.roles.ensenarFunciones : null
+    return rol ? `${G.grupo(v.n)} · ${rol}` : G.grupo(v.n)
+  }
+  const r = leerRed(grupo)
+  if (r) {
+    const rol = {
+      nueva: null,
+      'repaso A–B': G.roles.ensenarBA,
+      'repaso B–C': G.roles.ensenarCB,
+      funciones: G.roles.ensenarFunciones,
+      'puente 1': G.roles.puenteMisma,
+      'puente 2': G.roles.puenteOtra,
+    }[r.rol]
+    return rol ? `${G.grupo(r.n)} · ${rol}` : G.grupo(r.n)
+  }
+  return grupo
+}
+
+// Forma corta, para debajo del eje del gráfico
+export function nombreGrupoCorto(grupo: string): string {
+  const set = leerSet(grupo)
+  if (set) return G.set(set.n)
+  const v = leerVinculo(grupo)
+  if (v) return v.rol === 'nuevo' ? G.grupo(v.n) : `${G.grupo(v.n)} · ${G.cortos.ensenar}`
+  const r = leerRed(grupo)
+  if (r) return r.rol === 'nueva' ? G.grupo(r.n) : `${G.grupo(r.n)} · ${r.rol.startsWith('puente') ? G.cortos.puente : G.cortos.ensenar}`
+  return grupo
+}

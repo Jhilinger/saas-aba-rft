@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '../../../ui'
 import { fechaCorta, nombrePaso, recorridoCsv, resultado, segundos, type BloqueRecorrido } from './recorrido'
 import { t } from '../../textos'
+import { nombreGrupoCorto } from '../../nombres-grupos'
 
 // Colores fijos (la app es clara) para que la imagen descargada salga igual que en pantalla
 const C = {
@@ -25,10 +26,9 @@ const C = {
   criterio: '#eb6834',
 }
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-const M = { izq: 44, der: 16, arriba: 58, abajo: 64 }
-const ALTO = 360
+const M = { izq: 44, der: 16, arriba: 58, abajo: 84 }
+const ALTO = 380
 
-const corto = (g: string) => g.replace(/^Vínculo /, 'V').replace(/^Clave /, 'C').replace(/^Red /, 'R').replace(' · ', ' ')
 
 function descargar(nombre: string, blob: Blob) {
   const url = URL.createObjectURL(blob)
@@ -230,9 +230,9 @@ export default function GraficoRecorrido({
             {/* Cambios de grupo (finos) y de etapa (gruesos), y nombres de grupo bajo el eje */}
             {bloques.map((bl, i) => {
               const sig = bloques[i + 1]
-              if (sig && sig.grupo === bl.grupo) return null
+              if (sig && sig.clave === bl.clave) return null
               let ini = i
-              while (ini > 0 && bloques[ini - 1].grupo === bl.grupo) ini--
+              while (ini > 0 && bloques[ini - 1].clave === bl.clave) ini--
               const cx = (g.x(ini) + g.x(i)) / 2
               const cy = ALTO - M.abajo + 18
               const nuevaEtapa = !!sig && sig.etapa !== bl.etapa
@@ -240,9 +240,9 @@ export default function GraficoRecorrido({
               return (
                 <g key={`g${i}`}>
                   {/* En los programas sin etapas, el nombre del grupo ya está arriba */}
-                  {bl.etapa !== bl.grupo && (
+                  {bl.etapa !== bl.clave && (
                     <text x={cx} y={cy} textAnchor="end" fontSize="11" fill={C.tinta2} transform={`rotate(-35 ${cx} ${cy})`}>
-                      {corto(bl.grupo)}
+                      {nombreGrupoCorto(bl.clave)}
                     </text>
                   )}
                   {sig && (
@@ -272,7 +272,7 @@ export default function GraficoRecorrido({
             {bloques.map((bl, i) => {
               const a = bloques[i - 1]
               if (!a || a.tipo === 'valoracion' || bl.tipo === 'valoracion') return null
-              if (a.grupo !== bl.grupo || a.fase !== bl.fase || a.origen !== bl.origen || a.destino !== bl.destino) return null
+              if (a.clave !== bl.clave || a.fase !== bl.fase || a.origen !== bl.origen || a.destino !== bl.destino) return null
               return <line key={`l${i}`} x1={g.x(i - 1)} y1={y(a.porcentaje)} x2={g.x(i)} y2={y(bl.porcentaje)} stroke={C.serie} strokeWidth="2" strokeLinecap="round" />
             })}
 

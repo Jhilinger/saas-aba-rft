@@ -4,11 +4,14 @@
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
 import { t } from '../../textos'
+import { nombreGrupo } from '../../nombres-grupos'
 
 export type TipoBloque = 'ensenanza' | 'test' | 'transformacion' | 'valoracion'
 
 export type BloqueRecorrido = {
   fecha: string
+  // Nombre interno del grupo (para comparar bloques) y el que ve el terapeuta
+  clave: string
   grupo: string
   etapa: string
   fase: string
@@ -86,7 +89,8 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
       }
       return {
         fecha: b.fecha,
-        grupo,
+        clave: grupo,
+        grupo: nombreGrupo(grupo),
         etapa: etapaDe(grupo),
         fase: b.fase,
         origen,

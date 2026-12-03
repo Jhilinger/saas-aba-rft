@@ -62,6 +62,26 @@ const es = {
       fallado: 'Enseñando con retroalimentación',
     },
   },
+  // Nombres de los grupos que genera la app, como los ve el terapeuta (los nombres
+  // internos, «Clave 01 · probar», «Vínculo 02 · repaso»…, no se enseñan)
+  grupos: {
+    set: (n: number) => `Set ${n}`,
+    grupo: (n: number) => `Grupo ${n}`,
+    roles: {
+      ensenar: 'enseñanza',
+      probar: 'test de generalización',
+      ensenarBA: 'enseñar B–A',
+      ensenarCB: 'enseñar C–B',
+      ensenarFunciones: 'enseñar funciones',
+      puenteMisma: 'puente con la misma foto',
+      puenteOtra: 'puente con otra foto',
+    },
+    // Forma corta, bajo el eje del gráfico
+    cortos: {
+      ensenar: 'enseñar',
+      puente: 'puente',
+    },
+  },
   tomaDatos: {
     // Barra del terapeuta en los ensayos de elección («¿cuál…?»)
     instruccionEleccion: (valoracion: boolean, pregunta: string) =>

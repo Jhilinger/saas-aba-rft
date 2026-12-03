@@ -30,6 +30,7 @@ import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
 import { esGrupoRed, estadoRed, redDeValoracion } from '../../../red-generada'
 import { t } from '../../../textos'
+import { nombreGrupo } from '../../../nombres-grupos'
 
 // Grupos que genera la app para las fases por marco (vínculos y redes)
 const esGenerado = (g: string) => esGrupoVinculo(g) || esGrupoRed(g)
@@ -1664,7 +1665,7 @@ export default function TomarDatosRftClient({
         <div>
           <p className="font-semibold text-slate-800">Hay un bloque sin terminar en este dispositivo</p>
           <p className="text-sm text-slate-600">
-            {pendiente.grupoSeleccionado} · {NOMBRE_FASE_SECUENCIA[pendiente.fase as FaseSecuencia] ?? NOMBRE_SONDA_RFT[pendiente.fase] ?? pendiente.fase}{' '}
+            {nombreGrupo(pendiente.grupoSeleccionado)} · {NOMBRE_FASE_SECUENCIA[pendiente.fase as FaseSecuencia] ?? NOMBRE_SONDA_RFT[pendiente.fase] ?? pendiente.fase}{' '}
             {pendiente.posicionOrigen}→{pendiente.posicionDestino} · {pendiente.ensayos.length} de {pendiente.secuencia.length} ensayos
           </p>
         </div>

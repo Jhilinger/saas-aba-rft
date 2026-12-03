@@ -36,7 +36,13 @@ import { coerceNivelRft } from '../../niveles-rft'
 import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
 import { leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
-import { construirRecorrido } from './recorrido'
+import { construirRecorrido, etapaDe } from './recorrido'
+import { nombreGrupo } from '../../nombres-grupos'
+
+// Orden de las fases de los programas por marco (por el nombre interno de sus grupos)
+const ORDEN_FASES = ['Clave ', 'Vínculo ', 'Red ']
+// Dentro de cada número, el grupo nuevo antes que lo que se enseña después de él
+const claveOrden = (g: string) => g.replace(/ · nuev[oa]$/, ' · 0')
 import type { BloqueNivel, FilaClaveNivel } from '../../evolucion-niveles'
 
 const NOMBRE_FASE: Record<string, string> = {
@@ -354,7 +360,15 @@ export default async function ProgramaRftPage({
             {t.programaMarco.estimulos} <span className="font-normal text-slate-400">· {t.programaMarco.estimulosAyuda}</span>
           </summary>
           <div className="pt-3">
-            <TablaGruposClases clases={(clases ?? []).map((c) => ({ id: c.id, nombre: c.nombre, grupo: c.grupo, estimulos: c.estimulos_rft }))} imagenes={imagenes} />
+            <TablaGruposClases
+              clases={(clases ?? []).map((c) => ({ id: c.id, nombre: c.nombre, grupo: c.grupo, estimulos: c.estimulos_rft }))}
+              imagenes={imagenes}
+              titulos={Object.fromEntries(grupos.map((g) => [g, `${etapaDe(g)} · ${nombreGrupo(g)}`]))}
+              orden={[...grupos].sort(
+                (a, b) =>
+                  ORDEN_FASES.findIndex((p) => a.startsWith(p)) - ORDEN_FASES.findIndex((p) => b.startsWith(p)) || claveOrden(a).localeCompare(claveOrden(b), 'es', { numeric: true })
+              )}
+            />
           </div>
         </details>
         <AjustesRefuerzo plegable />
