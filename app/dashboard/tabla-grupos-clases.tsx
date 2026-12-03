@@ -3,6 +3,7 @@
 import MiniaturaEstimulo from './miniatura-estimulo'
 import { urlImagen, type ImagenesBanco } from './tomar-datos/rft/[programaId]/pantalla-tablet'
 import { t } from './textos'
+import { esEstimuloDesconocido, nombreEstimulo } from './nombres-grupos'
 
 // Vista de revisión de las clases RFT: cada grupo es una tabla con las
 // clases en filas y las posiciones en columnas (A, B, C…), con la imagen o
@@ -72,7 +73,7 @@ export default function TablaGruposClases({
                               ) : (
                                 <MiniaturaEstimulo pantalla={e.pantalla} imagenes={imagenes} />
                               )}
-                              <span className="text-slate-700">{e.nombre}</span>
+                              {!esEstimuloDesconocido(e.nombre) && <span className="text-slate-700">{nombreEstimulo(e.nombre)}</span>}
                             </span>
                           ) : (
                             <span className="text-slate-300">—</span>

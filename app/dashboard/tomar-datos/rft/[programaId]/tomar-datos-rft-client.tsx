@@ -30,7 +30,7 @@ import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
 import { esGrupoRed, estadoRed, redDeValoracion } from '../../../red-generada'
 import { t } from '../../../textos'
-import { nombreGrupo } from '../../../nombres-grupos'
+import { nombreEstimulo, nombreGrupo } from '../../../nombres-grupos'
 
 // Grupos que genera la app para las fases por marco (vínculos y redes)
 const esGenerado = (g: string) => esGrupoVinculo(g) || esGrupoRed(g)
@@ -1344,7 +1344,7 @@ export default function TomarDatosRftClient({
     const clase = clasesCon(rec.grupo, rec.paso.origen, rec.paso.destino)[0]
     const origen = clase && encontrarEstimulo(clase, rec.paso.origen)
     const destino = clase && encontrarEstimulo(clase, rec.paso.destino)
-    return origen && destino ? `${origen.nombre} → ${destino.nombre}` : null
+    return origen && destino ? `${nombreEstimulo(origen.nombre)} → ${nombreEstimulo(destino.nombre)}` : null
   }
 
   // Pasos en que la forma de respuesta no la elige el terapeuta

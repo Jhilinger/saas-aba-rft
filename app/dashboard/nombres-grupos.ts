@@ -43,3 +43,15 @@ export function nombreGrupoCorto(grupo: string): string {
   if (r) return r.rol === 'nueva' ? G.grupo(r.n) : `${G.grupo(r.n)} · ${r.rol.startsWith('puente') ? G.cortos.puente : G.cortos.ensenar}`
   return grupo
 }
+
+// Nombre de un estímulo para el terapeuta: sin el prefijo interno «Imagen de» y con
+// mayúscula; de los estímulos desconocidos («Símbolo ⚵») solo queda la figura
+export function nombreEstimulo(nombre: string): string {
+  const sim = /^Símbolo (.+)$/.exec(nombre)
+  if (sim) return sim[1]
+  const n = nombre.replace(/^Imagen de /, '')
+  return n.charAt(0).toUpperCase() + n.slice(1)
+}
+
+// ¿Es un estímulo desconocido (se ve solo su figura)?
+export const esEstimuloDesconocido = (nombre: string) => /^Símbolo /.test(nombre)
