@@ -31,6 +31,7 @@ import { coerceNivelRft } from '../../niveles-rft'
 import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
 import { leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
+import { construirRecorrido } from './recorrido'
 import type { BloqueNivel, FilaClaveNivel } from '../../evolucion-niveles'
 
 const NOMBRE_FASE: Record<string, string> = {
@@ -257,6 +258,14 @@ export default async function ProgramaRftPage({
 
   const grupos = [...new Set((clases ?? []).map((c) => c.grupo))]
 
+  // Recorrido: todos los bloques del programa en orden, con los aciertos de cada clase
+  const { data: bloquesRecorrido } = await supabase
+    .from('bloques_ensayo_rft')
+    .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo)')
+    .eq('programa_alumno_id', id)
+    .order('fecha', { ascending: true })
+  const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [])
+
   // Paso 0: grupos de abstracción y los que faltan por dominar antes de abrir los relacionales
   const clasesGrupo = (clases ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
   const gruposAbstraccion = gruposDeAbstraccion(clasesGrupo)
@@ -339,6 +348,8 @@ export default async function ProgramaRftPage({
         gruposAbstraccion={gruposAbstraccion}
         abstraccionSinDominar={abstraccionSinDominar}
         porcentajeDominio={programa.porcentaje_dominio}
+        recorrido={recorrido}
+        tituloRecorrido={`${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`}
         nivelRft={programa.nivel_rft}
         conRespuestasEsperadas={usaRespuestasSinSeleccion(programa)}
         soloLectura={!disena}

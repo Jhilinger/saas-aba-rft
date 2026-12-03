@@ -7,7 +7,8 @@ import Link from 'next/link'
 import NuevaClaseForm from './nueva-clase-form'
 import ClaseCard from './clase-card'
 import type { ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
-import EvolucionRftChart from './evolucion-rft-chart'
+import GraficoRecorrido from './grafico-recorrido'
+import type { BloqueRecorrido } from './recorrido'
 import DistribucionAyudasChart from '../../distribucion-ayudas-chart'
 import type { DistribucionAyuda } from '../../ayuda-tipos'
 import { Panel } from '../../../ui'
@@ -66,6 +67,8 @@ export default function ProgramaRftClient({
   gruposAbstraccion = [],
   abstraccionSinDominar = [],
   porcentajeDominio,
+  recorrido = [],
+  tituloRecorrido = '',
   nivelRft,
   conRespuestasEsperadas,
   soloLectura = false,
@@ -90,6 +93,9 @@ export default function ProgramaRftClient({
   gruposAbstraccion?: string[]
   abstraccionSinDominar?: string[]
   porcentajeDominio: number
+  // Gráfico del recorrido: todos los bloques del programa
+  recorrido?: BloqueRecorrido[]
+  tituloRecorrido?: string
   nivelRft: string | null
   conRespuestasEsperadas: boolean
   soloLectura?: boolean
@@ -337,7 +343,12 @@ export default function ProgramaRftClient({
               )
             )}
 
-            <EvolucionRftChart porFase={porFaseFiltrado} porcentajeDominio={porcentajeDominio} />
+            <GraficoRecorrido
+              bloques={recorrido}
+              criterio={porcentajeDominio}
+              titulo={tituloRecorrido}
+              archivo={`recorrido-${tituloRecorrido.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+            />
 
             <Panel className="p-4 sm:p-5">
               <DistribucionAyudasChart

@@ -1,0 +1,144 @@
+// Datos del gráfico del recorrido: todos los bloques del programa en orden, con su etapa,
+// su tipo y los aciertos de cada clase. Funciones puras (los datos llegan ya cargados).
+
+import { leerVinculo } from '../../vinculo-generado'
+import { leerRed } from '../../red-generada'
+
+export type TipoBloque = 'ensenanza' | 'test' | 'transformacion' | 'valoracion'
+
+export type BloqueRecorrido = {
+  fecha: string
+  grupo: string
+  etapa: string
+  fase: string
+  origen: string
+  destino: string
+  tipo: TipoBloque
+  aciertos: number
+  total: number
+  porcentaje: number
+  // Solo en las valoraciones: si el niño respondió de forma consistente
+  consistente: boolean | null
+  clases: { clase: string; aciertos: number; total: number }[]
+}
+
+// Las etapas de los programas por marco; en los demás programas, cada grupo es su etapa
+const ETAPAS: [RegExp, string][] = [
+  [/^Clave \d+ · /, 'Abstraer clave relacional'],
+  [/^Vínculo \d+ · /, 'Vincular mutuamente'],
+  [/^Red \d+ · /, 'Vincular combinatoriamente'],
+]
+export const etapaDe = (grupo: string) => ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo
+
+const esValoracion = (grupo: string, fase: string, o: string, d: string) =>
+  (leerVinculo(grupo)?.rol === 'nuevo' || leerRed(grupo)?.rol === 'nueva') && fase === 'entrenamiento' && o === 'A' && d === 'A'
+
+type Bloque = {
+  fecha: string
+  grupo: string | null
+  fase: string
+  posicion_origen: string | null
+  posicion_destino: string | null
+  aciertos: number
+  total_ensayos: number
+  ensayos_rft_detalle: { clase_id: string | null; correcto: boolean; tipo_ensayo: string | null }[]
+}
+type Clase = { id: string; nombre: string; estimulos_rft: { posicion: string | null; nombre: string }[] }
+type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean | null; via_entrenamiento: boolean | null }
+
+// Nombre de una clase para el terapeuta: el de su primer miembro (el conocido)
+function nombreClase(c: Clase | undefined) {
+  if (!c) return 'Clase'
+  const a = c.estimulos_rft.find((e) => e.posicion === 'A')?.nombre ?? c.nombre
+  const n = a.replace(/^Imagen de /, '')
+  return n.charAt(0).toUpperCase() + n.slice(1)
+}
+
+export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: Dominio[]): BloqueRecorrido[] {
+  const porId = new Map(clases.map((c) => [c.id, c]))
+  return [...bloques]
+    .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    .map((b) => {
+      const grupo = b.grupo ?? ''
+      const origen = b.posicion_origen ?? ''
+      const destino = b.posicion_destino ?? ''
+      const valoracion = esValoracion(grupo, b.fase, origen, destino)
+      const fila = valoracion
+        ? dominio.find((d) => d.grupo === grupo && d.fase === 'entrenamiento' && d.posicion_origen === 'A' && d.posicion_destino === 'A')
+        : undefined
+      const tipo: TipoBloque = valoracion ? 'valoracion' : b.fase === 'entrenamiento' ? 'ensenanza' : b.fase === 'transformacion_funciones' ? 'transformacion' : 'test'
+      // Aciertos por clase, solo de los ensayos que cuentan
+      const porClase = new Map<string, { aciertos: number; total: number }>()
+      for (const d of b.ensayos_rft_detalle) {
+        if (!d.clase_id || (d.tipo_ensayo && d.tipo_ensayo !== 'principal')) continue
+        const x = porClase.get(d.clase_id) ?? { aciertos: 0, total: 0 }
+        x.total++
+        if (d.correcto) x.aciertos++
+        porClase.set(d.clase_id, x)
+      }
+      return {
+        fecha: b.fecha,
+        grupo,
+        etapa: etapaDe(grupo),
+        fase: b.fase,
+        origen,
+        destino,
+        tipo,
+        aciertos: b.aciertos,
+        total: b.total_ensayos,
+        porcentaje: Math.round((b.aciertos / Math.max(b.total_ensayos, 1)) * 100),
+        consistente: valoracion ? !!fila?.dominado : null,
+        clases: [...porClase]
+          .map(([id, x]) => ({ clase: nombreClase(porId.get(id)), ...x }))
+          .sort((a, c) => a.clase.localeCompare(c.clase, 'es')),
+      }
+    })
+}
+
+// Cómo se nombra el paso de un bloque (en el recuadro, la tabla y el CSV)
+const NOMBRE_FASE: Record<string, string> = {
+  test_mutuo: 'Test de vinculación mutua',
+  test_combinatorio: 'Test de vinculación combinatoria',
+  generalizacion: 'Test de generalización',
+  mantenimiento: 'Sonda de mantenimiento',
+  linea_base: 'Línea base',
+}
+export function nombrePaso(b: BloqueRecorrido) {
+  const dir = `${b.origen}–${b.destino}`
+  if (b.tipo === 'valoracion') return 'Valoración de prerrequisitos'
+  if (b.tipo === 'ensenanza') return `Enseñar ${dir}`
+  if (b.tipo === 'transformacion') return 'Test de transformación de funciones'
+  return `${NOMBRE_FASE[b.fase] ?? 'Test'} ${dir}`
+}
+
+export function resultado(b: BloqueRecorrido, criterio: number) {
+  if (b.tipo === 'valoracion') return b.consistente ? 'Responde de forma consistente' : 'No responde de forma consistente'
+  const base = `${b.aciertos} de ${b.total} (${b.porcentaje} %)`
+  return b.tipo === 'ensenanza' ? base : `${base} · ${b.porcentaje >= criterio ? 'superado' : 'no superado'}`
+}
+
+export const fechaCorta = (f: string) => {
+  const d = new Date(f)
+  return `${d.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' })} ${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`
+}
+
+// Tabla para descargar (CSV con «;», que Excel en español abre en columnas)
+export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number) {
+  const celda = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
+  const filas = [
+    ['Bloque', 'Fecha', 'Etapa', 'Grupo', 'Paso', 'Aciertos', 'Ensayos', '%', 'Resultado', 'Por clase'],
+    ...bloques.map((b, i) => [
+      i + 1,
+      fechaCorta(b.fecha),
+      b.etapa,
+      b.grupo,
+      nombrePaso(b),
+      b.tipo === 'valoracion' ? '' : b.aciertos,
+      b.tipo === 'valoracion' ? '' : b.total,
+      b.tipo === 'valoracion' ? '' : b.porcentaje,
+      resultado(b, criterio),
+      b.tipo === 'valoracion' ? '' : b.clases.map((c) => `${c.clase} ${c.aciertos}/${c.total}`).join(' · '),
+    ]),
+  ]
+  return '﻿' + filas.map((f) => f.map(celda).join(';')).join('\r\n')
+}
