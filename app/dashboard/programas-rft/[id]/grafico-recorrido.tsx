@@ -26,8 +26,8 @@ const C = {
   criterio: '#eb6834',
 }
 const FUENTE = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-const M = { izq: 44, der: 16, arriba: 58, abajo: 84 }
-const ALTO = 380
+const M = { izq: 44, der: 16, arriba: 76, abajo: 84 }
+const ALTO = 396
 
 
 function descargar(nombre: string, blob: Blob) {
@@ -225,7 +225,6 @@ export default function GraficoRecorrido({
             ))}
             <line x1={M.izq} x2={g.ancho - M.der} y1={y(criterio)} y2={y(criterio)} stroke={C.criterio} strokeWidth="1.5" />
             <text x={M.izq - 8} y={y(criterio) + 4} textAnchor="end" fontSize="11" fill={C.tinta2}>{criterio} %</text>
-            <text x={M.izq - 8} y={filaValoracion + 4} textAnchor="end" fontSize="10" fill={C.apagado}>{t.recorrido.filaValoracion}</text>
 
             {/* Cambios de grupo (finos) y de etapa (gruesos), y nombres de grupo bajo el eje */}
             {bloques.map((bl, i) => {

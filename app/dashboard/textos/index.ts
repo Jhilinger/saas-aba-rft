@@ -82,6 +82,11 @@ const es = {
       puente: 'puente',
     },
   },
+  // Lista de estímulos de cada grupo
+  estimulosGrupo: {
+    clase: 'Clase',
+    estimulos: 'Estímulos',
+  },
   tomaDatos: {
     // Barra del terapeuta en los ensayos de elección («¿cuál…?»)
     instruccionEleccion: (valoracion: boolean, pregunta: string) =>
@@ -97,7 +102,6 @@ const es = {
     sinBloques: 'Aún no hay bloques registrados en este programa.',
     leyendaAria: 'Qué significa cada símbolo',
     graficoAria: 'Porcentaje de acierto de cada bloque, en orden, con los cambios de fase y de grupo',
-    filaValoracion: 'valor.',
     puntoAria: (grupo: string, n: number) => `${grupo}, bloque ${n}`,
     leyenda: {
       ensenanza: 'Enseñanza',
@@ -120,7 +124,7 @@ const es = {
       conAyuda: 'Con ayuda',
       latencia: 'Latencia media',
       resultado: 'Resultado',
-      porClase: 'Por clase',
+      porClase: 'Por clase o estímulo',
     },
     pasos: {
       valoracion: 'Valoración de prerrequisitos',

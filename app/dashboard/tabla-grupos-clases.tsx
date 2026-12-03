@@ -2,6 +2,7 @@
 
 import MiniaturaEstimulo from './miniatura-estimulo'
 import { urlImagen, type ImagenesBanco } from './tomar-datos/rft/[programaId]/pantalla-tablet'
+import { t } from './textos'
 
 // Vista de revisión de las clases RFT: cada grupo es una tabla con las
 // clases en filas y las posiciones en columnas (A, B, C…), con la imagen o
@@ -32,16 +33,21 @@ export default function TablaGruposClases({
 
   return (
     <div className="space-y-5">
-      {grupos.map((g) => (
+      {grupos.map((g) => {
+        // Columnas: las posiciones que tiene este grupo. Un grupo solo de A (los sets de la
+        // clave) no tiene clases: es una lista de estímulos
+        const posicionesGrupo = posiciones.filter((p) => clases.some((c) => c.grupo === g && c.estimulos.some((e) => e.posicion === p)))
+        const soloEstimulos = posicionesGrupo.length === 1
+        return (
         <div key={g} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <p className="border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">{titulos?.[g] ?? g}</p>
           <table className="w-full text-left text-xs">
             <thead className="text-slate-500">
               <tr>
-                <th className="w-20 px-3 py-2 font-medium">Clase</th>
-                {posiciones.map((p) => (
+                {!soloEstimulos && <th className="w-20 px-3 py-2 font-medium">{t.estimulosGrupo.clase}</th>}
+                {posicionesGrupo.map((p) => (
                   <th key={p} className="px-3 py-2 font-medium">
-                    {p}
+                    {soloEstimulos ? t.estimulosGrupo.estimulos : p}
                   </th>
                 ))}
               </tr>
@@ -52,8 +58,8 @@ export default function TablaGruposClases({
                 .sort((a, b) => natural(a.nombre, b.nombre))
                 .map((c) => (
                   <tr key={c.id}>
-                    <td className="px-3 py-2 font-medium text-slate-700">{c.nombre}</td>
-                    {posiciones.map((p) => {
+                    {!soloEstimulos && <td className="px-3 py-2 font-medium text-slate-700">{c.nombre}</td>}
+                    {posicionesGrupo.map((p) => {
                       const e = c.estimulos.find((x) => x.posicion === p)
                       const foto = e ? urlImagen(imagenes, e.concepto_imagen, 'entrenamiento', 0) : null
                       return (
@@ -79,7 +85,8 @@ export default function TablaGruposClases({
             </tbody>
           </table>
         </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
