@@ -84,15 +84,16 @@ const es = {
   },
   // Refuerzo en la tableta (estrellas y sonido; el refuerzo social lo da el terapeuta)
   refuerzo: {
-    titulo: 'Refuerzo en la tableta',
-    tituloConVoz: 'Voz y refuerzo',
-    estrellas: 'Estrellas por acierto en la enseñanza: al acabar el bloque, el alumno las canjea por el reforzador acordado con él',
-    sonido: 'Sonido breve en cada acierto de la enseñanza',
-    refuerzoSocial: 'El refuerzo social lo da usted: la tableta no habla. El alumno recibe una consecuencia en cada acierto, para que sepa siempre cuándo responde bien. Se guarda para este alumno y vale en cualquier tableta.',
+    titulo: 'Reforzadores: economía de fichas y feedback',
+    tituloConVoz: 'Voz y reforzadores',
+    estrellas: 'Economía de fichas: estrellas por acierto en las fases de enseñanza; al acabar el bloque, el alumno las puede canjear por el reforzador acordado con él.',
+    sonido: 'Feedback: sonido breve en cada acierto en las fases de enseñanza.',
+    refuerzoSocial: 'Reforzador social: lo da usted; la tableta no habla. Así el alumno recibe una consecuencia en cada acierto y sabe siempre cuándo responde bien.',
+    guardado: 'Se guarda para este alumno y vale en cualquier tableta.',
     tests: 'En los tests no hay refuerzo: ni estrellas ni sonido. Al acabar el bloque, dé usted el reforzador acordado.',
-    resumenEstrellas: 'estrellas',
-    resumenSonido: 'sonido',
-    sinRefuerzo: 'sin refuerzo en la tableta',
+    soloEstrellas: 'solo economía de fichas',
+    soloSonido: 'solo feedback',
+    sinRefuerzo: 'sin reforzadores en la tableta',
   },
   // Lista de estímulos de cada grupo
   estimulosGrupo: {

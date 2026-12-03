@@ -51,16 +51,19 @@ export default function AjustesRefuerzo({
       </label>
       <p className="text-xs text-slate-500">{T.refuerzoSocial}</p>
       <p className="text-xs text-slate-500">{T.tests}</p>
+      <p className="text-xs text-slate-400">{T.guardado}</p>
       {error && <p className="text-xs text-rose-700">{error}</p>}
     </div>
   )
 
   if (!plegable) return contenido
-  const resumen = [refuerzo.fichas && T.resumenEstrellas, refuerzo.sonido && T.resumenSonido].filter(Boolean).join(', ') || T.sinRefuerzo
+  // Junto al título solo se dice algo si falta alguno de los dos
+  const resumen =
+    refuerzo.fichas && refuerzo.sonido ? null : refuerzo.fichas ? T.soloEstrellas : refuerzo.sonido ? T.soloSonido : T.sinRefuerzo
   return (
     <details className="rounded-lg border border-slate-200 bg-white px-3 py-2">
       <summary className="cursor-pointer text-sm font-medium text-slate-600">
-        {sinVoz ? T.titulo : T.tituloConVoz} <span className="font-normal text-slate-400">· {resumen}</span>
+        {sinVoz ? T.titulo : T.tituloConVoz} {resumen && <span className="font-normal text-slate-400">· {resumen}</span>}
       </summary>
       <div className="pt-2">{contenido}</div>
     </details>
