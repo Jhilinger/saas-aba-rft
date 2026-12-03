@@ -3,13 +3,14 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import BotonLargo from '../../../boton-largo'
 import { PAUSA_ENTRE_ENSAYOS } from '../../../etapas-ensayo'
-import { decirElogio, decirFraseRft, leerElogios, precargarElogios } from '../../../voz'
+import { decirFraseRft } from '../../../voz'
 import { NOMBRE_FASE_SECUENCIA, type FaseSecuencia } from '../../../secuencia-rft'
 import { ANCHO_ESCENA } from '../../../escena'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { presentacionNivel, siguienteNivel } from '../../../sin-error'
-import { leerRefuerzo, sonarAcierto, tocaReforzar, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
+import { leerRefuerzo, sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
+import { t } from '../../../textos'
 import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../selector-ayuda'
 
 // Pantalla del alumno para un bloque RFT en la tableta: la muestra arriba y
@@ -1082,15 +1083,8 @@ export default function PantallaTablet({
   // La instrucción para el terapeuta, siempre a la vista en la barra superior (lo que
   // tiene que señalar y decir; en los tests, que no ayude ni refuerce)
   const instruccionArriba = consignaEnBoton
-    ? `${instrucciones ?? `Señale la muestra y diga «${consigna}».`}${fase !== 'entrenamiento' ? ' No dé ayudas ni refuerce su respuesta.' : ''}`
+    ? `${instrucciones ?? `Señale la muestra y diga «${consigna}».`} ${fase !== 'entrenamiento' ? t.tomaDatos.sinRefuerzo : t.tomaDatos.elogie}`
     : null
-  // Elogio hablado («¡Muy bien!») al acertar en entrenamiento; en la app
-  // infantil lo dice la propia sesión
-  const [elogios] = useState(leerElogios)
-  useEffect(() => {
-    precargarElogios()
-  }, [])
-
   // Acierto en entrenamiento: se congela el ensayo (muestra y opción correcta)
   // mientras suena el elogio; el ensayo siguiente empieza al terminar. La
   // respuesta se registra en el momento del toque (la latencia no cambia)
@@ -1111,8 +1105,6 @@ export default function PantallaTablet({
   // mientras el terapeuta da el reforzador de respaldo
   const [refuerzo] = useState<PreferenciasRefuerzo>(leerRefuerzo)
   const conFichas = !infantil && refuerzo.fichas && fase === 'entrenamiento'
-  // Aciertos seguidos sin elogio (refuerzo intermitente)
-  const sinRefuerzo = useRef({ n: 0 })
   const [aciertos, setAciertos] = useState(0)
   const [destello, setDestello] = useState<number | null>(null)
   const [premio, setPremio] = useState<number | null>(null)
@@ -1146,15 +1138,14 @@ export default function PantallaTablet({
         setDestello(aciertosTotales - 1)
         setTimeout(() => setDestello(null), 700)
       }
-      // Intermitente: elogio y sonido solo en algunos aciertos (las estrellas, en todos)
-      const reforzar = tocaReforzar(refuerzo.intermitente, sinRefuerzo.current)
-      if (refuerzo.sonido && reforzar) sonarAcierto()
-      // Como hablante (puntúa el terapeuta) no se enseña la opción correcta: solo el elogio
+      // Sonido en cada acierto (sin elogio hablado: lo da el terapeuta)
+      if (refuerzo.sonido) sonarAcierto()
+      // Como hablante (puntúa el terapeuta) no se enseña la opción correcta
       if (!delTerapeuta) setRetro({ origen, comparativos, consigna, ensayo })
-      const fin = elogios && reforzar ? Promise.all([decirElogio(), esperar(900)]) : esperar(900)
+      const fin = esperar(900)
       // En el último ensayo del bloque, el registro (que cierra la tableta y
-      // pasa a los resultados) espera a que termine el elogio. La latencia ya
-      // quedó fijada en el primer toque
+      // pasa a los resultados) espera a esa pausa. La latencia ya quedó fijada
+      // en el primer toque
       void fin.then(() => {
         if (ultimo) cerrar()
         else setRetro(null)
@@ -1294,6 +1285,8 @@ export default function PantallaTablet({
               </span>
             ))}
           </div>
+          {/* Para el terapeuta, en pequeño */}
+          <p className="text-sm text-slate-500">{t.tomaDatos.canjear}</p>
           <BotonLargo
             onActivar={() => {
               const registrar = alContinuar.current

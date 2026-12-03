@@ -82,6 +82,18 @@ const es = {
       puente: 'puente',
     },
   },
+  // Refuerzo en la tableta (estrellas y sonido; el elogio lo da el terapeuta)
+  refuerzo: {
+    titulo: 'Refuerzo en la tableta',
+    tituloConVoz: 'Voz y refuerzo',
+    estrellas: 'Estrellas por acierto en la enseñanza: al acabar el bloque, el alumno las canjea por el reforzador acordado con él',
+    sonido: 'Sonido breve en cada acierto de la enseñanza',
+    elogio: 'El elogio lo da usted: la tableta no habla. El alumno recibe una consecuencia en cada acierto, para que sepa siempre cuándo responde bien.',
+    tests: 'En los tests no hay refuerzo: ni estrellas ni sonido. Al acabar el bloque, dé usted el reforzador acordado.',
+    resumenEstrellas: 'estrellas',
+    resumenSonido: 'sonido',
+    sinRefuerzo: 'sin refuerzo en la tableta',
+  },
   // Lista de estímulos de cada grupo
   estimulosGrupo: {
     clase: 'Clase',
@@ -91,6 +103,10 @@ const es = {
     // Barra del terapeuta en los ensayos de elección («¿cuál…?»)
     instruccionEleccion: (valoracion: boolean, pregunta: string) =>
       `Señale ${valoracion ? 'las tres imágenes' : 'los tres estímulos desconocidos'} y pregunte «${pregunta}».`,
+    // Final de la instrucción del terapeuta en la barra de la tableta
+    elogie: 'Si acierta, elógielo («¡Muy bien!»).',
+    sinRefuerzo: 'No dé ayudas ni refuerce su respuesta.',
+    canjear: 'Canjee las estrellas por el reforzador acordado con el alumno.',
     valoracionConsistente: 'Sus respuestas quedan registradas: en el test de transformación se le harán las mismas preguntas con los estímulos desconocidos.',
   },
   recorrido: {

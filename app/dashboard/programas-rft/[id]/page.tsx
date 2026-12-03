@@ -371,7 +371,7 @@ export default async function ProgramaRftPage({
             />
           </div>
         </details>
-        <AjustesRefuerzo plegable />
+        <AjustesRefuerzo plegable sinVoz />
       </div>
     )
   }

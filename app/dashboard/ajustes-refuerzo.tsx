@@ -2,70 +2,59 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import AjustesVoz from './ajustes-voz'
-import { guardarElogios, leerElogios } from './voz'
 import { guardarRefuerzo, leerRefuerzo, type PreferenciasRefuerzo } from './refuerzo-tablet'
+import { t } from './textos'
 
-// «Voz y refuerzo» de la tableta del terapeuta: voz, elogio hablado, estrellas
-// (economía de fichas) y sonido al acertar. Se recuerda en el dispositivo. Plegado
-// en la pantalla previa al bloque y desplegado en el menú de la propia tableta.
+// Refuerzo de la tableta: estrellas (economía de fichas, que el alumno canjea al acabar
+// el bloque por el reforzador acordado con él) y sonido en cada acierto. Sin elogio
+// hablado ni refuerzo intermitente (decidido con el usuario el 2026-12-03). Se recuerda
+// en el dispositivo. Con voz (programas con audio), también la voz de la tableta.
 export default function AjustesRefuerzo({
   plegable = false,
-  onCambio,
+  sinVoz = false,
 }: {
   plegable?: boolean
-  onCambio?: (cambio: { elogios: boolean; refuerzo: PreferenciasRefuerzo }) => void
+  // Programas sin audio (los programas por marco): no hace falta elegir la voz
+  sinVoz?: boolean
 }) {
+  const T = t.refuerzo
   // Lo guardado en el dispositivo (en el servidor, los valores por defecto: así la
   // primera pintura coincide y no hay desajuste al hidratar)
   const guardado = useSyncExternalStore(
     () => () => {},
-    () => JSON.stringify({ elogios: leerElogios(), refuerzo: leerRefuerzo() }),
-    () => JSON.stringify({ elogios: true, refuerzo: { fichas: true, sonido: true, intermitente: false } })
+    () => JSON.stringify(leerRefuerzo()),
+    () => JSON.stringify({ fichas: true, sonido: true })
   )
-  const [cambiado, setCambiado] = useState<{ elogios: boolean; refuerzo: PreferenciasRefuerzo } | null>(null)
-  const { elogios, refuerzo } = cambiado ?? (JSON.parse(guardado) as { elogios: boolean; refuerzo: PreferenciasRefuerzo })
+  const [cambiado, setCambiado] = useState<PreferenciasRefuerzo | null>(null)
+  const refuerzo = cambiado ?? (JSON.parse(guardado) as PreferenciasRefuerzo)
 
-  const cambiar = (nuevoElogio: boolean, nuevoRefuerzo: PreferenciasRefuerzo) => {
-    setCambiado({ elogios: nuevoElogio, refuerzo: nuevoRefuerzo })
-    guardarElogios(nuevoElogio)
-    guardarRefuerzo(nuevoRefuerzo)
-    onCambio?.({ elogios: nuevoElogio, refuerzo: nuevoRefuerzo })
+  const cambiar = (nuevo: PreferenciasRefuerzo) => {
+    setCambiado(nuevo)
+    guardarRefuerzo(nuevo)
   }
 
   const contenido = (
     <div className="space-y-2 text-sm">
-      <AjustesVoz />
+      {!sinVoz && <AjustesVoz />}
       <label className="flex items-center gap-2 text-slate-700">
-        <input type="checkbox" checked={elogios} onChange={(e) => cambiar(e.target.checked, refuerzo)} className="h-4 w-4" />
-        Elogio hablado al acertar en entrenamiento («¡Muy bien!»)
+        <input type="checkbox" checked={refuerzo.fichas} onChange={(e) => cambiar({ ...refuerzo, fichas: e.target.checked })} className="h-4 w-4" />
+        {T.estrellas}
       </label>
       <label className="flex items-center gap-2 text-slate-700">
-        <input type="checkbox" checked={refuerzo.fichas} onChange={(e) => cambiar(elogios, { ...refuerzo, fichas: e.target.checked })} className="h-4 w-4" />
-        Estrellas por acierto y premio al acabar el bloque (entrenamiento)
+        <input type="checkbox" checked={refuerzo.sonido} onChange={(e) => cambiar({ ...refuerzo, sonido: e.target.checked })} className="h-4 w-4" />
+        {T.sonido}
       </label>
-      <label className="flex items-center gap-2 text-slate-700">
-        <input type="checkbox" checked={refuerzo.sonido} onChange={(e) => cambiar(elogios, { ...refuerzo, sonido: e.target.checked })} className="h-4 w-4" />
-        Sonido breve al acertar (entrenamiento)
-      </label>
-      <label className="flex items-center gap-2 text-slate-700">
-        <input type="checkbox" checked={refuerzo.intermitente} onChange={(e) => cambiar(elogios, { ...refuerzo, intermitente: e.target.checked })} className="h-4 w-4" />
-        Elogio y sonido solo en algunos aciertos (intermitente)
-      </label>
-      <p className="text-xs text-slate-500">
-        Active el intermitente cuando el alumno ya acierte casi siempre: el elogio sale de media en uno de cada dos o tres aciertos, para que relacionar se mantenga sin consecuencias añadidas.
-      </p>
-      <p className="text-xs text-slate-500">
-        En los tests no hay refuerzo diferencial: ni estrellas ni sonido. Al acabar el bloque, dé usted el reforzador de respaldo.
-      </p>
+      <p className="text-xs text-slate-500">{T.elogio}</p>
+      <p className="text-xs text-slate-500">{T.tests}</p>
     </div>
   )
 
   if (!plegable) return contenido
-  const resumen = [elogios && 'elogio', refuerzo.fichas && 'estrellas', refuerzo.sonido && 'sonido', (elogios || refuerzo.sonido) && refuerzo.intermitente && 'intermitente'].filter(Boolean).join(', ') || 'sin refuerzo en la tableta'
+  const resumen = [refuerzo.fichas && T.resumenEstrellas, refuerzo.sonido && T.resumenSonido].filter(Boolean).join(', ') || T.sinRefuerzo
   return (
     <details className="rounded-lg border border-slate-200 bg-white px-3 py-2">
       <summary className="cursor-pointer text-sm font-medium text-slate-600">
-        Voz y refuerzo <span className="font-normal text-slate-400">· {resumen}</span>
+        {sinVoz ? T.titulo : T.tituloConVoz} <span className="font-normal text-slate-400">· {resumen}</span>
       </summary>
       <div className="pt-2">{contenido}</div>
     </details>

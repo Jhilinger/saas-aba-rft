@@ -5,8 +5,7 @@ import BotonLargo from '../../../boton-largo'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import type { EstimuloPantalla } from '../../../estimulo-pantalla'
 import { PAUSA_FIN_MS, VENTANA_MS, type Juego } from '../../../juegos-funcion'
-import { leerRefuerzo, sonarAcierto, tocaReforzar } from '../../../refuerzo-tablet'
-import { decirElogio, leerElogios } from '../../../voz'
+import { leerRefuerzo, sonarAcierto } from '../../../refuerzo-tablet'
 
 // Pantalla de los juegos de función discriminativa (se monta de nuevo en cada
 // ensayo). Arriba, la señal (A al practicar, B o C en el test); abajo, el juego:
@@ -16,8 +15,6 @@ import { decirElogio, leerElogios } from '../../../voz'
 
 // La señal se ve sola antes de que aparezca el juego (separa también un ensayo del siguiente)
 const T_ANTES = 1500
-// Aciertos seguidos sin refuerzo (refuerzo intermitente), entre ensayos
-const sinRefuerzo = { n: 0 }
 
 export default function PantallaJuego({
   juego,
@@ -58,14 +55,11 @@ export default function PantallaJuego({
     setBien(correcto)
     setFase('hecho')
     const terminar = () => onResponder(correcto, latencia, r === 'nada' ? 'no responde' : r)
-    // Al practicar, el acierto se refuerza como en el resto de la tableta (sonido y elogio,
-    // según las preferencias de «Voz y refuerzo»); en el test no hay consecuencias diferenciales
+    // Al practicar, el acierto se refuerza como en el resto de la tableta (sonido, según el
+    // ajuste del refuerzo; el elogio lo da el terapeuta); en el test no hay consecuencias diferenciales
     if (conRefuerzo && correcto) {
-      const pref = leerRefuerzo()
-      const reforzar = tocaReforzar(pref.intermitente, sinRefuerzo)
-      if (pref.sonido && reforzar) sonarAcierto()
-      const espera = new Promise((ok) => setTimeout(ok, 1100))
-      void (leerElogios() && reforzar ? Promise.all([decirElogio(), espera]) : espera).then(terminar)
+      if (leerRefuerzo().sonido) sonarAcierto()
+      setTimeout(terminar, 1100)
     } else setTimeout(terminar, 900)
   }
 
