@@ -20,7 +20,7 @@ src = open(os.path.join(aqui, 'fichas.py')).read().replace("json.dump(F, open(sy
 exec(src, ns)
 FICHAS = {f['concepto']: f for f in ns['F']}
 
-PROGRAMA = 'Marco de Coordinación (piloto)'
+PROGRAMA = 'Entrenamiento en respuesta relacional derivada: coordinación'
 
 GRUPOS = [
     ('Red 1 · manzana, perro, pelota', 'lineal', ['alimentos/manzana', 'animales-de-granja/perro', 'objetos/pelota']),
