@@ -62,6 +62,12 @@ const es = {
       fallado: 'Enseñando con retroalimentación',
     },
   },
+  tomaDatos: {
+    // Barra del terapeuta en los ensayos de elección («¿cuál…?»)
+    instruccionEleccion: (valoracion: boolean, pregunta: string) =>
+      `Señale ${valoracion ? 'las tres imágenes' : 'los tres estímulos desconocidos'} y pregunte «${pregunta}».`,
+    valoracionConsistente: 'Sus respuestas quedan registradas: en el test de transformación se le harán las mismas preguntas con los estímulos desconocidos.',
+  },
   recorrido: {
     titulo: 'Recorrido',
     ayuda: 'Todos los bloques en orden, de todas las etapas y grupos. Toque un punto para ver el detalle, también por clase.',

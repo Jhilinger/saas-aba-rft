@@ -29,6 +29,7 @@ import { esSetClave } from '../../../clave-generada'
 import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
 import { esGrupoRed, estadoRed, redDeValoracion } from '../../../red-generada'
+import { t } from '../../../textos'
 
 // Grupos que genera la app para las fases por marco (vínculos y redes)
 const esGenerado = (g: string) => esGrupoVinculo(g) || esGrupoRed(g)
@@ -1553,7 +1554,7 @@ export default function TomarDatosRftClient({
           {v.consistente ? 'Valoración hecha: responde de forma consistente' : 'Valoración hecha: no responde de forma consistente'}
         </p>
         {v.consistente ? (
-          <p className="text-sm text-slate-600">Sus respuestas quedan registradas: en el test de transformación se le harán las mismas preguntas con los símbolos.</p>
+          <p className="text-sm text-slate-600">{t.tomaDatos.valoracionConsistente}</p>
         ) : (
           <div className="space-y-1 text-sm text-slate-600">
             {v.cambiantes.length > 0 && <p>Respondió distinto al repetir: {v.cambiantes.map((q) => `«${q}»`).join(', ')}.</p>}
@@ -2277,7 +2278,7 @@ export default function TomarDatosRftClient({
         consigna={ensayoHablante || eleccionEnsayo ? null : consignaActual}
         instrucciones={
           eleccionEnsayo
-            ? `Señale ${eleccionBloque?.tipo === 'valoracion' ? 'las tres imágenes' : 'los tres símbolos'} y pregunte «${eleccionEnsayo.pregunta}».`
+            ? t.tomaDatos.instruccionEleccion(eleccionBloque?.tipo === 'valoracion', eleccionEnsayo.pregunta)
             : ensayoHablante
               ? 'Señale los dos estímulos y pregunte «¿Son lo mismo o son diferentes?». Debe responder «lo mismo» o «diferentes».'
               : undefined
