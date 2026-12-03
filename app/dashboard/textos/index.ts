@@ -69,8 +69,7 @@ const es = {
     valoracionConsistente: 'Sus respuestas quedan registradas: en el test de transformación se le harán las mismas preguntas con los estímulos desconocidos.',
   },
   recorrido: {
-    titulo: 'Recorrido',
-    ayuda: 'Todos los bloques en orden, de todas las fases y grupos. Toque un punto para ver el detalle, también por clase.',
+    titulo: 'Gráfico de progreso',
     imprimir: 'Imprimir',
     descargarGrafico: 'Descargar gráfico',
     descargarTabla: 'Descargar tabla',

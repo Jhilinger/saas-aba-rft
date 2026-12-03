@@ -347,7 +347,7 @@ export default async function ProgramaRftPage({
           bloques={recorrido}
           criterio={programa.porcentaje_dominio}
           titulo={titulo}
-          archivo={`recorrido-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+          archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
         <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
           <summary className="cursor-pointer text-sm font-medium text-slate-600">

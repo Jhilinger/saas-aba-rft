@@ -178,7 +178,6 @@ export default function GraficoRecorrido({
         <div>
           <p className="text-sm font-semibold text-slate-700">{t.recorrido.titulo}</p>
           <p className="hidden text-base font-semibold text-slate-800 print:block">{titulo}</p>
-          <p className="text-xs text-slate-500 print:hidden">{t.recorrido.ayuda}</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <button type="button" onClick={imprimir} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
@@ -293,7 +292,9 @@ export default function GraficoRecorrido({
                   aria-label={t.recorrido.puntoAria(bl.grupo, i + 1)}
                   style={{ cursor: 'pointer', outline: 'none' }}
                   onMouseEnter={() => setElegido(i)}
+                  onMouseLeave={() => setElegido(null)}
                   onFocus={() => setElegido(i)}
+                  onBlur={() => setElegido(null)}
                   onClick={() => setElegido(i)}
                 >
                   {bl.tipo === 'transformacion' ? (
@@ -318,10 +319,13 @@ export default function GraficoRecorrido({
         {g && b && elegido !== null && (
           <div
             className="pointer-events-none absolute z-10 min-w-[200px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 shadow-lg print:hidden"
-            style={{
-              left: Math.min(Math.max(g.x(elegido) + 12, 0), Math.max(g.ancho - 220, 0)),
-              top: Math.max((b.tipo === 'valoracion' ? filaValoracion : y(b.porcentaje)) - 70, 0),
-            }}
+            // A la izquierda del punto (se suele avanzar hacia la derecha: así no tapa los
+            // siguientes); a la derecha solo si no cabe
+            style={
+              g.x(elegido) > 240
+                ? { left: g.x(elegido) - 14, transform: 'translateX(-100%)', top: Math.max((b.tipo === 'valoracion' ? filaValoracion : y(b.porcentaje)) - 70, 0) }
+                : { left: g.x(elegido) + 14, top: Math.max((b.tipo === 'valoracion' ? filaValoracion : y(b.porcentaje)) - 70, 0) }
+            }
           >
             <p className="text-[13px] font-semibold text-slate-900">{b.grupo}</p>
             <p>{nombrePaso(b)}</p>
