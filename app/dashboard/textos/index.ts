@@ -14,27 +14,27 @@ const es = {
       comparacion: 'Marco de comparación',
       jerarquia: 'Marco de jerarquía',
     } as Record<string, string>,
-    queSeTrabaja: 'Qué se trabaja',
+    queSeTrabaja: 'Objetivo',
     comoFunciona: 'La app prepara los grupos y lleva el recorrido: siga la hoja de ruta con «Empezar». En cada ensayo, la tableta indica arriba qué señalar y qué decir.',
     criterio: (porcentaje: number) =>
-      `Criterio: ${porcentaje} % de acierto en 2 bloques seguidos al enseñar; los tests, a la primera, sin ayudas ni refuerzo.`,
+      `Criterio: en la enseñanza, ${porcentaje} % de acierto en 2 bloques seguidos. Los tests se superan a la primera (${porcentaje} % en un solo bloque), sin ayudas ni refuerzo.`,
     estimulos: 'Estímulos de cada grupo',
-    estimulosAyuda: 'Los conocidos y los símbolos que ha preparado la app en cada grupo.',
+    estimulosAyuda: 'Los estímulos conocidos y desconocidos que ha preparado la app en cada grupo.',
     etapas: {
       clave: {
         nombre: 'Abstraer clave relacional',
         descripcion:
-          'Se enseña la clave («¿Qué es lo mismo que esto?») con imágenes iguales y se prueba con imágenes nuevas. Está aprendida cuando supera dos pruebas seguidas a la primera.',
+          'Se enseña la clave de coordinación («¿Qué es lo mismo que esto?») con imágenes iguales y se prueba la generalización con imágenes no entrenadas. La clave se considera abstraída cuando el alumno supera a la primera dos pruebas de generalización seguidas.',
       },
       vinculo: {
         nombre: 'Vincular mutuamente',
         descripcion:
-          'Se valoran las funciones de tres conocidos para este niño, se enseña cada uno con un símbolo (A–B) y se prueba al revés (B–A). Después, si los símbolos toman las funciones de su conocido.',
+          'Se valoran las funciones que tienen para el alumno tres estímulos conocidos (A). Se enseña a relacionar cada uno con un estímulo desconocido (B) (A–B) y se realiza el test de vinculación mutua (B–A). Después se comprueba si los estímulos desconocidos han adquirido las funciones de su conocido (test de transformación de funciones).',
       },
       red: {
         nombre: 'Vincular combinatoriamente',
         descripcion:
-          'Se añade un segundo símbolo (B–C) y se prueba la relación que nunca se ha enseñado, entre el conocido y el segundo símbolo (A–C y C–A). Después, la transformación de funciones.',
+          'Con otros tres estímulos conocidos (A) y sus estímulos desconocidos (B), se enseña A–B y, además, a relacionar cada estímulo B con un segundo estímulo desconocido (C) (B–C), con sus tests de vinculación mutua (B–A y C–B). Después se realizan los tests de vinculación combinatoria (A–C y C–A), con la relación que nunca se ha enseñado, y el test de transformación de funciones sobre los estímulos C.',
       },
     },
   },
