@@ -7,6 +7,9 @@ import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-
 import { estadoClave, esSetClave } from '../../clave-generada'
 import { estadoVinculo, esGrupoVinculo, NOMBRE_ESTADO_VINCULO } from '../../vinculo-generado'
 import { estadoRed, esGrupoRed, NOMBRE_ESTADO_RED } from '../../red-generada'
+import { t } from '../../textos'
+
+const H = t.hojaDeRuta
 
 // Hoja de ruta del programa: todas las etapas (grupos) en orden, la app lleva el
 // recorrido. La etapa que toca se ve abierta, con su paso siguiente y «Empezar»;
@@ -69,10 +72,10 @@ export default function HojaDeRuta({
   return (
     <Panel className="space-y-2 p-4">
       <div>
-        <p className="text-sm font-semibold text-slate-700">Hoja de ruta</p>
-        <p className="text-xs text-slate-500">La app lleva el recorrido: trabaje la etapa abierta con «Empezar». Lo terminado se pliega; toque una etapa para ver sus pasos.</p>
+        <p className="text-sm font-semibold text-slate-700">{H.titulo}</p>
+        <p className="text-xs text-slate-500">{H.ayuda}</p>
       </div>
-      {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Todas las etapas terminadas.</p>}
+      {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{H.todasTerminadas}</p>}
       <ol className="space-y-2">
         {clave && (
           <li
@@ -80,18 +83,18 @@ export default function HojaDeRuta({
               clave.abstraida ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-indigo-300 bg-indigo-50/60'
             }`}
           >
-            <span className={clave.abstraida ? '' : 'font-medium text-indigo-800'}>Abstraer clave relacional</span>
+            <span className={clave.abstraida ? '' : 'font-medium text-indigo-800'}>{t.programaMarco.etapas.clave.nombre}</span>
             <span className="flex shrink-0 items-center gap-2">
               <span
                 className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                   clave.abstraida ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'
                 }`}
               >
-                {clave.abstraida ? '✓ Aprendida' : setActual?.rol === 'probar' ? 'Generalizando' : 'Enseñando'}
+                {clave.abstraida ? H.estados.aprendida : setActual?.rol === 'probar' ? H.estados.generalizando : H.estados.ensenando}
               </span>
               {!clave.abstraida && !soloLectura && (
                 <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
-                  Empezar →
+                  {H.empezar}
                 </Link>
               )}
             </span>
@@ -104,15 +107,15 @@ export default function HojaDeRuta({
             }`}
           >
             <span className={vinculo.aprendida || (clave && !clave.abstraida) ? '' : 'font-medium text-indigo-800'}>
-              {clave && !clave.abstraida && '🔒 '}Vincular mutuamente
+              {clave && !clave.abstraida && '🔒 '}{t.programaMarco.etapas.vinculo.nombre}
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${vinculo.aprendida ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
-                {vinculo.aprendida ? '✓ Derivado' : clave && !clave.abstraida ? 'Se abre al abstraer la clave' : NOMBRE_ESTADO_VINCULO[vinculo.estadoActual ?? 'valoracion']}
+                {vinculo.aprendida ? H.estados.derivado : clave && !clave.abstraida ? H.seAbreAlAbstraer : NOMBRE_ESTADO_VINCULO[vinculo.estadoActual ?? 'valoracion']}
               </span>
               {!vinculo.aprendida && !(clave && !clave.abstraida) && !soloLectura && (
                 <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
-                  Empezar →
+                  {H.empezar}
                 </Link>
               )}
             </span>
@@ -129,15 +132,15 @@ export default function HojaDeRuta({
               }`}
             >
               <span className={hecha || cerradaRed ? '' : 'font-medium text-indigo-800'}>
-                {cerradaRed && '🔒 '}Vincular combinatoriamente
+                {cerradaRed && '🔒 '}{t.programaMarco.etapas.red.nombre}
               </span>
               <span className="flex shrink-0 items-center gap-2">
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
-                  {hecha ? '✓ Derivado' : cerradaRed ? 'Se abre al terminar la fase anterior' : NOMBRE_ESTADO_RED[red?.estadoActual ?? 'valoracion']}
+                  {hecha ? H.estados.derivado : cerradaRed ? H.seAbreAlTerminar : NOMBRE_ESTADO_RED[red?.estadoActual ?? 'valoracion']}
                 </span>
                 {!hecha && !cerradaRed && !soloLectura && (
                   <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
-                    Empezar →
+                    {H.empezar}
                   </Link>
                 )}
               </span>

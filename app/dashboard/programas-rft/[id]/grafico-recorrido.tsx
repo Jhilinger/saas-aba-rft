@@ -9,7 +9,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '../../../ui'
-import { fechaCorta, nombrePaso, recorridoCsv, resultado, type BloqueRecorrido } from './recorrido'
+import { fechaCorta, nombrePaso, recorridoCsv, resultado, segundos, type BloqueRecorrido } from './recorrido'
+import { t } from '../../textos'
 
 // Colores fijos (la app es clara) para que la imagen descargada salga igual que en pantalla
 const C = {
@@ -150,8 +151,8 @@ export default function GraficoRecorrido({
   if (bloques.length === 0) {
     return (
       <Panel className="p-5">
-        <p className="text-sm font-semibold text-slate-700">Recorrido</p>
-        <p className="mt-1 text-sm text-slate-500">Aún no hay bloques registrados en este programa.</p>
+        <p className="text-sm font-semibold text-slate-700">{t.recorrido.titulo}</p>
+        <p className="mt-1 text-sm text-slate-500">{t.recorrido.sinBloques}</p>
       </Panel>
     )
   }
@@ -175,31 +176,31 @@ export default function GraficoRecorrido({
       `}</style>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-slate-700">Recorrido</p>
+          <p className="text-sm font-semibold text-slate-700">{t.recorrido.titulo}</p>
           <p className="hidden text-base font-semibold text-slate-800 print:block">{titulo}</p>
-          <p className="text-xs text-slate-500 print:hidden">Todos los bloques en orden, de todas las etapas y grupos. Toque un punto para ver el detalle, también por clase.</p>
+          <p className="text-xs text-slate-500 print:hidden">{t.recorrido.ayuda}</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <button type="button" onClick={imprimir} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-            Imprimir
+            {t.recorrido.imprimir}
           </button>
           <button type="button" onClick={descargarImagen} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-            Descargar gráfico
+            {t.recorrido.descargarGrafico}
           </button>
           <button type="button" onClick={descargarTabla} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-            Descargar tabla
+            {t.recorrido.descargarTabla}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600" aria-label="Qué significa cada símbolo">
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.serie} /></svg>Enseñanza</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>Test</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1.5 L12.5 12 L1.5 12 Z" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>Test de transformación</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.bien} /></svg>Test superado a la primera</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.tinta2} /></svg>Valoración consistente</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.superficie} stroke={C.tinta2} strokeWidth="2" /></svg>Valoración no consistente</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="16" height="14"><line x1="0" x2="16" y1="7" y2="7" stroke={C.criterio} strokeWidth="2" /></svg>Criterio ({criterio} %)</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600" aria-label={t.recorrido.leyendaAria}>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.serie} /></svg>{t.recorrido.leyenda.ensenanza}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.test}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1.5 L12.5 12 L1.5 12 Z" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.transformacion}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.bien} /></svg>{t.recorrido.leyenda.superado}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.tinta2} /></svg>{t.recorrido.leyenda.valoracionSi}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.superficie} stroke={C.tinta2} strokeWidth="2" /></svg>{t.recorrido.leyenda.valoracionNo}</span>
+        <span className="inline-flex items-center gap-1.5"><svg width="16" height="14"><line x1="0" x2="16" y1="7" y2="7" stroke={C.criterio} strokeWidth="2" /></svg>{t.recorrido.leyenda.criterio(criterio)}</span>
       </div>
 
       <div ref={contenedor} className="lienzo-recorrido relative overflow-x-auto">
@@ -211,7 +212,7 @@ export default function GraficoRecorrido({
             height={ALTO}
             viewBox={`0 0 ${g.ancho} ${ALTO}`}
             role="img"
-            aria-label="Porcentaje de acierto de cada bloque, en orden, con los cambios de etapa y de grupo"
+            aria-label={t.recorrido.graficoAria}
             fontFamily={FUENTE}
             onClick={(e) => e.target === e.currentTarget && setElegido(null)}
           >
@@ -225,7 +226,7 @@ export default function GraficoRecorrido({
             ))}
             <line x1={M.izq} x2={g.ancho - M.der} y1={y(criterio)} y2={y(criterio)} stroke={C.criterio} strokeWidth="1.5" />
             <text x={M.izq - 8} y={y(criterio) + 4} textAnchor="end" fontSize="11" fill={C.tinta2}>{criterio} %</text>
-            <text x={M.izq - 8} y={filaValoracion + 4} textAnchor="end" fontSize="10" fill={C.apagado}>valor.</text>
+            <text x={M.izq - 8} y={filaValoracion + 4} textAnchor="end" fontSize="10" fill={C.apagado}>{t.recorrido.filaValoracion}</text>
 
             {/* Cambios de grupo (finos) y de etapa (gruesos), y nombres de grupo bajo el eje */}
             {bloques.map((bl, i) => {
@@ -289,7 +290,7 @@ export default function GraficoRecorrido({
                   key={`p${i}`}
                   tabIndex={0}
                   role="button"
-                  aria-label={`${bl.grupo}, bloque ${i + 1}`}
+                  aria-label={t.recorrido.puntoAria(bl.grupo, i + 1)}
                   style={{ cursor: 'pointer', outline: 'none' }}
                   onMouseEnter={() => setElegido(i)}
                   onFocus={() => setElegido(i)}
@@ -325,6 +326,13 @@ export default function GraficoRecorrido({
             <p className="text-[13px] font-semibold text-slate-900">{b.grupo}</p>
             <p>{nombrePaso(b)}</p>
             <p>{resultado(b, criterio)}</p>
+            {b.tipo !== 'valoracion' && (b.conAyuda > 0 || b.latenciaMs !== null) && (
+              <p className="text-slate-500">
+                {[b.conAyuda > 0 ? t.recorrido.resultado.conAyuda(b.conAyuda) : null, b.latenciaMs !== null ? t.recorrido.resultado.latencia(segundos(b.latenciaMs)) : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            )}
             {b.tipo !== 'valoracion' && b.clases.length > 0 && (
               <div className="my-1.5 grid grid-cols-[auto_auto] gap-x-4 border-y border-slate-100 py-1.5 tabular-nums">
                 {b.clases.map((c) => (
@@ -338,19 +346,19 @@ export default function GraficoRecorrido({
               </div>
             )}
             <p className="text-slate-500">
-              {fechaCorta(b.fecha)} · bloque {elegido + 1}
+              {fechaCorta(b.fecha)} · {t.recorrido.resultado.bloque(elegido + 1)}
             </p>
           </div>
         )}
       </div>
 
       <details open={tablaAbierta} onToggle={(e) => setTablaAbierta((e.target as HTMLDetailsElement).open)}>
-        <summary className="cursor-pointer text-xs text-slate-500">Ver los bloques como tabla</summary>
+        <summary className="cursor-pointer text-xs text-slate-500">{t.recorrido.verTabla}</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full border-collapse text-xs tabular-nums">
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">
-                {['#', 'Fecha', 'Etapa', 'Grupo', 'Paso', 'Resultado', 'Por clase'].map((h) => (
+                {['#', ...(['fecha', 'etapa', 'grupo', 'paso', 'resultado', 'conAyuda', 'latencia', 'porClase'] as const).map((k) => t.recorrido.columnas[k])].map((h) => (
                   <th key={h} className="px-2 py-1.5 font-semibold">{h}</th>
                 ))}
               </tr>
@@ -364,6 +372,8 @@ export default function GraficoRecorrido({
                   <td className="px-2 py-1.5">{bl.grupo}</td>
                   <td className="px-2 py-1.5">{nombrePaso(bl)}</td>
                   <td className="px-2 py-1.5">{resultado(bl, criterio)}</td>
+                  <td className="px-2 py-1.5 text-right">{bl.tipo === 'valoracion' ? '' : bl.conAyuda}</td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-right">{bl.latenciaMs === null ? '' : `${segundos(bl.latenciaMs)} s`}</td>
                   <td className="px-2 py-1.5">
                     {bl.tipo === 'valoracion' ? '' : bl.clases.map((c) => `${c.clase} ${c.aciertos}/${c.total}`).join(' · ')}
                   </td>

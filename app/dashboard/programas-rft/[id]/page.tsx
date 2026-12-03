@@ -1,5 +1,10 @@
-import { asegurarSetClave } from '../../clave-generada-servidor'
-import { asegurarGrupoVinculo } from '../../vinculo-generado-servidor'
+import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
+import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
+import HojaDeRuta from './hoja-de-ruta'
+import GraficoRecorrido from './grafico-recorrido'
+import TablaGruposClases from '../../tabla-grupos-clases'
+import AjustesRefuerzo from '../../ajustes-refuerzo'
+import { t } from '../../textos'
 import { asegurarRed, usaRedGenerada } from '../../red-generada-servidor'
 import Link from 'next/link'
 import { claveTemporal, ordenMencion, type FilaClave } from '../../claves-temporales'
@@ -88,6 +93,10 @@ export default async function ProgramaRftPage({
   const alumno = programa.alumnos as unknown as Pick<Tables<'alumnos'>, 'nombre_anonimizado'> | null
   const programaBase = programa.programas_base as unknown as Pick<Tables<'programas_base'>, 'video_url' | 'nombre' | 'tipo_relacion'> | null
   const alumnoNombre = alumno?.nombre_anonimizado ?? ''
+  // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
+  // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
+  const porMarco = usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const nombreMarco = porMarco ? t.programaMarco.marcos[programaBase?.tipo_relacion ?? ''] : null
   const tieneInfo =
     programa.objetivo || programa.materiales || programa.instrucciones_terapeuta || programa.ayudas_posibles
 
@@ -96,7 +105,7 @@ export default async function ProgramaRftPage({
       <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/pei` }, { label: programa.nombre }]} />
       <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        {programa.area && <span>{programa.area}</span>}
+        {nombreMarco ? <span>{nombreMarco}</span> : programa.area && <span>{programa.area}</span>}
         <EstadoProgramaSelector
           programaAlumnoId={programa.id}
           alumnoId={programa.alumno_id}
@@ -261,7 +270,7 @@ export default async function ProgramaRftPage({
   // Recorrido: todos los bloques del programa en orden, con los aciertos de cada clase
   const { data: bloquesRecorrido } = await supabase
     .from('bloques_ensayo_rft')
-    .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo)')
+    .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, latencia_media_ms, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo, ayuda)')
     .eq('programa_alumno_id', id)
     .order('fecha', { ascending: true })
   const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [])
@@ -299,6 +308,59 @@ export default async function ProgramaRftPage({
 
   // Siguiente paso según los datos (ver siguiente-paso.ts)
   const siguientesPasos = await cargarSiguientesPasos(supabase, id)
+
+  if (porMarco) {
+    const etapas = [
+      usaClaveGenerada(programa.secuencia_rft) && t.programaMarco.etapas.clave,
+      usaVinculoGenerado(programa.secuencia_rft) && t.programaMarco.etapas.vinculo,
+      usaRedGenerada(programa.secuencia_rft) && t.programaMarco.etapas.red,
+    ].filter((e): e is { nombre: string; descripcion: string } => !!e)
+    const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
+        {cabecera}
+        {disena && diferenciasPlantilla && <AvisoPlantilla programaAlumnoId={id} diferencias={diferenciasPlantilla} />}
+        {disena && <PanelAlertas unidades={await cargarAlertas(supabase, [programa.alumno_id], id)} sinSugerencia />}
+        <Panel className="space-y-3 p-4 text-sm sm:p-5">
+          <p className="font-semibold text-slate-700">{t.programaMarco.queSeTrabaja}</p>
+          <ol className="space-y-2">
+            {etapas.map((e) => (
+              <li key={e.nombre}>
+                <span className="font-medium text-slate-800">{e.nombre}.</span> <span className="text-slate-600">{e.descripcion}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-slate-600">{t.programaMarco.criterio(programa.porcentaje_dominio)}</p>
+          <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
+        </Panel>
+        <HojaDeRuta
+          programaAlumnoId={id}
+          grupos={grupos}
+          pasosPorGrupo={pasosPorGrupo}
+          dominio={dominioFases ?? []}
+          soloLectura={!disena}
+          gruposAbstraccion={gruposAbstraccion}
+          abstraccionSinDominar={abstraccionSinDominar}
+          pasosRed={usaRedGenerada(programa.secuencia_rft)}
+        />
+        <GraficoRecorrido
+          bloques={recorrido}
+          criterio={programa.porcentaje_dominio}
+          titulo={titulo}
+          archivo={`recorrido-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
+        />
+        <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
+          <summary className="cursor-pointer text-sm font-medium text-slate-600">
+            {t.programaMarco.estimulos} <span className="font-normal text-slate-400">· {t.programaMarco.estimulosAyuda}</span>
+          </summary>
+          <div className="pt-3">
+            <TablaGruposClases clases={(clases ?? []).map((c) => ({ id: c.id, nombre: c.nombre, grupo: c.grupo, estimulos: c.estimulos_rft }))} imagenes={imagenes} />
+          </div>
+        </details>
+        <AjustesRefuerzo plegable />
+      </div>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">

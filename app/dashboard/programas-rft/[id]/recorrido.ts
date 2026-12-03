@@ -3,6 +3,7 @@
 
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
+import { t } from '../../textos'
 
 export type TipoBloque = 'ensenanza' | 'test' | 'transformacion' | 'valoracion'
 
@@ -19,14 +20,17 @@ export type BloqueRecorrido = {
   porcentaje: number
   // Solo en las valoraciones: si el niño respondió de forma consistente
   consistente: boolean | null
+  // Ensayos acertados con ayuda y latencia media del bloque (antes, gráficos aparte)
+  conAyuda: number
+  latenciaMs: number | null
   clases: { clase: string; aciertos: number; total: number }[]
 }
 
 // Las etapas de los programas por marco; en los demás programas, cada grupo es su etapa
 const ETAPAS: [RegExp, string][] = [
-  [/^Clave \d+ · /, 'Abstraer clave relacional'],
-  [/^Vínculo \d+ · /, 'Vincular mutuamente'],
-  [/^Red \d+ · /, 'Vincular combinatoriamente'],
+  [/^Clave \d+ · /, t.programaMarco.etapas.clave.nombre],
+  [/^Vínculo \d+ · /, t.programaMarco.etapas.vinculo.nombre],
+  [/^Red \d+ · /, t.programaMarco.etapas.red.nombre],
 ]
 export const etapaDe = (grupo: string) => ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo
 
@@ -41,7 +45,8 @@ type Bloque = {
   posicion_destino: string | null
   aciertos: number
   total_ensayos: number
-  ensayos_rft_detalle: { clase_id: string | null; correcto: boolean; tipo_ensayo: string | null }[]
+  latencia_media_ms: number | null
+  ensayos_rft_detalle: { clase_id: string | null; correcto: boolean; tipo_ensayo: string | null; ayuda: string | null }[]
 }
 type Clase = { id: string; nombre: string; estimulos_rft: { posicion: string | null; nombre: string }[] }
 type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean | null; via_entrenamiento: boolean | null }
@@ -69,8 +74,11 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
       const tipo: TipoBloque = valoracion ? 'valoracion' : b.fase === 'entrenamiento' ? 'ensenanza' : b.fase === 'transformacion_funciones' ? 'transformacion' : 'test'
       // Aciertos por clase, solo de los ensayos que cuentan
       const porClase = new Map<string, { aciertos: number; total: number }>()
+      let conAyuda = 0
       for (const d of b.ensayos_rft_detalle) {
-        if (!d.clase_id || (d.tipo_ensayo && d.tipo_ensayo !== 'principal')) continue
+        if (d.tipo_ensayo && d.tipo_ensayo !== 'principal') continue
+        if (d.correcto && d.ayuda && d.ayuda !== 'independiente') conAyuda++
+        if (!d.clase_id) continue
         const x = porClase.get(d.clase_id) ?? { aciertos: 0, total: 0 }
         x.total++
         if (d.correcto) x.aciertos++
@@ -88,6 +96,8 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
         total: b.total_ensayos,
         porcentaje: Math.round((b.aciertos / Math.max(b.total_ensayos, 1)) * 100),
         consistente: valoracion ? !!fila?.dominado : null,
+        conAyuda,
+        latenciaMs: b.latencia_media_ms,
         clases: [...porClase]
           .map(([id, x]) => ({ clase: nombreClase(porId.get(id)), ...x }))
           .sort((a, c) => a.clase.localeCompare(c.clase, 'es')),
@@ -96,26 +106,24 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
 }
 
 // Cómo se nombra el paso de un bloque (en el recuadro, la tabla y el CSV)
-const NOMBRE_FASE: Record<string, string> = {
-  test_mutuo: 'Test de vinculación mutua',
-  test_combinatorio: 'Test de vinculación combinatoria',
-  generalizacion: 'Test de generalización',
-  mantenimiento: 'Sonda de mantenimiento',
-  linea_base: 'Línea base',
-}
 export function nombrePaso(b: BloqueRecorrido) {
+  const P = t.recorrido.pasos
   const dir = `${b.origen}–${b.destino}`
-  if (b.tipo === 'valoracion') return 'Valoración de prerrequisitos'
-  if (b.tipo === 'ensenanza') return `Enseñar ${dir}`
-  if (b.tipo === 'transformacion') return 'Test de transformación de funciones'
-  return `${NOMBRE_FASE[b.fase] ?? 'Test'} ${dir}`
+  if (b.tipo === 'valoracion') return P.valoracion
+  if (b.tipo === 'ensenanza') return P.ensenar(dir)
+  if (b.tipo === 'transformacion') return P.transformacion
+  return `${P.fases[b.fase] ?? P.test} ${dir}`
 }
 
 export function resultado(b: BloqueRecorrido, criterio: number) {
-  if (b.tipo === 'valoracion') return b.consistente ? 'Responde de forma consistente' : 'No responde de forma consistente'
-  const base = `${b.aciertos} de ${b.total} (${b.porcentaje} %)`
-  return b.tipo === 'ensenanza' ? base : `${base} · ${b.porcentaje >= criterio ? 'superado' : 'no superado'}`
+  const R = t.recorrido.resultado
+  if (b.tipo === 'valoracion') return b.consistente ? R.consistente : R.noConsistente
+  const base = R.aciertos(b.aciertos, b.total, b.porcentaje)
+  return b.tipo === 'ensenanza' ? base : `${base} · ${b.porcentaje >= criterio ? R.superado : R.noSuperado}`
 }
+
+// Latencia en segundos, con una cifra decimal
+export const segundos = (ms: number | null) => (ms === null ? '' : (ms / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 }))
 
 export const fechaCorta = (f: string) => {
   const d = new Date(f)
@@ -126,7 +134,7 @@ export const fechaCorta = (f: string) => {
 export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number) {
   const celda = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
   const filas = [
-    ['Bloque', 'Fecha', 'Etapa', 'Grupo', 'Paso', 'Aciertos', 'Ensayos', '%', 'Resultado', 'Por clase'],
+    (['bloque', 'fecha', 'etapa', 'grupo', 'paso', 'aciertos', 'ensayos', 'porcentaje', 'conAyuda', 'latencia', 'resultado', 'porClase'] as const).map((k) => t.recorrido.columnas[k]),
     ...bloques.map((b, i) => [
       i + 1,
       fechaCorta(b.fecha),
@@ -136,6 +144,8 @@ export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number) {
       b.tipo === 'valoracion' ? '' : b.aciertos,
       b.tipo === 'valoracion' ? '' : b.total,
       b.tipo === 'valoracion' ? '' : b.porcentaje,
+      b.tipo === 'valoracion' ? '' : b.conAyuda,
+      segundos(b.latenciaMs),
       resultado(b, criterio),
       b.tipo === 'valoracion' ? '' : b.clases.map((c) => `${c.clase} ${c.aciertos}/${c.total}`).join(' · '),
     ]),
