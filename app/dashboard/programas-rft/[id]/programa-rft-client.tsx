@@ -19,6 +19,7 @@ import { SUFIJO_HABLANTE } from '../../conceptos'
 import { type PasoGrupo } from './pasos-grupo'
 import HojaDeRuta from './hoja-de-ruta'
 import AjustesRefuerzo from '../../ajustes-refuerzo'
+import type { PreferenciasRefuerzo } from '../../refuerzo-tablet'
 
 type Estimulo = { id: string; etiqueta: string; nombre: string; posicion: string | null; concepto_imagen: string | null; pantalla?: unknown }
 type Relacion = { id: string; estimulo_origen_id: string; estimulo_destino_id: string }
@@ -73,6 +74,8 @@ export default function ProgramaRftClient({
   conRespuestasEsperadas,
   soloLectura = false,
   pasosRed = false,
+  alumnoId = '',
+  refuerzoAlumno = { fichas: true, sonido: true },
   imagenes,
   conImagenes,
   alternarEjemplares = false,
@@ -101,6 +104,9 @@ export default function ProgramaRftClient({
   soloLectura?: boolean
   // El programa genera redes («Vincular combinatoriamente»)
   pasosRed?: boolean
+  // Refuerzo de la tableta del alumno
+  alumnoId?: string
+  refuerzoAlumno?: PreferenciasRefuerzo
   imagenes: ImagenesBanco
   conImagenes: boolean
   alternarEjemplares?: boolean
@@ -155,6 +161,7 @@ export default function ProgramaRftClient({
           porcentajeDominio={porcentajeDominio}
           distribucionPorNivel={distribucionPorGrupo}
         />
+        <AjustesRefuerzo plegable alumnoId={alumnoId} inicial={refuerzoAlumno} />
       </div>
     )
   }
@@ -292,7 +299,7 @@ export default function ProgramaRftClient({
           <div className="space-y-4">
             <ClavesTemporales filas={clavesTemporales} grupo={grupoSeleccionado} />
             {/* Voz y refuerzo de la tableta: se ajustan aquí, no durante el bloque (se guardan en el dispositivo) */}
-            {!soloLectura && <AjustesRefuerzo plegable />}
+            <AjustesRefuerzo plegable alumnoId={alumnoId} inicial={refuerzoAlumno} />
             {Object.values(pasosPorGrupo).some((p) => p.length > 0) ? (
               <HojaDeRuta
                 programaAlumnoId={programaAlumnoId}

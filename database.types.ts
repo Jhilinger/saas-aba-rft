@@ -89,6 +89,7 @@ export type Database = {
           fecha_nacimiento: string
           id: string
           nombre_anonimizado: string
+          refuerzo_tableta: Json | null
         }
         Insert: {
           activo?: boolean
@@ -98,6 +99,7 @@ export type Database = {
           fecha_nacimiento: string
           id?: string
           nombre_anonimizado: string
+          refuerzo_tableta?: Json | null
         }
         Update: {
           activo?: boolean
@@ -107,6 +109,7 @@ export type Database = {
           fecha_nacimiento?: string
           id?: string
           nombre_anonimizado?: string
+          refuerzo_tableta?: Json | null
         }
         Relationships: [
           {

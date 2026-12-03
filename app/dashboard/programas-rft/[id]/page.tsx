@@ -37,6 +37,7 @@ import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
 import { leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
 import { construirRecorrido, etapaDe } from './recorrido'
+import { leerRefuerzoAlumno } from '../../refuerzo-tablet'
 import { nombreGrupo } from '../../nombres-grupos'
 
 // Orden de las fases de los programas por marco (por el nombre interno de sus grupos)
@@ -88,7 +89,7 @@ export default async function ProgramaRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, alumnos(nombre_anonimizado), programas_base(video_url, nombre, tipo_relacion)'
+      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
     )
     .eq('id', id)
     .single()
@@ -99,6 +100,8 @@ export default async function ProgramaRftPage({
   const alumno = programa.alumnos as unknown as Pick<Tables<'alumnos'>, 'nombre_anonimizado'> | null
   const programaBase = programa.programas_base as unknown as Pick<Tables<'programas_base'>, 'video_url' | 'nombre' | 'tipo_relacion'> | null
   const alumnoNombre = alumno?.nombre_anonimizado ?? ''
+  // Refuerzo de la tableta de este alumno
+  const refuerzoAlumno = leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)
   // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
   // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
   const porMarco = usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
@@ -371,7 +374,7 @@ export default async function ProgramaRftPage({
             />
           </div>
         </details>
-        <AjustesRefuerzo plegable sinVoz />
+        <AjustesRefuerzo plegable sinVoz alumnoId={programa.alumno_id} inicial={refuerzoAlumno} />
       </div>
     )
   }
@@ -413,6 +416,8 @@ export default async function ProgramaRftPage({
 
       <ProgramaRftClient
         programaAlumnoId={id}
+        alumnoId={programa.alumno_id}
+        refuerzoAlumno={refuerzoAlumno}
         pasosRed={usaRedGenerada(programa.secuencia_rft)}
         grupos={grupos}
         clases={clases ?? []}

@@ -1,5 +1,6 @@
 'use client'
 
+import type { PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Panel } from '../../../../ui'
@@ -7,7 +8,6 @@ import { useToast } from '../../../../providers/toast-provider'
 import { guardarBloqueRft } from './actions'
 import PantallaTablet, { type ImagenesBanco, type RespuestaTablet } from './pantalla-tablet'
 import PantallaHablante from './pantalla-hablante'
-import AjustesRefuerzo from '../../../ajustes-refuerzo'
 import PanelSiguientePaso from '../../../panel-siguiente-paso'
 import type { Paso } from '../../../siguiente-paso'
 import { aHablante, esAnalogiaNoArbitraria, faseDeNivel, generarBloque, type ActividadConceptos, type Concepto, type EnsayoGenerado, type EnsayoHablante } from '../../../conceptos'
@@ -35,6 +35,7 @@ type Registro = {
 export default function ConceptosTablet({
   programaAlumnoId,
   alumnoId,
+  refuerzo = { fichas: true, sonido: true },
   actividad,
   conceptos,
   imagenes,
@@ -47,6 +48,8 @@ export default function ConceptosTablet({
 }: {
   programaAlumnoId: string
   alumnoId: string
+  // Refuerzo de la tableta del alumno (estrellas y sonido)
+  refuerzo?: PreferenciasRefuerzo
   actividad: ActividadConceptos
   conceptos: { entrenamiento: Concepto[]; generalizacion: Concepto[] }
   imagenes: ImagenesBanco
@@ -214,6 +217,7 @@ export default function ConceptosTablet({
     const opciones = opcionesDe(actual)
     return (
       <PantallaTablet
+        refuerzo={refuerzo}
         origen={{ id: `m${n}`, nombre: '', concepto_imagen: null, pantalla: actual.muestra }}
         comparativos={opciones.map((o, i) => ({
           claseId: `o${n}-${i}`,
@@ -354,7 +358,6 @@ export default function ConceptosTablet({
           ))}
         </div>
       )}
-      <AjustesRefuerzo plegable />
       {!sonda && escalonDelNivel() && (
         <p className="text-xs text-amber-700">
           Aprendizaje sin error: <strong>{escalonDelNivel()!.nombre}</strong> · {describirEscalon(escalonDelNivel()!)}

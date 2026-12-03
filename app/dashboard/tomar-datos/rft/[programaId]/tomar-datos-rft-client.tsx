@@ -1,6 +1,5 @@
 'use client'
 
-import AjustesRefuerzo from '../../../ajustes-refuerzo'
 import { useState, useTransition, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { guardarBloqueRft, guardarTextoTablet, obtenerSiguientesPasos, cambiarConocido } from './actions'
@@ -30,6 +29,7 @@ import { preguntasValoracion } from '../../../funciones-psicologicas'
 import { esGrupoVinculo, estadoVinculo, grupoDeValoracion } from '../../../vinculo-generado'
 import { esGrupoRed, estadoRed, redDeValoracion } from '../../../red-generada'
 import { t } from '../../../textos'
+import type { PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { nombreEstimulo, nombreGrupo } from '../../../nombres-grupos'
 
 // Grupos que genera la app para las fases por marco (vínculos y redes)
@@ -342,11 +342,6 @@ function SelectorModo({
     {forma === 'hablante' && (
       <span className="text-xs text-slate-500">Sin opciones: el alumno responde y usted marca ✓/✗{modo === 'tableta' ? ' (la respuesta esperada, oculta tras «👁»)' : ''}.</span>
     )}
-    {modo === 'tableta' && (
-      <span className="basis-full">
-        <AjustesRefuerzo plegable />
-      </span>
-    )}
     {modo === 'tableta' && fuera > 0 && (
       <span className="text-xs font-medium text-amber-700">
         ⚠ {fuera} clase(s) sin imagen se quedan fuera del bloque en la tableta
@@ -463,6 +458,7 @@ export default function TomarDatosRftClient({
   sinAudio = false,
   textoTablet = true,
   eleccionesPrevias = {},
+  refuerzo = { fichas: true, sonido: true },
   dominioVinculo = [],
   siguientesPasos = [],
 }: {
@@ -502,6 +498,8 @@ export default function TomarDatosRftClient({
   textoTablet?: boolean
   // Vincular mutuamente: lo que eligió el niño en la valoración, por grupo y pregunta
   eleccionesPrevias?: Record<string, Record<string, string>>
+  // Refuerzo de la tableta de este alumno (estrellas y sonido)
+  refuerzo?: PreferenciasRefuerzo
   dominioVinculo?: { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento: boolean | null }[]
   // Lo que la app propone hacer con los datos (ver siguiente-paso.ts)
   siguientesPasos?: Paso[]
@@ -2145,6 +2143,7 @@ export default function TomarDatosRftClient({
           ensayo={ensayos.length}
           total={secuencia.length}
           conRefuerzo={faseEfectiva === 'entrenamiento'}
+          sonido={refuerzo.sonido}
           onResponder={(correcto, _lat, r) => registrar(correcto, 'independiente', preguntaRegistro || undefined, r)}
           onSalir={() => setEnTableta(false)}
         />
@@ -2257,6 +2256,7 @@ export default function TomarDatosRftClient({
     })()
     return (
       <PantallaTablet
+        refuerzo={refuerzo}
         origen={ensayoHablante?.origen ?? { ...origenActual, fija: muestraVisible(claseActual.opciones_por_fase) }}
         comparativos={eleccionEnsayo?.comparativos ?? ensayoHablante?.comparativos ?? comparativos}
         // La valoración se pasa como una sonda: sin corrección, ayudas ni refuerzo

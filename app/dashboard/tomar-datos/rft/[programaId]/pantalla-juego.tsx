@@ -5,7 +5,7 @@ import BotonLargo from '../../../boton-largo'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import type { EstimuloPantalla } from '../../../estimulo-pantalla'
 import { PAUSA_FIN_MS, VENTANA_MS, type Juego } from '../../../juegos-funcion'
-import { leerRefuerzo, sonarAcierto } from '../../../refuerzo-tablet'
+import { sonarAcierto } from '../../../refuerzo-tablet'
 
 // Pantalla de los juegos de función discriminativa (se monta de nuevo en cada
 // ensayo). Arriba, la señal (A al practicar, B o C en el test); abajo, el juego:
@@ -23,9 +23,12 @@ export default function PantallaJuego({
   ensayo,
   total,
   conRefuerzo,
+  sonido = true,
   onResponder,
   onSalir,
 }: {
+  // Sonido en cada acierto (ajuste del alumno)
+  sonido?: boolean
   juego: Juego
   senal: EstimuloPantalla
   urlImagen: (concepto: string) => string | null | undefined
@@ -58,7 +61,7 @@ export default function PantallaJuego({
     // Al practicar, el acierto se refuerza como en el resto de la tableta (sonido, según el
     // ajuste del refuerzo; el elogio lo da el terapeuta); en el test no hay consecuencias diferenciales
     if (conRefuerzo && correcto) {
-      if (leerRefuerzo().sonido) sonarAcierto()
+      if (sonido) sonarAcierto()
       setTimeout(terminar, 1100)
     } else setTimeout(terminar, 900)
   }

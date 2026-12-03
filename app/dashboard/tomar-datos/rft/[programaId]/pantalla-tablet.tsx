@@ -9,7 +9,7 @@ import { ANCHO_ESCENA } from '../../../escena'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { presentacionNivel, siguienteNivel } from '../../../sin-error'
-import { leerRefuerzo, sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
+import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { t } from '../../../textos'
 import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../selector-ayuda'
 
@@ -1020,7 +1020,10 @@ export default function PantallaTablet({
   onMuestra,
   onPrimeraRespuesta,
   onSalir,
+  refuerzo = { fichas: true, sonido: true },
 }: {
+  // Refuerzo de la tableta del alumno (estrellas y sonido)
+  refuerzo?: PreferenciasRefuerzo
   origen: EstimuloTablet
   comparativos: ComparativoTablet[]
   fase: string
@@ -1083,7 +1086,7 @@ export default function PantallaTablet({
   // La instrucción para el terapeuta, siempre a la vista en la barra superior (lo que
   // tiene que señalar y decir; en los tests, que no ayude ni refuerce)
   const instruccionArriba = consignaEnBoton
-    ? `${instrucciones ?? `Señale la muestra y diga «${consigna}».`} ${fase !== 'entrenamiento' ? t.tomaDatos.sinRefuerzo : t.tomaDatos.elogie}`
+    ? `${instrucciones ?? `Señale la muestra y diga «${consigna}».`} ${fase !== 'entrenamiento' ? t.tomaDatos.sinRefuerzo : t.tomaDatos.refuerce}`
     : null
   // Acierto en entrenamiento: se congela el ensayo (muestra y opción correcta)
   // mientras suena el elogio; el ensayo siguiente empieza al terminar. La
@@ -1103,7 +1106,6 @@ export default function PantallaTablet({
   // Economía de fichas (solo terapeuta y entrenamiento): una estrella por acierto,
   // la última encendida destella, y al acabar el bloque una pantalla de premio
   // mientras el terapeuta da el reforzador de respaldo
-  const [refuerzo] = useState<PreferenciasRefuerzo>(leerRefuerzo)
   const conFichas = !infantil && refuerzo.fichas && fase === 'entrenamiento'
   const [aciertos, setAciertos] = useState(0)
   const [destello, setDestello] = useState<number | null>(null)

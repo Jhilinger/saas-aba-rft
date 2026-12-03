@@ -1,31 +1,20 @@
 // Refuerzo en la tableta (enseñanza): economía de fichas en la pantalla (una estrella por
 // acierto y una pantalla de premio al acabar el bloque, cuando el alumno canjea las
 // estrellas por el reforzador acordado con él) y un sonido breve en CADA acierto. Se
-// recuerda en el dispositivo. En los tests no hay refuerzo diferencial: ni fichas ni sonido.
+// guarda en el alumno (vale en cualquier tableta). En los tests no hay refuerzo
+// diferencial: ni fichas ni sonido.
 // Decidido con el usuario el 2026-12-03: sin elogio hablado en la tableta (monótono y
 // molesto; el elogio lo da el terapeuta) y sin refuerzo intermitente (el alumno tiene que
 // saber siempre cuándo responde bien).
 
 export type PreferenciasRefuerzo = { fichas: boolean; sonido: boolean }
 
-const CLAVE = 'abacontext:refuerzo'
 const POR_DEFECTO: PreferenciasRefuerzo = { fichas: true, sonido: true }
 
-export function leerRefuerzo(): PreferenciasRefuerzo {
-  try {
-    const guardado = JSON.parse(localStorage.getItem(CLAVE) ?? 'null') as Partial<PreferenciasRefuerzo> | null
-    return { fichas: guardado?.fichas ?? POR_DEFECTO.fichas, sonido: guardado?.sonido ?? POR_DEFECTO.sonido }
-  } catch {
-    return POR_DEFECTO
-  }
-}
-
-export function guardarRefuerzo(preferencias: PreferenciasRefuerzo) {
-  try {
-    localStorage.setItem(CLAVE, JSON.stringify(preferencias))
-  } catch {
-    // Sin almacenamiento: se usan las de por defecto
-  }
+// Lo guardado en el alumno (columna refuerzo_tableta); null o incompleto = por defecto
+export function leerRefuerzoAlumno(valor: unknown): PreferenciasRefuerzo {
+  const v = (valor && typeof valor === 'object' ? valor : {}) as Partial<PreferenciasRefuerzo>
+  return { fichas: v.fichas ?? POR_DEFECTO.fichas, sonido: v.sonido ?? POR_DEFECTO.sonido }
 }
 
 // Sonido de acierto: dos notas cortas ascendentes, generadas (sin archivo)

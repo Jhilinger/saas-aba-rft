@@ -1,36 +1,41 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import AjustesVoz from './ajustes-voz'
-import { guardarRefuerzo, leerRefuerzo, type PreferenciasRefuerzo } from './refuerzo-tablet'
+import type { PreferenciasRefuerzo } from './refuerzo-tablet'
+import { guardarRefuerzoAlumno } from './refuerzo-actions'
 import { t } from './textos'
 
 // Refuerzo de la tableta: estrellas (economía de fichas, que el alumno canjea al acabar
-// el bloque por el reforzador acordado con él) y sonido en cada acierto. Sin elogio
-// hablado ni refuerzo intermitente (decidido con el usuario el 2026-12-03). Se recuerda
-// en el dispositivo. Con voz (programas con audio), también la voz de la tableta.
+// el bloque por el reforzador acordado con él) y sonido en cada acierto. Sin voz de
+// refuerzo ni refuerzo intermitente (decidido con el usuario el 2026-12-03). Se guarda en
+// el alumno: vale en cualquier tableta. Con voz (programas con audio), también la voz.
 export default function AjustesRefuerzo({
+  alumnoId,
+  inicial,
   plegable = false,
   sinVoz = false,
 }: {
+  alumnoId: string
+  inicial: PreferenciasRefuerzo
   plegable?: boolean
   // Programas sin audio (los programas por marco): no hace falta elegir la voz
   sinVoz?: boolean
 }) {
   const T = t.refuerzo
-  // Lo guardado en el dispositivo (en el servidor, los valores por defecto: así la
-  // primera pintura coincide y no hay desajuste al hidratar)
-  const guardado = useSyncExternalStore(
-    () => () => {},
-    () => JSON.stringify(leerRefuerzo()),
-    () => JSON.stringify({ fichas: true, sonido: true })
-  )
-  const [cambiado, setCambiado] = useState<PreferenciasRefuerzo | null>(null)
-  const refuerzo = cambiado ?? (JSON.parse(guardado) as PreferenciasRefuerzo)
+  const [refuerzo, setRefuerzo] = useState(inicial)
+  const [error, setError] = useState<string | null>(null)
 
   const cambiar = (nuevo: PreferenciasRefuerzo) => {
-    setCambiado(nuevo)
-    guardarRefuerzo(nuevo)
+    const antes = refuerzo
+    setRefuerzo(nuevo)
+    setError(null)
+    guardarRefuerzoAlumno(alumnoId, nuevo).then((r) => {
+      if (r.error) {
+        setRefuerzo(antes)
+        setError(r.error)
+      }
+    })
   }
 
   const contenido = (
@@ -44,8 +49,9 @@ export default function AjustesRefuerzo({
         <input type="checkbox" checked={refuerzo.sonido} onChange={(e) => cambiar({ ...refuerzo, sonido: e.target.checked })} className="h-4 w-4" />
         {T.sonido}
       </label>
-      <p className="text-xs text-slate-500">{T.elogio}</p>
+      <p className="text-xs text-slate-500">{T.refuerzoSocial}</p>
       <p className="text-xs text-slate-500">{T.tests}</p>
+      {error && <p className="text-xs text-rose-700">{error}</p>}
     </div>
   )
 
