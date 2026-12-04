@@ -39,6 +39,19 @@ const es = {
           'Con otros tres estímulos conocidos (A) y estímulos desconocidos (B), se enseña A–B y, además, a relacionar cada estímulo B con un segundo estímulo desconocido (C) (B–C), con sus tests de vinculación mutua (B–A y C–B). Después se realizan los tests de vinculación combinatoria (A–C y C–A), con la relación que nunca se ha enseñado, y el test de transformación de funciones sobre los estímulos C.',
       },
     },
+    // Programa «Igualar Imágenes»: la clave de igualdad en cinco fases (2026-12-04)
+    igualar: {
+      nombre: 'Igualar',
+      descripcion:
+        'La clave de igualdad («¿Qué es lo mismo que esto?») en cinco fases, cada una requisito de la siguiente: la misma imagen; el mismo objeto en otra foto; y, con figuras, una sola dimensión: el mismo color, la misma forma y el mismo tamaño («¿Cuál es del mismo color que esto?»). En las de una dimensión, la opción que se parece a la muestra en otra propiedad es incorrecta: el alumno tiene que atender a la que se pregunta. En cada fase se enseña un set y se prueba la generalización con estímulos nuevos; la fase está superada con dos pruebas seguidas superadas a la primera. Fuera de la tableta, generalice con objetos y juguetes reales (encajables, clasificar por color, forma o tamaño).',
+    },
+    fasesIgualar: {
+      identidad: 'Misma imagen',
+      'otra foto': 'Mismo objeto, otra foto',
+      color: 'Mismo color',
+      forma: 'Misma forma',
+      tamaño: 'Mismo tamaño',
+    } as Record<string, string>,
   },
   hojaDeRuta: {
     titulo: 'Fases',
@@ -49,6 +62,7 @@ const es = {
     seAbreAlAbstraer: 'Se abre al abstraer la clave',
     estados: {
       aprendida: '✓ Aprendida',
+      generalizado: '✓ Generalizado',
       derivado: '✓ Derivado',
       ensenando: 'Enseñando',
       generalizando: 'Generalizando',
@@ -102,7 +116,27 @@ const es = {
     clase: 'Clase',
     estimulos: 'Estímulos',
   },
+  // Nombres de las figuras geométricas (estímulos de las fases de una dimensión)
+  figuras: {
+    formas: {
+      circulo: 'Círculo', cuadrado: 'Cuadrado', triangulo: 'Triángulo', estrella: 'Estrella', corazon: 'Corazón', rombo: 'Rombo',
+      hexagono: 'Hexágono', pentagono: 'Pentágono', ovalo: 'Óvalo', cruz: 'Cruz', semicirculo: 'Semicírculo', rectangulo: 'Rectángulo',
+    } as Record<string, string>,
+    // Las formas de nombre femenino concuerdan en color y tamaño («estrella roja pequeña»)
+    femeninas: ['estrella', 'cruz'] as string[],
+    colores: ['rojo', 'azul', 'amarillo', 'verde', 'naranja', 'morado'] as string[],
+    coloresF: ['roja', 'azul', 'amarilla', 'verde', 'naranja', 'morada'] as string[],
+    grande: 'grande',
+    mediano: 'mediano',
+    medianaF: 'mediana',
+    pequeno: 'pequeño',
+    pequenaF: 'pequeña',
+  },
   tomaDatos: {
+    // Claves de las fases de una dimensión de «Igualar Imágenes»
+    consignaMismoColor: '¿Cuál es del mismo color que esto?',
+    consignaMismaForma: '¿Cuál tiene la misma forma que esto?',
+    consignaMismoTamano: '¿Cuál es del mismo tamaño que esto?',
     // Barra del terapeuta en los ensayos de elección («¿cuál…?»)
     instruccionEleccion: (valoracion: boolean, pregunta: string) =>
       `Señale ${valoracion ? 'las tres imágenes' : 'los tres estímulos desconocidos'} y pregunte «${pregunta}».`,

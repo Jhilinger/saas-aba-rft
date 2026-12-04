@@ -1,6 +1,7 @@
 // Datos del gráfico del recorrido: todos los bloques del programa en orden, con su etapa,
 // su tipo y los aciertos de cada clase. Funciones puras (los datos llegan ya cargados).
 
+import { leerSet } from '../../clave-generada'
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
 import { t } from '../../textos'
@@ -35,7 +36,12 @@ const ETAPAS: [RegExp, string][] = [
   [/^Vínculo \d+ · /, t.programaMarco.etapas.vinculo.nombre],
   [/^Red \d+ · /, t.programaMarco.etapas.red.nombre],
 ]
-export const etapaDe = (grupo: string) => ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo
+// En «Igualar Imágenes» (conFases), cada fase de la clave es su propia etapa
+export const etapaDe = (grupo: string, conFases = false) => {
+  const set = leerSet(grupo)
+  if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
+  return ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo
+}
 
 const esValoracion = (grupo: string, fase: string, o: string, d: string) =>
   (leerVinculo(grupo)?.rol === 'nuevo' || leerRed(grupo)?.rol === 'nueva') && fase === 'entrenamiento' && o === 'A' && d === 'A'
@@ -62,7 +68,7 @@ function nombreClase(c: Clase | undefined) {
   return n.charAt(0).toUpperCase() + n.slice(1)
 }
 
-export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: Dominio[]): BloqueRecorrido[] {
+export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: Dominio[], conFases = false): BloqueRecorrido[] {
   const porId = new Map(clases.map((c) => [c.id, c]))
   return [...bloques]
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -91,7 +97,7 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
         fecha: b.fecha,
         clave: grupo,
         grupo: nombreGrupo(grupo),
-        etapa: etapaDe(grupo),
+        etapa: etapaDe(grupo, conFases),
         fase: b.fase,
         origen,
         destino,

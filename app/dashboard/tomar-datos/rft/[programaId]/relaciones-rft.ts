@@ -1,7 +1,7 @@
 import type { Json } from '@/database.types'
 import { secuenciaDelGrupo } from '../../../secuencia-rft'
 import type { NivelRft } from '../../../niveles-rft'
-import { estadoClave, esSetClave } from '../../../clave-generada'
+import { estadoClave, esSetClave, etapasClave } from '../../../clave-generada'
 import { estadoVinculo, esGrupoVinculo } from '../../../vinculo-generado'
 import { estadoRed, esGrupoRed } from '../../../red-generada'
 // Lógica compartida (cliente y servidor) para saber qué combinaciones de
@@ -96,7 +96,8 @@ export type DominioGrupo = { grupo: string; fase: string; posicion_origen: strin
 
 export function gruposDeAbstraccion(clases: ClaseGrupo[]): string[] {
   const grupos = [...new Set(clases.map((c) => c.grupo))]
-  return grupos.filter((g) => clases.filter((c) => c.grupo === g).every((c) => c.posiciones.every((p) => p === 'A')))
+  // Los sets de la clave que genera la app también en sus fases A–B (otra foto, una dimensión)
+  return grupos.filter((g) => esSetClave(g) || clases.filter((c) => c.grupo === g).every((c) => c.posiciones.every((p) => p === 'A')))
 }
 
 // Grupos de abstracción que quedan por hacer mientras la clave no esté abstraída
@@ -104,12 +105,14 @@ export function gruposDeAbstraccion(clases: ClaseGrupo[]): string[] {
 export function abstraccionPendiente(clases: ClaseGrupo[], dominio: DominioGrupo[], secuencia: Json | null | undefined, nivel: NivelRft): string[] {
   const abstraccion = gruposDeAbstraccion(clases)
   const relacionales = [...new Set(clases.map((c) => c.grupo))].filter((g) => !abstraccion.includes(g))
-  if (abstraccion.length === 0 || relacionales.length === 0) return []
-  // Sets que genera la app: la clave está abstraída con dos pruebas seguidas superadas
+  // Sets que genera la app: la clave está abstraída con dos pruebas seguidas superadas en
+  // cada fase. Cuenta aunque no haya grupos relacionales (el programa «Igualar Imágenes»
+  // solo tiene sets): así solo se ofrece el set que toca
   if (abstraccion.some(esSetClave)) {
-    const estado = estadoClave(abstraccion, dominio)
+    const estado = estadoClave(abstraccion, dominio, etapasClave(secuencia))
     return estado.abstraida ? [] : [estado.actual ?? estado.sets.at(-1)?.grupo ?? abstraccion[0]]
   }
+  if (abstraccion.length === 0 || relacionales.length === 0) return []
   const pasos = (g: string) => secuenciaDelGrupo(secuencia, nivel, ['A'], g)
   const hecho = (g: string, fase: string) => dominio.some((d) => d.grupo === g && d.fase === fase && d.posicion_origen === 'A' && d.posicion_destino === 'A' && d.dominado)
   const sinEntrenar = abstraccion.filter((g) => !pasos(g).some((p) => p.fase === 'entrenamiento'))

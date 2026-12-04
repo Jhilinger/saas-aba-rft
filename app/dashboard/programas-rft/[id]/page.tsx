@@ -1,4 +1,5 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
+import { etapasClave } from '../../clave-generada'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
@@ -288,7 +289,8 @@ export default async function ProgramaRftPage({
     .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, latencia_media_ms, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo, ayuda)')
     .eq('programa_alumno_id', id)
     .order('fecha', { ascending: true })
-  const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [])
+  const conFases = etapasClave(programa.secuencia_rft).length > 1
+  const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [], conFases)
 
   // Paso 0: grupos de abstracción y los que faltan por dominar antes de abrir los relacionales
   const clasesGrupo = (clases ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
@@ -326,7 +328,7 @@ export default async function ProgramaRftPage({
 
   if (porMarco) {
     const etapas = [
-      usaClaveGenerada(programa.secuencia_rft) && t.programaMarco.etapas.clave,
+      usaClaveGenerada(programa.secuencia_rft) && (etapasClave(programa.secuencia_rft).length > 1 ? t.programaMarco.igualar : t.programaMarco.etapas.clave),
       usaVinculoGenerado(programa.secuencia_rft) && t.programaMarco.etapas.vinculo,
       usaRedGenerada(programa.secuencia_rft) && t.programaMarco.etapas.red,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
@@ -357,6 +359,7 @@ export default async function ProgramaRftPage({
           gruposAbstraccion={gruposAbstraccion}
           abstraccionSinDominar={abstraccionSinDominar}
           pasosRed={usaRedGenerada(programa.secuencia_rft)}
+          etapasClave={etapasClave(programa.secuencia_rft)}
         />
         <GraficoRecorrido
           bloques={recorrido}
@@ -372,7 +375,7 @@ export default async function ProgramaRftPage({
             <TablaGruposClases
               clases={(clases ?? []).map((c) => ({ id: c.id, nombre: c.nombre, grupo: c.grupo, estimulos: c.estimulos_rft }))}
               imagenes={imagenes}
-              titulos={Object.fromEntries(grupos.map((g) => [g, `${etapaDe(g)} · ${nombreGrupo(g)}`]))}
+              titulos={Object.fromEntries(grupos.map((g) => [g, `${etapaDe(g, conFases)} · ${nombreGrupo(g)}`]))}
               orden={[...grupos].sort(
                 (a, b) =>
                   ORDEN_FASES.findIndex((p) => a.startsWith(p)) - ORDEN_FASES.findIndex((p) => b.startsWith(p)) || claveOrden(a).localeCompare(claveOrden(b), 'es', { numeric: true })

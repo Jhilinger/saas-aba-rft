@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Panel } from '../../../ui'
 import Link from 'next/link'
 import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-grupo'
-import { estadoClave, esSetClave } from '../../clave-generada'
+import { estadoClave, esSetClave, type EtapaClave } from '../../clave-generada'
 import { estadoVinculo, esGrupoVinculo, NOMBRE_ESTADO_VINCULO } from '../../vinculo-generado'
 import { estadoRed, esGrupoRed, NOMBRE_ESTADO_RED } from '../../red-generada'
 import { t } from '../../textos'
@@ -27,7 +27,10 @@ export default function HojaDeRuta({
   gruposAbstraccion,
   abstraccionSinDominar,
   pasosRed = false,
+  etapasClave = ['identidad'],
 }: {
+  // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
+  etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
   pasosRed?: boolean
   programaAlumnoId: string
@@ -42,7 +45,7 @@ export default function HojaDeRuta({
   const hecho = (g: string, p: PasoGrupo) => ['dominado', 'derivado', 'generalizado'].includes(estadoDe(dominio, g, p, 'oyente'))
   // Los sets que genera la app para la clave forman una sola etapa (paso 0)
   const sets = grupos.filter(esSetClave)
-  const clave = sets.length ? estadoClave(sets, dominio) : null
+  const clave = sets.length ? estadoClave(sets, dominio, etapasClave) : null
   // Los grupos de «Vincular mutuamente» también forman una sola etapa
   const vinculos = grupos.filter(esGrupoVinculo)
   const vinculo = vinculos.length ? estadoVinculo(vinculos, dominio) : null
@@ -77,7 +80,36 @@ export default function HojaDeRuta({
       </div>
       {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{H.todasTerminadas}</p>}
       <ol className="space-y-2">
-        {clave && (
+        {/* «Igualar Imágenes»: una fila por fase de la clave, cada una requisito de la siguiente */}
+        {clave && clave.porEtapa.length > 1 &&
+          clave.porEtapa.map((f) => {
+            const actual = f.etapa === clave.etapaActual
+            const cerrada = !f.abstraida && !actual
+            return (
+              <li
+                key={f.etapa}
+                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  f.abstraida ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.programaMarco.fasesIgualar[f.etapa]}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${f.abstraida ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                    {f.abstraida ? H.estados.generalizado : cerrada ? H.seAbreAlTerminar : setActual?.rol === 'probar' ? H.estados.generalizando : H.estados.ensenando}
+                  </span>
+                  {actual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        {clave && clave.porEtapa.length <= 1 && (
           <li
             className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
               clave.abstraida ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-indigo-300 bg-indigo-50/60'
