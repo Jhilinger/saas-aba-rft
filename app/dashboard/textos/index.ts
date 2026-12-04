@@ -14,6 +14,8 @@ const es = {
       comparacion: 'Marco de comparación',
       jerarquia: 'Marco de jerarquía',
     } as Record<string, string>,
+    // El programa de igualdad (la clave de coordinación sola, no arbitraria)
+    igualdad: 'Igualdad (relación no arbitraria)',
     queSeTrabaja: 'Objetivos',
     comoFunciona: 'La app prepara los grupos y lleva el recorrido: siga las fases con «Empezar». En cada ensayo, la tableta indica arriba qué señalar y qué decir.',
     criterio: (porcentaje: number) =>
@@ -24,7 +26,7 @@ const es = {
       clave: {
         nombre: 'Abstraer clave relacional',
         descripcion:
-          'Se enseña la clave de coordinación («¿Qué es lo mismo que esto?») con imágenes iguales y se prueba la generalización con imágenes no entrenadas. La clave se considera abstraída cuando el alumno supera a la primera dos pruebas de generalización seguidas.',
+          'Se enseña la clave de igualdad («¿Qué es lo mismo que esto?») con imágenes iguales y se prueba la generalización con imágenes no entrenadas. La clave se considera abstraída cuando el alumno supera a la primera dos pruebas de generalización seguidas.',
       },
       vinculo: {
         nombre: 'Vincular mutuamente',

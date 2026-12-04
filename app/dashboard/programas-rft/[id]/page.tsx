@@ -105,7 +105,13 @@ export default async function ProgramaRftPage({
   // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
   // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
   const porMarco = usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
-  const nombreMarco = porMarco ? t.programaMarco.marcos[programaBase?.tipo_relacion ?? ''] : null
+  // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
+  const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
+  const nombreMarco = !porMarco
+    ? null
+    : soloClave && programaBase?.tipo_relacion === 'coordinacion'
+      ? t.programaMarco.igualdad
+      : t.programaMarco.marcos[programaBase?.tipo_relacion ?? '']
   const tieneInfo =
     programa.objetivo || programa.materiales || programa.instrucciones_terapeuta || programa.ayudas_posibles
 
