@@ -134,7 +134,7 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
 }
 
 // Objetos de la categoría que aún no han salido en el programa: para el hueco de «uno
-// que aún no ha salido» en la caja
+// que aún no ha salido» entre las opciones
 export async function objetosSinUsar(supabase: Supabase, programaAlumnoId: string): Promise<ObjetoNaming[]> {
   const { data: programa } = await supabase.from('programas_alumno').select('programa_base_id, naming_conocidos').eq('id', programaAlumnoId).maybeSingle()
   if (!programa) return []

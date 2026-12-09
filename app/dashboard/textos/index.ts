@@ -51,7 +51,7 @@ const es = {
       oyente: {
         nombre: 'Oyente generalizado',
         descripcion:
-          'Test con tres objetos que el alumno no conoce: cada uno se presenta una sola vez («Mira, esto es…») y se pide más tarde desde la caja. Si no lo supera, se enseñan esos objetos como oyente (presentar, pedir enseguida y más tarde, con otros ensayos en medio) y se vuelve a probar con objetos nuevos. Antes de cada test, cambie los objetos que el alumno ya conozca.',
+          'Test con tres objetos que el alumno no conoce: cada uno se presenta una sola vez («Mira, esto es…») y se pide más tarde entre tres imágenes, tras una pantalla de espera. Si no lo supera, se enseñan esos objetos como oyente (presentar, pedir enseguida y más tarde, con otros ensayos en medio) y se vuelve a probar con objetos nuevos. Antes de cada test, cambie los objetos que el alumno ya conozca.',
       },
       naming: {
         nombre: 'Naming',
@@ -140,7 +140,7 @@ const es = {
     } as Record<string, string>,
     explicacion: {
       'probar oyente': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez y se pide dos veces, más tarde. Sin refuerzo ni ayudas. Se supera con 5 de 6.',
-      'enseñar oyente': 'Los objetos del test no superado. Cada uno se presenta, se pide enseguida y se vuelve a pedir más tarde, con otros ensayos en medio. Con refuerzo; tras un fallo, la caja se abre solo con la correcta.',
+      'enseñar oyente': 'Los objetos del test no superado. Cada uno se presenta, se pide enseguida y se vuelve a pedir más tarde, con otros ensayos en medio. Con refuerzo; tras un fallo, se vuelve a pedir con solo la correcta.',
       hablante: 'Con objetos que ya reconoce como oyente. Pregunte «¿Qué es esto?». Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
       'probar naming': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez («Mira, esto es…») y más tarde se pregunta «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6.',
     } as Record<string, string>,
@@ -151,8 +151,8 @@ const es = {
     salir: 'Salir',
     salirAviso: 'Se perderá este bloque. ¿Salir?',
     presentar: 'Señale la imagen y diga «Mira, esto es…» con su nombre:',
-    guardar: 'Guardar en la caja',
-    guardando: 'La imagen entra en la caja.',
+    siguientePaso: 'Siguiente',
+    esperando: 'Espera: el objeto ya no se ve. La tableta sigue sola.',
     pedir: 'Diga «Dame…» con su nombre:',
     preguntar: 'Pregunte «¿Qué es esto?». Respuesta:',
     ayudaEcoica: 'Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
@@ -160,7 +160,6 @@ const es = {
     conAyuda: 'Con ayuda',
     noLoDice: '✗ No lo dice',
     correccion: 'Vuelva a pedirlo («Dame…» con su nombre) y ayúdele a tocarlo:',
-    caja: 'caja',
     guardandoBloque: 'Guardando…',
     superado: 'Superado',
     noSuperado: 'No superado',

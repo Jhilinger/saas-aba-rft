@@ -14,8 +14,9 @@ import { t } from '../../../textos'
 import type { Json } from '@/database.types'
 
 // Naming en la tableta (Feder, Luciano y Ruiz, 2015): el terapeuta presenta cada objeto
-// («Mira, esto es…»), la imagen entra en la caja y se pide más tarde (la misma caja se abre
-// con tres imágenes dentro). Hablante: «¿Qué es esto?» y el terapeuta marca.
+// («Mira, esto es…»), sigue una pantalla de espera (una barra que se vacía en 3 s) y el objeto
+// se pide más tarde entre tres imágenes. Hablante: «¿Qué es esto?» y el terapeuta marca.
+// Sin cajas: Luciano y colaboradores usaban material; aquí, un dispositivo (usuario, 2026-12-09).
 
 const T = t.naming
 
@@ -37,6 +38,8 @@ type Evento =
 type Registro = { claseId: string; origen: string; destino: string; correcto: boolean; ayuda: string; latenciaMs: number; respuesta: string; generado: Json }
 
 const ahora = () => Date.now()
+// Pantalla de espera tras presentar un objeto
+const ESPERA_MS = 3000
 
 function barajar<T>(lista: T[]): T[] {
   const c = [...lista]
@@ -52,7 +55,7 @@ function barajar<T>(lista: T[]): T[] {
 function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTablet[]): Evento[] {
   const [a, b, c] = barajar([0, 1, 2])
   const presentados = new Set<number>()
-  // En la caja: la correcta, una ya presentada (o de relleno) y una que aún no ha salido
+  // Opciones: la correcta, una ya presentada (o de relleno) y una que aún no ha salido
   const opciones = (o: number): ObjetoTablet[] => {
     const yaVista = [...presentados].filter((x) => x !== o)
     const sinSalir = [0, 1, 2].filter((x) => x !== o && !presentados.has(x))
@@ -126,8 +129,8 @@ export default function NamingTablet({
   const [pendiente, startTransition] = useTransition()
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const [i, setI] = useState(0)
-  const [guardandoCaja, setGuardandoCaja] = useState(false)
-  const [abierta, setAbierta] = useState(false)
+  // Pantalla de espera tras presentar (la barra se vacía en ESPERA_MS)
+  const [esperando, setEsperando] = useState(false)
   const [marcada, setMarcada] = useState<{ palabra: string; bien: boolean } | null>(null)
   const [correccion, setCorreccion] = useState(false)
   const [registros, setRegistros] = useState<Registro[]>([])
@@ -141,13 +144,10 @@ export default function NamingTablet({
   const conRefuerzo = !prueba
   const ev = eventos?.[i]
 
-  // Al pedir: la tapa de la misma caja se retira (y empieza a contar la latencia)
+  // La latencia de cada ensayo empieza al mostrarlo
   useEffect(() => {
     inicioEnsayo.current = ahora()
-    if (ev?.t !== 'pedir') return
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setAbierta(true)))
-    return () => cancelAnimationFrame(id)
-  }, [i, eventos, ev?.t])
+  }, [i, eventos])
 
   const objetosValidos = useMemo(() => objetos.filter((o) => o.claseId && o.idA && o.idB), [objetos])
 
@@ -208,7 +208,6 @@ export default function NamingTablet({
   const avanzar = (nuevo?: Registro) => {
     const lista = nuevo ? [...registros, nuevo] : registros
     if (nuevo) setRegistros(lista)
-    setAbierta(false)
     setMarcada(null)
     setCorreccion(false)
     if (eventos && i + 1 < eventos.length) setI(i + 1)
@@ -256,7 +255,7 @@ export default function NamingTablet({
       premiar()
       setTimeout(() => avanzar(r), 900)
     } else {
-      // Sin «No»: la caja se queda solo con la correcta
+      // Sin «No»: se vuelve a pedir con solo la correcta
       setRegistros((l) => [...l, r])
       setTimeout(() => {
         setMarcada(null)
@@ -279,7 +278,7 @@ export default function NamingTablet({
     const hechas = eventos.slice(0, i).filter((x) => x.t !== 'presentar').length + (ev.t === 'presentar' ? 0 : 1)
     const opciones = ev.t === 'pedir' ? (correccion ? [objeto] : ev.opciones) : []
     let barra: React.ReactNode
-    if (ev.t === 'presentar') barra = guardandoCaja ? T.guardando : <>{T.presentar} <b className="text-indigo-700">{objeto.palabra}</b></>
+    if (ev.t === 'presentar') barra = esperando ? T.esperando : <>{T.presentar} <b className="text-indigo-700">{objeto.palabra}</b></>
     else if (ev.t === 'pedir')
       barra = correccion ? <>{T.correccion} <b className="text-indigo-700">{objeto.palabra}</b></> : <>{T.pedir} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : t.tomaDatos.refuerce}</>
     else barra = <>{T.preguntar} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : `${T.ayudaEcoica} ${t.tomaDatos.refuerce}`}</>
@@ -307,56 +306,47 @@ export default function NamingTablet({
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
-          {ev.t === 'presentar' && (
+          {ev.t === 'presentar' && !esperando && (
             <>
-              <div className={`flex h-48 w-48 items-center justify-center rounded-3xl border-2 border-slate-200 bg-white p-3 ${guardandoCaja ? 'naming-cae' : ''}`}>
-                <Imagen o={objeto} imagenes={imagenes} lado="10rem" />
+              <div className="flex h-60 w-60 items-center justify-center rounded-3xl border-2 border-slate-200 bg-white p-3">
+                <Imagen o={objeto} imagenes={imagenes} lado="13rem" />
               </div>
-              <div className="relative h-40 w-full max-w-md">
-                <div className="absolute inset-0 rounded-2xl border-[10px] border-amber-800/70 bg-amber-600/60" />
-                <div className="absolute -inset-1.5 z-10 flex items-center justify-center rounded-2xl bg-amber-800/90 text-sm font-semibold text-amber-950/80 shadow-lg">
-                  {T.caja}
-                </div>
-              </div>
-              {!guardandoCaja && (
-                <Button
-                  onClick={() => {
-                    setGuardandoCaja(true)
-                    setTimeout(() => {
-                      setGuardandoCaja(false)
-                      avanzar()
-                    }, 1100)
-                  }}
-                >
-                  {T.guardar}
-                </Button>
-              )}
+              <Button
+                onClick={() => {
+                  setEsperando(true)
+                  setTimeout(() => {
+                    setEsperando(false)
+                    avanzar()
+                  }, ESPERA_MS)
+                }}
+              >
+                {T.siguientePaso}
+              </Button>
             </>
           )}
 
+          {ev.t === 'presentar' && esperando && (
+            <div className="w-full max-w-md" role="progressbar" aria-label={T.esperando}>
+              <div className="h-4 overflow-hidden rounded-full bg-slate-100">
+                <div className="naming-espera h-full rounded-full bg-indigo-400" style={{ animationDuration: `${ESPERA_MS}ms` }} />
+              </div>
+            </div>
+          )}
+
           {ev.t === 'pedir' && (
-            <div className="relative w-full max-w-2xl">
-              <div className="flex min-h-[13rem] flex-wrap items-center justify-center gap-4 rounded-2xl border-[10px] border-amber-800/70 bg-amber-600/60 p-4 shadow-inner">
-                {opciones.map((o, k) => (
-                  <button
-                    key={`${o.palabra}-${k}`}
-                    aria-label={o.palabra}
-                    onClick={() => elegir(o)}
-                    className={`flex h-40 w-40 items-center justify-center rounded-2xl border-2 bg-white p-2 transition ${
-                      marcada?.palabra === o.palabra ? (marcada.bien ? 'border-emerald-500 ring-4 ring-emerald-200' : 'border-rose-500 ring-4 ring-rose-200') : 'border-slate-200'
-                    }`}
-                  >
-                    <Imagen o={o} imagenes={imagenes} lado="8.5rem" />
-                  </button>
-                ))}
-              </div>
-              <div
-                className={`absolute -inset-1.5 z-10 flex items-center justify-center rounded-2xl bg-amber-800/95 text-sm font-semibold text-amber-950/80 shadow-lg transition-all duration-500 motion-reduce:transition-none ${
-                  abierta ? 'pointer-events-none -translate-y-[120%] -rotate-6 opacity-0' : ''
-                }`}
-              >
-                {T.caja}
-              </div>
+            <div className="flex flex-wrap items-center justify-center gap-5">
+              {opciones.map((o, k) => (
+                <button
+                  key={`${o.palabra}-${k}`}
+                  aria-label={o.palabra}
+                  onClick={() => elegir(o)}
+                  className={`flex h-48 w-48 items-center justify-center rounded-3xl border-2 bg-white p-3 transition ${
+                    marcada?.palabra === o.palabra ? (marcada.bien ? 'border-emerald-500 ring-4 ring-emerald-200' : 'border-rose-500 ring-4 ring-rose-200') : 'border-slate-200'
+                  }`}
+                >
+                  <Imagen o={o} imagenes={imagenes} lado="10rem" />
+                </button>
+              ))}
             </div>
           )}
 
@@ -382,7 +372,7 @@ export default function NamingTablet({
             : prueba && <span className="text-xs text-slate-400">{t.refuerzo.tests}</span>}
         </div>
         {pendiente && <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 text-sm text-slate-600">{T.guardandoBloque}</div>}
-        <style>{`.naming-cae{animation:naming-cae 1.1s ease-in forwards}@keyframes naming-cae{0%{transform:none;opacity:1}80%{transform:translateY(11rem) scale(.6);opacity:1}100%{transform:translateY(12rem) scale(.5);opacity:0}}@media (prefers-reduced-motion:reduce){.naming-cae{animation:none;opacity:.3}}`}</style>
+        <style>{`.naming-espera{width:100%;animation-name:naming-espera;animation-timing-function:linear;animation-fill-mode:forwards}@keyframes naming-espera{from{width:100%}to{width:0}}@media (prefers-reduced-motion:reduce){.naming-espera{animation-timing-function:steps(3)}}`}</style>
       </div>
     )
   }
