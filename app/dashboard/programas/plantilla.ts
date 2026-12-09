@@ -152,7 +152,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
         .select('nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(etiqueta, nombre, posicion, concepto_imagen, pantalla)')
         .eq('programa_base_id', base.id)
         .order('orden'),
-      supabase.from('clases_rft').select('nombre, grupo').eq('programa_alumno_id', copia.id),
+      supabase.from('clases_rft').select('id, nombre, grupo').eq('programa_alumno_id', copia.id),
     ])
     const existentes = new Set((clasesCopia ?? []).map((c) => `${c.grupo}__${c.nombre}`))
     clasesNuevas = (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
@@ -162,8 +162,20 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
       // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
       .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g))
     if (candidatos.length) {
-      const { data: conDatos } = await supabase.from('bloques_ensayo_rft').select('grupo').eq('programa_alumno_id', copia.id).in('grupo', candidatos)
-      const usados = new Set((conDatos ?? []).map((b) => b.grupo))
+      // Con datos: bloques con ese grupo o, en registros antiguos sin grupo, ensayos o
+      // relaciones entrenadas de alguna de sus clases (sus estímulos no se pueden borrar)
+      const clasesCandidatas = (clasesCopia ?? []).filter((c) => candidatos.includes(c.grupo))
+      const idsClases = clasesCandidatas.map((c) => c.id)
+      const [{ data: conDatos }, { data: conEnsayos }, { data: conRelaciones }] = await Promise.all([
+        supabase.from('bloques_ensayo_rft').select('grupo').eq('programa_alumno_id', copia.id).in('grupo', candidatos),
+        supabase.from('ensayos_rft_detalle').select('clase_id').in('clase_id', idsClases).limit(1000),
+        supabase.from('relaciones_entrenadas_rft').select('clase_id').in('clase_id', idsClases).limit(1000),
+      ])
+      const clasesUsadas = new Set([...(conEnsayos ?? []), ...(conRelaciones ?? [])].map((x) => x.clase_id))
+      const usados = new Set([
+        ...(conDatos ?? []).map((b) => b.grupo),
+        ...clasesCandidatas.filter((c) => clasesUsadas.has(c.id)).map((c) => c.grupo),
+      ])
       gruposSobrantes = candidatos.filter((g) => !usados.has(g))
     }
   } else if (copia.tipo === 'aba_clasico') {

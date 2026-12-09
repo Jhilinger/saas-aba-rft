@@ -102,15 +102,18 @@ export async function actualizarDesdePlantilla(
     }
 
     // Grupos que la plantilla ya no tiene y sin datos registrados
-    if (gruposSobrantes.length) {
-      const { data: clasesSobrantes } = await supabase.from('clases_rft').select('id').eq('programa_alumno_id', copia.id).in('grupo', gruposSobrantes)
+    // Grupo a grupo: si alguno tiene datos que lo impiden (clave foránea, 23503), se deja
+    // como está y se sigue con el resto, en vez de abortar toda la actualización
+    for (const grupo of gruposSobrantes) {
+      const { data: clasesSobrantes } = await supabase.from('clases_rft').select('id').eq('programa_alumno_id', copia.id).eq('grupo', grupo)
       const ids = (clasesSobrantes ?? []).map((c) => c.id)
-      if (ids.length) {
-        const { error: e1 } = await supabase.from('estimulos_rft').delete().in('clase_id', ids)
-        if (e1) return { error: e1.message }
-        const { error: e2 } = await supabase.from('clases_rft').delete().in('id', ids)
-        if (e2) return { error: e2.message }
-      }
+      if (!ids.length) continue
+      const { error: e1 } = await supabase.from('estimulos_rft').delete().in('clase_id', ids)
+      if (e1?.code === '23503') continue
+      if (e1) return { error: e1.message }
+      const { error: e2 } = await supabase.from('clases_rft').delete().in('id', ids)
+      if (e2?.code === '23503') continue
+      if (e2) return { error: e2.message }
     }
 
     if (pasosNuevos.length) {
