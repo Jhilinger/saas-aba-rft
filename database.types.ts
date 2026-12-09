@@ -1954,6 +1954,7 @@ export type Database = {
           instrucciones_terapeuta: string | null
           materiales: string | null
           nivel_rft: string | null
+          naming_conocidos: string[]
           nombre: string
           objetivo: string | null
           opciones_clase: boolean
@@ -1996,6 +1997,7 @@ export type Database = {
           instrucciones_terapeuta?: string | null
           materiales?: string | null
           nivel_rft?: string | null
+          naming_conocidos?: string[]
           nombre: string
           objetivo?: string | null
           opciones_clase?: boolean
@@ -2038,6 +2040,7 @@ export type Database = {
           instrucciones_terapeuta?: string | null
           materiales?: string | null
           nivel_rft?: string | null
+          naming_conocidos?: string[]
           nombre?: string
           objetivo?: string | null
           opciones_clase?: boolean

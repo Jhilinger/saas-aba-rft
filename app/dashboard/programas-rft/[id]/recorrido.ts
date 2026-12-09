@@ -2,6 +2,7 @@
 // su tipo y los aciertos de cada clase. Funciones puras (los datos llegan ya cargados).
 
 import { leerSet } from '../../clave-generada'
+import { etapaRol, leerNaming } from '../../naming-generado'
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
 import { t } from '../../textos'
@@ -38,6 +39,8 @@ const ETAPAS: [RegExp, string][] = [
 ]
 // En «Igualar Imágenes» (conFases), cada fase de la clave es su propia etapa
 export const etapaDe = (grupo: string, conFases = false) => {
+  const nm = leerNaming(grupo)
+  if (nm) return t.programaMarco.etapasNaming[etapaRol(nm.rol)].nombre
   const set = leerSet(grupo)
   if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
   return ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo

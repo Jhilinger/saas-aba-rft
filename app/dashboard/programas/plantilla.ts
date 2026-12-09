@@ -3,6 +3,7 @@ import type { Json } from '@/database.types'
 import { esTipoRespuesta, leerRespuestaPorFase, NOMBRE_TIPO_RESPUESTA } from '../respuestas-rft'
 import { formatearSecuencia, leerSecuencia } from '../secuencia-rft'
 import { esSetClave } from '../clave-generada'
+import { esGrupoNaming, usaNamingGenerado } from '../naming-generado'
 import { esGrupoVinculo } from '../vinculo-generado'
 import { esGrupoRed } from '../red-generada'
 import { leerConsignasPrograma } from '../consignas-rft'
@@ -155,12 +156,13 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
       supabase.from('clases_rft').select('id, nombre, grupo').eq('programa_alumno_id', copia.id),
     ])
     const existentes = new Set((clasesCopia ?? []).map((c) => `${c.grupo}__${c.nombre}`))
-    clasesNuevas = (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
+    // En Naming, las clases del programa base son el banco de objetos, no grupos del PEI
+    clasesNuevas = usaNamingGenerado(base.secuencia_rft) ? [] : (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
     const gruposBase = new Set((clasesBase ?? []).map((c) => c.grupo))
     // Los sets de la clave los genera la app en cada PEI: no son sobrantes
     const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))]
       // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
-      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g))
+      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoNaming(g))
     if (candidatos.length) {
       // Con datos: bloques con ese grupo o, en registros antiguos sin grupo, ensayos o
       // relaciones entrenadas de alguna de sus clases (sus estímulos no se pueden borrar)

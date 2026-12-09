@@ -1,5 +1,7 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
 import { etapasClave } from '../../clave-generada'
+import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
+import { asegurarNaming } from '../../naming-generado-servidor'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
@@ -42,7 +44,7 @@ import { leerRefuerzoAlumno } from '../../refuerzo-tablet'
 import { nombreGrupo } from '../../nombres-grupos'
 
 // Orden de las fases de los programas por marco (por el nombre interno de sus grupos)
-const ORDEN_FASES = ['Clave ', 'Vínculo ', 'Red ']
+const ORDEN_FASES = ['Clave ', 'Vínculo ', 'Red ', 'Naming ']
 // Dentro de cada número, el grupo nuevo antes que lo que se enseña después de él
 const claveOrden = (g: string) => g.replace(/ · nuev[oa]$/, ' · 0')
 import type { BloqueNivel, FilaClaveNivel } from '../../evolucion-niveles'
@@ -105,12 +107,15 @@ export default async function ProgramaRftPage({
   const refuerzoAlumno = leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)
   // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
   // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
-  const porMarco = usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esNaming = usaNamingGenerado(programa.secuencia_rft)
+  const porMarco = esNaming || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
     ? null
-    : soloClave && programaBase?.tipo_relacion === 'coordinacion'
+    : esNaming
+      ? t.programaMarco.naming
+      : soloClave && programaBase?.tipo_relacion === 'coordinacion'
       ? t.programaMarco.igualdad
       : t.programaMarco.marcos[programaBase?.tipo_relacion ?? '']
   const tieneInfo =
@@ -182,6 +187,7 @@ export default async function ProgramaRftPage({
   await asegurarSetClave(supabase, id)
   await asegurarGrupoVinculo(supabase, id)
   await asegurarRed(supabase, id)
+  await asegurarNaming(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -331,6 +337,8 @@ export default async function ProgramaRftPage({
       usaClaveGenerada(programa.secuencia_rft) && (etapasClave(programa.secuencia_rft).length > 1 ? t.programaMarco.igualar : t.programaMarco.etapas.clave),
       usaVinculoGenerado(programa.secuencia_rft) && t.programaMarco.etapas.vinculo,
       usaRedGenerada(programa.secuencia_rft) && t.programaMarco.etapas.red,
+      esNaming && t.programaMarco.etapasNaming.oyente,
+      esNaming && t.programaMarco.etapasNaming.naming,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -360,6 +368,14 @@ export default async function ProgramaRftPage({
           abstraccionSinDominar={abstraccionSinDominar}
           pasosRed={usaRedGenerada(programa.secuencia_rft)}
           etapasClave={etapasClave(programa.secuencia_rft)}
+          naming={
+            esNaming
+              ? (() => {
+                  const e = estadoNaming(grupos, dominioFases ?? [])
+                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null }
+                })()
+              : undefined
+          }
         />
         <GraficoRecorrido
           bloques={recorrido}

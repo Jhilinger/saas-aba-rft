@@ -45,6 +45,20 @@ const es = {
       descripcion:
         'La clave de igualdad («¿Qué es lo mismo que esto?») en cinco fases, cada una requisito de la siguiente: la misma imagen; el mismo objeto en otra foto; y, con figuras, una sola dimensión: el mismo color, la misma forma y el mismo tamaño («¿Cuál es del mismo color que esto?»). En las de una dimensión, la opción que se parece a la muestra en otra propiedad es incorrecta: el alumno tiene que atender a la que se pregunta. En cada fase se enseña un set y se prueba la generalización con estímulos nuevos; la fase está superada con dos pruebas seguidas superadas a la primera. Fuera de la tableta, generalice con objetos y juguetes reales (encajables, clasificar por color, forma o tamaño).',
     },
+    // Programas de Naming (formato de Feder, 2026-12-09)
+    naming: 'Naming',
+    etapasNaming: {
+      oyente: {
+        nombre: 'Oyente generalizado',
+        descripcion:
+          'Test con tres objetos que el alumno no conoce: cada uno se presenta una sola vez («Mira, esto es…») y se pide más tarde desde la caja. Si no lo supera, se enseñan esos objetos como oyente (presentar, pedir enseguida y más tarde, con otros ensayos en medio) y se vuelve a probar con objetos nuevos. Antes de cada test, cambie los objetos que el alumno ya conozca.',
+      },
+      naming: {
+        nombre: 'Naming',
+        descripcion:
+          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?». Superado el test, la categoría está superada; con dos categorías, el naming está establecido.',
+      },
+    },
     fasesIgualar: {
       identidad: 'Misma imagen',
       'otra foto': 'Mismo objeto, otra foto',
@@ -115,6 +129,51 @@ const es = {
   estimulosGrupo: {
     clase: 'Clase',
     estimulos: 'Estímulos',
+  },
+  // Naming en la tableta (formato de Feder, Luciano y Ruiz, 2015; 2026-12-09)
+  naming: {
+    roles: {
+      'probar oyente': 'Test de oyente',
+      'enseñar oyente': 'Enseñar oyente',
+      hablante: 'Hablante',
+      'probar naming': 'Test de naming',
+    } as Record<string, string>,
+    explicacion: {
+      'probar oyente': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez y se pide dos veces, más tarde. Sin refuerzo ni ayudas. Se supera con 5 de 6.',
+      'enseñar oyente': 'Los objetos del test no superado. Cada uno se presenta, se pide enseguida y se vuelve a pedir más tarde, con otros ensayos en medio. Con refuerzo; tras un fallo, la caja se abre solo con la correcta.',
+      hablante: 'Con objetos que ya reconoce como oyente. Pregunte «¿Qué es esto?». Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
+      'probar naming': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez («Mira, esto es…») y más tarde se pregunta «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6.',
+    } as Record<string, string>,
+    objetos: 'Objetos de este bloque',
+    revisar: 'Antes de empezar: si el alumno ya conoce alguno (lo señala o lo nombra), cámbielo. Las pruebas son con objetos que no conoce.',
+    yaLoConoce: 'Ya lo conoce',
+    empezar: 'Empezar en la tableta',
+    salir: 'Salir',
+    salirAviso: 'Se perderá este bloque. ¿Salir?',
+    presentar: 'Señale la imagen y diga «Mira, esto es…» con su nombre:',
+    guardar: 'Guardar en la caja',
+    guardando: 'La imagen entra en la caja.',
+    pedir: 'Diga «Dame…» con su nombre:',
+    preguntar: 'Pregunte «¿Qué es esto?». Respuesta:',
+    ayudaEcoica: 'Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
+    loDice: '✓ Lo dice',
+    conAyuda: 'Con ayuda',
+    noLoDice: '✗ No lo dice',
+    correccion: 'Vuelva a pedirlo («Dame…» con su nombre) y ayúdele a tocarlo:',
+    caja: 'caja',
+    guardandoBloque: 'Guardando…',
+    superado: 'Superado',
+    noSuperado: 'No superado',
+    guardado: 'Bloque guardado',
+    siguiente: 'Siguiente bloque',
+    aciertos: (a: number, n: number) => `${a} de ${n} aciertos`,
+    tras: {
+      'probar oyente': ['Oyente generalizado: el alumno aprende nombres nuevos a la primera. Sigue el hablante.', 'Ahora se enseñan estos objetos como oyente y después se prueba con otros nuevos.'],
+      'probar naming': ['Naming: el alumno dice nombres que solo ha oído una vez. Categoría superada.', 'Ahora se enseña a decir estos nombres y después se prueba con otros nuevos.'],
+    } as Record<string, [string, string]>,
+    avisoImitar: 'El alumno no ha superado «Imitar Palabras». Es un requisito importante para el hablante: sin imitación vocal, es difícil que diga los nombres (Feder, Luciano y Ruiz, 2015). Puede continuar.',
+    terminado: 'Categoría superada: el alumno ya aprende nombres a la primera como oyente y los dice. Con dos categorías superadas, el naming está establecido.',
+    sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',
   },
   // Nombres de las figuras geométricas (estímulos de las fases de una dimensión)
   figuras: {

@@ -7,6 +7,7 @@ import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-
 import { estadoClave, esSetClave, type EtapaClave } from '../../clave-generada'
 import { estadoVinculo, esGrupoVinculo, NOMBRE_ESTADO_VINCULO } from '../../vinculo-generado'
 import { estadoRed, esGrupoRed, NOMBRE_ESTADO_RED } from '../../red-generada'
+import { esGrupoNaming, type EtapaNaming, type RolNaming } from '../../naming-generado'
 import { t } from '../../textos'
 
 const H = t.hojaDeRuta
@@ -28,7 +29,10 @@ export default function HojaDeRuta({
   abstraccionSinDominar,
   pasosRed = false,
   etapasClave = ['identidad'],
+  naming,
 }: {
+  // Programas de Naming: etapas hechas y lo que toca
+  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -52,7 +56,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoNaming(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -68,8 +72,9 @@ export default function HojaDeRuta({
   const [abiertas, setAbiertas] = useState<string[]>([])
   const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
-  if (etapas.length === 0 && !clave) return null
-  const todas = etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada)
+  if (etapas.length === 0 && !clave && !naming) return null
+  const todas =
+    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || naming.naming)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
 
   return (
@@ -80,6 +85,36 @@ export default function HojaDeRuta({
       </div>
       {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{H.todasTerminadas}</p>}
       <ol className="space-y-2">
+        {/* Naming: oyente generalizado y naming, cada una requisito de la siguiente */}
+        {naming &&
+          (['oyente', 'naming'] as const).map((e) => {
+            const hecha = naming[e]
+            const actual = naming.etapaActual === e
+            const cerrada = !hecha && !actual
+            return (
+              <li
+                key={e}
+                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.programaMarco.etapasNaming[e].nombre}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                    {hecha ? `✓ ${t.naming.superado}` : cerrada ? H.seAbreAlTerminar : naming.rolActual ? t.naming.roles[naming.rolActual] : H.estados.ensenando}
+                  </span>
+                  {actual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
         {/* «Igualar Imágenes»: una fila por fase de la clave, cada una requisito de la siguiente */}
         {clave && clave.porEtapa.length > 1 &&
           clave.porEtapa.map((f) => {

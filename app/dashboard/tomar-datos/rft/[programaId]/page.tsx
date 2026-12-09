@@ -1,6 +1,9 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
+import { asegurarNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
+import { estadoNaming, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
+import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
@@ -60,6 +63,7 @@ export default async function TomarDatosRftPage({
   await asegurarSetClave(supabase, programaId)
   await asegurarGrupoVinculo(supabase, programaId)
   await asegurarRed(supabase, programaId)
+  await asegurarNaming(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -146,6 +150,55 @@ export default async function TomarDatosRftPage({
     imagenesActividad = await cargarImagenes(supabase, imagenesNecesarias(actividad, (banco ?? []).map((b) => b.concepto)))
   }
 
+  // Naming (formato de Feder): el set que toca, objetos de relleno para la caja y el aviso
+  // de «Imitar Palabras» para el hablante
+  const naming = usaNamingGenerado(programa.secuencia_rft)
+  let datosNaming: {
+    grupo: string | null
+    rol: RolNaming | null
+    objetos: ObjetoTablet[]
+    relleno: ObjetoTablet[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    avisoImitar: boolean
+    terminado: boolean
+  } | null = null
+  if (naming) {
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const grupoActual = estado.actual ?? null
+    const objetos: ObjetoTablet[] = (clases ?? [])
+      .filter((c) => c.grupo === grupoActual)
+      .sort((x, y) => x.nombre.localeCompare(y.nombre))
+      .flatMap((c) => {
+        const a = c.estimulos_rft.find((e) => e.posicion === 'A')
+        const b = c.estimulos_rft.find((e) => e.posicion === 'B')
+        return a && b ? [{ claseId: c.id, palabra: palabraDe(a.nombre), idA: a.id, idB: b.id, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla }] : []
+      })
+    const sinUsar = (await objetosSinUsar(supabase, programaId)).slice(0, 8)
+    const relleno: ObjetoTablet[] = sinUsar.map((o) => ({ claseId: null, palabra: o.palabra, idA: null, idB: null, concepto_imagen: o.concepto_imagen, pantalla: o.pantalla }))
+    const { data: imitar } = await supabase
+      .from('programas_alumno')
+      .select('estado, programas_base!inner(nombre)')
+      .eq('alumno_id', programa.alumno_id)
+      .eq('programas_base.nombre', 'Imitar Palabras')
+    datosNaming = {
+      grupo: grupoActual,
+      rol: grupoActual ? leerNaming(grupoActual)?.rol ?? null : null,
+      objetos,
+      relleno,
+      imagenes: await cargarImagenes(supabase, [
+        ...objetos.map((o) => o.concepto_imagen),
+        ...relleno.map((o) => o.concepto_imagen),
+        ...[...objetos, ...relleno].flatMap((o) => conceptosDePantalla(parsearEstimuloPantalla(o.pantalla))),
+      ]),
+      avisoImitar: !(imitar ?? []).some((p) => p.estado === 'dominado'),
+      terminado: estado.naming,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -184,7 +237,23 @@ export default async function TomarDatosRftPage({
 
       {/* Abstracción de claves con ensayos generados: solo la tableta (registrar
           con material ensayo a ensayo no compensa y sus opciones no aplican) */}
-      {!actividad && (
+      {naming && datosNaming && (
+        <NamingTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosNaming.grupo}
+          rol={datosNaming.rol}
+          titulo={programa.nombre}
+          objetos={datosNaming.objetos}
+          relleno={datosNaming.relleno}
+          imagenes={datosNaming.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          avisoImitar={datosNaming.avisoImitar}
+          terminado={datosNaming.terminado}
+        />
+      )}
+
+      {!actividad && !naming && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

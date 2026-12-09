@@ -16,6 +16,8 @@ import { leerRed } from '../../../red-generada'
 import { nombreGrupo } from '../../../nombres-grupos'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
+import { esPrueba, leerNaming } from '../../../naming-generado'
+import { insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -494,6 +496,42 @@ export async function cambiarConocido(programaAlumnoId: string, claseId: string)
     await alta(a.concepto_imagen)
     return { error: error.message }
   }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
+}
+
+// Naming: el terapeuta marca que el alumno ya conoce un objeto de una prueba. Se apunta como
+// conocido (no vuelve a salir en las pruebas) y se cambia por otro objeto de la categoría.
+// Solo antes de empezar la prueba (el set no tiene datos).
+export async function cambiarObjetoNaming(programaAlumnoId: string, claseId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const { data: clase } = await supabase
+    .from('clases_rft')
+    .select('id, nombre, grupo, programa_alumno_id, estimulos_rft(posicion, nombre)')
+    .eq('id', claseId)
+    .eq('programa_alumno_id', programaAlumnoId)
+    .maybeSingle()
+  const set = clase ? leerNaming(clase.grupo) : null
+  if (!clase || !set || !esPrueba(set.rol)) return { error: 'Solo se pueden cambiar objetos de una prueba de Naming' }
+  const { count } = await supabase.from('bloques_ensayo_rft').select('id', { count: 'exact', head: true }).eq('programa_alumno_id', programaAlumnoId).eq('grupo', clase.grupo)
+  if (count) return { error: 'La prueba ya tiene datos: sus objetos no se pueden cambiar' }
+
+  const { data: programa } = await supabase.from('programas_alumno').select('naming_conocidos').eq('id', programaAlumnoId).single()
+  const a = clase.estimulos_rft.find((e) => e.posicion === 'A')
+  const conocidos = [...new Set([...(programa?.naming_conocidos ?? []), ...(a ? [palabraDe(a.nombre)] : [])])]
+  const { error: errorConocidos } = await supabase.from('programas_alumno').update({ naming_conocidos: conocidos }).eq('id', programaAlumnoId)
+  if (errorConocidos) return { error: errorConocidos.message }
+
+  const sinUsar = (await objetosSinUsar(supabase, programaAlumnoId)).filter((o) => !conocidos.includes(o.palabra))
+  if (!sinUsar.length) return { error: 'No quedan más objetos de esta categoría que el alumno no conozca' }
+  const nuevo = sinUsar[Math.floor(Math.random() * sinUsar.length)]
+  await supabase.from('estimulos_rft').delete().eq('clase_id', clase.id)
+  const { error: errorClase } = await supabase.from('clases_rft').delete().eq('id', clase.id)
+  if (errorClase) return { error: errorClase.message }
+  const nuevaId = await insertarClaseNaming(supabase, programaAlumnoId, clase.grupo, clase.nombre, nuevo, `${set.n}.${clase.nombre.replace(/\D/g, '') || '1'}`)
+  if (!nuevaId) return { error: 'No se ha podido preparar el objeto nuevo' }
   revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return { success: true }
 }

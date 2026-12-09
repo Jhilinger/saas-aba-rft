@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 import { revalidatePath } from 'next/cache'
 import { cargarEstructuraCurriculo, crearCodificador } from '../../curriculo/estructura'
+import { usaNamingGenerado } from '../../naming-generado'
 
 type TipoPrograma = 'aba_clasico' | 'rft' | 'conducta'
 
@@ -130,7 +131,9 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
         )
       }
     }
-  } else if (base.tipo === 'rft') {
+  } else if (base.tipo === 'rft' && !usaNamingGenerado(base.secuencia_rft)) {
+    // En Naming, las clases del programa base son el banco de objetos de la categoría:
+    // la app prepara los sets en el PEI (naming-generado-servidor.ts)
     const { data: clasesBase } = await supabase
       .from('clases_rft_base')
       .select('id, nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(etiqueta, nombre, posicion, orden, concepto_imagen, pantalla)')
