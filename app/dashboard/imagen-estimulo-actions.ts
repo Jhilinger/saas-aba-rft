@@ -72,6 +72,36 @@ export async function subirImagenEstimulo(formData: FormData) {
   return { success: true }
 }
 
+// Sube una imagen propia del centro (ya comprimida en el navegador) sin asignarla a un
+// estímulo: devuelve su concepto para crear el estímulo con ella (en estimulos_rft no se
+// pueden editar estímulos, solo crearlos)
+export async function subirImagenPropia(archivo: File, nombre: string): Promise<{ concepto?: string; error?: string }> {
+  const supabase = await createClient()
+  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
+  if (!EXTENSION[archivo.type]) return { error: 'Formato de imagen no admitido' }
+  if (archivo.size > MAX_BYTES) return { error: 'La imagen es demasiado grande' }
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Sesión caducada' }
+  const { data: perfil } = await supabase.from('perfiles').select('clinica_id').eq('id', user.id).single()
+  const clinicaId = perfil?.clinica_id
+  if (!clinicaId) return { error: 'Las imágenes propias pertenecen a un centro' }
+  const { count } = await supabase.from('biblioteca_imagenes').select('id', { count: 'exact', head: true }).eq('clinica_id', clinicaId)
+  if ((count ?? 0) >= MAX_IMAGENES_CENTRO) return { error: `Tu centro ha llegado al máximo de ${MAX_IMAGENES_CENTRO} imágenes propias` }
+  const id = crypto.randomUUID()
+  const ruta = `${clinicaId}/${id}.${EXTENSION[archivo.type]}`
+  const concepto = `propias/${id}`
+  const { error: errorSubida } = await supabase.storage.from('imagenes-clinica').upload(ruta, archivo, { contentType: archivo.type })
+  if (errorSubida) return { error: errorSubida.message }
+  const { error: errorRegistro } = await supabase
+    .from('biblioteca_imagenes')
+    .insert({ clinica_id: clinicaId, concepto, categoria: 'propias', nombre, ejemplar: '1', uso: 'entrenamiento', ruta })
+  if (errorRegistro) {
+    await supabase.storage.from('imagenes-clinica').remove([ruta])
+    return { error: errorRegistro.message }
+  }
+  return { concepto }
+}
+
 // Quita la imagen del estímulo. El archivo se conserva: el mismo concepto
 // puede estar en el programa de otros alumnos (copiado de la plantilla)
 export async function quitarImagenEstimulo(tabla: Tabla, estimuloId: string) {

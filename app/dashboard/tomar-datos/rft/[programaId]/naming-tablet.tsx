@@ -105,7 +105,10 @@ export default function NamingTablet({
   refuerzo,
   avisoImitar,
   terminado,
+  sinObjetos = T.sinObjetos,
 }: {
+  // Mensaje si no hay set preparado (en Personas conocidas: faltan las personas)
+  sinObjetos?: string
   programaAlumnoId: string
   alumnoId: string
   grupo: string | null
@@ -149,7 +152,7 @@ export default function NamingTablet({
   const objetosValidos = useMemo(() => objetos.filter((o) => o.claseId && o.idA && o.idB), [objetos])
 
   if (terminado) return <Panel className="p-5 text-sm text-emerald-800">{T.terminado}</Panel>
-  if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{T.sinObjetos}</Panel>
+  if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos}</Panel>
 
   const empezar = () => {
     inicioBloque.current = ahora()

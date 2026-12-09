@@ -3,7 +3,7 @@ import type { Json } from '@/database.types'
 import { esTipoRespuesta, leerRespuestaPorFase, NOMBRE_TIPO_RESPUESTA } from '../respuestas-rft'
 import { formatearSecuencia, leerSecuencia } from '../secuencia-rft'
 import { esSetClave } from '../clave-generada'
-import { esGrupoNaming, usaNamingGenerado } from '../naming-generado'
+import { esGrupoInternoNaming, usaNamingGenerado } from '../naming-generado'
 import { esGrupoVinculo } from '../vinculo-generado'
 import { esGrupoRed } from '../red-generada'
 import { leerConsignasPrograma } from '../consignas-rft'
@@ -162,7 +162,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     // Los sets de la clave los genera la app en cada PEI: no son sobrantes
     const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))]
       // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
-      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoNaming(g))
+      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g))
     if (candidatos.length) {
       // Con datos: bloques con ese grupo o, en registros antiguos sin grupo, ensayos o
       // relaciones entrenadas de alguna de sus clases (sus estímulos no se pueden borrar)

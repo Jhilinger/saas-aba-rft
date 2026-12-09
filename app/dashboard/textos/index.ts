@@ -175,6 +175,26 @@ const es = {
     terminado: 'Categoría superada: el alumno ya aprende nombres a la primera como oyente y los dice. Con dos categorías superadas, el naming está establecido.',
     sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',
   },
+  // Personas u objetos propios del alumno en los programas de Naming (foto del terapeuta)
+  objetosAlumno: {
+    tituloPersonas: 'Personas del alumno',
+    tituloObjetos: 'Objetos propios del alumno',
+    ayudaPersonas:
+      'Añada las personas cercanas al alumno con su nombre y una foto (cara y hombros, fondo neutro). Hacen falta al menos 6: el test de oyente usa tres que el alumno no conozca y el de naming, otras tres.',
+    ayudaObjetos: 'Opcional: añada objetos del alumno (sus juguetes, su ropa…) con su nombre y una foto. Se suman a los de la categoría.',
+    nombre: 'Nombre',
+    nombreEjemplo: 'Por ejemplo, Tía Ana',
+    foto: 'Foto',
+    anadir: 'Añadir',
+    anadiendo: 'Añadiendo…',
+    quitar: 'Quitar',
+    pocas: (n: number) => `Hay ${n}: añada al menos ${Math.max(0, 6 - n)} más para poder empezar.`,
+    faltaNombre: 'Escriba el nombre.',
+    faltaFoto: 'Elija una foto.',
+    repetido: (nombre: string) => `«${nombre}» ya está en la lista.`,
+    noSePudo: 'No se ha podido guardar. Vuelva a intentarlo.',
+    sinPersonas: 'Primero añada las personas del alumno con su foto en la página del programa.',
+  },
   // Nombres de las figuras geométricas (estímulos de las fases de una dimensión)
   figuras: {
     formas: {

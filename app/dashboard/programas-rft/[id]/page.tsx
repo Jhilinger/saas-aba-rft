@@ -1,7 +1,8 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
 import { etapasClave } from '../../clave-generada'
 import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
-import { asegurarNaming } from '../../naming-generado-servidor'
+import { asegurarNaming, bancoConFotos, GRUPO_PROPIOS, palabraDe } from '../../naming-generado-servidor'
+import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
@@ -92,7 +93,7 @@ export default async function ProgramaRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
+      'id, nombre, tipo, estado, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
     )
     .eq('id', id)
     .single()
@@ -332,6 +333,18 @@ export default async function ProgramaRftPage({
   // Siguiente paso según los datos (ver siguiente-paso.ts)
   const siguientesPasos = await cargarSiguientesPasos(supabase, id)
 
+  // Naming: personas u objetos propios del alumno (en Personas conocidas, son todo el banco)
+  const personasNaming = esNaming && !(await bancoConFotos(supabase, programa.programa_base_id))
+  const objetosAlumno = (clases ?? [])
+    .filter((c) => c.grupo === GRUPO_PROPIOS)
+    .flatMap((c) => {
+      const a = c.estimulos_rft.find((e) => e.posicion === 'A')
+      const b = c.estimulos_rft.find((e) => e.posicion === 'B')
+      return a ? [{ claseId: c.id, nombre: palabraDe(a.nombre), url: b?.concepto_imagen ? imagenes[b.concepto_imagen]?.['1'] ?? null : null }] : []
+    })
+    .sort((x, y) => x.nombre.localeCompare(y.nombre))
+  const panelObjetos = esNaming ? <ObjetosAlumno programaAlumnoId={id} personas={personasNaming} objetos={objetosAlumno} editable={disena} /> : null
+
   if (porMarco) {
     const etapas = [
       usaClaveGenerada(programa.secuencia_rft) && (etapasClave(programa.secuencia_rft).length > 1 ? t.programaMarco.igualar : t.programaMarco.etapas.clave),
@@ -358,6 +371,7 @@ export default async function ProgramaRftPage({
           <p className="text-slate-600">{t.programaMarco.criterio(programa.porcentaje_dominio)}</p>
           <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
         </Panel>
+        {personasNaming && panelObjetos}
         <HojaDeRuta
           programaAlumnoId={id}
           grupos={grupos}
@@ -383,6 +397,7 @@ export default async function ProgramaRftPage({
           titulo={titulo}
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
+        {!personasNaming && panelObjetos}
         <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
           <summary className="cursor-pointer text-sm font-medium text-slate-600">
             {t.programaMarco.estimulos} <span className="font-normal text-slate-400">· {t.programaMarco.estimulosAyuda}</span>

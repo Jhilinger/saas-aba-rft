@@ -1,7 +1,8 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
-import { asegurarNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
+import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
+import { t } from '../../../textos'
 import { estadoNaming, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
@@ -50,7 +51,7 @@ export default async function TomarDatosRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, estado, ensayos_por_bloque, alumno_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
+      'id, nombre, estado, ensayos_por_bloque, alumno_id, programa_base_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
     )
     .eq('id', programaId)
     .single()
@@ -161,6 +162,7 @@ export default async function TomarDatosRftPage({
     imagenes: Awaited<ReturnType<typeof cargarImagenes>>
     avisoImitar: boolean
     terminado: boolean
+    sinObjetos: string
   } | null = null
   if (naming) {
     const { data: dominioTodo } = await supabase
@@ -196,6 +198,7 @@ export default async function TomarDatosRftPage({
       ]),
       avisoImitar: !(imitar ?? []).some((p) => p.estado === 'dominado'),
       terminado: estado.naming,
+      sinObjetos: (await bancoConFotos(supabase, programa.programa_base_id)) ? t.naming.sinObjetos : t.objetosAlumno.sinPersonas,
     }
   }
 
@@ -250,6 +253,7 @@ export default async function TomarDatosRftPage({
           refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
           avisoImitar={datosNaming.avisoImitar}
           terminado={datosNaming.terminado}
+          sinObjetos={datosNaming.sinObjetos}
         />
       )}
 

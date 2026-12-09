@@ -9,7 +9,7 @@ const LADO_MAX = 512
 
 // Reduce la foto a LADO_MAX px y la codifica en webp (o jpeg en Safari, que
 // no codifica webp desde un canvas)
-async function comprimir(archivo: File): Promise<Blob> {
+export async function comprimir(archivo: File): Promise<Blob> {
   const bitmap = await createImageBitmap(archivo)
   const escala = Math.min(1, LADO_MAX / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')

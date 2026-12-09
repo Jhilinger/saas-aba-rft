@@ -29,6 +29,11 @@ export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null 
 
 export const esGrupoNaming = (grupo: string) => leerNaming(grupo) !== null
 
+// Grupo del PEI con los objetos o personas propios del alumno (nombre y foto que sube el
+// terapeuta): banco de objetos, no un grupo que se enseñe
+export const GRUPO_PROPIOS = 'Objetos del alumno'
+export const esGrupoInternoNaming = (grupo: string) => esGrupoNaming(grupo) || grupo === GRUPO_PROPIOS
+
 export function usaNamingGenerado(secuencia: Json | null | undefined) {
   return leerSecuencia(secuencia).some((p) => p.grupo?.startsWith('Naming *'))
 }

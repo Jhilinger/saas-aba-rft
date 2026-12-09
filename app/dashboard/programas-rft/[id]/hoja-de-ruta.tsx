@@ -7,7 +7,7 @@ import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-
 import { estadoClave, esSetClave, type EtapaClave } from '../../clave-generada'
 import { estadoVinculo, esGrupoVinculo, NOMBRE_ESTADO_VINCULO } from '../../vinculo-generado'
 import { estadoRed, esGrupoRed, NOMBRE_ESTADO_RED } from '../../red-generada'
-import { esGrupoNaming, type EtapaNaming, type RolNaming } from '../../naming-generado'
+import { esGrupoInternoNaming, type EtapaNaming, type RolNaming } from '../../naming-generado'
 import { t } from '../../textos'
 
 const H = t.hojaDeRuta
@@ -56,7 +56,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoNaming(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length

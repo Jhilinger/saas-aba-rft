@@ -1,6 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { estadoNaming, nombreNaming, usaNamingGenerado } from './naming-generado'
+import { estadoNaming, GRUPO_PROPIOS, nombreNaming, usaNamingGenerado } from './naming-generado'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -10,7 +10,41 @@ export type ObjetoNaming = { palabra: string; nombreA: string; nombreB: string; 
 
 export const palabraDe = (nombreA: string) => nombreA.replace(/^["«“]+|["»”]+$/g, '').trim()
 
-export async function objetosCategoria(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
+// Los objetos o personas propios del alumno se suman al banco de la categoría. En Personas
+// conocidas, cuyo banco no tiene fotos, son todo el banco
+export { GRUPO_PROPIOS }
+
+const conImagen = (o: ObjetoNaming) => !!o.concepto_imagen || !!o.pantalla
+
+export async function objetosCategoria(supabase: Supabase, programaBaseId: string | null, programaAlumnoId?: string): Promise<ObjetoNaming[]> {
+  const base = await objetosBase(supabase, programaBaseId)
+  if (!programaAlumnoId) return base.filter(conImagen)
+  const { data: propias } = await supabase
+    .from('clases_rft')
+    .select('estimulos_rft(posicion, nombre, concepto_imagen, pantalla)')
+    .eq('programa_alumno_id', programaAlumnoId)
+    .eq('grupo', GRUPO_PROPIOS)
+  const delAlumno = (propias ?? []).flatMap((c) => {
+    const a = c.estimulos_rft.find((e) => e.posicion === 'A')
+    const b = c.estimulos_rft.find((e) => e.posicion === 'B')
+    return a && b ? [{ palabra: palabraDe(a.nombre), nombreA: a.nombre, nombreB: b.nombre, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla as Json }] : []
+  })
+  // Cada nombre una sola vez (los propios del alumno primero)
+  const vistos = new Set<string>()
+  return [...delAlumno, ...base].filter((o) => {
+    const clave = o.palabra.toLowerCase()
+    if (!conImagen(o) || vistos.has(clave)) return false
+    vistos.add(clave)
+    return true
+  })
+}
+
+// ¿El banco de la categoría tiene fotos? (Personas conocidas no: las sube el terapeuta)
+export async function bancoConFotos(supabase: Supabase, programaBaseId: string | null) {
+  return (await objetosBase(supabase, programaBaseId)).some(conImagen)
+}
+
+async function objetosBase(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
   if (!programaBaseId) return []
   const { data } = await supabase
     .from('clases_rft_base')
@@ -40,6 +74,7 @@ type ClaseCopia = { id: string; grupo: string; nombre: string; estimulos_rft: { 
 export function palabrasUsadas(clases: ClaseCopia[], conocidos: string[]) {
   const usadas = new Set(conocidos)
   for (const c of clases) {
+    if (c.grupo === GRUPO_PROPIOS) continue
     const a = c.estimulos_rft.find((e) => e.posicion === 'A')
     if (a) usadas.add(palabraDe(a.nombre))
   }
@@ -90,7 +125,7 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
   } else {
     // Objetos nuevos: ni usados en el programa ni conocidos por el alumno
     const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], programa.naming_conocidos ?? [])
-    objetos = barajar((await objetosCategoria(supabase, programa.programa_base_id)).filter((o) => !usadas.has(o.palabra))).slice(0, 3)
+    objetos = barajar((await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra))).slice(0, 3)
   }
   if (objetos.length < 3) return
   for (const [i, o] of objetos.entries()) {
@@ -105,5 +140,5 @@ export async function objetosSinUsar(supabase: Supabase, programaAlumnoId: strin
   if (!programa) return []
   const { data: clases } = await supabase.from('clases_rft').select('id, grupo, nombre, estimulos_rft(posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId)
   const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], [])
-  return (await objetosCategoria(supabase, programa.programa_base_id)).filter((o) => !usadas.has(o.palabra))
+  return (await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra))
 }
