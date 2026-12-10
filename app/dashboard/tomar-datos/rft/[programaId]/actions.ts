@@ -18,7 +18,7 @@ import { textosServidor } from '../../../textos/servidor'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
 import { esPrueba, leerNaming } from '../../../naming-generado'
-import { insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
+import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -534,5 +534,17 @@ export async function cambiarObjetoNaming(programaAlumnoId: string, claseId: str
   const nuevaId = await insertarClaseNaming(supabase, programaAlumnoId, clase.grupo, clase.nombre, nuevo, `${set.n}.${clase.nombre.replace(/\D/g, '') || '1'}`)
   if (!nuevaId) return { error: 'No se ha podido preparar el objeto nuevo' }
   revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
+}
+
+// Naming con la categoría superada: el terapeuta amplía a un nuevo conjunto de estímulos
+export async function ampliarNaming(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const t = await textosServidor()
+  if (!(await asegurarNaming(supabase, programaAlumnoId, true))) return { error: t.naming.sinMasEstimulos }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
   return { success: true }
 }

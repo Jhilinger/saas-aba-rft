@@ -353,6 +353,7 @@ export default async function ProgramaRftPage({
       usaRedGenerada(programa.secuencia_rft) && t.programaMarco.etapas.red,
       esNaming && t.programaMarco.etapasNaming.oyente,
       esNaming && t.programaMarco.etapasNaming.naming,
+      esNaming && t.programaMarco.etapasNaming.ampliacion,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -387,7 +388,7 @@ export default async function ProgramaRftPage({
             esNaming
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
-                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null }
+                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones }
                 })()
               : undefined
           }

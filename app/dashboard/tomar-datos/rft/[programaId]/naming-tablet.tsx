@@ -7,8 +7,8 @@ import { useToast } from '../../../../providers/toast-provider'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
-import { cambiarObjetoNaming, guardarBloqueRft } from './actions'
-import { esPrueba, pasoRol, type RolNaming } from '../../../naming-generado'
+import { ampliarNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
+import { esPrueba, etapaRol, formasRol, pasoForma, type Forma, type RolNaming } from '../../../naming-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
@@ -34,7 +34,7 @@ type Evento =
   | { t: 'pedir'; o: number; demora: boolean; opciones: ObjetoTablet[] }
   | { t: 'preguntar'; o: number; demora: boolean }
 
-type Registro = { claseId: string; origen: string; destino: string; correcto: boolean; ayuda: string; latenciaMs: number; respuesta: string; generado: Json }
+type Registro = { forma: Forma; claseId: string; origen: string; destino: string; correcto: boolean; ayuda: string; latenciaMs: number; respuesta: string; generado: Json }
 
 const ahora = () => Date.now()
 // Pantalla de espera tras presentar un objeto
@@ -51,17 +51,33 @@ function barajar<T>(lista: T[]): T[] {
 
 // Secuencia del bloque. P = presentar, I = pedir enseguida, D = pedir más tarde (con
 // otros ensayos en medio), Q = «¿Qué es esto?»
+// Cada objeto «n» veces, por rondas barajadas y sin repetir seguido
+function rondas(n: number): number[] {
+  let orden: number[] = []
+  for (let k = 0; k < n; k++) {
+    let ronda = barajar([0, 1, 2])
+    if (orden.length && ronda[0] === orden.at(-1)) ronda = [ronda[1], ronda[0], ronda[2]]
+    orden = [...orden, ...ronda]
+  }
+  return orden
+}
+
 function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTablet[]): Evento[] {
   const [a, b, c] = barajar([0, 1, 2])
   const presentados = new Set<number>()
   // Opciones: la correcta, una ya presentada (o de relleno) y una que aún no ha salido
+  // El relleno nunca repite una palabra del set (la correcta saldría dos veces)
+  const delSet = new Set(objetos.map((x) => x.palabra.toLowerCase()))
+  const rellenoValido = relleno.filter((x) => !delSet.has(x.palabra.toLowerCase()))
   const opciones = (o: number): ObjetoTablet[] => {
     const yaVista = [...presentados].filter((x) => x !== o)
     const sinSalir = [0, 1, 2].filter((x) => x !== o && !presentados.has(x))
-    const r = barajar(relleno)
+    const r = barajar(rellenoValido)
     const d1 = yaVista.length ? objetos[yaVista[Math.floor(Math.random() * yaVista.length)]] : r[0]
-    const d2 = sinSalir.length ? objetos[sinSalir[Math.floor(Math.random() * sinSalir.length)]] : r.find((x) => x !== d1) ?? r[1]
-    return barajar([objetos[o], d1, d2].filter(Boolean) as ObjetoTablet[])
+    // Sin objetos nuevos de la categoría para rellenar, el otro objeto del set
+    const otroDelSet = [0, 1, 2].map((x) => objetos[x]).find((x) => x && x !== objetos[o] && x !== d1)
+    const d2 = sinSalir.length ? objetos[sinSalir[Math.floor(Math.random() * sinSalir.length)]] : (r.find((x) => x !== d1) ?? otroDelSet)
+    return barajar([objetos[o], d1 ?? otroDelSet, d2].filter((x, i, l) => x && l.indexOf(x) === i) as ObjetoTablet[])
   }
   const P = (o: number): Evento => (presentados.add(o), { t: 'presentar', o })
   const R = (o: number, demora: boolean): Evento => ({ t: 'pedir', o, demora, opciones: opciones(o) })
@@ -72,15 +88,17 @@ function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTable
   else if (rol === 'enseñar oyente')
     push(() => P(a), () => R(a, false), () => P(b), () => R(b, false), () => R(a, true), () => P(c), () => R(c, false), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
   else if (rol === 'probar naming') push(() => P(a), () => P(b), () => Q(a, true), () => P(c), () => Q(b, true), () => Q(c, true), () => Q(a, true), () => Q(b, true), () => Q(c, true))
-  else {
+  else if (rol === 'probar ampliación') {
+    // Como el test de oyente y, después, «¿Qué es esto?» dos veces cada uno
+    push(() => P(a), () => P(b), () => R(a, true), () => P(c), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
+    rondas(2).forEach((o) => push(() => Q(o, true)))
+  } else if (rol === 'enseñar ampliación') {
+    // Como enseñar oyente y, después, «¿Qué es esto?» dos veces cada uno
+    push(() => P(a), () => R(a, false), () => P(b), () => R(b, false), () => R(a, true), () => P(c), () => R(c, false), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
+    rondas(2).forEach((o) => push(() => Q(o, false)))
+  } else {
     // Hablante: cada objeto tres veces, sin repetir seguido
-    let orden: number[] = []
-    for (let k = 0; k < 3; k++) {
-      let ronda = barajar([0, 1, 2])
-      if (orden.length && ronda[0] === orden.at(-1)) ronda = [ronda[1], ronda[0], ronda[2]]
-      orden = [...orden, ...ronda]
-    }
-    orden.forEach((o) => push(() => Q(o, false)))
+    rondas(3).forEach((o) => push(() => Q(o, false)))
   }
   return ev
 }
@@ -108,7 +126,15 @@ export default function NamingTablet({
   avisoImitar,
   terminado,
   sinObjetos,
+  puedeAmpliar = false,
+  ampliaciones = 0,
+  agotado = false,
 }: {
+  // Sin estímulos nuevos en la categoría para seguir ampliando
+  agotado?: boolean
+  // Categoría superada: se puede ampliar a un nuevo conjunto de estímulos
+  puedeAmpliar?: boolean
+  ampliaciones?: number
   // Mensaje si no hay set preparado (en Personas conocidas: faltan las personas)
   sinObjetos?: string
   programaAlumnoId: string
@@ -152,7 +178,31 @@ export default function NamingTablet({
 
   const objetosValidos = useMemo(() => objetos.filter((o) => o.claseId && o.idA && o.idB), [objetos])
 
-  if (terminado) return <Panel className="p-5 text-sm text-emerald-800">{T.terminado}</Panel>
+  if (terminado)
+    return (
+      <Panel className="space-y-3 p-5 text-sm">
+        <p className="text-emerald-800">{T.terminado}</p>
+        {ampliaciones > 0 && <p className="text-slate-600">{T.ampliaciones(ampliaciones)}</p>}
+        {agotado && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">{T.sinMasEstimulos}</p>}
+        {puedeAmpliar && (
+          <div className="space-y-1.5">
+            <Button
+              onClick={() =>
+                startTransition(async () => {
+                  const r = await ampliarNaming(programaAlumnoId)
+                  if (r.error) toast(r.error, 'error')
+                  else router.refresh()
+                })
+              }
+              disabled={pendiente}
+            >
+              {pendiente ? T.ampliando : T.ampliar}
+            </Button>
+            <p className="text-xs text-slate-500">{T.ampliarAyuda}</p>
+          </div>
+        )}
+      </Panel>
+    )
   if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos ?? T.sinObjetos}</Panel>
 
   const empezar = () => {
@@ -164,44 +214,52 @@ export default function NamingTablet({
     setEventos(secuencia(rol, objetosValidos, relleno))
   }
 
+  // Un bloque por función (la ampliación guarda dos: oyente y hablante)
   const terminar = (lista: Registro[]) => {
-    const paso = pasoRol(rol)
     startTransition(async () => {
-      const res = await guardarBloqueRft(
-        programaAlumnoId,
-        alumnoId,
-        grupo,
-        paso.fase,
-        paso.origen,
-        paso.destino,
-        paso.forma === 'oyente' ? 3 : 0,
-        lista.map((r) => ({
-          claseId: r.claseId,
-          estimuloOrigenId: r.origen,
-          estimuloDestinoId: r.destino,
-          correcto: r.correcto,
-          ayuda: r.ayuda,
-          latenciaMs: r.latenciaMs,
-          respuesta: r.respuesta,
-          generado: r.generado,
-        })),
-        undefined,
-        Math.round((ahora() - inicioBloque.current) / 1000),
-        [],
-        'tableta',
-        null,
-        [],
-        false,
-        paso.forma,
-        false,
-        inicioBloque.current
-      )
-      if (res.error) {
-        toast(res.error, 'error')
-        return
+      let superado = true
+      for (const forma of formasRol(rol)) {
+        const paso = pasoForma(rol, forma)
+        const deForma = lista.filter((r) => r.forma === forma)
+        if (!deForma.length) continue
+        const res = await guardarBloqueRft(
+          programaAlumnoId,
+          alumnoId,
+          grupo,
+          paso.fase,
+          paso.origen,
+          paso.destino,
+          forma === 'oyente' ? 3 : 0,
+          deForma.map((r) => ({
+            claseId: r.claseId,
+            estimuloOrigenId: r.origen,
+            estimuloDestinoId: r.destino,
+            correcto: r.correcto,
+            ayuda: r.ayuda,
+            latenciaMs: r.latenciaMs,
+            respuesta: r.respuesta,
+            generado: r.generado,
+          })),
+          undefined,
+          Math.round((ahora() - inicioBloque.current) / 1000),
+          [],
+          'tableta',
+          null,
+          [],
+          false,
+          paso.forma,
+          false,
+          // Identifica el bloque (reintentos): uno distinto por función
+          inicioBloque.current + (forma === 'hablante' ? 1 : 0)
+        )
+        if (res.error) {
+          toast(res.error, 'error')
+          return
+        }
+        superado = superado && !!res.dominadoAhora
       }
       const aciertos = lista.filter((r) => r.correcto && r.ayuda === 'independiente').length
-      setResultado({ aciertos, total: lista.length, superado: prueba ? !!res.dominadoAhora : null })
+      setResultado({ aciertos, total: lista.length, superado: prueba ? superado : null })
       setEventos(null)
     })
   }
@@ -217,8 +275,11 @@ export default function NamingTablet({
 
   const objeto = ev ? objetosValidos[ev.o] : null
   const registro = (correcto: boolean, ayuda: string, respuesta: string, extra: Record<string, unknown>): Registro => {
-    const paso = pasoRol(rol)
+    // La función la da el ensayo: pedir = oyente (A→B); preguntar = hablante (B→A)
+    const forma: Forma = ev?.t === 'pedir' ? 'oyente' : 'hablante'
+    const paso = pasoForma(rol, forma)
     return {
+      forma,
       claseId: objeto!.claseId!,
       origen: paso.origen === 'A' ? objeto!.idA! : objeto!.idB!,
       destino: paso.destino === 'A' ? objeto!.idA! : objeto!.idB!,
@@ -399,7 +460,7 @@ export default function NamingTablet({
             <p className="text-lg font-semibold text-slate-800">{T.roles[rol]}</p>
             <p className="mt-1 text-sm text-slate-600">{T.explicacion[rol]}</p>
           </div>
-          {rol === 'hablante' && avisoImitar && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{T.avisoImitar}</p>}
+          {(rol === 'hablante' || etapaRol(rol) === 'ampliacion') && avisoImitar && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{T.avisoImitar}</p>}
           <div>
             <p className="text-sm font-medium text-slate-700">{T.objetos}</p>
             {prueba && <p className="text-xs text-slate-500">{T.revisar}</p>}

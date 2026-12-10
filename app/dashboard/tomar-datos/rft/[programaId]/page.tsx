@@ -163,6 +163,9 @@ export default async function TomarDatosRftPage({
     avisoImitar: boolean
     terminado: boolean
     sinObjetos: string
+    puedeAmpliar: boolean
+    ampliaciones: number
+    agotado: boolean
   } | null = null
   if (naming) {
     const { data: dominioTodo } = await supabase
@@ -197,7 +200,12 @@ export default async function TomarDatosRftPage({
         ...[...objetos, ...relleno].flatMap((o) => conceptosDePantalla(parsearEstimuloPantalla(o.pantalla))),
       ]),
       avisoImitar: !(imitar ?? []).some((p) => p.estado === 'dominado'),
-      terminado: estado.naming,
+      // Superada la categoría y sin ampliación en curso
+      terminado: estado.naming && !estado.actual,
+      puedeAmpliar: estado.puedeAmpliar,
+      ampliaciones: estado.ampliaciones,
+      // Ampliación en curso sin set preparado: no quedan estímulos nuevos en la categoría
+      agotado: estado.etapaActual === 'ampliacion' && !estado.actual,
       sinObjetos: (await bancoConFotos(supabase, programa.programa_base_id)) ? (await textosServidor()).naming.sinObjetos : (await textosServidor()).objetosAlumno.sinPersonas,
     }
   }
@@ -254,6 +262,9 @@ export default async function TomarDatosRftPage({
           avisoImitar={datosNaming.avisoImitar}
           terminado={datosNaming.terminado}
           sinObjetos={datosNaming.sinObjetos}
+          puedeAmpliar={datosNaming.puedeAmpliar}
+          ampliaciones={datosNaming.ampliaciones}
+          agotado={datosNaming.agotado}
         />
       )}
 

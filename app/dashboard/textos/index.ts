@@ -58,7 +58,12 @@ const es = {
         descripcion:
           'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?». Superado el test, la categoría está superada; con dos categorías, el naming está establecido.',
       },
-    },
+      ampliacion: {
+        nombre: 'Ampliación',
+        descripcion:
+          'Opcional, con la categoría superada: un nuevo conjunto de tres estímulos, cada uno presentado una sola vez; más tarde se pide («Toca…») y después se pregunta «¿Qué es esto?». Si no lo supera, se enseñan esos estímulos en las dos funciones y se prueba con otros nuevos. No cambia el estado de la categoría.',
+      },
+    } as Record<string, { nombre: string; descripcion: string }>,
     fasesIgualar: {
       identidad: 'Misma imagen',
       'otra foto': 'Mismo objeto, otra foto',
@@ -137,12 +142,16 @@ const es = {
       'enseñar oyente': 'Enseñar oyente',
       hablante: 'Hablante',
       'probar naming': 'Test de naming',
+      'probar ampliación': 'Test de ampliación',
+      'enseñar ampliación': 'Enseñar ampliación',
     } as Record<string, string>,
     explicacion: {
       'probar oyente': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez y se pide dos veces, más tarde. Sin refuerzo ni ayudas. Se supera con 5 de 6.',
       'enseñar oyente': 'Los objetos del test no superado. Cada uno se presenta, se pide enseguida y se vuelve a pedir más tarde, con otros ensayos en medio. Con refuerzo; tras un fallo, se vuelve a pedir con solo la correcta.',
       hablante: 'Con objetos que ya reconoce como oyente. Pregunte «¿Qué es esto?». Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
       'probar naming': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez («Mira, esto es…») y más tarde se pregunta «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6.',
+      'probar ampliación': 'Tres estímulos nuevos. Cada uno se presenta una sola vez; más tarde se pide dos veces («Toca…») y después se pregunta dos veces «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6 en cada función.',
+      'enseñar ampliación': 'Los estímulos del test no superado, en las dos funciones: se presentan y se piden enseguida y más tarde; después, «¿Qué es esto?» con ayuda ecoica. Con refuerzo.',
     } as Record<string, string>,
     objetos: 'Objetos de este bloque',
     revisar: 'Antes de empezar: si el alumno ya conoce alguno (lo señala o lo nombra), cámbielo. Las pruebas son con objetos que no conoce.',
@@ -169,7 +178,13 @@ const es = {
     tras: {
       'probar oyente': ['Oyente generalizado: el alumno aprende nombres nuevos a la primera. Sigue el hablante.', 'Ahora se enseñan estos objetos como oyente y después se prueba con otros nuevos.'],
       'probar naming': ['Naming: el alumno dice nombres que solo ha oído una vez. Categoría superada.', 'Ahora se enseña a decir estos nombres y después se prueba con otros nuevos.'],
+      'probar ampliación': ['Conjunto superado: el alumno reconoce y dice estos nombres tras oírlos una vez.', 'Ahora se enseñan estos estímulos y después se prueba con otros nuevos.'],
     } as Record<string, [string, string]>,
+    ampliar: 'Ampliar a un nuevo conjunto de estímulos',
+    ampliarAyuda: 'Opcional: tres estímulos nuevos de la categoría, en el formato del test (oyente y después hablante).',
+    ampliaciones: (n: number) => (n === 1 ? '1 conjunto ampliado' : `${n} conjuntos ampliados`),
+    sinMasEstimulos: 'No quedan estímulos nuevos de esta categoría. Puede añadir los del alumno con foto en la página del programa.',
+    ampliando: 'Preparando el conjunto…',
     avisoImitar: 'El alumno no ha superado «Imitar Palabras». Es un requisito importante para el hablante: sin imitación vocal, es difícil que diga los nombres (Feder, Luciano y Ruiz, 2015). Puede continuar.',
     terminado: 'Categoría superada: el alumno ya aprende nombres a la primera como oyente y los dice. Con dos categorías superadas, el naming está establecido.',
     sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',

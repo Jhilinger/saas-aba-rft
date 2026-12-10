@@ -98,25 +98,27 @@ export async function insertarClaseNaming(supabase: Supabase, programaAlumnoId: 
   return clase.id
 }
 
-// Deja preparado el set de Naming que toca (lo crea si hace falta)
-export async function asegurarNaming(supabase: Supabase, programaAlumnoId: string) {
+// Deja preparado el set de Naming que toca (lo crea si hace falta). «ampliar»: el terapeuta
+// pide un nuevo conjunto de estímulos con la categoría superada. Devuelve si hay set nuevo.
+export async function asegurarNaming(supabase: Supabase, programaAlumnoId: string, ampliar = false): Promise<boolean> {
   const { data: programa } = await supabase
     .from('programas_alumno')
     .select('id, secuencia_rft, programa_base_id, naming_conocidos')
     .eq('id', programaAlumnoId)
     .maybeSingle()
-  if (!programa || !usaNamingGenerado(programa.secuencia_rft)) return
+  if (!programa || !usaNamingGenerado(programa.secuencia_rft)) return false
   const [{ data: clases }, { data: dominio }] = await Promise.all([
     supabase.from('clases_rft').select('id, grupo, nombre, estimulos_rft(posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
     supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
   ])
   const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [])
-  if (!estado.crear) return
-  const grupo = nombreNaming(estado.siguienteN, estado.crear.rol)
+  const crear = estado.crear ?? (ampliar && estado.puedeAmpliar ? { rol: 'probar ampliación' as const } : null)
+  if (!crear) return false
+  const grupo = nombreNaming(estado.siguienteN, crear.rol)
 
   let objetos: ObjetoNaming[]
-  if (estado.crear.mismosObjetosDe) {
-    const de = estado.crear.mismosObjetosDe
+  if ('mismosObjetosDe' in crear && crear.mismosObjetosDe) {
+    const de = crear.mismosObjetosDe
     objetos = (clases ?? [])
       .filter((c) => c.grupo === de)
       .sort((x, y) => x.nombre.localeCompare(y.nombre))
@@ -130,10 +132,11 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
     const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], programa.naming_conocidos ?? [])
     objetos = barajar((await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra))).slice(0, 3)
   }
-  if (objetos.length < 3) return
+  if (objetos.length < 3) return false
   for (const [i, o] of objetos.entries()) {
     await insertarClaseNaming(supabase, programaAlumnoId, grupo, `Clase ${i + 1}`, o, `${estado.siguienteN}.${i + 1}`)
   }
+  return true
 }
 
 // Objetos de la categoría que aún no han salido en el programa: para el hueco de «uno

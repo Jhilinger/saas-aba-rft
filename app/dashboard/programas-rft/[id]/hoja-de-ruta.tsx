@@ -1,6 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { ampliarNaming } from '../../tomar-datos/rft/[programaId]/actions'
+import { useToast } from '../../../providers/toast-provider'
 import { Panel } from '../../../ui'
 import Link from 'next/link'
 import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-grupo'
@@ -31,7 +34,7 @@ export default function HojaDeRuta({
   naming,
 }: {
   // Programas de Naming: etapas hechas y lo que toca
-  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null }
+  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -45,6 +48,9 @@ export default function HojaDeRuta({
   abstraccionSinDominar: string[]
 }) {
   const t = useTextos()
+  const router = useRouter()
+  const toast = useToast()
+  const [ampliandoNaming, iniciarAmpliar] = useTransition()
   const H = t.hojaDeRuta
   const claveAbstraida = gruposAbstraccion.length > 0 && abstraccionSinDominar.length === 0
   const hecho = (g: string, p: PasoGrupo) => ['dominado', 'derivado', 'generalizado'].includes(estadoDe(dominio, g, p, 'oyente'))
@@ -75,7 +81,7 @@ export default function HojaDeRuta({
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
   if (etapas.length === 0 && !clave && !naming) return null
   const todas =
-    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || naming.naming)
+    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion'))
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
 
   return (
@@ -116,6 +122,48 @@ export default function HojaDeRuta({
               </li>
             )
           })}
+        {/* Naming superado: ampliar a un nuevo conjunto de estímulos (opcional) */}
+        {naming?.naming && (
+          <li
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+              naming.etapaActual === 'ampliacion' ? 'border-indigo-300 bg-indigo-50/60' : 'border-slate-200 bg-white text-slate-600'
+            }`}
+          >
+            <span className={naming.etapaActual === 'ampliacion' ? 'font-medium text-indigo-800' : ''}>
+              {t.programaMarco.etapasNaming.ampliacion.nombre}
+              {naming.ampliaciones > 0 && <span className="ml-2 text-xs text-slate-500">{t.naming.ampliaciones(naming.ampliaciones)}</span>}
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              {naming.etapaActual === 'ampliacion' && !naming.rolActual && <span className="text-xs text-amber-700">{t.naming.sinMasEstimulos}</span>}
+              {naming.etapaActual === 'ampliacion' && naming.rolActual && (
+                <>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-indigo-700">{naming.rolActual ? t.naming.roles[naming.rolActual] : H.estados.ensenando}</span>
+                  {!soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </>
+              )}
+              {naming.puedeAmpliar && !soloLectura && (
+                <button
+                  type="button"
+                  disabled={ampliandoNaming}
+                  onClick={() =>
+                    iniciarAmpliar(async () => {
+                      const r = await ampliarNaming(programaAlumnoId)
+                      if (r.error) toast(r.error, 'error')
+                      else router.push(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+                    })
+                  }
+                  className="rounded-lg border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                >
+                  {ampliandoNaming ? t.naming.ampliando : t.naming.ampliar}
+                </button>
+              )}
+            </span>
+          </li>
+        )}
         {/* «Igualar Imágenes»: una fila por fase de la clave, cada una requisito de la siguiente */}
         {clave && clave.porEtapa.length > 1 &&
           clave.porEtapa.map((f) => {

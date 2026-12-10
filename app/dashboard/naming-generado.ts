@@ -9,21 +9,26 @@
 //     Si falla, «hablante» con esos objetos y otra prueba. Superada, la categoría también.
 // Oyente = A→B (forma oyente); hablante = B→A (forma hablante). Pruebas = fase
 // «generalizacion» (paso de la secuencia, sin refuerzo); enseñanza = «entrenamiento».
+//   Ampliación (usuario, 2026-12-10): superada la categoría, el terapeuta puede ampliar a un
+//     nuevo conjunto de estímulos: «probar ampliación» (presentados una vez; «Toca…» y más
+//     tarde «¿Qué es esto?»). Si falla, «enseñar ampliación» (las dos funciones) con esos
+//     objetos y otra prueba con nuevos. Cada set de ampliación guarda dos bloques (oyente y
+//     hablante). No cambia el estado de la categoría.
 
 import { leerSecuencia } from './secuencia-rft'
 import type { Json } from '@/database.types'
 
 export const PREFIJO_NAMING = 'Naming '
-export const ROLES_NAMING = ['probar oyente', 'enseñar oyente', 'hablante', 'probar naming'] as const
+export const ROLES_NAMING = ['probar oyente', 'enseñar oyente', 'hablante', 'probar naming', 'probar ampliación', 'enseñar ampliación'] as const
 export type RolNaming = (typeof ROLES_NAMING)[number]
-export type EtapaNaming = 'oyente' | 'naming'
+export type EtapaNaming = 'oyente' | 'naming' | 'ampliacion'
 
 export function nombreNaming(n: number, rol: RolNaming) {
   return `${PREFIJO_NAMING}${String(n).padStart(2, '0')} · ${rol}`
 }
 
 export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null {
-  const m = /^Naming (\d+) · (probar oyente|enseñar oyente|hablante|probar naming)$/.exec(grupo)
+  const m = /^Naming (\d+) · (probar oyente|enseñar oyente|hablante|probar naming|probar ampliación|enseñar ampliación)$/.exec(grupo)
   return m ? { n: Number(m[1]), rol: m[2] as RolNaming } : null
 }
 
@@ -42,18 +47,25 @@ export function usaNamingGenerado(secuencia: Json | null | undefined) {
   return leerSecuencia(secuencia).some((p) => p.grupo?.startsWith('Naming *'))
 }
 
-export const etapaRol = (rol: RolNaming): EtapaNaming => (rol === 'probar oyente' || rol === 'enseñar oyente' ? 'oyente' : 'naming')
-export const esPrueba = (rol: RolNaming) => rol === 'probar oyente' || rol === 'probar naming'
-// Relación, fase y forma de respuesta de cada rol
-export function pasoRol(rol: RolNaming) {
-  const oyente = etapaRol(rol) === 'oyente'
+export const etapaRol = (rol: RolNaming): EtapaNaming =>
+  rol === 'probar oyente' || rol === 'enseñar oyente' ? 'oyente' : rol === 'probar ampliación' || rol === 'enseñar ampliación' ? 'ampliacion' : 'naming'
+export const esPrueba = (rol: RolNaming) => rol === 'probar oyente' || rol === 'probar naming' || rol === 'probar ampliación'
+export type Forma = 'oyente' | 'hablante'
+// Relación, fase y forma de respuesta de una función del rol
+export function pasoForma(rol: RolNaming, forma: Forma) {
   return {
     fase: esPrueba(rol) ? 'generalizacion' : 'entrenamiento',
-    origen: oyente ? 'A' : 'B',
-    destino: oyente ? 'B' : 'A',
-    forma: (oyente ? 'oyente' : 'hablante') as 'oyente' | 'hablante',
+    origen: forma === 'oyente' ? 'A' : 'B',
+    destino: forma === 'oyente' ? 'B' : 'A',
+    forma,
   }
 }
+// Funciones que trabaja cada rol (la ampliación, las dos)
+export const formasRol = (rol: RolNaming): Forma[] =>
+  etapaRol(rol) === 'ampliacion' ? ['oyente', 'hablante'] : etapaRol(rol) === 'oyente' ? ['oyente'] : ['hablante']
+export const pasosRol = (rol: RolNaming) => formasRol(rol).map((f) => pasoForma(rol, f))
+// Roles de una sola función
+export const pasoRol = (rol: RolNaming) => pasosRol(rol)[0]
 
 type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento?: boolean | null; forma_respuesta?: string | null }
 
@@ -69,20 +81,28 @@ export function estadoNaming(grupos: string[], dominio: Dominio[]) {
     })
     .sort((a, b) => a.n - b.n)
     .map((s) => {
-      const p = pasoRol(s.rol)
-      const f = dominio.find(
-        (d) => d.grupo === s.grupo && d.fase === p.fase && d.posicion_origen === p.origen && d.posicion_destino === p.destino && (d.forma_respuesta ?? 'oyente') === p.forma
+      // Una fila de dominio por función (la ampliación tiene dos)
+      const filas = pasosRol(s.rol).map((p) =>
+        dominio.find(
+          (d) => d.grupo === s.grupo && d.fase === p.fase && d.posicion_origen === p.origen && d.posicion_destino === p.destino && (d.forma_respuesta ?? 'oyente') === p.forma
+        )
       )
-      if (!esPrueba(s.rol)) return { ...s, resultado: f?.dominado ? ('aprendido' as const) : ('pendiente' as const) }
-      const resultado = !f ? 'pendiente' : f.dominado && !f.via_entrenamiento ? 'superado' : 'fallado'
+      if (!esPrueba(s.rol)) return { ...s, resultado: filas.every((f) => f?.dominado) ? ('aprendido' as const) : ('pendiente' as const) }
+      const resultado = filas.some((f) => !f) ? 'pendiente' : filas.every((f) => f!.dominado && !f!.via_entrenamiento) ? 'superado' : 'fallado'
       return { ...s, resultado: resultado as SetNaming['resultado'] }
     })
   const oyente = sets.some((s) => s.rol === 'probar oyente' && s.resultado === 'superado')
   const naming = oyente && sets.some((s) => s.rol === 'probar naming' && s.resultado === 'superado')
-  const etapaActual: EtapaNaming | null = !oyente ? 'oyente' : !naming ? 'naming' : null
+  // Ampliación: en curso mientras el último set no esté superado
+  const ultimoAmpliacion = sets.filter((s) => etapaRol(s.rol) === 'ampliacion').at(-1)
+  const ampliando = naming && !!ultimoAmpliacion && ultimoAmpliacion.resultado !== 'superado'
+  const etapaActual: EtapaNaming | null = !oyente ? 'oyente' : !naming ? 'naming' : ampliando ? 'ampliacion' : null
   const deEtapa = etapaActual ? sets.filter((s) => etapaRol(s.rol) === etapaActual) : []
   const ultimo = deEtapa.at(-1)
   const actual = ultimo && ultimo.resultado === 'pendiente' ? ultimo.grupo : null
+  // Categoría superada y sin ampliación en curso: se puede ampliar a un nuevo conjunto
+  const puedeAmpliar = naming && !ampliando
+  const ampliaciones = sets.filter((s) => s.rol === 'probar ampliación' && s.resultado === 'superado').length
 
   // Lo que hay que crear: rol y, si se repiten objetos, de qué set salen
   let crear: { rol: RolNaming; mismosObjetosDe?: string } | null = null
@@ -94,6 +114,9 @@ export function estadoNaming(grupos: string[], dominio: Dominio[]) {
     if (!ultimo) crear = { rol: 'hablante', mismosObjetosDe: superadaOyente?.grupo }
     else if (ultimo.resultado === 'aprendido') crear = { rol: 'probar naming' }
     else if (ultimo.resultado === 'fallado') crear = { rol: 'hablante', mismosObjetosDe: ultimo.grupo }
+  } else if (etapaActual === 'ampliacion' && ultimo) {
+    if (ultimo.resultado === 'aprendido') crear = { rol: 'probar ampliación' }
+    else if (ultimo.resultado === 'fallado') crear = { rol: 'enseñar ampliación', mismosObjetosDe: ultimo.grupo }
   }
-  return { sets, oyente, naming, etapaActual, actual, crear, siguienteN: (sets.at(-1)?.n ?? 0) + 1 }
+  return { sets, oyente, naming, etapaActual, actual, crear, puedeAmpliar, ampliaciones, siguienteN: (sets.at(-1)?.n ?? 0) + 1 }
 }
