@@ -12,6 +12,7 @@ import { estadoVinculo, esGrupoVinculo, nombresEstadoVinculo } from '../../vincu
 import { estadoRed, esGrupoRed, nombresEstadoRed } from '../../red-generada'
 import { esGrupoInternoNaming, type EtapaNaming, type RolNaming } from '../../naming-generado'
 import { esGrupoOposicion, type FaseOposicion } from '../../oposicion-generada'
+import { esGrupoComparacion } from '../../comparacion-generada'
 import { useTextos } from '../../textos/cliente'
 
 
@@ -33,12 +34,15 @@ export default function HojaDeRuta({
   pasosRed = false,
   etapasClave = ['identidad'],
   naming,
-  oposicion,
+  oposicion: oposicionProp,
+  comparacion,
 }: {
   // Programas de Naming: etapas hechas y lo que toca
   naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
   // «Derivar Relaciones de Oposición»: fases hechas, la que toca y en qué paso va
   oposicion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
+  // «Derivar Relaciones de Comparación»: lo mismo con sus nombres de fase
+  comparacion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -52,6 +56,9 @@ export default function HojaDeRuta({
   abstraccionSinDominar: string[]
 }) {
   const t = useTextos()
+  // Oposición y comparación generadas comparten las filas de las tres fases
+  const oposicion = oposicionProp ?? comparacion
+  const nombresFases = comparacion ? t.comparacion.fases : t.oposicion.fases
   const router = useRouter()
   const toast = useToast()
   const [ampliandoNaming, iniciarAmpliar] = useTransition()
@@ -67,7 +74,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -111,7 +118,7 @@ export default function HojaDeRuta({
               >
                 <span className={actual ? 'font-medium text-indigo-800' : ''}>
                   {cerrada && '🔒 '}
-                  {t.oposicion.fases[f].nombre}
+                  {nombresFases[f].nombre}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {(hecha || cerrada || oposicion.estadoActual) && (

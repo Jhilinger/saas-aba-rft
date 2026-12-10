@@ -8,6 +8,7 @@ import { leerVinculo } from './vinculo-generado'
 import { leerRed } from './red-generada'
 import { leerNaming } from './naming-generado'
 import { leerOposicion } from './oposicion-generada'
+import { leerComparacion } from './comparacion-generada'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -16,6 +17,8 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (nm) return `${G.set(nm.n)} · ${t.naming.roles[nm.rol].toLowerCase()}`
   const op = leerOposicion(grupo)
   if (op) return `${G.grupo(op.n)} · ${t.oposicion.roles[op.rol].toLowerCase()}`
+  const cp = leerComparacion(grupo)
+  if (cp) return `${G.set(cp.n)} · ${t.comparacion.etapas[cp.etapa].toLowerCase()} · ${t.comparacion.tipos[cp.tipo]}`
   const set = leerSet(grupo)
   if (set) return `${G.set(set.n)} · ${set.rol === 'enseñar' ? G.roles.ensenar : G.roles.probar}`
   const v = leerVinculo(grupo)
@@ -45,6 +48,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (nm) return G.set(nm.n)
   const op = leerOposicion(grupo)
   if (op) return G.grupo(op.n)
+  const cp = leerComparacion(grupo)
+  if (cp) return G.set(cp.n)
   const set = leerSet(grupo)
   if (set) return G.set(set.n)
   const v = leerVinculo(grupo)

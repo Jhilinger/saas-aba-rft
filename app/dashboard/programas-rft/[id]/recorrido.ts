@@ -6,6 +6,7 @@ import { etapaRol, leerNaming } from '../../naming-generado'
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
 import { faseRol, leerOposicion } from '../../oposicion-generada'
+import { faseEtapa, leerComparacion } from '../../comparacion-generada'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
@@ -44,6 +45,8 @@ export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   if (nm) return t.programaMarco.etapasNaming[etapaRol(nm.rol)].nombre
   const op = leerOposicion(grupo)
   if (op) return t.oposicion.fases[faseRol(op.rol)].nombre
+  const cp = leerComparacion(grupo)
+  if (cp) return t.comparacion.fases[faseEtapa(cp.etapa)].nombre
   const set = leerSet(grupo)
   if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
   const etapa = ETAPAS.find(([re]) => re.test(grupo))?.[1]

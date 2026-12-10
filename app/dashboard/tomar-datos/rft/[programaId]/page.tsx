@@ -6,6 +6,9 @@ import { textosServidor } from '../../../textos/servidor'
 import { estadoNaming, ID_IMITAR_PALABRAS, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
+import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
+import { asegurarComparacion } from '../../../comparacion-generada-servidor'
+import { conMonedas, estadoComparacion, usaComparacionGenerada } from '../../../comparacion-generada'
 import { asegurarOposicion, parDe } from '../../../oposicion-generada-servidor'
 import { estadoOposicion, relacionesDe, usaOposicionGenerada, type PasoOposicion, type RolOposicion } from '../../../oposicion-generada'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
@@ -69,6 +72,7 @@ export default async function TomarDatosRftPage({
   await asegurarRed(supabase, programaId)
   await asegurarNaming(supabase, programaId)
   await asegurarOposicion(supabase, programaId)
+  await asegurarComparacion(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -276,6 +280,50 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones de Comparación»: el set que toca
+  const comparacion = usaComparacionGenerada(programa.secuencia_rft)
+  let datosComparacion: {
+    grupo: string | null
+    etapa: ReturnType<typeof estadoComparacion>['etapaActual']
+    tipo: 'enseñar' | 'probar' | 'puente' | null
+    nombreSet: string
+    claseId: string | null
+    objetos: ObjetoComp[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+    comprobar: boolean
+  } | null = null
+  if (comparacion) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoComparacion((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const clase = (clases ?? []).find((c) => c.grupo === actual?.grupo)
+    const objetos: ObjetoComp[] = (clase?.estimulos_rft ?? [])
+      .sort((a, b) => (a.posicion ?? '').localeCompare(b.posicion ?? ''))
+      .map((e) => ({ nombre: e.nombre, concepto_imagen: e.concepto_imagen, sim: (e.pantalla as { sim?: string } | null)?.sim ?? null }))
+    // Primer set de monedas (aún sin bloques en la etapa «dos»): comprobar antes
+    let comprobar = false
+    if (actual && actual.etapa === 'dos' && actual.tipo === 'enseñar' && !estado.sets.some((s) => s.etapa === 'dos' && s.grupo !== actual.grupo)) {
+      const { count } = await supabase.from('bloques_ensayo_rft').select('id', { count: 'exact', head: true }).eq('programa_alumno_id', programaId).eq('grupo', actual.grupo)
+      comprobar = !count
+    }
+    datosComparacion = {
+      grupo: actual?.grupo ?? null,
+      etapa: actual?.etapa ?? null,
+      tipo: actual?.tipo ?? null,
+      nombreSet: actual ? `${tx.comparacion.etapas[actual.etapa]} · ${tx.comparacion.tipos[actual.tipo]}` : '',
+      claseId: clase?.id ?? null,
+      objetos,
+      imagenes: await cargarImagenes(supabase, [...objetos.map((o) => o.concepto_imagen), ...(actual && conMonedas(actual.etapa) ? ['alimentos/gominolas'] : [])]),
+      terminado: estado.etapaActual === null,
+      comprobar,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -351,7 +399,25 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && (
+      {comparacion && datosComparacion && (
+        <ComparacionTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosComparacion.grupo}
+          etapa={datosComparacion.etapa}
+          tipo={datosComparacion.tipo}
+          nombreSet={datosComparacion.nombreSet}
+          titulo={programa.nombre}
+          claseId={datosComparacion.claseId}
+          objetos={datosComparacion.objetos}
+          imagenes={datosComparacion.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosComparacion.terminado}
+          comprobar={datosComparacion.comprobar}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}
