@@ -1,5 +1,5 @@
 // Textos fijos de la app, en un solo sitio y por clave, para poder traducirlos: otro
-// idioma es otro bloque con las mismas claves (TEXTOS.en = { ... }). El código no escribe
+// idioma es otro bloque con las mismas claves (ver IDIOMAS al final). El código no escribe
 // textos sueltos; los pide aquí (t.programaMarco.etapas.vinculo.nombre).
 // Empezado el 2026-12-03 con la página de los programas por marco; el resto de la app se
 // irá pasando por partes.
@@ -196,6 +196,8 @@ const es = {
   },
   // Nombres de las figuras geométricas (estímulos de las fases de una dimensión)
   figuras: {
+    // Segunda foto del mismo objeto (fase «mismo objeto, otra foto» de Igualar)
+    otraFoto: 'otra foto',
     formas: {
       circulo: 'Círculo', cuadrado: 'Cuadrado', triangulo: 'Triángulo', estrella: 'Estrella', corazon: 'Corazón', rombo: 'Rombo',
       hexagono: 'Hexágono', pentagono: 'Pentágono', ovalo: 'Óvalo', cruz: 'Cruz', semicirculo: 'Semicírculo', rectangulo: 'Rectángulo',
@@ -285,7 +287,16 @@ const es = {
 
 export type Textos = typeof es
 
-const TEXTOS: Record<string, Textos> = { es }
+// Idiomas de la app. Cada clínica trabaja en uno (clinicas.idioma); el castellano de
+// España es el de partida y el de reserva. Otro idioma = otro bloque con las mismas claves.
+// En el servidor, los textos de la clínica salen de textosServidor() (./servidor); en el
+// navegador, de useTextos() (./cliente); el código compartido los recibe como parámetro.
+export const IDIOMAS = ['es-ES'] as const
+export type Idioma = (typeof IDIOMAS)[number]
+export const IDIOMA_BASE: Idioma = 'es-ES'
 
-// Idioma actual (de momento, solo español)
-export const t: Textos = TEXTOS.es
+const TEXTOS: Record<Idioma, Textos> = { 'es-ES': es }
+
+export const esIdioma = (x: unknown): x is Idioma => typeof x === 'string' && (IDIOMAS as readonly string[]).includes(x)
+export const idiomaValido = (x: unknown): Idioma => (esIdioma(x) ? x : IDIOMA_BASE)
+export const textosDe = (idioma: unknown): Textos => TEXTOS[idiomaValido(idioma)]

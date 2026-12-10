@@ -10,7 +10,7 @@ import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import { cambiarObjetoNaming, guardarBloqueRft } from './actions'
 import { esPrueba, pasoRol, type RolNaming } from '../../../naming-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
-import { t } from '../../../textos'
+import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
 
 // Naming en la tableta (Feder, Luciano y Ruiz, 2015): el terapeuta presenta cada objeto
@@ -18,7 +18,6 @@ import type { Json } from '@/database.types'
 // se pide más tarde entre tres imágenes. Hablante: «¿Qué es esto?» y el terapeuta marca.
 // Sin cajas: Luciano y colaboradores usaban material; aquí, un dispositivo (usuario, 2026-12-09).
 
-const T = t.naming
 
 export type ObjetoTablet = {
   // Clase del set (null en los objetos de relleno que aún no han salido)
@@ -108,7 +107,7 @@ export default function NamingTablet({
   refuerzo,
   avisoImitar,
   terminado,
-  sinObjetos = T.sinObjetos,
+  sinObjetos,
 }: {
   // Mensaje si no hay set preparado (en Personas conocidas: faltan las personas)
   sinObjetos?: string
@@ -124,6 +123,8 @@ export default function NamingTablet({
   avisoImitar: boolean
   terminado: boolean
 }) {
+  const t = useTextos()
+  const T = t.naming
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
@@ -152,7 +153,7 @@ export default function NamingTablet({
   const objetosValidos = useMemo(() => objetos.filter((o) => o.claseId && o.idA && o.idB), [objetos])
 
   if (terminado) return <Panel className="p-5 text-sm text-emerald-800">{T.terminado}</Panel>
-  if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos}</Panel>
+  if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos ?? T.sinObjetos}</Panel>
 
   const empezar = () => {
     inicioBloque.current = ahora()

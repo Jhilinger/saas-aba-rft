@@ -4,7 +4,7 @@ import { useState } from 'react'
 import AjustesVoz from './ajustes-voz'
 import type { PreferenciasRefuerzo } from './refuerzo-tablet'
 import { guardarRefuerzoAlumno } from './refuerzo-actions'
-import { t } from './textos'
+import { useTextos } from './textos/cliente'
 
 // Refuerzo de la tableta: estrellas (economía de fichas, que el alumno canjea al acabar
 // el bloque por el reforzador acordado con él) y sonido en cada acierto. Sin voz de
@@ -22,6 +22,7 @@ export default function AjustesRefuerzo({
   // Programas sin audio (los programas por marco): no hace falta elegir la voz
   sinVoz?: boolean
 }) {
+  const t = useTextos()
   const T = t.refuerzo
   const [refuerzo, setRefuerzo] = useState(inicial)
   const [error, setError] = useState<string | null>(null)

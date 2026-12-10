@@ -1,6 +1,8 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
 import { estadoNaming, GRUPO_PROPIOS, nombreNaming, usaNamingGenerado } from './naming-generado'
+import { idiomaClinica } from './textos/servidor'
+import { traducirClasesRft } from './traducciones-servidor'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -44,14 +46,15 @@ export async function bancoConFotos(supabase: Supabase, programaBaseId: string |
   return (await objetosBase(supabase, programaBaseId)).some(conImagen)
 }
 
+// Las palabras, en el idioma de la clínica (banco por idioma: las imágenes son las mismas)
 async function objetosBase(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
   if (!programaBaseId) return []
   const { data } = await supabase
     .from('clases_rft_base')
-    .select('orden, estimulos_rft_base(posicion, nombre, concepto_imagen, pantalla)')
+    .select('id, orden, estimulos_rft_base(id, posicion, nombre, concepto_imagen, pantalla)')
     .eq('programa_base_id', programaBaseId)
     .order('orden')
-  return (data ?? []).flatMap((c) => {
+  return (await traducirClasesRft(supabase, data ?? [], await idiomaClinica())).flatMap((c) => {
     const a = c.estimulos_rft_base.find((e) => e.posicion === 'A')
     const b = c.estimulos_rft_base.find((e) => e.posicion === 'B')
     if (!a || !b) return []

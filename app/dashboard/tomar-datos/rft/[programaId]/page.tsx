@@ -2,7 +2,7 @@ import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
-import { t } from '../../../textos'
+import { textosServidor } from '../../../textos/servidor'
 import { estadoNaming, ID_IMITAR_PALABRAS, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
@@ -198,7 +198,7 @@ export default async function TomarDatosRftPage({
       ]),
       avisoImitar: !(imitar ?? []).some((p) => p.estado === 'dominado'),
       terminado: estado.naming,
-      sinObjetos: (await bancoConFotos(supabase, programa.programa_base_id)) ? t.naming.sinObjetos : t.objetosAlumno.sinPersonas,
+      sinObjetos: (await bancoConFotos(supabase, programa.programa_base_id)) ? (await textosServidor()).naming.sinObjetos : (await textosServidor()).objetosAlumno.sinPersonas,
     }
   }
 

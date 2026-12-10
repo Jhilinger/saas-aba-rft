@@ -5,7 +5,7 @@ import { leerSet } from '../../clave-generada'
 import { etapaRol, leerNaming } from '../../naming-generado'
 import { leerVinculo } from '../../vinculo-generado'
 import { leerRed } from '../../red-generada'
-import { t } from '../../textos'
+import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
 export type TipoBloque = 'ensenanza' | 'test' | 'transformacion' | 'valoracion'
@@ -32,18 +32,19 @@ export type BloqueRecorrido = {
 }
 
 // Las etapas de los programas por marco; en los demás programas, cada grupo es su etapa
-const ETAPAS: [RegExp, string][] = [
-  [/^Clave \d+ · /, t.programaMarco.etapas.clave.nombre],
-  [/^Vínculo \d+ · /, t.programaMarco.etapas.vinculo.nombre],
-  [/^Red \d+ · /, t.programaMarco.etapas.red.nombre],
+const ETAPAS: [RegExp, 'clave' | 'vinculo' | 'red'][] = [
+  [/^Clave \d+ · /, 'clave'],
+  [/^Vínculo \d+ · /, 'vinculo'],
+  [/^Red \d+ · /, 'red'],
 ]
 // En «Igualar Imágenes» (conFases), cada fase de la clave es su propia etapa
-export const etapaDe = (grupo: string, conFases = false) => {
+export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   const nm = leerNaming(grupo)
   if (nm) return t.programaMarco.etapasNaming[etapaRol(nm.rol)].nombre
   const set = leerSet(grupo)
   if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
-  return ETAPAS.find(([re]) => re.test(grupo))?.[1] ?? grupo
+  const etapa = ETAPAS.find(([re]) => re.test(grupo))?.[1]
+  return etapa ? t.programaMarco.etapas[etapa].nombre : grupo
 }
 
 const esValoracion = (grupo: string, fase: string, o: string, d: string) =>
@@ -71,7 +72,7 @@ function nombreClase(c: Clase | undefined) {
   return n.charAt(0).toUpperCase() + n.slice(1)
 }
 
-export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: Dominio[], conFases = false): BloqueRecorrido[] {
+export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: Dominio[], conFases: boolean, t: Textos): BloqueRecorrido[] {
   const porId = new Map(clases.map((c) => [c.id, c]))
   return [...bloques]
     .sort((a, b) => a.fecha.localeCompare(b.fecha))
@@ -99,8 +100,8 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
       return {
         fecha: b.fecha,
         clave: grupo,
-        grupo: nombreGrupo(grupo),
-        etapa: etapaDe(grupo, conFases),
+        grupo: nombreGrupo(grupo, t),
+        etapa: etapaDe(grupo, conFases, t),
         fase: b.fase,
         origen,
         destino,
@@ -119,7 +120,7 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
 }
 
 // Cómo se nombra el paso de un bloque (en el recuadro, la tabla y el CSV)
-export function nombrePaso(b: BloqueRecorrido) {
+export function nombrePaso(b: BloqueRecorrido, t: Textos) {
   const P = t.recorrido.pasos
   const dir = `${b.origen}–${b.destino}`
   if (b.tipo === 'valoracion') return P.valoracion
@@ -128,7 +129,7 @@ export function nombrePaso(b: BloqueRecorrido) {
   return `${P.fases[b.fase] ?? P.test} ${dir}`
 }
 
-export function resultado(b: BloqueRecorrido, criterio: number) {
+export function resultado(b: BloqueRecorrido, criterio: number, t: Textos) {
   const R = t.recorrido.resultado
   if (b.tipo === 'valoracion') return b.consistente ? R.consistente : R.noConsistente
   const base = R.aciertos(b.aciertos, b.total, b.porcentaje)
@@ -144,7 +145,7 @@ export const fechaCorta = (f: string) => {
 }
 
 // Tabla para descargar (CSV con «;», que Excel en español abre en columnas)
-export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number) {
+export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number, t: Textos) {
   const celda = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
   const filas = [
     (['bloque', 'fecha', 'etapa', 'grupo', 'paso', 'aciertos', 'ensayos', 'porcentaje', 'conAyuda', 'latencia', 'resultado', 'porClase'] as const).map((k) => t.recorrido.columnas[k]),
@@ -153,13 +154,13 @@ export function recorridoCsv(bloques: BloqueRecorrido[], criterio: number) {
       fechaCorta(b.fecha),
       b.etapa,
       b.grupo,
-      nombrePaso(b),
+      nombrePaso(b, t),
       b.tipo === 'valoracion' ? '' : b.aciertos,
       b.tipo === 'valoracion' ? '' : b.total,
       b.tipo === 'valoracion' ? '' : b.porcentaje,
       b.tipo === 'valoracion' ? '' : b.conAyuda,
       segundos(b.latenciaMs),
-      resultado(b, criterio),
+      resultado(b, criterio, t),
       b.tipo === 'valoracion' ? '' : b.clases.map((c) => `${c.clase} ${c.aciertos}/${c.total}`).join(' · '),
     ]),
   ]

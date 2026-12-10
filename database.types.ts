@@ -685,6 +685,7 @@ export type Database = {
           escalon: string | null
           estado_suscripcion: string
           id: string
+          idioma: string
           logo_url: string | null
           moneda: string
           nombre: string
@@ -708,6 +709,7 @@ export type Database = {
           escalon?: string | null
           estado_suscripcion?: string
           id?: string
+          idioma?: string
           logo_url?: string | null
           moneda?: string
           nombre: string
@@ -731,6 +733,7 @@ export type Database = {
           escalon?: string | null
           estado_suscripcion?: string
           id?: string
+          idioma?: string
           logo_url?: string | null
           moneda?: string
           nombre?: string
@@ -2436,6 +2439,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      traducciones: {
+        Row: {
+          campo: string
+          fila_id: string
+          idioma: string
+          revisado: boolean
+          revisado_por: string | null
+          tabla: string
+          texto: string
+          updated_at: string
+        }
+        Insert: {
+          campo: string
+          fila_id: string
+          idioma: string
+          revisado?: boolean
+          revisado_por?: string | null
+          tabla: string
+          texto: string
+          updated_at?: string
+        }
+        Update: {
+          campo?: string
+          fila_id?: string
+          idioma?: string
+          revisado?: boolean
+          revisado_por?: string | null
+          tabla?: string
+          texto?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
     }
     Views: {

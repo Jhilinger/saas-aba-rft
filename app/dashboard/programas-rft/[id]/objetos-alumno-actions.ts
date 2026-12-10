@@ -5,13 +5,14 @@ import { revalidatePath } from 'next/cache'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 import { subirImagenPropia } from '../../imagen-estimulo-actions'
 import { GRUPO_PROPIOS, insertarClaseNaming, palabraDe } from '../../naming-generado-servidor'
-import { t } from '../../textos'
+import { textosServidor } from '../../textos/servidor'
 
 const MAX_NOMBRE = 40
 
 // Naming: el terapeuta añade una persona u objeto propio del alumno (nombre y foto). Se
 // guarda en el grupo «Objetos del alumno» del PEI y se suma al banco de la categoría.
 export async function anadirObjetoAlumno(formData: FormData) {
+  const t = await textosServidor()
   const supabase = await createClient()
   if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   const programaAlumnoId = String(formData.get('programa_alumno_id') ?? '')
@@ -50,6 +51,7 @@ export async function anadirObjetoAlumno(formData: FormData) {
 
 // Quita una persona u objeto propio (ya copiado en los sets que lo usaron: sus datos no se tocan)
 export async function quitarObjetoAlumno(programaAlumnoId: string, claseId: string) {
+  const t = await textosServidor()
   const supabase = await createClient()
   if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   const { data: clase } = await supabase.from('clases_rft').select('id, grupo').eq('id', claseId).eq('programa_alumno_id', programaAlumnoId).maybeSingle()

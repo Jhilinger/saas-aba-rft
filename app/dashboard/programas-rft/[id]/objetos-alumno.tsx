@@ -6,9 +6,8 @@ import { Button, Panel } from '../../../ui'
 import { useToast } from '../../../providers/toast-provider'
 import { comprimir } from '../../imagen-estimulo'
 import { anadirObjetoAlumno, quitarObjetoAlumno } from './objetos-alumno-actions'
-import { t } from '../../textos'
+import { useTextos } from '../../textos/cliente'
 
-const T = t.objetosAlumno
 
 // Naming: personas (Personas conocidas) u objetos propios del alumno, con su nombre y una
 // foto que sube el terapeuta
@@ -24,6 +23,8 @@ export default function ObjetosAlumno({
   objetos: { claseId: string; nombre: string; url: string | null }[]
   editable: boolean
 }) {
+  const t = useTextos()
+  const T = t.objetosAlumno
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()

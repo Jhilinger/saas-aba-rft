@@ -31,6 +31,20 @@ function claveBaja(filas: { etiqueta: string; correcto: boolean }[]): string | n
 }
 
 // Siguientes pasos de un programa RFT del alumno, calculados con sus datos
+
+// Programas «Abstraer Claves Relacionales…» (nivel 3), por id y no por nombre: el nombre
+// cambia con el idioma
+const PROGRAMAS_ABSTRAER_CLAVES = new Set([
+  'cfff1375-643f-4040-a754-565ab5d073f1', // causales
+  '7cd75954-92aa-4da9-955f-99e3f1572f67', // analogía
+  '1e1b60a2-ffe0-40e4-9a3a-045447a76347', // clasificación
+  'd6680743-c869-464d-8097-945f18a94b56', // comparación
+  '70054cb6-74a5-49ce-9703-904f80ca5a6d', // distinción
+  '9c613ddf-41d1-471b-8608-881d385185b9', // oposición
+  'a57b144a-4652-4d27-9854-5e160dba9c5b', // espaciales
+  '444372a0-e02b-4406-b577-c468f7f60e65', // temporales
+])
+
 export async function cargarSiguientesPasos(supabase: Supabase, programaAlumnoId: string): Promise<Paso[]> {
   const { data: programa } = await supabase
     .from('programas_alumno')
@@ -158,7 +172,7 @@ export async function cargarSiguientesPasos(supabase: Supabase, programaAlumnoId
     secuencias,
     porcentajeDominio: programa.porcentaje_dominio,
     // Verbales del nivel 3 (no la abstracción generada): admiten fichas iguales
-    conFichas: base?.dominios_curriculo?.nivel === 3 && !actividad && !(base?.nombre ?? '').startsWith('Abstraer Claves'),
+    conFichas: base?.dominios_curriculo?.nivel === 3 && !actividad && !PROGRAMAS_ABSTRAER_CLAVES.has(programa.programa_base_id ?? ''),
     sinErrorActivo: !!leerSinError(programa.sin_error)?.activo,
     requisitosPendientes,
     programaAnterior: anteriores?.[0]?.nombre ?? null,

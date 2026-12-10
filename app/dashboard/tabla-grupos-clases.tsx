@@ -2,7 +2,7 @@
 
 import MiniaturaEstimulo from './miniatura-estimulo'
 import { urlImagen, type ImagenesBanco } from './tomar-datos/rft/[programaId]/pantalla-tablet'
-import { t } from './textos'
+import { useTextos } from './textos/cliente'
 import { esEstimuloDesconocido, nombreEstimulo } from './nombres-grupos'
 
 // Vista de revisión de las clases RFT: cada grupo es una tabla con las
@@ -27,6 +27,7 @@ export default function TablaGruposClases({
   // Orden de los grupos (por defecto, alfabético)
   orden?: string[]
 }) {
+  const t = useTextos()
   const grupos = [...new Set(clases.map((c) => c.grupo))].sort((a, b) =>
     orden ? (orden.indexOf(a) + 1 || 1e9) - (orden.indexOf(b) + 1 || 1e9) || natural(a, b) : natural(a, b)
   )

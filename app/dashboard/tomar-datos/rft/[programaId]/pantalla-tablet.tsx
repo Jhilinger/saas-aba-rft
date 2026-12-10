@@ -10,7 +10,7 @@ import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { presentacionNivel, siguienteNivel } from '../../../sin-error'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
-import { t } from '../../../textos'
+import { useTextos } from '../../../textos/cliente'
 import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../selector-ayuda'
 
 // Pantalla del alumno para un bloque RFT en la tableta: la muestra arriba y
@@ -1078,6 +1078,7 @@ export default function PantallaTablet({
   onPrimeraRespuesta: () => void
   onSalir: () => void
 }) {
+  const t = useTextos()
   const [ayuda, setAyuda] = useState<string | null>(null)
   const [menuAyuda, setMenuAyuda] = useState(false)
   // Consigna escrita y muestra e opciones que se ven: la dice el terapeuta; botón para consultarla

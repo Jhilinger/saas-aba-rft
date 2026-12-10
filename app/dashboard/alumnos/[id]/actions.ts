@@ -1,5 +1,7 @@
 'use server'
 
+import { idiomaClinica } from '../../textos/servidor'
+import { nombreDominio, traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../../traducciones-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 import { revalidatePath } from 'next/cache'
@@ -18,7 +20,8 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
 
-    const { data: base, error: baseError } = await supabase
+  const idioma = await idiomaClinica()
+  const { data: baseOriginal, error: baseError } = await supabase
     .from('programas_base')
     .select(
       'nombre, tipo, tipo_relacion, nivel_rft, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, orden, dominio_id, clinica_id, formato_recogida, direccion_objetivo, direccion_cadena, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, solo_texto'
@@ -26,7 +29,10 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
     .eq('id', programaBaseId)
     .single()
 
-  if (baseError || !base) return { error: 'Programa base no encontrado' }
+  if (baseError || !baseOriginal) return { error: 'Programa base no encontrado' }
+  // Los textos se copian ya en el idioma de la clínica (lo no traducido, en castellano)
+  const base = await traducirFila(supabase, 'programas_base', baseOriginal, idioma, programaBaseId)
+  base.area = await nombreDominio(supabase, base.dominio_id, base.area, idioma)
 
   const estructura = await cargarEstructuraCurriculo(supabase)
   // orden en el alumno = clave global del currículo (nivel, dominio, posición)
@@ -82,11 +88,11 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
   if (base.tipo === 'aba_clasico') {
     const { data: conjuntosBase } = await supabase
       .from('conjuntos_estimulos_base')
-      .select('id, nombre, orden, actividad_tablet, estimulos_base(nombre, descripcion, orden, concepto_imagen)')
+      .select('id, nombre, orden, actividad_tablet, estimulos_base(id, nombre, descripcion, orden, concepto_imagen)')
       .eq('programa_base_id', programaBaseId)
       .order('orden')
 
-    for (const conjunto of conjuntosBase ?? []) {
+    for (const conjunto of await traducirConjuntos(supabase, conjuntosBase ?? [], idioma)) {
       const { data: nuevoConjunto } = await supabase
         .from('conjuntos_estimulos_alumno')
         .insert({
@@ -121,7 +127,7 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
 
       if (pasosBase?.length) {
         await supabase.from('pasos_tarea_alumno').insert(
-          pasosBase.map((p) => ({
+          (await traducirFilas(supabase, 'pasos_tarea_base', pasosBase, idioma)).map((p) => ({
             programa_alumno_id: programaAlumno.id,
             paso_base_id: p.id,
             nombre: p.nombre,
@@ -136,11 +142,11 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
     // la app prepara los sets en el PEI (naming-generado-servidor.ts)
     const { data: clasesBase } = await supabase
       .from('clases_rft_base')
-      .select('id, nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(etiqueta, nombre, posicion, orden, concepto_imagen, pantalla)')
+      .select('id, nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(id, etiqueta, nombre, posicion, orden, concepto_imagen, pantalla)')
       .eq('programa_base_id', programaBaseId)
       .order('orden')
 
-    for (const clase of clasesBase ?? []) {
+    for (const clase of await traducirClasesRft(supabase, clasesBase ?? [], idioma)) {
       const { data: nuevaClase } = await supabase
         .from('clases_rft')
         .insert({

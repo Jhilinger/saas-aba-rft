@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '../../../ui'
 import { fechaCorta, nombrePaso, recorridoCsv, resultado, segundos, type BloqueRecorrido } from './recorrido'
-import { t } from '../../textos'
+import { useTextos } from '../../textos/cliente'
 import { nombreGrupoCorto } from '../../nombres-grupos'
 
 // Colores fijos (la app es clara) para que la imagen descargada salga igual que en pantalla
@@ -54,6 +54,7 @@ export default function GraficoRecorrido({
   // Nombre base de los archivos descargados
   archivo: string
 }) {
+  const t = useTextos()
   const contenedor = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [anchoVisible, setAnchoVisible] = useState(0)
@@ -146,7 +147,7 @@ export default function GraficoRecorrido({
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(datos)
   }
 
-  const descargarTabla = () => descargar(`${archivo}.csv`, new Blob([recorridoCsv(bloques, criterio)], { type: 'text/csv;charset=utf-8' }))
+  const descargarTabla = () => descargar(`${archivo}.csv`, new Blob([recorridoCsv(bloques, criterio, t)], { type: 'text/csv;charset=utf-8' }))
 
   if (bloques.length === 0) {
     return (
@@ -241,7 +242,7 @@ export default function GraficoRecorrido({
                   {/* En los programas sin etapas, el nombre del grupo ya está arriba */}
                   {bl.etapa !== bl.clave && (
                     <text x={cx} y={cy} textAnchor="end" fontSize="11" fill={C.tinta2} transform={`rotate(-35 ${cx} ${cy})`}>
-                      {nombreGrupoCorto(bl.clave)}
+                      {nombreGrupoCorto(bl.clave, t)}
                     </text>
                   )}
                   {sig && (
@@ -327,8 +328,8 @@ export default function GraficoRecorrido({
             }
           >
             <p className="text-[13px] font-semibold text-slate-900">{b.grupo}</p>
-            <p>{nombrePaso(b)}</p>
-            <p>{resultado(b, criterio)}</p>
+            <p>{nombrePaso(b, t)}</p>
+            <p>{resultado(b, criterio, t)}</p>
             {b.tipo !== 'valoracion' && (b.conAyuda > 0 || b.latenciaMs !== null) && (
               <p className="text-slate-500">
                 {[b.conAyuda > 0 ? t.recorrido.resultado.conAyuda(b.conAyuda) : null, b.latenciaMs !== null ? t.recorrido.resultado.latencia(segundos(b.latenciaMs)) : null]
@@ -373,8 +374,8 @@ export default function GraficoRecorrido({
                   <td className="whitespace-nowrap px-2 py-1.5">{fechaCorta(bl.fecha)}</td>
                   <td className="px-2 py-1.5">{bl.etapa}</td>
                   <td className="px-2 py-1.5">{bl.grupo}</td>
-                  <td className="px-2 py-1.5">{nombrePaso(bl)}</td>
-                  <td className="px-2 py-1.5">{resultado(bl, criterio)}</td>
+                  <td className="px-2 py-1.5">{nombrePaso(bl, t)}</td>
+                  <td className="px-2 py-1.5">{resultado(bl, criterio, t)}</td>
                   <td className="px-2 py-1.5 text-right">{bl.tipo === 'valoracion' ? '' : bl.conAyuda}</td>
                   <td className="whitespace-nowrap px-2 py-1.5 text-right">{bl.latenciaMs === null ? '' : `${segundos(bl.latenciaMs)} s`}</td>
                   <td className="px-2 py-1.5">

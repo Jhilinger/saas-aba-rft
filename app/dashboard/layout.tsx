@@ -9,6 +9,8 @@ import AbacontextIcon from '../abacontext-icon'
 import { ConfirmProvider } from '../providers/confirm-provider'
 import { ToastProvider } from '../providers/toast-provider'
 import type { Enlace } from './alumno-nav-utils'
+import { ProveedorIdioma } from './textos/cliente'
+import { idiomaValido } from './textos'
 
 function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
   if (rol === 'superadmin') {
@@ -64,13 +66,14 @@ export default async function DashboardLayout({
 
   const { data: perfil } = await supabase
     .from('perfiles')
-    .select('nombre, rol, activo, tambien_terapeuta, clinicas(tipo)')
+    .select('nombre, rol, activo, tambien_terapeuta, clinicas(tipo, idioma)')
     .eq('id', user.id)
     .single()
 
   // Sin acceso para familias (decidido el 2026-12-03: reciben los informes impresos a través
   // de los terapeutas) ni para las antiguas cuentas de familia o escuela
-  const tipoCuenta = (perfil?.clinicas as { tipo: string } | null)?.tipo
+  const clinica = perfil?.clinicas as { tipo: string; idioma: string } | null
+  const tipoCuenta = clinica?.tipo
   if (perfil?.rol === 'familia' || tipoCuenta === 'familia' || tipoCuenta === 'escuela') {
     await supabase.auth.signOut()
     redirect('/login?error=' + encodeURIComponent('Este acceso ya no está disponible. Tu centro te dará los informes de tu hijo o hija.'))
@@ -88,6 +91,7 @@ export default async function DashboardLayout({
   )
 
   return (
+    <ProveedorIdioma idioma={idiomaValido(clinica?.idioma)}>
     <ToastProvider>
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col bg-slate-50 print:bg-white md:flex-row">
@@ -125,5 +129,6 @@ export default async function DashboardLayout({
     </div>
     </ConfirmProvider>
     </ToastProvider>
+    </ProveedorIdioma>
   )
 }

@@ -16,9 +16,7 @@
 //   La valoración no se corrige: si no es consistente, el grupo se descarta y se valora otro.
 //   La fase está derivada cuando un grupo nuevo supera a la primera todos los tests.
 
-import { t } from './textos'
-
-const E = t.hojaDeRuta.estados
+import type { Textos } from './textos'
 
 export type RolRed = 'nueva' | 'repaso A–B' | 'repaso B–C' | 'funciones' | 'puente 1' | 'puente 2'
 
@@ -55,17 +53,21 @@ export type EstadoRed =
   | 'fallado'
   | 'descartado'
 
-export const NOMBRE_ESTADO_RED: Record<EstadoRed, string> = {
-  valoracion: E.valoracion,
-  aprendiendo_ab: E.aprendiendoAB,
-  test_ba: E.testBA,
-  aprendiendo_bc: E.aprendiendoBC,
-  test_cb: E.testCB,
-  test_combinatorio: E.testCombinatorio,
-  test_transformacion: E.testTransformacion,
-  superado: E.superado,
-  fallado: E.fallado,
-  descartado: E.valoracion,
+// Nombre de cada estado, en el idioma de la clínica
+export const nombresEstadoRed = (t: Textos): Record<EstadoRed, string> => {
+  const E = t.hojaDeRuta.estados
+  return {
+    valoracion: E.valoracion,
+    aprendiendo_ab: E.aprendiendoAB,
+    test_ba: E.testBA,
+    aprendiendo_bc: E.aprendiendoBC,
+    test_cb: E.testCB,
+    test_combinatorio: E.testCombinatorio,
+    test_transformacion: E.testTransformacion,
+    superado: E.superado,
+    fallado: E.fallado,
+    descartado: E.valoracion,
+  }
 }
 
 const fila = (dominio: Dominio[], g: string, fase: string, o: string, d: string) =>

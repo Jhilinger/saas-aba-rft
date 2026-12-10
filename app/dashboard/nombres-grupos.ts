@@ -7,11 +7,10 @@ import { leerSet } from './clave-generada'
 import { leerVinculo } from './vinculo-generado'
 import { leerRed } from './red-generada'
 import { leerNaming } from './naming-generado'
-import { t } from './textos'
+import type { Textos } from './textos'
 
-const G = t.grupos
-
-export function nombreGrupo(grupo: string): string {
+export function nombreGrupo(grupo: string, t: Textos): string {
+  const G = t.grupos
   const nm = leerNaming(grupo)
   if (nm) return `${G.set(nm.n)} · ${t.naming.roles[nm.rol].toLowerCase()}`
   const set = leerSet(grupo)
@@ -37,7 +36,8 @@ export function nombreGrupo(grupo: string): string {
 }
 
 // Forma corta, para debajo del eje del gráfico
-export function nombreGrupoCorto(grupo: string): string {
+export function nombreGrupoCorto(grupo: string, t: Textos): string {
+  const G = t.grupos
   const nm = leerNaming(grupo)
   if (nm) return G.set(nm.n)
   const set = leerSet(grupo)

@@ -14,6 +14,7 @@ import type { Paso } from '../../../siguiente-paso'
 import { leerVinculo } from '../../../vinculo-generado'
 import { leerRed } from '../../../red-generada'
 import { nombreGrupo } from '../../../nombres-grupos'
+import { textosServidor } from '../../../textos/servidor'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
 import { esPrueba, leerNaming } from '../../../naming-generado'
@@ -172,7 +173,7 @@ export async function guardarBloqueRft(
     if (grupoCerrado(grupo, clasesGrupo, dominioPrograma ?? [], progPaso0?.secuencia_rft, coerceNivelRft(progPaso0?.nivel_rft))) {
       return {
         error: leerVinculo(grupo) || leerRed(grupo)
-          ? `«${nombreGrupo(grupo)}» ya no está abierto: la app ha pasado a otro grupo. Descarte este bloque.`
+          ? `«${nombreGrupo(grupo, await textosServidor())}» ya no está abierto: la app ha pasado a otro grupo. Descarte este bloque.`
           : `«${grupo}» se abre cuando el alumno haya abstraído la clave (paso 0): antes hay que dominar los grupos de abstracción.`,
       }
     }

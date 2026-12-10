@@ -8,7 +8,7 @@ import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
 import TablaGruposClases from '../../tabla-grupos-clases'
 import AjustesRefuerzo from '../../ajustes-refuerzo'
-import { t } from '../../textos'
+import { textosServidor } from '../../textos/servidor'
 import { asegurarRed, usaRedGenerada } from '../../red-generada-servidor'
 import Link from 'next/link'
 import { claveTemporal, ordenMencion, type FilaClave } from '../../claves-temporales'
@@ -75,6 +75,7 @@ export default async function ProgramaRftPage({
 }) {
   const { id } = await params
   const supabase = await createClient()
+  const t = await textosServidor()
 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
@@ -297,7 +298,7 @@ export default async function ProgramaRftPage({
     .eq('programa_alumno_id', id)
     .order('fecha', { ascending: true })
   const conFases = etapasClave(programa.secuencia_rft).length > 1
-  const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [], conFases)
+  const recorrido = construirRecorrido(bloquesRecorrido ?? [], clases ?? [], dominioFases ?? [], conFases, t)
 
   // Paso 0: grupos de abstracción y los que faltan por dominar antes de abrir los relacionales
   const clasesGrupo = (clases ?? []).map((c) => ({ grupo: c.grupo, posiciones: c.estimulos_rft.map((e) => e.posicion).filter((x): x is string => !!x) }))
@@ -406,7 +407,7 @@ export default async function ProgramaRftPage({
             <TablaGruposClases
               clases={(clases ?? []).map((c) => ({ id: c.id, nombre: c.nombre, grupo: c.grupo, estimulos: c.estimulos_rft }))}
               imagenes={imagenes}
-              titulos={Object.fromEntries(grupos.map((g) => [g, `${etapaDe(g, conFases)} · ${nombreGrupo(g)}`]))}
+              titulos={Object.fromEntries(grupos.map((g) => [g, `${etapaDe(g, conFases, t)} · ${nombreGrupo(g, t)}`]))}
               orden={[...grupos].sort(
                 (a, b) =>
                   ORDEN_FASES.findIndex((p) => a.startsWith(p)) - ORDEN_FASES.findIndex((p) => b.startsWith(p)) || claveOrden(a).localeCompare(claveOrden(b), 'es', { numeric: true })

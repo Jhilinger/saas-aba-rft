@@ -8,6 +8,8 @@ import { esGrupoVinculo } from '../vinculo-generado'
 import { esGrupoRed } from '../red-generada'
 import { leerConsignasPrograma } from '../consignas-rft'
 import { leerActividadConceptos } from '../conceptos'
+import { idiomaClinica } from '../textos/servidor'
+import { traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../traducciones-servidor'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -95,14 +97,17 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     .maybeSingle()
   if (!copia?.programa_base_id) return null
 
-  const { data: base } = await supabase
+  // La plantilla, en el idioma de la clínica: la copia se hizo en ese idioma
+  const idioma = await idiomaClinica()
+  const { data: baseOriginal } = await supabase
     .from('programas_base')
     .select(
       'id, tipo, tipo_relacion, contenido_actualizado_at, nombre, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, solo_texto'
     )
     .eq('id', copia.programa_base_id)
     .maybeSingle()
-  if (!base) return null
+  if (!baseOriginal) return null
+  const base = await traducirFila(supabase, 'programas_base', baseOriginal, idioma, baseOriginal.id)
 
   const plantillaMasReciente = new Date(base.contenido_actualizado_at) > new Date(copia.plantilla_sincronizada_at)
 
@@ -147,18 +152,19 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
   let gruposSobrantes: string[] = []
 
   if (copia.tipo === 'rft') {
-    const [{ data: clasesBase }, { data: clasesCopia }] = await Promise.all([
+    const [{ data: clasesBaseOriginal }, { data: clasesCopia }] = await Promise.all([
       supabase
         .from('clases_rft_base')
-        .select('nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(etiqueta, nombre, posicion, concepto_imagen, pantalla)')
+        .select('id, nombre, grupo, orden, respuestas_esperadas, opciones_por_fase, consignas, estimulos_rft_base(id, etiqueta, nombre, posicion, concepto_imagen, pantalla)')
         .eq('programa_base_id', base.id)
         .order('orden'),
       supabase.from('clases_rft').select('id, nombre, grupo').eq('programa_alumno_id', copia.id),
     ])
+    const clasesBase = await traducirClasesRft(supabase, clasesBaseOriginal ?? [], idioma)
     const existentes = new Set((clasesCopia ?? []).map((c) => `${c.grupo}__${c.nombre}`))
     // En Naming, las clases del programa base son el banco de objetos, no grupos del PEI
-    clasesNuevas = usaNamingGenerado(base.secuencia_rft) ? [] : (clasesBase ?? []).filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
-    const gruposBase = new Set((clasesBase ?? []).map((c) => c.grupo))
+    clasesNuevas = usaNamingGenerado(base.secuencia_rft) ? [] : clasesBase.filter((c) => !existentes.has(`${c.grupo}__${c.nombre}`))
+    const gruposBase = new Set(clasesBase.map((c) => c.grupo))
     // Los sets de la clave los genera la app en cada PEI: no son sobrantes
     const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))]
       // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
@@ -181,16 +187,17 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
       gruposSobrantes = candidatos.filter((g) => !usados.has(g))
     }
   } else if (copia.tipo === 'aba_clasico') {
-    const [{ data: conjuntosBase }, { data: conjuntosCopia }] = await Promise.all([
+    const [{ data: conjuntosBaseOriginal }, { data: conjuntosCopia }] = await Promise.all([
       supabase
         .from('conjuntos_estimulos_base')
-        .select('id, nombre, orden, actividad_tablet, estimulos_base(nombre, descripcion, orden, concepto_imagen)')
+        .select('id, nombre, orden, actividad_tablet, estimulos_base(id, nombre, descripcion, orden, concepto_imagen)')
         .eq('programa_base_id', base.id)
         .order('orden'),
       supabase.from('conjuntos_estimulos_alumno').select('conjunto_base_id').eq('programa_alumno_id', copia.id),
     ])
+    const conjuntosBase = await traducirConjuntos(supabase, conjuntosBaseOriginal ?? [], idioma)
     const existentes = new Set((conjuntosCopia ?? []).map((c) => c.conjunto_base_id))
-    conjuntosNuevos = (conjuntosBase ?? []).filter((c) => !existentes.has(c.id))
+    conjuntosNuevos = conjuntosBase.filter((c) => !existentes.has(c.id))
 
     if (copia.formato_recogida === 'analisis_tareas') {
       const [{ data: pasosBase }, { data: pasosCopia }] = await Promise.all([
@@ -198,7 +205,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
         supabase.from('pasos_tarea_alumno').select('paso_base_id').eq('programa_alumno_id', copia.id),
       ])
       const pasosExistentes = new Set((pasosCopia ?? []).map((p) => p.paso_base_id))
-      pasosNuevos = (pasosBase ?? []).filter((p) => !pasosExistentes.has(p.id))
+      pasosNuevos = (await traducirFilas(supabase, 'pasos_tarea_base', pasosBase ?? [], idioma)).filter((p) => !pasosExistentes.has(p.id))
     }
   }
 

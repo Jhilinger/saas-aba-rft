@@ -2,7 +2,10 @@ import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
 import { leerSecuencia } from './secuencia-rft'
 import { estadoClave, etapasClave, nombreSet, type EtapaClave } from './clave-generada'
-import { t } from './textos'
+import type { Textos } from './textos'
+import { idiomaClinica } from './textos/servidor'
+import { textosDe } from './textos'
+import { traducirFilas } from './traducciones-servidor'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -57,7 +60,7 @@ function figurasDimension(dimension: 'color' | 'forma' | 'tamaño', uso: 'ensena
 }
 
 const pantallaFig = (f: Fig): Json => ({ fig: 'geometrica', s: f.forma, c: f.color, escala: f.tamano })
-const nombreFig = (f: Fig) => {
+const nombreFig = (f: Fig, t: Textos) => {
   const F = t.figuras
   const fem = F.femeninas.includes(f.forma)
   const talla = f.tamano >= 0.95 ? F.grande : f.tamano >= 0.55 ? (fem ? F.medianaF : F.mediano) : fem ? F.pequenaF : F.pequeno
@@ -68,6 +71,10 @@ const nombreFig = (f: Fig) => {
 // Deja preparado el set de la clave que toca (lo crea si hace falta). Se llama al abrir
 // el programa y la toma de datos: así, tras cada bloque, el siguiente ya está listo.
 export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: string) {
+  // Los nombres de los estímulos se guardan en el idioma de la clínica («Imagen de» es un
+  // prefijo interno que no se enseña: ver nombreEstimulo)
+  const idioma = await idiomaClinica()
+  const t = textosDe(idioma)
   const { data: programa } = await supabase.from('programas_alumno').select('id, secuencia_rft, programas_base(tipo_relacion)').eq('id', programaAlumnoId).maybeSingle()
   if (!programa || !usaClaveGenerada(programa.secuencia_rft)) return
   const [{ data: clases }, { data: dominio }] = await Promise.all([
@@ -91,15 +98,16 @@ export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: str
       .map((c) => c.estimulos_rft.map((e) => ({ posicion: e.posicion ?? 'A', nombre: e.nombre, concepto_imagen: e.concepto_imagen, pantalla: e.pantalla as Json })))
   } else if (etapa === 'color' || etapa === 'forma' || etapa === 'tamaño') {
     porClase = figurasDimension(etapa, rol === 'enseñar' ? 'ensenar' : 'probar').map(({ a, b }) => [
-      { posicion: 'A', nombre: nombreFig(a), pantalla: pantallaFig(a) },
-      { posicion: 'B', nombre: nombreFig(b), pantalla: pantallaFig(b) },
+      { posicion: 'A', nombre: nombreFig(a, t), pantalla: pantallaFig(a) },
+      { posicion: 'B', nombre: nombreFig(b, t), pantalla: pantallaFig(b) },
     ])
   } else {
     // Imágenes nuevas: ninguna de las ya usadas en el programa, de categorías distintas
-    const { data: banco } = await supabase.from('biblioteca_imagenes').select('concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
-    const nombres = new Map((banco ?? []).map((b) => [b.concepto, b.nombre]))
+    const { data: bancoOriginal } = await supabase.from('biblioteca_imagenes').select('id, concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
+    const banco = await traducirFilas(supabase, 'biblioteca_imagenes', bancoOriginal ?? [], idioma)
+    const nombres = new Map(banco.map((b) => [b.concepto, b.nombre]))
     const fotos = new Map<string, number>()
-    for (const b of banco ?? []) fotos.set(b.concepto, (fotos.get(b.concepto) ?? 0) + 1)
+    for (const b of banco) fotos.set(b.concepto, (fotos.get(b.concepto) ?? 0) + 1)
     const usados = new Set((clases ?? []).flatMap((c) => c.estimulos_rft.map((e) => e.concepto_imagen).filter(Boolean)))
     const disponibles = [...fotos.keys()].filter(
       (c) => CATEGORIAS.includes(c.split('/')[0]) && !usados.has(c) && (etapa === 'identidad' || (fotos.get(c) ?? 0) >= 2)
@@ -118,7 +126,7 @@ export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: str
         ? [{ posicion: 'A', nombre: `Imagen de ${nombreDe(c)}`, concepto_imagen: c }]
         : [
             { posicion: 'A', nombre: `Imagen de ${nombreDe(c)}`, concepto_imagen: c },
-            { posicion: 'B', nombre: `Imagen de ${nombreDe(c)} (otra foto)`, pantalla: { img: c, ejemplar: 2 } },
+            { posicion: 'B', nombre: `Imagen de ${nombreDe(c)} (${t.figuras.otraFoto})`, pantalla: { img: c, ejemplar: 2 } },
           ]
     )
   }

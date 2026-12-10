@@ -15,9 +15,7 @@
 //   valoracionConsistente), el grupo se descarta y se valora uno nuevo, sin repaso. Se
 //   marca con la fila de dominio A→A no dominada y via_entrenamiento = true.
 
-import { t } from './textos'
-
-const E = t.hojaDeRuta.estados
+import type { Textos } from './textos'
 
 export type RolVinculo = 'nuevo' | 'repaso' | 'funciones'
 
@@ -42,14 +40,18 @@ type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_
 
 export type EstadoGrupoVinculo = 'valoracion' | 'aprendiendo' | 'test_mutuo' | 'test_transformacion' | 'superado' | 'fallado' | 'descartado'
 
-export const NOMBRE_ESTADO_VINCULO: Record<EstadoGrupoVinculo, string> = {
-  valoracion: E.valoracion,
-  aprendiendo: E.aprendiendoAB,
-  test_mutuo: E.testMutuo,
-  test_transformacion: E.testTransformacion,
-  superado: E.superado,
-  fallado: E.fallado,
-  descartado: E.valoracion,
+// Nombre de cada estado, en el idioma de la clínica
+export const nombresEstadoVinculo = (t: Textos): Record<EstadoGrupoVinculo, string> => {
+  const E = t.hojaDeRuta.estados
+  return {
+    valoracion: E.valoracion,
+    aprendiendo: E.aprendiendoAB,
+    test_mutuo: E.testMutuo,
+    test_transformacion: E.testTransformacion,
+    superado: E.superado,
+    fallado: E.fallado,
+    descartado: E.valoracion,
+  }
 }
 
 // Estado de un grupo «nuevo» según su dominio
