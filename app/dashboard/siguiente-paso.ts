@@ -9,6 +9,7 @@
 import { esSetClave } from './clave-generada'
 import { esGrupoVinculo } from './vinculo-generado'
 import { esGrupoRed } from './red-generada'
+import { esGrupoOposicion } from './oposicion-generada'
 
 export type Forma = 'oyente' | 'hablante'
 
@@ -99,7 +100,7 @@ export function siguientesPasos(d: DatosPaso): Paso[] {
   const pasos: Paso[] = []
   const formas: Forma[] = ['oyente', 'hablante']
   // Los grupos que genera la app (sets de la clave, vínculos) llevan su propio recorrido
-  const grupos = d.secuencias.map((s) => s.grupo).filter((g) => !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g))
+  const grupos = d.secuencias.map((s) => s.grupo).filter((g) => !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoOposicion(g))
   const pasosDe = (g: string) => d.secuencias.find((s) => s.grupo === g)?.pasos ?? []
   const testsDe = (g: string) => pasosDe(g).filter((p) => p.fase !== 'entrenamiento')
   const entrenamientosDe = (g: string) => pasosDe(g).filter((p) => p.fase === 'entrenamiento')

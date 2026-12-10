@@ -2,6 +2,8 @@ import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servido
 import { etapasClave } from '../../clave-generada'
 import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
 import { asegurarNaming, bancoConFotos, GRUPO_PROPIOS, palabraDe } from '../../naming-generado-servidor'
+import { asegurarOposicion } from '../../oposicion-generada-servidor'
+import { estadoOposicion, usaOposicionGenerada } from '../../oposicion-generada'
 import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
@@ -110,7 +112,8 @@ export default async function ProgramaRftPage({
   // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
   // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
   const esNaming = usaNamingGenerado(programa.secuencia_rft)
-  const porMarco = esNaming || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esOposicion = usaOposicionGenerada(programa.secuencia_rft)
+  const porMarco = esNaming || esOposicion || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
@@ -190,6 +193,7 @@ export default async function ProgramaRftPage({
   await asegurarGrupoVinculo(supabase, id)
   await asegurarRed(supabase, id)
   await asegurarNaming(supabase, id)
+  await asegurarOposicion(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -354,6 +358,9 @@ export default async function ProgramaRftPage({
       esNaming && t.programaMarco.etapasNaming.oyente,
       esNaming && t.programaMarco.etapasNaming.naming,
       esNaming && t.programaMarco.etapasNaming.ampliacion,
+      esOposicion && t.oposicion.fases.clave,
+      esOposicion && t.oposicion.fases.vinculo,
+      esOposicion && t.oposicion.fases.redes,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -389,6 +396,17 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          oposicion={
+            esOposicion
+              ? (() => {
+                  const e = estadoOposicion(grupos, dominioFases ?? [])
+                  const p = e.pasoActual
+                  const P = t.oposicion.pasos
+                  const nombrePaso = !p ? null : p.tipo === 'clave' ? P.clave : p.tipo === 'combinatorio' ? P.combinatorio(p.test) : p.tipo === 'transformacion' ? P.transformacion(p.test) : P.relacion(p.origen, p.destino, p.test)
+                  return { clave: e.clave, vinculo: e.vinculo, redes: e.redes, faseActual: e.faseActual, estadoActual: e.actual ? `${t.oposicion.roles[e.actual.rol]} · ${nombrePaso}` : null }
                 })()
               : undefined
           }

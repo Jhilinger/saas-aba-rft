@@ -11,6 +11,7 @@ import { estadoClave, esSetClave, type EtapaClave } from '../../clave-generada'
 import { estadoVinculo, esGrupoVinculo, nombresEstadoVinculo } from '../../vinculo-generado'
 import { estadoRed, esGrupoRed, nombresEstadoRed } from '../../red-generada'
 import { esGrupoInternoNaming, type EtapaNaming, type RolNaming } from '../../naming-generado'
+import { esGrupoOposicion, type FaseOposicion } from '../../oposicion-generada'
 import { useTextos } from '../../textos/cliente'
 
 
@@ -32,9 +33,12 @@ export default function HojaDeRuta({
   pasosRed = false,
   etapasClave = ['identidad'],
   naming,
+  oposicion,
 }: {
   // Programas de Naming: etapas hechas y lo que toca
   naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
+  // «Derivar Relaciones de Oposición»: fases hechas, la que toca y en qué paso va
+  oposicion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -63,7 +67,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -79,9 +83,9 @@ export default function HojaDeRuta({
   const [abiertas, setAbiertas] = useState<string[]>([])
   const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
-  if (etapas.length === 0 && !clave && !naming) return null
+  if (etapas.length === 0 && !clave && !naming && !oposicion) return null
   const todas =
-    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion'))
+    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
 
   return (
@@ -92,6 +96,38 @@ export default function HojaDeRuta({
       </div>
       {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{H.todasTerminadas}</p>}
       <ol className="space-y-2">
+        {/* Oposición: clave, vínculo y redes, cada una requisito de la siguiente */}
+        {oposicion &&
+          (['clave', 'vinculo', 'redes'] as const).map((f) => {
+            const hecha = oposicion[f]
+            const actual = oposicion.faseActual === f
+            const cerrada = !hecha && !actual
+            return (
+              <li
+                key={f}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.oposicion.fases[f].nombre}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {(hecha || cerrada || oposicion.estadoActual) && (
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                      {hecha ? H.estados.derivado : cerrada ? H.seAbreAlTerminar : oposicion.estadoActual}
+                    </span>
+                  )}
+                  {actual && oposicion.estadoActual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
         {/* Naming: oyente generalizado y naming, cada una requisito de la siguiente */}
         {naming &&
           (['oyente', 'naming'] as const).map((e) => {

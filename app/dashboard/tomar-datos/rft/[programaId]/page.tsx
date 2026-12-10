@@ -5,6 +5,9 @@ import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../
 import { textosServidor } from '../../../textos/servidor'
 import { estadoNaming, ID_IMITAR_PALABRAS, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
+import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
+import { asegurarOposicion, parDe } from '../../../oposicion-generada-servidor'
+import { estadoOposicion, relacionesDe, usaOposicionGenerada, type PasoOposicion, type RolOposicion } from '../../../oposicion-generada'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
@@ -65,6 +68,7 @@ export default async function TomarDatosRftPage({
   await asegurarGrupoVinculo(supabase, programaId)
   await asegurarRed(supabase, programaId)
   await asegurarNaming(supabase, programaId)
+  await asegurarOposicion(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -210,6 +214,60 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones de Oposición»: el grupo y el paso que tocan, con sus estímulos
+  const oposicion = usaOposicionGenerada(programa.secuencia_rft)
+  let datosOposicion: {
+    grupo: string | null
+    rol: RolOposicion | null
+    paso: PasoOposicion | null
+    nombrePaso: string
+    clases: ClaseOpo[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+  } | null = null
+  if (oposicion) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoOposicion((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const aEstimulo = (e: { id: string; nombre: string; concepto_imagen: string | null; pantalla: unknown } | undefined): EstimuloOpo | null =>
+      e ? { id: e.id, nombre: e.nombre, concepto_imagen: e.concepto_imagen, pantalla: e.pantalla as Json } : null
+    const clasesOpo: ClaseOpo[] = (clases ?? [])
+      .filter((c) => c.grupo === actual?.grupo)
+      .sort((x, y) => x.nombre.localeCompare(y.nombre))
+      .flatMap((c) => {
+        const A = aEstimulo(c.estimulos_rft.find((e) => e.posicion === 'A'))
+        const p = parDe(A?.concepto_imagen)
+        if (!A || !p) return []
+        const nombre = (n: string) => n.charAt(0).toUpperCase() + n.slice(1)
+        return [{
+          claseId: c.id,
+          A,
+          B: aEstimulo(c.estimulos_rft.find((e) => e.posicion === 'B')),
+          C: aEstimulo(c.estimulos_rft.find((e) => e.posicion === 'C')),
+          opuestoA: { id: null, nombre: nombre(p.opuesto.nombre), concepto_imagen: p.opuesto.concepto, pantalla: null },
+          relaciones: relacionesDe(c.respuestas_esperadas),
+          preguntas: { polo: p.polo.preguntas, opuesto: p.opuesto.preguntas },
+        }]
+      })
+    const paso = estado.pasoActual
+    const P = tx.oposicion.pasos
+    datosOposicion = {
+      grupo: actual?.grupo ?? null,
+      rol: actual?.rol ?? null,
+      paso,
+      nombrePaso: !paso ? '' : paso.tipo === 'clave' ? P.clave : paso.tipo === 'combinatorio' ? P.combinatorio(paso.test) : paso.tipo === 'transformacion' ? P.transformacion(paso.test) : P.relacion(paso.origen, paso.destino, paso.test),
+      clases: clasesOpo,
+      imagenes: await cargarImagenes(supabase, [
+        ...clasesOpo.flatMap((k) => [k.A, k.B, k.C, k.opuestoA]).flatMap((e) => (e ? [e.concepto_imagen, ...conceptosDePantalla(parsearEstimuloPantalla(e.pantalla))] : [])),
+      ]),
+      terminado: estado.faseActual === null,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -268,7 +326,23 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && (
+      {oposicion && datosOposicion && (
+        <OposicionTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosOposicion.grupo}
+          rol={datosOposicion.rol}
+          paso={datosOposicion.paso}
+          nombrePaso={datosOposicion.nombrePaso}
+          titulo={programa.nombre}
+          clases={datosOposicion.clases}
+          imagenes={datosOposicion.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosOposicion.terminado}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}
