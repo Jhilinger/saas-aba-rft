@@ -185,6 +185,7 @@ const es = {
     ampliaciones: (n: number) => (n === 1 ? '1 conjunto ampliado' : `${n} conjuntos ampliados`),
     sinMasEstimulos: 'No quedan estímulos nuevos de esta categoría. Puede añadir los del alumno con foto en la página del programa.',
     ampliando: 'Preparando el conjunto…',
+    faltanPersonas: 'Añada las personas del alumno con su foto en «Personas del alumno»: con tres se puede empezar; hacen falta seis en total.',
     avisoImitar: 'El alumno no ha superado «Imitar Palabras». Es un requisito importante para el hablante: sin imitación vocal, es difícil que diga los nombres (Feder, Luciano y Ruiz, 2015). Puede continuar.',
     terminado: 'Categoría superada: el alumno ya aprende nombres a la primera como oyente y los dice. Con dos categorías superadas, el naming está establecido.',
     sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',

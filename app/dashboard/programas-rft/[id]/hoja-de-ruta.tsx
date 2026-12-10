@@ -34,7 +34,7 @@ export default function HojaDeRuta({
   naming,
 }: {
   // Programas de Naming: etapas hechas y lo que toca
-  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number }
+  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -110,10 +110,14 @@ export default function HojaDeRuta({
                   {t.programaMarco.etapasNaming[e].nombre}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
+                  {(hecha || cerrada || naming.rolActual) && (
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
                     {hecha ? `✓ ${t.naming.superado}` : cerrada ? H.seAbreAlTerminar : naming.rolActual ? t.naming.roles[naming.rolActual] : H.estados.ensenando}
                   </span>
-                  {actual && !soloLectura && (
+                  )}
+                  {/* Sin set preparado (faltan personas u objetos): no se puede empezar */}
+                  {actual && !naming.rolActual && <span className="text-xs text-amber-700">{naming.sinSet}</span>}
+                  {actual && naming.rolActual && !soloLectura && (
                     <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
                       {H.empezar}
                     </Link>
