@@ -51,7 +51,7 @@ async function main() {
     const origen = sharp(path.join(salida, relativo))
     const fondo = await brilloFondo(origen)
     // Solo se aclara si el fondo ya es claro (no se toca una foto mal generada)
-    const estudio = !CON_ESCENARIO.has(info.categoria)
+    const estudio = !CON_ESCENARIO.has(info.categoria) && info.grupo !== 'día/noche'
     const factor = estudio && fondo > 200 ? Math.min(255 / fondo, 1.2) : 1
     const destino = path.join(web, relativo.replace(/\.jpg$/, '.webp'))
     await mkdir(path.dirname(destino), { recursive: true })

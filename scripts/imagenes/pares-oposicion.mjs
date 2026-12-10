@@ -41,7 +41,35 @@ export const PARES = [
   { dimension: 'limpio/sucio', uso: 'generalizacion', a: ['camiseta-limpia', "a child's white t-shirt laid flat, perfectly clean"], b: ['camiseta-sucia', 'covered in mud and food stains, very dirty'] },
   { dimension: 'caliente/frío', uso: 'generalizacion', a: ['taza-caliente', 'a white mug of hot chocolate with clear steam rising from it'], b: ['taza-fria', 'with no steam, with ice cubes floating in the drink and frost on the outside of the mug'] },
   { dimension: 'caliente/frío', uso: 'generalizacion', a: ['olla-caliente', 'a metal cooking pot with water boiling, bubbles and lots of steam'], b: ['olla-fria', 'with no steam and no bubbles, with ice cubes floating in the cold water'] },
+  // Programa «Derivar Relaciones de Oposición» (2026-12-10): más dimensiones para vínculo y
+  // redes. «independiente»: dos objetos distintos (cada polo se genera aparte); «personas»:
+  // admite personas (despierto/dormido, sano/enfermo)
+  { dimension: 'día/noche', uso: 'generalizacion', a: ['ventana-de-dia', 'a window seen from inside a room, showing a bright sunny blue sky with the sun and a tree outside, the room lit by daylight'], b: ['ventana-de-noche', 'at night: dark night sky with the moon and stars outside, the room dim'] },
+  { dimension: 'día/noche', uso: 'generalizacion', escena: true, a: ['calle-de-dia', 'a quiet small town street with houses and a street lamp, on a bright sunny day with a big blue sky and the sun, no people, no cars'], b: ['calle-de-noche', 'at night: a black night sky with the moon and stars, the street lamp glowing, house windows lit'] },
+  { dimension: 'día/noche', uso: 'generalizacion', a: ['parque-de-dia', "a children's playground with a slide and swings, on a bright sunny day with blue sky, no people"], b: ['parque-de-noche', 'at night: dark sky with the moon and stars, empty and dark'] },
+  { dimension: 'día/noche', uso: 'generalizacion', escena: true, a: ['casa-de-dia', 'a small house with a garden, on a bright sunny day with a big blue sky and the sun'], b: ['casa-de-noche', 'at night: a black night sky with the moon and stars, windows lit from inside'] },
+  { dimension: 'despierto/dormido', uso: 'entrenamiento', personas: true, independiente: true, a: ['bebe-despierto', 'a baby sitting up in a white crib, wide awake, eyes wide open, laughing and holding a colorful rattle'], b: ['bebe-dormido', 'a baby lying down in a white crib, fast asleep with eyes closed, tucked under a small blanket, hands near the face'] },
+  { dimension: 'despierto/dormido', uso: 'entrenamiento', personas: true, independiente: true, a: ['nino-despierto', 'a young boy sitting up in his bed, wide awake, eyes wide open, smiling and playing with a toy car'], b: ['nino-dormido', 'a young boy lying in his bed under a blanket, fast asleep with eyes closed, head on the pillow, curled on his side'] },
+  { dimension: 'despierto/dormido', uso: 'entrenamiento', a: ['perro-despierto', 'a brown dog lying on a dog bed, awake with eyes open and head up, alert'], b: ['perro-dormido', 'fast asleep, eyes closed, head resting down, curled up'] },
+  { dimension: 'despierto/dormido', uso: 'entrenamiento', a: ['gato-despierto', 'a grey cat lying on a cushion, awake with eyes wide open, head up'], b: ['gato-dormido', 'fast asleep, eyes closed, curled up'] },
+  { dimension: 'roto/entero', uso: 'entrenamiento', a: ['vaso-entero', 'a clear drinking glass, intact and undamaged, standing upright'], b: ['vaso-roto', 'broken into several sharp pieces on the floor'] },
+  { dimension: 'roto/entero', uso: 'entrenamiento', a: ['plato-entero', 'a white ceramic plate, intact and undamaged'], b: ['plato-roto', 'broken into several pieces'] },
+  { dimension: 'roto/entero', uso: 'entrenamiento', a: ['coche-de-juguete-entero', 'a red toy car, intact, with all four wheels'], b: ['coche-de-juguete-roto', 'broken: two wheels came off and lie next to it, a cracked body'] },
+  { dimension: 'roto/entero', uso: 'entrenamiento', a: ['silla-entera', 'a simple wooden chair, intact, standing'], b: ['silla-rota', 'broken: one leg snapped off and lying on the floor, the chair tilted'] },
+  { dimension: 'sano/enfermo', uso: 'entrenamiento', personas: true, a: ['nino-sano', 'a young boy standing, healthy, cheerful, rosy cheeks, wearing a backpack ready for school'], b: ['nino-enfermo', 'sick in bed under a blanket, pale, with a thermometer in his mouth and a tissue box beside him'] },
+  { dimension: 'sano/enfermo', uso: 'entrenamiento', personas: true, a: ['nina-sana', 'a young girl standing, healthy, cheerful, holding a ball, ready to play'], b: ['nina-enferma', 'sick in bed under a blanket, pale and tired, with a wet cloth on her forehead'] },
+  { dimension: 'sano/enfermo', uso: 'entrenamiento', a: ['perro-sano', 'a happy healthy dog standing with its tail up and tongue out, playful'], b: ['perro-enfermo', 'sick, lying down sadly with a plastic cone collar around its neck and a bandaged leg'] },
+  { dimension: 'rápido/lento', uso: 'entrenamiento', independiente: true, a: ['liebre', 'a brown hare running at full speed, legs stretched'], b: ['tortuga', 'a tortoise walking slowly'] },
+  { dimension: 'rápido/lento', uso: 'entrenamiento', independiente: true, a: ['cohete', 'a red and white rocket flying upward with flames'], b: ['caracol', 'a garden snail with its shell, crawling'] },
+  { dimension: 'rápido/lento', uso: 'entrenamiento', independiente: true, a: ['guepardo', 'a cheetah sprinting at full speed'], b: ['perezoso', 'a sloth hanging slowly from a branch'] },
+  { dimension: 'blando/duro', uso: 'entrenamiento', independiente: true, a: ['almohada', 'a soft white fluffy pillow'], b: ['piedra', 'a large grey rock'] },
+  { dimension: 'blando/duro', uso: 'entrenamiento', independiente: true, a: ['peluche', 'a soft fluffy teddy bear'], b: ['ladrillo', 'a red clay brick'] },
+  { dimension: 'blando/duro', uso: 'entrenamiento', independiente: true, a: ['esponja', 'a soft yellow bath sponge'], b: ['tronco', 'a hard wooden log'] },
 ]
+
+// Escenas (día/noche): a pantalla completa, con el cielo a la vista, sin fondo blanco
+const ESTILO_ESCENA = 'Realistic photograph that fills the whole frame edge to edge, the sky clearly visible. Not a miniature or diorama, no white background. No text, letters or logos. No people. Square composition.'
+const estilo = (par) => (par.escena ? ESTILO_ESCENA : par.personas ? ESTILO.replace(' No people, no hands.', '') : ESTILO)
 
 const existe = (f) => access(f).then(() => true, () => false)
 
@@ -74,12 +102,14 @@ async function main() {
     const fa = path.join(salida, `${par.a[0]}-1.jpg`)
     const fb = path.join(salida, `${par.b[0]}-1.jpg`)
     try {
-      if (!(await existe(fa))) await writeFile(fa, Buffer.from(await pedir(`A realistic photograph of ${par.a[1]}. ${ESTILO}`), 'base64'))
-      if (!(await existe(fb))) {
+      if (!(await existe(fa))) await writeFile(fa, Buffer.from(await pedir(`A realistic photograph of ${par.a[1]}. ${estilo(par)}`), 'base64'))
+      if (!(await existe(fb)) && par.independiente) {
+        await writeFile(fb, Buffer.from(await pedir(`A realistic photograph of ${par.b[1]}. ${estilo(par)}`), 'base64'))
+      } else if (!(await existe(fb))) {
         const base = (await readFile(fa)).toString('base64')
         const datos = await pedir([{ type: 'user_input', content: [
           { type: 'image', data: base, mime_type: 'image/jpeg' },
-          { type: 'text', text: `Edit this photograph: show exactly the same object, same size, color, angle, lighting and background, but ${par.b[1]}. Change nothing else. ${ESTILO}` },
+          { type: 'text', text: `Edit this photograph: show exactly the same object, same size, color, angle, lighting and background, but ${par.b[1]}. Change nothing else. ${estilo(par)}` },
         ] }])
         await writeFile(fb, Buffer.from(datos, 'base64'))
       }
@@ -89,7 +119,7 @@ async function main() {
     }
   }
   // Registro en el manifiesto del banco (lo leen procesar.mjs y subir.mjs)
-  const ACENTOS = { vacio: 'vacío', vacia: 'vacía', fria: 'fría', television: 'televisión', lampara: 'lámpara' }
+  const ACENTOS = { vacio: 'vacío', vacia: 'vacía', fria: 'fría', television: 'televisión', lampara: 'lámpara', dia: 'día', bebe: 'bebé', nino: 'niño', nina: 'niña' }
   const nombre = (slug) => {
     const palabras = slug.split('-').map((p) => ACENTOS[p] ?? p)
     return palabras.join(' ').replace(/^./, (c) => c.toUpperCase())
@@ -97,10 +127,10 @@ async function main() {
   const ficheroManifiesto = path.join(aqui, 'salida', 'manifiesto.json')
   const manifiesto = JSON.parse(await readFile(ficheroManifiesto, 'utf8'))
   for (const par of PARES) {
-    for (const [slug, descripcion] of [par.a, [par.b[0], `${par.a[1]}, ${par.b[1]}`]]) {
+    for (const [slug, descripcion] of [par.a, [par.b[0], par.independiente ? par.b[1] : `${par.a[1]}, ${par.b[1]}`]]) {
       if (!(await existe(path.join(salida, `${slug}-1.jpg`)))) continue
       manifiesto[`oposicion/${slug}-1.jpg`] = {
-        programa: 'Abstraer Claves Relacionales de Oposición',
+        programa: 'Derivar Relaciones de Oposición',
         grupo: par.dimension,
         categoria: 'oposicion',
         concepto: nombre(slug),
