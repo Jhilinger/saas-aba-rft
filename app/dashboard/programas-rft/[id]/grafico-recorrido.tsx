@@ -55,6 +55,13 @@ export default function GraficoRecorrido({
   archivo: string
 }) {
   const t = useTextos()
+  // La leyenda solo con lo que hay en el gráfico (el Naming e Igualar no tienen
+  // transformación de funciones ni valoraciones)
+  const hay = {
+    test: bloques.some((b) => b.tipo === 'test'),
+    transformacion: bloques.some((b) => b.tipo === 'transformacion'),
+    valoracion: bloques.some((b) => b.tipo === 'valoracion'),
+  }
   const contenedor = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [anchoVisible, setAnchoVisible] = useState(0)
@@ -195,11 +202,11 @@ export default function GraficoRecorrido({
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600" aria-label={t.recorrido.leyendaAria}>
         <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.serie} /></svg>{t.recorrido.leyenda.ensenanza}</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.test}</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1.5 L12.5 12 L1.5 12 Z" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.transformacion}</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.bien} /></svg>{t.recorrido.leyenda.superado}</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.tinta2} /></svg>{t.recorrido.leyenda.valoracionSi}</span>
-        <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.superficie} stroke={C.tinta2} strokeWidth="2" /></svg>{t.recorrido.leyenda.valoracionNo}</span>
+        {hay.test && <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.test}</span>}
+        {hay.transformacion && <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1.5 L12.5 12 L1.5 12 Z" fill={C.superficie} stroke={C.serie} strokeWidth="2" /></svg>{t.recorrido.leyenda.transformacion}</span>}
+        {(hay.test || hay.transformacion) && <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill={C.bien} /></svg>{t.recorrido.leyenda.superado}</span>}
+        {hay.valoracion && <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.tinta2} /></svg>{t.recorrido.leyenda.valoracionSi}</span>}
+        {hay.valoracion && <span className="inline-flex items-center gap-1.5"><svg width="14" height="14"><path d="M7 1 L13 7 L7 13 L1 7 Z" fill={C.superficie} stroke={C.tinta2} strokeWidth="2" /></svg>{t.recorrido.leyenda.valoracionNo}</span>}
         <span className="inline-flex items-center gap-1.5"><svg width="16" height="14"><line x1="0" x2="16" y1="7" y2="7" stroke={C.criterio} strokeWidth="2" /></svg>{t.recorrido.leyenda.criterio(criterio)}</span>
       </div>
 
