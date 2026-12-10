@@ -9,6 +9,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 // demás versiones van texto a texto: una columna («nombre») o un texto dentro de un campo
 // jsonb («secuencia_rft/3/nombre»). Cada traducción guarda el original que tradujo: si el
 // castellano ha cambiado después, la traducción está desactualizada y se usa el castellano.
+// Las automáticas no se muestran hasta que las revisa el experto del país.
 // Qué textos se traducen de cada tabla: ./traducciones.ts
 
 export type Traduccion = { texto: string; original: string | null; revisado: boolean }
@@ -57,8 +58,10 @@ function aplicar<T extends object>(tabla: TablaTraducible, fila: T, traducciones
   if (!traducciones?.size) return fila
   const copia = structuredClone(fila) as Record<string, unknown>
   for (const { campo, texto } of textosDeFila(tabla, copia)) {
+    // Solo las revisadas por el experto del país y al día con el castellano (decidido el
+    // 2026-12-10: material clínico; mientras no estén revisadas, se ve en castellano)
     const t = traducciones.get(campo)
-    if (!vigente(t, texto)) continue
+    if (!vigente(t, texto) || !t!.revisado) continue
     const [columna, ...ruta] = campo.split('/')
     if (ruta.length === 0) {
       copia[columna] = t!.texto

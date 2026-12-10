@@ -183,7 +183,7 @@ const es = {
     menu: 'Traducciones',
     titulo: 'Traducciones del currículo',
     intro:
-      'Revise cada programa en su idioma: el texto en castellano a la izquierda y la traducción a la derecha. Lo que no esté traducido se ve en castellano. Los programas marcados «Adaptar» no basta con traducirlos (lectura y escritura, palabras del naming, refranes, ironía, dinero…): no se podrán usar hasta que los dé por revisados.',
+      'Revise cada programa en su idioma: el texto en castellano a la izquierda y la traducción a la derecha. Las traducciones solo se usan en la app cuando están revisadas; mientras tanto se ve el castellano. Los programas marcados «Adaptar» no basta con traducirlos (lectura y escritura, palabras del naming, refranes, ironía, dinero…): no se podrán usar hasta que los dé por revisados.',
     sinIdioma: 'Su cuenta no tiene asignado ningún idioma para revisar.',
     soloCastellano: 'Todavía no hay otro idioma además del castellano.',
     idioma: 'Idioma',
