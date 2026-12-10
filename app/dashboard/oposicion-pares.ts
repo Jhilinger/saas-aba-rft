@@ -8,6 +8,7 @@
 // generalizar. Las que no la llevan son solo para vínculo y redes.
 // «familia»: dimensiones cuyas preguntas se parecen (peligro, quietud…): en un grupo no
 // coinciden dos de la misma familia, para que cada pregunta apunte a un solo símbolo.
+// Sin mojado/seco: las imágenes de los dos polos se parecen demasiado (usuario, 2026-12-10).
 // La familia es de cada par: un mismo par (dimensión) nunca coincide consigo mismo.
 
 export type Polo = { concepto: string; nombre: string; preguntas: string[] }
@@ -43,10 +44,6 @@ export const PARES_OPOSICION: ParOposicion[] = [
   { dimension: 'encendido/apagado', clave: 'ensenar', familia: 'luz', a: p('linterna-encendida', 'linterna encendida', '¿Con cuál ves en la oscuridad?', '¿Cuál gasta pilas?', '¿Cuál alumbra el camino?'), b: p('linterna-apagada', 'linterna apagada', '¿Cuál hay que encender en la oscuridad?', '¿Con cuál no ves nada de noche?', '¿Cuál no gasta pilas?') },
   { dimension: 'encendido/apagado', clave: 'ensenar', familia: 'luz', a: p('television-encendida', 'televisión encendida', '¿En cuál puedes ver dibujos?', '¿Cuál hace ruido?', '¿Cuál hay que apagar para dormir?'), b: p('television-apagada', 'televisión apagada', '¿Cuál hay que encender para ver dibujos?', '¿Cuál no hace ruido?', '¿Cuál no gasta luz?') },
   { dimension: 'encendido/apagado', clave: 'ensenar', familia: 'luz', a: p('bombilla-encendida', 'bombilla encendida', '¿Cuál da luz?', '¿Cuál ilumina la habitación?', '¿Cuál hay que apagar al salir?'), b: p('bombilla-apagada', 'bombilla apagada', '¿Cuál hay que encender?', '¿Con cuál está oscuro?', '¿Cuál no ilumina nada?') },
-  // mojado / seco
-  { dimension: 'mojado/seco', clave: 'generalizar', familia: 'ropa', a: p('toalla-mojada', 'toalla mojada', '¿Cuál hay que tender?', '¿Cuál te moja si la tocas?', '¿Cuál gotea?'), b: p('toalla-seca', 'toalla seca', '¿Con cuál te secas después del baño?', '¿Cuál puedes guardar en el armario?', '¿Cuál no gotea?') },
-  { dimension: 'mojado/seco', clave: 'generalizar', familia: 'ropa', a: p('camiseta-mojada', 'camiseta mojada', '¿Cuál hay que tender?', '¿Cuál te moja si te la pones?', '¿Cuál gotea?'), b: p('camiseta-seca', 'camiseta seca', '¿Cuál te puedes poner ya?', '¿Cuál puedes guardar en el cajón?', '¿Cuál no gotea?') },
-  { dimension: 'mojado/seco', clave: 'generalizar', familia: 'ropa', a: p('perro-mojado', 'perro mojado', '¿A cuál hay que secar con la toalla?', '¿Cuál te moja si lo abrazas?', '¿Cuál deja charcos?'), b: p('perro-seco', 'perro seco', '¿A cuál puedes abrazar sin mojarte?', '¿Cuál puede subir al sofá?', '¿Cuál no deja charcos?') },
   // limpio / sucio
   { dimension: 'limpio/sucio', clave: 'generalizar', familia: 'ropa', a: p('plato-limpio', 'plato limpio', '¿En cuál puedes comer?', '¿Cuál puedes guardar en el armario?', '¿Cuál ya está fregado?'), b: p('plato-sucio', 'plato sucio', '¿Cuál hay que fregar?', '¿Cuál va al fregadero?', '¿En cuál no puedes comer todavía?') },
   { dimension: 'limpio/sucio', clave: 'generalizar', familia: 'ropa', a: p('zapatilla-limpia', 'zapatilla limpia', '¿Con cuál puedes entrar en casa?', '¿Cuál puedes llevar a una fiesta?', '¿Cuál ya está lavada?'), b: p('zapatilla-sucia', 'zapatilla sucia', '¿Cuál hay que lavar?', '¿Con cuál manchas el suelo?', '¿Cuál hay que dejar en la puerta?') },
