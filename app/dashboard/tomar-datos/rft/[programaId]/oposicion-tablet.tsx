@@ -431,7 +431,7 @@ export default function OposicionTablet({
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{titulo}</p>
             <p className="text-lg font-semibold text-slate-800">
-              {T.roles[rol]} · {nombrePaso}
+              {T.roles[rol] === nombrePaso ? nombrePaso : `${T.roles[rol]} · ${nombrePaso}`}
             </p>
             <p className="mt-1 text-sm text-slate-600">{T.explicacion[rol]}</p>
           </div>

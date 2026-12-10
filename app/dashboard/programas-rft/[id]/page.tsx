@@ -406,7 +406,7 @@ export default async function ProgramaRftPage({
                   const p = e.pasoActual
                   const P = t.oposicion.pasos
                   const nombrePaso = !p ? null : p.tipo === 'clave' ? P.clave : p.tipo === 'combinatorio' ? P.combinatorio(p.test) : p.tipo === 'transformacion' ? P.transformacion(p.test) : P.relacion(p.origen, p.destino, p.test)
-                  return { clave: e.clave, vinculo: e.vinculo, redes: e.redes, faseActual: e.faseActual, estadoActual: e.actual ? `${t.oposicion.roles[e.actual.rol]} · ${nombrePaso}` : null }
+                  return { clave: e.clave, vinculo: e.vinculo, redes: e.redes, faseActual: e.faseActual, estadoActual: e.actual ? (t.oposicion.roles[e.actual.rol] === nombrePaso ? nombrePaso : `${t.oposicion.roles[e.actual.rol]} · ${nombrePaso}`) : null }
                 })()
               : undefined
           }
