@@ -1,11 +1,13 @@
 'use server'
 
 import { idiomaClinica } from '../../textos/servidor'
-import { nombreDominio, traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../../traducciones-servidor'
+import { textosDe } from '../../textos'
+import { nombreDominio, programasSinAdaptar, traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../../traducciones-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 import { revalidatePath } from 'next/cache'
-import { cargarEstructuraCurriculo, crearCodificador } from '../../curriculo/estructura'
+import { crearCodificador } from '../../curriculo/estructura'
+import { cargarEstructuraCurriculo } from '../../curriculo/estructura-servidor'
 import { usaNamingGenerado } from '../../naming-generado'
 
 type TipoPrograma = 'aba_clasico' | 'rft' | 'conducta'
@@ -24,7 +26,7 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
   const { data: baseOriginal, error: baseError } = await supabase
     .from('programas_base')
     .select(
-      'nombre, tipo, tipo_relacion, nivel_rft, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, orden, dominio_id, clinica_id, formato_recogida, direccion_objetivo, direccion_cadena, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, solo_texto'
+      'nombre, tipo, tipo_relacion, nivel_rft, area, requiere_adaptacion, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, orden, dominio_id, clinica_id, formato_recogida, direccion_objetivo, direccion_cadena, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, solo_texto'
     )
     .eq('id', programaBaseId)
     .single()
@@ -32,6 +34,9 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
   if (baseError || !baseOriginal) return { error: 'Programa base no encontrado' }
   // Los textos se copian ya en el idioma de la clínica (lo no traducido, en castellano)
   const base = await traducirFila(supabase, 'programas_base', baseOriginal, idioma, programaBaseId)
+  if ((await programasSinAdaptar(supabase, [{ id: programaBaseId, requiere_adaptacion: base.requiere_adaptacion }], idioma)).size) {
+    return { error: textosDe(idioma).idiomas.sinAdaptarError(base.nombre) }
+  }
   base.area = await nombreDominio(supabase, base.dominio_id, base.area, idioma)
 
   const estructura = await cargarEstructuraCurriculo(supabase)

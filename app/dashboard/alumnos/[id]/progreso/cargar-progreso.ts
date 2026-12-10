@@ -1,6 +1,7 @@
 import type { createClient } from '@/utils/supabase/server'
 import { calcularProgreso } from './calcular-progreso'
-import { cargarEstructuraCurriculo, type EstructuraCurriculo } from '../../../curriculo/estructura'
+import { type EstructuraCurriculo } from '../../../curriculo/estructura'
+import { cargarEstructuraCurriculo } from '../../../curriculo/estructura-servidor'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 

@@ -5,7 +5,7 @@ import { estadoClave, etapasClave, nombreSet, type EtapaClave } from './clave-ge
 import type { Textos } from './textos'
 import { idiomaClinica } from './textos/servidor'
 import { textosDe } from './textos'
-import { traducirFilas } from './traducciones-servidor'
+import { todasLasFilas, traducirFilas } from './traducciones-servidor'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -103,8 +103,10 @@ export async function asegurarSetClave(supabase: Supabase, programaAlumnoId: str
     ])
   } else {
     // Imágenes nuevas: ninguna de las ya usadas en el programa, de categorías distintas
-    const { data: bancoOriginal } = await supabase.from('biblioteca_imagenes').select('id, concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null)
-    const banco = await traducirFilas(supabase, 'biblioteca_imagenes', bancoOriginal ?? [], idioma)
+    const bancoOriginal = await todasLasFilas((d, h) =>
+      supabase.from('biblioteca_imagenes').select('id, concepto, nombre').eq('uso', 'entrenamiento').is('clinica_id', null).order('id').range(d, h)
+    )
+    const banco = await traducirFilas(supabase, 'biblioteca_imagenes', bancoOriginal, idioma)
     const nombres = new Map(banco.map((b) => [b.concepto, b.nombre]))
     const fotos = new Map<string, number>()
     for (const b of banco) fotos.set(b.concepto, (fotos.get(b.concepto) ?? 0) + 1)

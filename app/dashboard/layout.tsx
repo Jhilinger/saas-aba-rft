@@ -10,7 +10,7 @@ import { ConfirmProvider } from '../providers/confirm-provider'
 import { ToastProvider } from '../providers/toast-provider'
 import type { Enlace } from './alumno-nav-utils'
 import { ProveedorIdioma } from './textos/cliente'
-import { idiomaValido } from './textos'
+import { IDIOMA_BASE, idiomaValido, textosDe } from './textos'
 
 function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
   if (rol === 'superadmin') {
@@ -18,6 +18,7 @@ function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
       { href: '/dashboard', label: 'Inicio' },
       { href: '/dashboard/clinicas', label: 'Clínicas' },
       { href: '/dashboard/curriculo', label: 'Currículo Base' },
+      { href: '/dashboard/idiomas', label: textosDe(IDIOMA_BASE).idiomas.menu },
     ]
   }
 
@@ -66,7 +67,7 @@ export default async function DashboardLayout({
 
   const { data: perfil } = await supabase
     .from('perfiles')
-    .select('nombre, rol, activo, tambien_terapeuta, clinicas(tipo, idioma)')
+    .select('nombre, rol, activo, tambien_terapeuta, revisa_idioma, clinicas(tipo, idioma)')
     .eq('id', user.id)
     .single()
 
@@ -89,6 +90,8 @@ export default async function DashboardLayout({
   const enlacesRol = construirEnlaces(perfil?.rol ?? '', perfil?.tambien_terapeuta ?? false).filter(
     (e) => disena || e.href !== '/dashboard/mis-programas'
   )
+  // Revisores de traducciones (profesional del país, lo asigna el superadmin)
+  if (perfil?.revisa_idioma && perfil.rol !== 'superadmin') enlacesRol.push({ href: '/dashboard/idiomas', label: textosDe(IDIOMA_BASE).idiomas.menu })
 
   return (
     <ProveedorIdioma idioma={idiomaValido(clinica?.idioma)}>

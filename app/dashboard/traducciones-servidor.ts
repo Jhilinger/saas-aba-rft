@@ -1,66 +1,78 @@
 import type { createClient } from '@/utils/supabase/server'
 import { IDIOMA_BASE, type Idioma } from './textos'
+import { CAMPOS_TRADUCIBLES, textosDeFila, type TablaTraducible } from './traducciones-reglas'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
 // Contenido del currículo base en otros idiomas (tabla «traducciones», decidido con el
 // usuario el 2026-12-10). El castellano de España sigue en las columnas de cada tabla; las
-// demás versiones van por fila y campo. Lo que no esté traducido se queda en castellano.
-// Los campos jsonb (consignas, secuencia…) se guardan como JSON con la misma forma.
-// Los nombres de grupo no se traducen: la secuencia y el dominio los usan como clave.
-export const CAMPOS_TRADUCIBLES = {
-  niveles_curriculo: ['nombre'],
-  dominios_curriculo: ['nombre'],
-  programas_base: ['nombre', 'objetivo', 'materiales', 'instrucciones_terapeuta', 'consignas', 'secuencia_rft', 'respuesta_por_fase', 'opciones_respuesta', 'actividad_tablet'],
-  clases_rft_base: ['nombre', 'consignas'],
-  estimulos_rft_base: ['nombre'],
-  conjuntos_estimulos_base: ['nombre', 'actividad_tablet'],
-  estimulos_base: ['nombre', 'descripcion'],
-  pasos_tarea_base: ['nombre', 'descripcion'],
-  biblioteca_imagenes: ['nombre'],
-} as const
+// demás versiones van texto a texto: una columna («nombre») o un texto dentro de un campo
+// jsonb («secuencia_rft/3/nombre»). Cada traducción guarda el original que tradujo: si el
+// castellano ha cambiado después, la traducción está desactualizada y se usa el castellano.
+// Qué textos se traducen de cada tabla: ./traducciones.ts
 
-export type TablaTraducible = keyof typeof CAMPOS_TRADUCIBLES
+export type Traduccion = { texto: string; original: string | null; revisado: boolean }
 
-// Traducciones de unas filas: fila → campo → texto. En castellano no hay nada que buscar.
-async function cargar(supabase: Supabase, tabla: TablaTraducible, ids: string[], idioma: Idioma) {
-  const mapa = new Map<string, Map<string, string>>()
+// Supabase devuelve como mucho 1000 filas por consulta: esto las pide por páginas
+export async function todasLasFilas<T>(consulta: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
+  const filas: T[] = []
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await consulta(desde, desde + 999)
+    if (error) throw error
+    filas.push(...(data ?? []))
+    if (!data || data.length < 1000) return filas
+  }
+}
+
+// Traducciones de unas filas: fila → campo → traducción. En castellano no hay nada que buscar.
+export async function cargarTraducciones(supabase: Supabase, tabla: TablaTraducible, ids: string[], idioma: Idioma) {
+  const mapa = new Map<string, Map<string, Traduccion>>()
   const unicos = [...new Set(ids)]
   if (idioma === IDIOMA_BASE || unicos.length === 0) return mapa
   for (let i = 0; i < unicos.length; i += 200) {
-    const { data } = await supabase
-      .from('traducciones')
-      .select('fila_id, campo, texto')
-      .eq('tabla', tabla)
-      .eq('idioma', idioma)
-      .in('fila_id', unicos.slice(i, i + 200))
-    for (const r of data ?? []) {
+    const lote = unicos.slice(i, i + 200)
+    const data = await todasLasFilas((desde, hasta) =>
+      supabase
+        .from('traducciones')
+        .select('fila_id, campo, texto, original, revisado')
+        .eq('tabla', tabla)
+        .eq('idioma', idioma)
+        .in('fila_id', lote)
+        .order('fila_id')
+        .order('campo')
+        .range(desde, hasta)
+    )
+    for (const r of data) {
       if (!mapa.has(r.fila_id)) mapa.set(r.fila_id, new Map())
-      mapa.get(r.fila_id)!.set(r.campo, r.texto)
+      mapa.get(r.fila_id)!.set(r.campo, { texto: r.texto, original: r.original, revisado: r.revisado })
     }
   }
   return mapa
 }
 
-function aplicar<T extends object>(fila: T, campos: Map<string, string> | undefined, permitidos: readonly string[]): T {
-  if (!campos) return fila
-  const copia = { ...fila } as Record<string, unknown>
-  for (const [campo, texto] of campos) {
-    if (!permitidos.includes(campo) || !(campo in copia)) continue
-    const original = copia[campo]
-    if (original !== null && typeof original === 'object') {
-      try {
-        copia[campo] = JSON.parse(texto)
-      } catch {
-        // JSON mal formado: se queda el original
-      }
-    } else copia[campo] = texto
+// ¿Sirve la traducción para el castellano de ahora?
+export const vigente = (t: Traduccion | undefined, castellano: string) => !!t && (t.original === null || t.original === castellano)
+
+function aplicar<T extends object>(tabla: TablaTraducible, fila: T, traducciones: Map<string, Traduccion> | undefined): T {
+  if (!traducciones?.size) return fila
+  const copia = structuredClone(fila) as Record<string, unknown>
+  for (const { campo, texto } of textosDeFila(tabla, copia)) {
+    const t = traducciones.get(campo)
+    if (!vigente(t, texto)) continue
+    const [columna, ...ruta] = campo.split('/')
+    if (ruta.length === 0) {
+      copia[columna] = t!.texto
+      continue
+    }
+    let nodo = copia[columna] as Record<string, unknown>
+    for (const paso of ruta.slice(0, -1)) nodo = nodo[paso] as Record<string, unknown>
+    nodo[ruta.at(-1)!] = t!.texto
   }
   return copia as T
 }
 
-// Devuelve las filas con sus campos traducibles en el idioma pedido (las que no tengan
-// traducción, tal cual). «id» dice cómo sacar el id de cada fila.
+// Devuelve las filas con sus textos en el idioma pedido (lo que no tenga traducción
+// vigente, en castellano). «id» dice cómo sacar el id de cada fila.
 export async function traducirFilas<T extends object>(
   supabase: Supabase,
   tabla: TablaTraducible,
@@ -69,13 +81,13 @@ export async function traducirFilas<T extends object>(
   id: (fila: T) => string | number = (f) => (f as { id: string }).id
 ): Promise<T[]> {
   if (idioma === IDIOMA_BASE || filas.length === 0) return filas
-  const mapa = await cargar(
+  const mapa = await cargarTraducciones(
     supabase,
     tabla,
     filas.map((f) => String(id(f))),
     idioma
   )
-  return filas.map((f) => aplicar(f, mapa.get(String(id(f))), CAMPOS_TRADUCIBLES[tabla]))
+  return filas.map((f) => aplicar(tabla, f, mapa.get(String(id(f)))))
 }
 
 export async function traducirFila<T extends object>(supabase: Supabase, tabla: TablaTraducible, fila: T, idioma: Idioma, id: string | number): Promise<T> {
@@ -105,3 +117,16 @@ export async function traducirConjuntos<T extends { id: string; estimulos_base: 
   const porId = new Map(estimulos.map((e) => [e.id, e]))
   return traducidos.map((c) => ({ ...c, estimulos_base: c.estimulos_base.map((e) => porId.get(e.id) ?? e) }))
 }
+
+// Programas que hay que adaptar a este idioma (no basta traducirlos) y el revisor todavía
+// no ha dado por revisados: no se pueden añadir al PEI
+export async function programasSinAdaptar(supabase: Supabase, programas: { id: string; requiere_adaptacion: boolean }[], idioma: Idioma) {
+  const candidatos = programas.filter((p) => p.requiere_adaptacion).map((p) => p.id)
+  if (idioma === IDIOMA_BASE || candidatos.length === 0) return new Set<string>()
+  const { data } = await supabase.from('revision_programas').select('programa_base_id').eq('idioma', idioma).eq('revisado', true).in('programa_base_id', candidatos)
+  const revisados = new Set((data ?? []).map((r) => r.programa_base_id))
+  return new Set(candidatos.filter((id) => !revisados.has(id)))
+}
+
+export { CAMPOS_TRADUCIBLES }
+export type { TablaTraducible }

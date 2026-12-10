@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { importarPrograma } from './actions'
 import { useToast } from '../../../providers/toast-provider'
 import { Button } from '../../../ui'
+import { useTextos } from '../../textos/cliente'
 
 type ProgramaBase = {
   id: string
@@ -22,6 +23,8 @@ type ProgramaBase = {
   requisitosPendientes: string[]
   // Ya en el PEI o dominado (PEI o valoración): no tiene sentido importarlo
   situacion: 'disponible' | 'en_pei' | 'dominado'
+  // Hay que adaptarlo al idioma de la clínica y aún no está revisado: no se puede añadir
+  sinAdaptar: boolean
 }
 
 type Nivel = {
@@ -56,6 +59,7 @@ export default function AsignarProgramaForm({
   miPerfilId: string
   abiertoInicial: boolean
 }) {
+  const t = useTextos()
   const [abierto, setAbierto] = useState(abiertoInicial)
   const [fuente, setFuente] = useState<Fuente>('base')
   const [importandoId, setImportandoId] = useState<string | null>(null)
@@ -175,12 +179,13 @@ export default function AsignarProgramaForm({
                   <Button
                     variant="secondary"
                     onClick={() => importar(p)}
-                    disabled={importandoId !== null}
+                    disabled={importandoId !== null || p.sinAdaptar}
                     className="px-3 py-1.5 text-xs font-medium"
                   >
                     {importandoId === p.id ? 'Añadiendo...' : 'Añadir'}
                   </Button>
                 </div>
+                {p.sinAdaptar && <p className="text-xs text-slate-500">{t.idiomas.sinAdaptar}</p>}
                 {p.avisoSecuencia && <p className="text-xs text-amber-700">⚠ {p.avisoSecuencia}.</p>}
                 {p.requisitosPendientes.length > 0 && (
                   <p className="text-xs text-amber-700">

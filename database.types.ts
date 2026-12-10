@@ -1852,6 +1852,7 @@ export type Database = {
           es_supervisor: boolean
           id: string
           nombre: string
+          revisa_idioma: string | null
           rol: Database["public"]["Enums"]["rol_usuario"]
           tambien_terapeuta: boolean
         }
@@ -1863,6 +1864,7 @@ export type Database = {
           es_supervisor?: boolean
           id: string
           nombre: string
+          revisa_idioma?: string | null
           rol: Database["public"]["Enums"]["rol_usuario"]
           tambien_terapeuta?: boolean
         }
@@ -1874,6 +1876,7 @@ export type Database = {
           es_supervisor?: boolean
           id?: string
           nombre?: string
+          revisa_idioma?: string | null
           rol?: Database["public"]["Enums"]["rol_usuario"]
           tambien_terapeuta?: boolean
         }
@@ -2124,6 +2127,7 @@ export type Database = {
           opciones_respuesta: string[] | null
           orden: number | null
           porcentaje_dominio: number
+          requiere_adaptacion: boolean
           respuesta_por_fase: Json
           secuencia_rft: Json | null
           solo_texto: boolean
@@ -2163,6 +2167,7 @@ export type Database = {
           opciones_respuesta?: string[] | null
           orden?: number | null
           porcentaje_dominio?: number
+          requiere_adaptacion?: boolean
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
           solo_texto?: boolean
@@ -2204,6 +2209,7 @@ export type Database = {
           opciones_respuesta?: string[] | null
           orden?: number | null
           porcentaje_dominio?: number
+          requiere_adaptacion?: boolean
           respuesta_por_fase?: Json
           secuencia_rft?: Json | null
           solo_texto?: boolean
@@ -2402,6 +2408,30 @@ export type Database = {
           },
         ]
       }
+      revision_programas: {
+        Row: {
+          idioma: string
+          programa_base_id: string
+          revisado: boolean
+          revisado_por: string | null
+          updated_at: string
+        }
+        Insert: {
+          idioma: string
+          programa_base_id: string
+          revisado?: boolean
+          revisado_por?: string | null
+          updated_at?: string
+        }
+        Update: {
+          idioma?: string
+          programa_base_id?: string
+          revisado?: boolean
+          revisado_por?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       stripe_eventos: {
         Row: {
           clinica_id: string | null
@@ -2445,6 +2475,7 @@ export type Database = {
           campo: string
           fila_id: string
           idioma: string
+          original: string | null
           revisado: boolean
           revisado_por: string | null
           tabla: string
@@ -2455,6 +2486,7 @@ export type Database = {
           campo: string
           fila_id: string
           idioma: string
+          original?: string | null
           revisado?: boolean
           revisado_por?: string | null
           tabla: string
@@ -2465,6 +2497,7 @@ export type Database = {
           campo?: string
           fila_id?: string
           idioma?: string
+          original?: string | null
           revisado?: boolean
           revisado_por?: string | null
           tabla?: string
@@ -2478,6 +2511,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      auth_revisa_idioma: { Args: never; Returns: string }
       actualizar_dominio_clase_rft:
         | {
             Args: {

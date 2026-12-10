@@ -1,10 +1,13 @@
+import { idiomaClinica } from '../../../textos/servidor'
+import { programasSinAdaptar, traducirFilas } from '../../../traducciones-servidor'
 import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../permisos'
 import { redirect, notFound } from 'next/navigation'
 import AsignarProgramaForm from '../asignar-programa-form'
 import PeiTabla from '../pei-tabla'
-import { cargarEstructuraCurriculo, crearCodificador } from '../../../curriculo/estructura'
+import { crearCodificador } from '../../../curriculo/estructura'
+import { cargarEstructuraCurriculo } from '../../../curriculo/estructura-servidor'
 import { calcularAvisosSecuencia } from '../../../curriculo/secuencia'
 import { textoResultado } from '../valoracion/entrevista/resultado'
 import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
@@ -40,7 +43,7 @@ export default async function AlumnoPage({
   if (!alumno) notFound()
 
   const estructura = await cargarEstructuraCurriculo(supabase)
-  const [{ data: programas }, { data: programasBase }, progreso, { data: requisitos }] = await Promise.all([
+  const [{ data: programas }, { data: programasBaseOriginal }, progreso, { data: requisitos }] = await Promise.all([
     supabase
       .from('programas_alumno')
       .select('id, nombre, tipo, estado, fecha_inicio, orden, excepcion_secuencia, programa_base_id, programas_base(dominio_id, orden, clinica_id)')
@@ -49,11 +52,15 @@ export default async function AlumnoPage({
       .order('created_at', { ascending: false }),
     supabase
       .from('programas_base')
-      .select('id, nombre, tipo, area, dominio_id, orden, clinica_id, visibilidad, creado_por')
+      .select('id, nombre, tipo, area, dominio_id, orden, clinica_id, visibilidad, creado_por, requiere_adaptacion')
       .eq('activo', true),
     cargarProgresoAlumno(supabase, alumno, estructura),
     supabase.from('requisitos_programa').select('programa_base_id, requisito_id'),
   ])
+  // Nombres en el idioma de la clínica; los que hay que adaptar y no están revisados no se añaden
+  const idioma = await idiomaClinica()
+  const programasBase = await traducirFilas(supabase, 'programas_base', programasBaseOriginal ?? [], idioma)
+  const sinAdaptar = await programasSinAdaptar(supabase, programasBase, idioma)
   // Entrevistas iniciales finalizadas: orientan por dónde empezar (no se importa nada)
   const { data: entrevistas } = await supabase
     .from('entrevistas_iniciales')
@@ -90,7 +97,7 @@ export default async function AlumnoPage({
     .sort((a, b) => (a.ordenGlobal ?? Infinity) - (b.ordenGlobal ?? Infinity))
   // Requisitos previos que el alumno todavía no domina (solo avisan, no bloquean)
   const nombrePrograma = new Map(
-    (programasBase ?? []).map((p) => {
+    programasBase.map((p) => {
       const codigo = codificador.codigo(p)
       return [p.id, codigo ? `${codigo} ${p.nombre}` : p.nombre]
     })
@@ -102,7 +109,7 @@ export default async function AlumnoPage({
   // Alumno sin ningún progreso todavía: no se avisan los requisitos previos
   // (saldría el aviso en casi todos los programas), igual que la secuencia
   const sinProgreso = progreso.niveles.every((n) => !n.porcentaje && n.dominios.every((d) => !d.porcentaje))
-  const opcionesBase = (programasBase ?? [])
+  const opcionesBase = programasBase
     .map((p) => ({
       ...p,
       codigo: codificador.codigo(p),
@@ -111,6 +118,7 @@ export default async function AlumnoPage({
       requisitosPendientes: sinProgreso ? [] : (requisitosDe.get(p.id) ?? [])
         .filter((r) => !dominados.has(r) && nombrePrograma.has(r))
         .map((r) => nombrePrograma.get(r)!),
+      sinAdaptar: sinAdaptar.has(p.id),
       situacion: enPei.has(p.id)
         ? ('en_pei' as const)
         : dominados.has(p.id)

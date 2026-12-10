@@ -20,17 +20,6 @@ type ProgramaPosicionable = { dominio_id: string | null; orden: number | null; c
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
-export async function cargarEstructuraCurriculo(supabase: Supabase): Promise<EstructuraCurriculo> {
-  const [{ data: niveles }, { data: dominios }] = await Promise.all([
-    supabase.from('niveles_curriculo').select('numero, nombre').order('numero'),
-    supabase.from('dominios_curriculo').select('id, nivel, numero, codigo, nombre').order('nivel').order('numero'),
-  ])
-
-  return {
-    niveles: niveles ?? [],
-    dominios: (dominios ?? []).map((d) => ({ ...d, codigo: d.codigo ?? `${d.nivel}.${d.numero}` })),
-  }
-}
 
 export function crearCodificador(estructura: EstructuraCurriculo) {
   const dominios = new Map(estructura.dominios.map((d) => [d.id, d]))

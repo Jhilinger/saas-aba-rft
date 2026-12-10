@@ -4,7 +4,7 @@ import ProgramaForm from './programa-form'
 import CurriculoTabla from './curriculo-tabla'
 import ComplementariosTabla from './complementarios-tabla'
 import CurriculoTabs from './curriculo-tabs'
-import { cargarEstructuraCurriculo } from './estructura'
+import { cargarEstructuraCurriculo } from './estructura-servidor'
 
 export default async function CurriculoPage() {
   const supabase = await createClient()

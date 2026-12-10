@@ -1,7 +1,9 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { idiomaClinica } from '../textos/servidor'
+import { traducirFilas } from '../traducciones-servidor'
 import CurriculoTabla from '../curriculo/curriculo-tabla'
-import { cargarEstructuraCurriculo } from '../curriculo/estructura'
+import { cargarEstructuraCurriculo } from '../curriculo/estructura-servidor'
 
 // Currículo Base en solo lectura para el personal de las clínicas (solo el
 // superadmin lo edita, desde /dashboard/curriculo)
@@ -19,7 +21,7 @@ export default async function CurriculoBasePage() {
 
   if (!perfil || !['clinica_admin', 'terapeuta'].includes(perfil.rol)) redirect('/dashboard')
 
-  const [{ data: programas, error }, estructura] = await Promise.all([
+  const [{ data: programasOriginal, error }, estructura] = await Promise.all([
     supabase
       .from('programas_base')
       .select('id, nombre, tipo, tipo_relacion, dominio_id, activo, orden, clinica_id, visibilidad, creado_por')
@@ -27,6 +29,9 @@ export default async function CurriculoBasePage() {
       .eq('activo', true),
     cargarEstructuraCurriculo(supabase),
   ])
+
+  // Nombres en el idioma de la clínica
+  const programas = await traducirFilas(supabase, 'programas_base', programasOriginal ?? [], await idiomaClinica())
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:space-y-8 sm:p-8">
@@ -39,7 +44,7 @@ export default async function CurriculoBasePage() {
         </p>
       </div>
 
-      <CurriculoTabla programas={programas ?? []} estructura={estructura} miPerfilId={perfil.id} miRol={perfil.rol} />
+      <CurriculoTabla programas={programas} estructura={estructura} miPerfilId={perfil.id} miRol={perfil.rol} />
 
       {error && (
         <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">Error cargando programas: {error.message}</p>

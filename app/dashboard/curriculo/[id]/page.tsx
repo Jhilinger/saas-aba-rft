@@ -1,3 +1,6 @@
+import { idiomaClinica } from '../../textos/servidor'
+import { IDIOMA_BASE } from '../../textos'
+import { traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../../traducciones-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../permisos'
 import { redirect, notFound } from 'next/navigation'
@@ -15,7 +18,8 @@ import PasoBaseCard from './paso-base-card'
 import RequisitosPrograma from './requisitos-programa'
 import { usaRespuestasSinSeleccion } from '../../respuestas-rft'
 import { Breadcrumb, Panel } from '../../../ui'
-import { cargarEstructuraCurriculo, crearCodificador } from '../estructura'
+import { crearCodificador } from '../estructura'
+import { cargarEstructuraCurriculo } from '../estructura-servidor'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
 
@@ -40,7 +44,7 @@ export default async function ProgramaDetallePage({
     redirect('/dashboard')
   }
 
-    const { data: programa } = await supabase
+  const { data: programaOriginal } = await supabase
     .from('programas_base')
     .select(
       'id, nombre, tipo, area, dominio_id, visibilidad, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, tipo_relacion, orden, clinica_id, creado_por, video_url, formato_recogida, direccion_objetivo, direccion_cadena, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, alternar_ejemplares, actividad_tablet'
@@ -48,7 +52,11 @@ export default async function ProgramaDetallePage({
     .eq('id', id)
     .single()
 
-  if (!programa) notFound()
+  if (!programaOriginal) notFound()
+  // El currículo global se ve en el idioma de la clínica (los programas propios de una
+  // clínica no se traducen; el superadmin, sin clínica, lo ve en castellano)
+  const idioma = programaOriginal.clinica_id === null ? await idiomaClinica() : IDIOMA_BASE
+  const programa = await traducirFila(supabase, 'programas_base', programaOriginal, idioma, programaOriginal.id)
 
   const estructura = await cargarEstructuraCurriculo(supabase)
   const codigo = crearCodificador(estructura).codigo(programa)
@@ -76,20 +84,22 @@ export default async function ProgramaDetallePage({
         ? { label: 'Mis programas', href: '/dashboard/mis-programas' }
         : { label: 'Programas de la clínica', href: '/dashboard/curriculo' }
 
-    const { data: conjuntos } = await supabase
+  const { data: conjuntosOriginal } = await supabase
     .from('conjuntos_estimulos_base')
     .select('id, nombre, estimulos_base(id, nombre, descripcion)')
     .eq('programa_base_id', id)
     .order('orden')
+  const conjuntos = await traducirConjuntos(supabase, conjuntosOriginal ?? [], idioma)
 
   // Abstracción de claves con ensayos generados: niveles en vez de grupos y clases
   const actividad = leerActividadConceptos(programa.actividad_tablet)
 
-  const { data: clasesRft } = await supabase
+  const { data: clasesRftOriginal } = await supabase
     .from('clases_rft_base')
     .select('id, nombre, grupo, respuestas_esperadas, estimulos_rft_base(id, etiqueta, nombre, posicion, concepto_imagen, pantalla)')
     .eq('programa_base_id', id)
     .order('orden')
+  const clasesRft = await traducirClasesRft(supabase, clasesRftOriginal ?? [], idioma)
 
   const imagenes = await cargarImagenes(
     supabase,
@@ -98,11 +108,12 @@ export default async function ProgramaDetallePage({
   // Las imágenes propias son del centro: no en el currículo global
   const conImagenes = !soloLectura && !!perfil.clinica_id && programa.clinica_id === perfil.clinica_id
 
-  const { data: pasosTarea } = await supabase
+  const { data: pasosTareaOriginal } = await supabase
     .from('pasos_tarea_base')
     .select('id, nombre, descripcion, orden')
     .eq('programa_base_id', id)
     .order('orden')
+  const pasosTarea = await traducirFilas(supabase, 'pasos_tarea_base', pasosTareaOriginal ?? [], idioma)
 
   // Requisitos previos y, para editarlos, los programas que se pueden elegir
   const codificador = crearCodificador(estructura)
