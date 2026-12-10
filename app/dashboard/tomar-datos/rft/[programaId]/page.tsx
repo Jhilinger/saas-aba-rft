@@ -224,6 +224,7 @@ export default async function TomarDatosRftPage({
     clases: ClaseOpo[]
     imagenes: Awaited<ReturnType<typeof cargarImagenes>>
     terminado: boolean
+    comprobar: boolean
   } | null = null
   if (oposicion) {
     const tx = await textosServidor()
@@ -255,6 +256,12 @@ export default async function TomarDatosRftPage({
       })
     const paso = estado.pasoActual
     const P = tx.oposicion.pasos
+    // Grupo nuevo de vínculo o de redes sin datos: antes de enseñar, comprobar los conocidos
+    let comprobar = false
+    if (actual && (actual.rol === 'vínculo nuevo' || actual.rol === 'red nueva') && actual.paso === 0) {
+      const { count } = await supabase.from('bloques_ensayo_rft').select('id', { count: 'exact', head: true }).eq('programa_alumno_id', programaId).eq('grupo', actual.grupo)
+      comprobar = !count
+    }
     datosOposicion = {
       grupo: actual?.grupo ?? null,
       rol: actual?.rol ?? null,
@@ -265,6 +272,7 @@ export default async function TomarDatosRftPage({
         ...clasesOpo.flatMap((k) => [k.A, k.B, k.C, k.opuestoA]).flatMap((e) => (e ? [e.concepto_imagen, ...conceptosDePantalla(parsearEstimuloPantalla(e.pantalla))] : [])),
       ]),
       terminado: estado.faseActual === null,
+      comprobar,
     }
   }
 
@@ -339,6 +347,7 @@ export default async function TomarDatosRftPage({
           imagenes={datosOposicion.imagenes}
           refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
           terminado={datosOposicion.terminado}
+          comprobar={datosOposicion.comprobar}
         />
       )}
 

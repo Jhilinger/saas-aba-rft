@@ -157,4 +157,39 @@ export async function asegurarOposicion(supabase: Supabase, programaAlumnoId: st
   return true
 }
 
+// El alumno no conoce las funciones de un par (comprobación al empezar el grupo): se cambia
+// por otro par de otra dimensión y familia, y del polo que toque al azar. Solo en grupos
+// nuevos de vínculo o de redes sin datos. Devuelve el nombre del polo nuevo.
+export async function cambiarParOposicion(supabase: Supabase, programaAlumnoId: string, claseId: string): Promise<{ error?: string; nuevo?: string }> {
+  const { data: clase } = await supabase.from('clases_rft').select('id, grupo').eq('id', claseId).eq('programa_alumno_id', programaAlumnoId).maybeSingle()
+  const s = clase ? leerOposicion(clase.grupo) : null
+  if (!clase || !s || (s.rol !== 'vínculo nuevo' && s.rol !== 'red nueva')) return { error: 'Ese conocido no se puede cambiar' }
+  const { count } = await supabase.from('bloques_ensayo_rft').select('id', { count: 'exact', head: true }).eq('programa_alumno_id', programaAlumnoId).eq('grupo', clase.grupo)
+  if (count) return { error: 'El grupo ya tiene datos: no se puede cambiar' }
+  const { data: clases } = await supabase.from('clases_rft').select('id, grupo, estimulos_rft(posicion, concepto_imagen)').eq('programa_alumno_id', programaAlumnoId)
+  const fase = faseRol(s.rol)
+  const parA = (c: { estimulos_rft: { posicion: string | null; concepto_imagen: string | null }[] }) => parDe(c.estimulos_rft.find((e) => e.posicion === 'A')?.concepto_imagen)?.par
+  // Los otros dos pares del grupo: ni su dimensión ni su familia
+  const delGrupo = (clases ?? []).filter((c) => c.grupo === clase.grupo && c.id !== claseId).flatMap((c) => parA(c) ?? [])
+  // Ya usados en esta fase (y el que se cambia)
+  const usados = new Set(
+    (clases ?? [])
+      .filter((c) => {
+        const x = leerOposicion(c.grupo)
+        return x && faseRol(x.rol) === fase
+      })
+      .flatMap((c) => parA(c)?.a.concepto ?? [])
+  )
+  const candidatos = PARES_OPOSICION.filter((p) => !usados.has(p.a.concepto) && !delGrupo.some((d) => d.dimension === p.dimension || (p.familia && d.familia === p.familia)))
+  const par = barajar(candidatos)[0]
+  if (!par) return { error: 'No quedan pares para cambiar' }
+  const polo = Math.random() < 0.5 ? par.a : par.b
+  const { error: e1 } = await supabase.from('estimulos_rft').delete().eq('clase_id', claseId).eq('posicion', 'A')
+  if (e1) return { error: e1.message }
+  const nuevo = imagen('A', polo)
+  const { error: e2 } = await supabase.from('estimulos_rft').insert({ clase_id: claseId, etiqueta: `A${s.n}`, nombre: nuevo.nombre, posicion: 'A', concepto_imagen: nuevo.concepto_imagen })
+  if (e2) return { error: e2.message }
+  return { nuevo: nuevo.nombre }
+}
+
 export type { RolOposicion }

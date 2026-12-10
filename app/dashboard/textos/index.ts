@@ -240,6 +240,12 @@ const es = {
     estimulos: 'Estímulos de este grupo',
     terminado: 'Programa terminado: el alumno abstrae la clave, vincula mutuamente y deriva en redes de oposición, con transformación de funciones.',
     sinGrupo: 'No se ha podido preparar el siguiente grupo.',
+    comprobar: 'Comprobar lo que sabe',
+    comprobarAyuda: 'Antes de enseñar: preguntas sobre los conocidos y sus contrarios, sin corregir ni reforzar. Si no conoce alguno, la app lo cambia por otro.',
+    comprobando: 'Comprobación',
+    comprobadoBien: 'Conoce los estímulos de este grupo. Siga con la enseñanza.',
+    cambiados: (nombres: string[]) => `No conocía ${nombres.length === 1 ? 'un estímulo' : 'algunos estímulos'}: se ha${nombres.length === 1 ? '' : 'n'} cambiado por ${nombres.join(', ')}. Vuelva a comprobar.`,
+    empezarEnsenanza: 'Empezar la enseñanza',
     explicacion: {
       'clave enseñar': 'Tres pares de contrarios. Con la muestra a la vista, diga la consigna que aparece arriba («igual» o «contrario») y deje que toque; en los ensayos de hablante, pregunte «¿Son iguales o contrarios?» y marque. Con refuerzo.',
       'clave probar': 'Pares de dimensiones que no se han enseñado. Igual que la enseñanza, sin refuerzo ni ayudas.',

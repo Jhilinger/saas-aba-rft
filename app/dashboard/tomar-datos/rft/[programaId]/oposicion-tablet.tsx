@@ -7,7 +7,7 @@ import { useToast } from '../../../../providers/toast-provider'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
-import { guardarBloqueRft } from './actions'
+import { cambiarConocidoOposicion, guardarBloqueRft } from './actions'
 import { derivada, type PasoOposicion, type Relacion, type RolOposicion } from '../../../oposicion-generada'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
@@ -158,6 +158,28 @@ function construirEnsayos(rol: RolOposicion, paso: PasoOposicion, clases: ClaseO
   })
 }
 
+// Comprobación al empezar un grupo nuevo de vínculo o de redes: por cada conocido, las
+// preguntas de función que se harán en la transformación, de su polo y del contrario, entre
+// el conocido, su contrario y otro conocido. Sin corregir ni reforzar (decidido 2026-12-10)
+function construirComprobacion(rol: RolOposicion, clases: ClaseOpo[]): Ensayo[] {
+  const indice = rol === 'vínculo nuevo' ? 0 : 1
+  const lista = clases.flatMap((k) => {
+    const otro = barajar(clases.filter((x) => x !== k))[0].A
+    const ensayo = (pregunta: string, correcta: EstimuloOpo): Ensayo => ({
+      forma: 'oyente',
+      consigna: pregunta,
+      muestra: null,
+      opciones: barajar([k.A, k.opuestoA, otro]),
+      correcta,
+      claseId: k.claseId,
+      origenId: null,
+      destinoId: null,
+    })
+    return [ensayo(k.preguntas.opuesto[indice] ?? k.preguntas.opuesto[0], k.opuestoA), ensayo(k.preguntas.polo[indice] ?? k.preguntas.polo[0], k.A)]
+  })
+  return barajar(lista)
+}
+
 function Imagen({ e, imagenes, lado }: { e: EstimuloOpo; imagenes: ImagenesBanco; lado: string }) {
   const pantalla = parsearEstimuloPantalla(e.pantalla)
   const url = (c: string) => urlImagen(imagenes, c, 'entrenamiento', 0)
@@ -182,7 +204,10 @@ export default function OposicionTablet({
   imagenes,
   refuerzo,
   terminado,
+  comprobar = false,
 }: {
+  // Grupo nuevo sin datos: antes de enseñar, comprobar que conoce los estímulos
+  comprobar?: boolean
   programaAlumnoId: string
   alumnoId: string
   grupo: string | null
@@ -210,7 +235,11 @@ export default function OposicionTablet({
   const [pendiente, startTransition] = useTransition()
   const inicioEnsayo = useRef(0)
   const inicioBloque = useRef(0)
-  const prueba = !!paso?.test
+  // Comprobación de los conocidos (no se guarda): en curso, superada y aviso tras cambiar pares
+  const [comprobando, setComprobando] = useState(false)
+  const [comprobado, setComprobado] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const prueba = !!paso?.test || comprobando
   const ev = ensayos?.[i]
 
   useEffect(() => {
@@ -221,6 +250,15 @@ export default function OposicionTablet({
   if (!grupo || !rol || !paso || clases.length < 3) return <Panel className="p-5 text-sm text-slate-600">{T.sinGrupo}</Panel>
 
   const empezar = () => {
+    setAviso(null)
+    if (comprobar && !comprobado) {
+      setComprobando(true)
+      setRegistros([])
+      setI(0)
+      setEnsayos(construirComprobacion(rol, clases))
+      return
+    }
+    setComprobando(false)
     inicioBloque.current = ahora()
     setRegistros([])
     setEstrellas(0)
@@ -230,6 +268,28 @@ export default function OposicionTablet({
   }
 
   const terminar = (lista: Registro[]) => {
+    if (comprobando) {
+      // Los conocidos con algún fallo se cambian por otro par y se vuelve a comprobar
+      const fallados = [...new Set(lista.filter((r) => !r.correcto).map((r) => r.claseId))]
+      setEnsayos(null)
+      setComprobando(false)
+      if (!fallados.length) {
+        setComprobado(true)
+        setAviso(T.comprobadoBien)
+        return
+      }
+      startTransition(async () => {
+        const nuevos: string[] = []
+        for (const id of fallados) {
+          const r = await cambiarConocidoOposicion(programaAlumnoId, id)
+          if (r.error) return toast(r.error, 'error')
+          if (r.nuevo) nuevos.push(r.nuevo.toLowerCase())
+        }
+        setAviso(T.cambiados(nuevos))
+        router.refresh()
+      })
+      return
+    }
     startTransition(async () => {
       const res = await guardarBloqueRft(
         programaAlumnoId,
@@ -338,7 +398,7 @@ export default function OposicionTablet({
       <div className="fixed inset-0 z-50 flex flex-col bg-white">
         <div className="flex items-start gap-3 border-b border-slate-200 px-4 py-2 text-sm text-slate-700">
           <span className="whitespace-nowrap pt-0.5 text-xs text-slate-400">
-            {T.roles[rol]} · {i + 1}/{ensayos.length}
+            {comprobando ? T.comprobando : T.roles[rol]} · {i + 1}/{ensayos.length}
           </span>
           <span className="min-w-0 flex-1">
             {correccion ? T.correccion : T.diga} <b className="text-indigo-700">«{ev.consigna}»</b>
@@ -407,7 +467,7 @@ export default function OposicionTablet({
             ? Array.from({ length: Math.max(10, ensayos.length) }, (_, k) => (
                 <span key={k} className={k < estrellas ? 'text-amber-400' : 'text-slate-200'}>★</span>
               ))
-            : prueba && <span className="text-xs text-slate-400">{t.refuerzo.tests}</span>}
+            : prueba && !comprobando && <span className="text-xs text-slate-400">{t.refuerzo.tests}</span>}
         </div>
         {pendiente && <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 text-sm text-slate-600">{T.guardando}</div>}
       </div>
@@ -449,7 +509,11 @@ export default function OposicionTablet({
               ))}
             </ul>
           </div>
-          <Button onClick={empezar} disabled={pendiente}>{T.empezar}</Button>
+          {aviso && <p className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-800">{aviso}</p>}
+          {comprobar && !comprobado && <p className="text-sm text-slate-600">{T.comprobarAyuda}</p>}
+          <Button onClick={empezar} disabled={pendiente}>
+            {comprobar && !comprobado ? T.comprobar : comprobado ? T.empezarEnsenanza : T.empezar}
+          </Button>
         </Panel>
       )}
     </div>
