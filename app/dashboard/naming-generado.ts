@@ -27,6 +27,10 @@ export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null 
   return m ? { n: Number(m[1]), rol: m[2] as RolNaming } : null
 }
 
+// Programa base «Imitar Palabras» (requisito del hablante). Por id y no por nombre: el
+// nombre cambia con el idioma
+export const ID_IMITAR_PALABRAS = '9c73ce7a-b8b0-4293-95d8-34f9d9cc3de5'
+
 export const esGrupoNaming = (grupo: string) => leerNaming(grupo) !== null
 
 // Grupo del PEI con los objetos o personas propios del alumno (nombre y foto que sube el

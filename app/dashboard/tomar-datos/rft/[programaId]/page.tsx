@@ -3,7 +3,7 @@ import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { t } from '../../../textos'
-import { estadoNaming, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
+import { estadoNaming, ID_IMITAR_PALABRAS, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
 import { createClient } from '@/utils/supabase/server'
@@ -183,9 +183,9 @@ export default async function TomarDatosRftPage({
     const relleno: ObjetoTablet[] = sinUsar.map((o) => ({ claseId: null, palabra: o.palabra, idA: null, idB: null, concepto_imagen: o.concepto_imagen, pantalla: o.pantalla }))
     const { data: imitar } = await supabase
       .from('programas_alumno')
-      .select('estado, programas_base!inner(nombre)')
+      .select('estado')
       .eq('alumno_id', programa.alumno_id)
-      .eq('programas_base.nombre', 'Imitar Palabras')
+      .eq('programa_base_id', ID_IMITAR_PALABRAS)
     datosNaming = {
       grupo: grupoActual,
       rol: grupoActual ? leerNaming(grupoActual)?.rol ?? null : null,
