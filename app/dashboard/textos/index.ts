@@ -192,6 +192,48 @@ const es = {
   },
   // Personas u objetos propios del alumno en los programas de Naming (foto del terapeuta)
   // «Derivar Relaciones de Comparación» generado por la app (2026-12-10)
+  temporales: {
+    fases: {
+      clave: { nombre: 'Abstraer la clave', descripcion: '«Antes» y «después» con lo que se ve: dos imágenes que aparecen una tras otra («¿Cuál salió antes?», «¿El gato salió después que el coche?»), tres imágenes (la primera, la última), viñetas de sucesos (el globo que se infla…) y todo mezclado.' },
+      vinculo: { nombre: 'Vincular mutuamente', descripcion: 'Dos símbolos y la relación dicha («Este va antes que este»). Se pregunta cuál va antes o después y se pide tocarlos en el orden en que van. La mitad de las frases se dicen en orden contrario («Este va después que este»), que es donde fallan los niños que responden por el orden en que oyen las cosas (Neufeld et al., 2023).' },
+      redes: { nombre: 'Derivar en redes', descripcion: 'Tres símbolos con dos relaciones, con «antes» y «después» mezclados: cuál de los extremos va antes y tocar los tres en orden. Si falla dos veces, se enseña con una línea del tiempo donde cada símbolo cae en su hueco al decir la frase.' },
+    } as Record<string, { nombre: string; descripcion: string }>,
+    etapas: {
+      dos: 'Dos imágenes',
+      tres: 'Tres imágenes',
+      vinetas: 'Viñetas de sucesos',
+      mezcladas: 'Todo mezclado',
+      vinculo: 'Dos símbolos',
+      redes: 'Tres símbolos',
+    } as Record<string, string>,
+    tipos: { 'enseñar': 'enseñar', probar: 'test', puente: 'con la línea del tiempo' } as Record<string, string>,
+    cualSalio: (antes: boolean) => `¿Cuál salió ${antes ? 'antes' : 'después'}?`,
+    queSalio: (antes: boolean) => `¿Qué salió ${antes ? 'antes' : 'después'}?`,
+    cualExtremo: (primero: boolean) => `¿Cuál salió ${primero ? 'el primero' : 'el último'}?`,
+    siNoSalio: (a: string, antes: boolean, b: string) => `¿${a.charAt(0).toUpperCase()}${a.slice(1)} salió ${antes ? 'antes' : 'después'} que ${b}?`,
+    quePaso: (antes: boolean) => `¿Qué pasó ${antes ? 'antes' : 'después'}?`,
+    quePasoExtremo: (primero: boolean) => `¿Qué pasó ${primero ? 'primero' : 'al final'}?`,
+    este: 'Este…',
+    yEste: 'Y este…',
+    relSim: (antes: boolean) => `…va ${antes ? 'antes' : 'después'} que este.`,
+    cualVa: (antes: boolean) => `¿Cuál va ${antes ? 'antes' : 'después'}?`,
+    esteVa: '¿Este…',
+    vaQueEste: (antes: boolean) => `…va ${antes ? 'antes' : 'después'} que este?`,
+    ordenar: 'Tócalos en el orden en que van.',
+    si: 'Sí',
+    no: 'No',
+    antes: 'Antes',
+    despues: 'Después',
+    mitades: (a: number, n: number, b: number, m: number) => `Frases en el orden del tiempo («va antes»): ${a} de ${n}. En orden contrario («va después»): ${b} de ${m}.`,
+    avisoDespues: 'Falla bastante más con «va después»: puede estar respondiendo por el orden en que oye los símbolos y no por la palabra. Siga enseñando con frases de las dos clases.',
+    terminado: 'Programa terminado: el alumno responde a «antes» y «después» con lo que ve y deriva relaciones temporales entre símbolos, también cuando se dicen en orden contrario.',
+    explicacion: {
+      clave: 'Las imágenes salen una tras otra y después todas a la vez. Lea la pregunta de arriba y deje que toque o responda. Si se equivoca en la enseñanza, la tableta repite la secuencia con «Antes» y «Después» debajo y deja solo la correcta. En los ensayos de hablante, pregunte y marque lo que dice.',
+      vinculo: 'Lea en voz alta el trozo de frase de arriba mientras la tableta ilumina el símbolo que nombra y pulse «Siguiente». Al llegar la pregunta, el alumno toca un símbolo, una respuesta o los símbolos en orden (cada toque queda numerado).',
+      redes: 'Lea los trozos de frase de arriba mientras la tableta ilumina cada símbolo y pulse «Siguiente». Al llegar la pregunta, el alumno toca un símbolo, una respuesta o los tres en orden.',
+      puente: 'Como la enseñanza, pero con una línea del tiempo debajo: al decir cada frase, los símbolos caen en su hueco, de antes a después. Después se vuelve a enseñar sin ella.',
+    } as Record<string, string>,
+  },
   espaciales: {
     fases: {
       clave: { nombre: 'Abstraer la clave', descripcion: 'Con escenas: encima y debajo, dentro y fuera, delante y detrás, e izquierda y derecha (desde el alumno), tocando la escena que se pide («Toca donde la pelota está encima de la caja»); después, diciendo la relación de una escena, preguntando por un objeto y por el otro («¿Dónde está la caja?» → «Debajo de la pelota»); y todas mezcladas.' },

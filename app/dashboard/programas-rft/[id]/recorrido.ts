@@ -9,6 +9,7 @@ import { faseRol, leerOposicion } from '../../oposicion-generada'
 import { faseEtapa, leerComparacion } from '../../comparacion-generada'
 import { faseEtapaDistincion, leerDistincion } from '../../distincion-generada'
 import { faseEtapaEspacial, leerEspacial } from '../../espaciales-generada'
+import { faseEtapaTemporal, leerTemporal } from '../../temporales-generada'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
@@ -53,6 +54,8 @@ export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   if (ds) return t.distincion.fases[faseEtapaDistincion(ds.etapa)].nombre
   const es = leerEspacial(grupo)
   if (es) return t.espaciales.fases[faseEtapaEspacial(es.etapa)].nombre
+  const tm = leerTemporal(grupo)
+  if (tm) return t.temporales.fases[faseEtapaTemporal(tm.etapa)].nombre
   const set = leerSet(grupo)
   if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
   const etapa = ETAPAS.find(([re]) => re.test(grupo))?.[1]

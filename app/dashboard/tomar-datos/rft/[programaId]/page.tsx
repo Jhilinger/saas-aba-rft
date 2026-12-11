@@ -10,6 +10,10 @@ import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
 import { asegurarComparacion } from '../../../comparacion-generada-servidor'
 import DistincionTablet from './distincion-tablet'
 import EspacialesTablet from './espaciales-tablet'
+import TemporalesTablet from './temporales-tablet'
+import { asegurarTemporales } from '../../../temporales-generada-servidor'
+import { estadoTemporales, faseEtapaTemporal, usaTemporalesGenerada } from '../../../temporales-generada'
+import { CONCEPTOS_TEMPORALES } from '../../../temporales-ensayos'
 import { asegurarEspaciales } from '../../../espaciales-generada-servidor'
 import { estadoEspaciales, faseEtapaEspacial, usaEspacialesGenerada } from '../../../espaciales-generada'
 import { CONCEPTOS_ESPACIALES } from '../../../espaciales-ensayos'
@@ -83,6 +87,7 @@ export default async function TomarDatosRftPage({
   await asegurarComparacion(supabase, programaId)
   await asegurarDistincion(supabase, programaId)
   await asegurarEspaciales(supabase, programaId)
+  await asegurarTemporales(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -427,6 +432,43 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones Temporales»: el set que toca
+  const temporales = usaTemporalesGenerada(programa.secuencia_rft)
+  let datosTemporales: {
+    grupo: string | null
+    etapa: ReturnType<typeof estadoTemporales>['etapaActual']
+    tipo: 'enseñar' | 'probar' | 'puente' | null
+    nombreSet: string
+    claseId: string | null
+    sims: string[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+  } | null = null
+  if (temporales) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoTemporales((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const clase = (clases ?? []).find((c) => c.grupo === actual?.grupo)
+    const sims = [...(clase?.estimulos_rft ?? [])]
+      .sort((a, b) => (a.etiqueta ?? '').localeCompare(b.etiqueta ?? ''))
+      .map((e) => (e.pantalla as { sim?: string } | null)?.sim)
+      .filter((x): x is string => !!x)
+    datosTemporales = {
+      grupo: actual?.grupo ?? null,
+      etapa: actual?.etapa ?? null,
+      tipo: actual?.tipo ?? null,
+      nombreSet: actual ? `${tx.temporales.etapas[actual.etapa]} · ${tx.temporales.tipos[actual.tipo]}` : '',
+      claseId: clase?.id ?? null,
+      sims,
+      imagenes: actual && faseEtapaTemporal(actual.etapa) === 'clave' ? await cargarImagenes(supabase, CONCEPTOS_TEMPORALES) : {},
+      terminado: estado.etapaActual === null,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -558,7 +600,24 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && (
+      {temporales && datosTemporales && (
+        <TemporalesTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosTemporales.grupo}
+          etapa={datosTemporales.etapa}
+          tipo={datosTemporales.tipo}
+          nombreSet={datosTemporales.nombreSet}
+          titulo={programa.nombre}
+          claseId={datosTemporales.claseId}
+          sims={datosTemporales.sims}
+          imagenes={datosTemporales.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosTemporales.terminado}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}
