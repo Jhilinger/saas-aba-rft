@@ -14,6 +14,7 @@ import { esGrupoInternoNaming, type EtapaNaming, type RolNaming } from '../../na
 import { esGrupoOposicion, type FaseOposicion } from '../../oposicion-generada'
 import { esGrupoComparacion } from '../../comparacion-generada'
 import { esGrupoDistincion } from '../../distincion-generada'
+import { esGrupoEspacial } from '../../espaciales-generada'
 import { useTextos } from '../../textos/cliente'
 
 
@@ -38,6 +39,7 @@ export default function HojaDeRuta({
   oposicion: oposicionProp,
   comparacion,
   distincion,
+  espaciales,
 }: {
   // Programas de Naming: etapas hechas y lo que toca
   naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
@@ -47,6 +49,8 @@ export default function HojaDeRuta({
   comparacion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
   // «Derivar Relaciones de Distinción»: igual
   distincion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
+  // «Derivar Relaciones Espaciales»: igual
+  espaciales?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
   // Fases de la clave que usa el programa («Igualar Imágenes»: cinco; los demás, una)
   etapasClave?: EtapaClave[]
   // El programa genera redes («Vincular combinatoriamente»): la etapa se ve aunque aún no haya ninguna
@@ -61,8 +65,8 @@ export default function HojaDeRuta({
 }) {
   const t = useTextos()
   // Oposición y comparación generadas comparten las filas de las tres fases
-  const oposicion = oposicionProp ?? comparacion ?? distincion
-  const nombresFases = comparacion ? t.comparacion.fases : distincion ? t.distincion.fases : t.oposicion.fases
+  const oposicion = oposicionProp ?? comparacion ?? distincion ?? espaciales
+  const nombresFases = comparacion ? t.comparacion.fases : distincion ? t.distincion.fases : espaciales ? t.espaciales.fases : t.oposicion.fases
   const router = useRouter()
   const toast = useToast()
   const [ampliandoNaming, iniciarAmpliar] = useTransition()
@@ -78,7 +82,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length

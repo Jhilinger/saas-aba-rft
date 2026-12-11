@@ -9,6 +9,10 @@ import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-ta
 import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
 import { asegurarComparacion } from '../../../comparacion-generada-servidor'
 import DistincionTablet from './distincion-tablet'
+import EspacialesTablet from './espaciales-tablet'
+import { asegurarEspaciales } from '../../../espaciales-generada-servidor'
+import { estadoEspaciales, faseEtapaEspacial, usaEspacialesGenerada } from '../../../espaciales-generada'
+import { CONCEPTOS_ESPACIALES } from '../../../espaciales-ensayos'
 import { asegurarDistincion } from '../../../distincion-generada-servidor'
 import { estadoDistincion, faseEtapaDistincion, usaDistincionGenerada } from '../../../distincion-generada'
 import { conocidoDe, type ParVinculo } from '../../../distincion-ensayos'
@@ -78,6 +82,7 @@ export default async function TomarDatosRftPage({
   await asegurarOposicion(supabase, programaId)
   await asegurarComparacion(supabase, programaId)
   await asegurarDistincion(supabase, programaId)
+  await asegurarEspaciales(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -381,6 +386,47 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones Espaciales»: el set que toca
+  const espaciales = usaEspacialesGenerada(programa.secuencia_rft)
+  let datosEspaciales: {
+    grupo: string | null
+    etapa: ReturnType<typeof estadoEspaciales>['etapaActual']
+    tipo: 'enseñar' | 'probar' | 'puente' | null
+    nombreSet: string
+    claseId: string | null
+    sims: string[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+    puedeCuatro: boolean
+    cuatroHecha: boolean
+  } | null = null
+  if (espaciales) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoEspaciales((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const clase = (clases ?? []).find((c) => c.grupo === actual?.grupo)
+    const sims = [...(clase?.estimulos_rft ?? [])]
+      .sort((a, b) => (a.etiqueta ?? '').localeCompare(b.etiqueta ?? ''))
+      .map((e) => (e.pantalla as { sim?: string } | null)?.sim)
+      .filter((x): x is string => !!x)
+    datosEspaciales = {
+      grupo: actual?.grupo ?? null,
+      etapa: actual?.etapa ?? null,
+      tipo: actual?.tipo ?? null,
+      nombreSet: actual ? `${tx.espaciales.etapas[actual.etapa]} · ${tx.espaciales.tipos[actual.tipo]}` : '',
+      claseId: clase?.id ?? null,
+      sims,
+      imagenes: actual && faseEtapaEspacial(actual.etapa) === 'clave' ? await cargarImagenes(supabase, CONCEPTOS_ESPACIALES) : {},
+      terminado: estado.etapaActual === null,
+      puedeCuatro: estado.puedeCuatro,
+      cuatroHecha: estado.cuatroHecha,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -493,7 +539,26 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && (
+      {espaciales && datosEspaciales && (
+        <EspacialesTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosEspaciales.grupo}
+          etapa={datosEspaciales.etapa}
+          tipo={datosEspaciales.tipo}
+          nombreSet={datosEspaciales.nombreSet}
+          titulo={programa.nombre}
+          claseId={datosEspaciales.claseId}
+          sims={datosEspaciales.sims}
+          imagenes={datosEspaciales.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosEspaciales.terminado}
+          puedeCuatro={datosEspaciales.puedeCuatro}
+          cuatroHecha={datosEspaciales.cuatroHecha}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

@@ -21,6 +21,7 @@ import { esPrueba, leerNaming } from '../../../naming-generado'
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
+import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -569,6 +570,16 @@ export async function cambiarConocidoDistincion(programaAlumnoId: string, claseI
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
   const r = await cambiarConocidoDistincionServidor(supabase, programaAlumnoId, claseId, concepto)
+  if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return r
+}
+
+// Espaciales: terminadas las etapas obligatorias, empezar la red de cuatro (opcional)
+export async function empezarRedCuatro(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const r = await empezarRedCuatroServidor(supabase, programaAlumnoId)
   if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return r
 }
