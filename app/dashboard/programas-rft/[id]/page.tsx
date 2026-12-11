@@ -6,6 +6,8 @@ import { asegurarOposicion } from '../../oposicion-generada-servidor'
 import { estadoOposicion, usaOposicionGenerada } from '../../oposicion-generada'
 import { asegurarComparacion } from '../../comparacion-generada-servidor'
 import { estadoComparacion, usaComparacionGenerada } from '../../comparacion-generada'
+import { asegurarDistincion } from '../../distincion-generada-servidor'
+import { estadoDistincion, usaDistincionGenerada } from '../../distincion-generada'
 import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
@@ -116,7 +118,8 @@ export default async function ProgramaRftPage({
   const esNaming = usaNamingGenerado(programa.secuencia_rft)
   const esOposicion = usaOposicionGenerada(programa.secuencia_rft)
   const esComparacion = usaComparacionGenerada(programa.secuencia_rft)
-  const porMarco = esNaming || esOposicion || esComparacion || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esDistincion = usaDistincionGenerada(programa.secuencia_rft)
+  const porMarco = esNaming || esOposicion || esComparacion || esDistincion || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
@@ -198,6 +201,7 @@ export default async function ProgramaRftPage({
   await asegurarNaming(supabase, id)
   await asegurarOposicion(supabase, id)
   await asegurarComparacion(supabase, id)
+  await asegurarDistincion(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -368,6 +372,9 @@ export default async function ProgramaRftPage({
       esComparacion && t.comparacion.fases.clave,
       esComparacion && t.comparacion.fases.vinculo,
       esComparacion && t.comparacion.fases.redes,
+      esDistincion && t.distincion.fases.clave,
+      esDistincion && t.distincion.fases.vinculo,
+      esDistincion && t.distincion.fases.redes,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -403,6 +410,20 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          distincion={
+            esDistincion
+              ? (() => {
+                  const e = estadoDistincion(grupos, dominioFases ?? [])
+                  return {
+                    clave: e.clave,
+                    vinculo: e.vinculo,
+                    redes: e.redes,
+                    faseActual: e.fase,
+                    estadoActual: e.actual ? `${t.distincion.etapas[e.actual.etapa]} · ${t.distincion.tipos[e.actual.tipo]}` : null,
+                  }
                 })()
               : undefined
           }

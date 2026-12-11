@@ -8,6 +8,10 @@ import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
 import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
 import { asegurarComparacion } from '../../../comparacion-generada-servidor'
+import DistincionTablet from './distincion-tablet'
+import { asegurarDistincion } from '../../../distincion-generada-servidor'
+import { estadoDistincion, faseEtapaDistincion, usaDistincionGenerada } from '../../../distincion-generada'
+import { conocidoDe, type ParVinculo } from '../../../distincion-ensayos'
 import { conMonedas, estadoComparacion, usaComparacionGenerada } from '../../../comparacion-generada'
 import { asegurarOposicion, parDe } from '../../../oposicion-generada-servidor'
 import { estadoOposicion, relacionesDe, usaOposicionGenerada, type PasoOposicion, type RolOposicion } from '../../../oposicion-generada'
@@ -73,10 +77,11 @@ export default async function TomarDatosRftPage({
   await asegurarNaming(supabase, programaId)
   await asegurarOposicion(supabase, programaId)
   await asegurarComparacion(supabase, programaId)
+  await asegurarDistincion(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
-    .select('id, nombre, grupo, respuestas_esperadas, opciones_por_fase, consignas, generado, estimulos_rft(id, nombre, posicion, concepto_imagen, pantalla)')
+    .select('id, nombre, grupo, respuestas_esperadas, opciones_por_fase, consignas, generado, estimulos_rft(id, etiqueta, nombre, posicion, concepto_imagen, pantalla)')
     .eq('programa_alumno_id', programaId)
     .order('grupo')
     .order('created_at')
@@ -324,6 +329,58 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones de Distinción»: el set que toca
+  const distincion = usaDistincionGenerada(programa.secuencia_rft)
+  let datosDistincion: {
+    grupo: string | null
+    etapa: ReturnType<typeof estadoDistincion>['etapaActual']
+    tipo: 'enseñar' | 'probar' | 'puente' | null
+    nombreSet: string
+    claseId: string | null
+    pares: ParVinculo[]
+    sims: string[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+    comprobar: boolean
+  } | null = null
+  if (distincion) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoDistincion((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const clase = (clases ?? []).find((c) => c.grupo === actual?.grupo)
+    // Todas las clases del set (el vínculo tiene una por pareja), por etiqueta
+    const est = (clases ?? []).filter((c) => c.grupo === actual?.grupo).flatMap((c) => c.estimulos_rft).sort((a, b) => (a.etiqueta ?? '').localeCompare(b.etiqueta ?? ''))
+    const simDe = (e: { pantalla: unknown }) => (e.pantalla as { sim?: string } | null)?.sim ?? null
+    // Vínculo: parejas por orden de etiqueta (A<n>-k con B<n>-k)
+    const conocidos = est.filter((e) => e.posicion === 'A' && conocidoDe(e.concepto_imagen))
+    const simbolosB = est.filter((e) => e.posicion === 'B' && simDe(e))
+    const pares: ParVinculo[] = actual && faseEtapaDistincion(actual.etapa) === 'vinculo'
+      ? conocidos.map((e, k) => ({ conocido: conocidoDe(e.concepto_imagen)!, sim: simDe(simbolosB[k] ?? { pantalla: null }) ?? '' })).filter((p) => p.sim)
+      : []
+    const sims = est.map(simDe).filter((x): x is string => !!x)
+    let comprobar = false
+    if (actual && actual.etapa === 'vinculo' && actual.tipo !== 'puente') {
+      const { count } = await supabase.from('bloques_ensayo_rft').select('id', { count: 'exact', head: true }).eq('programa_alumno_id', programaId).eq('grupo', actual.grupo)
+      comprobar = !count
+    }
+    datosDistincion = {
+      grupo: actual?.grupo ?? null,
+      etapa: actual?.etapa ?? null,
+      tipo: actual?.tipo ?? null,
+      nombreSet: actual ? `${tx.distincion.etapas[actual.etapa]} · ${tx.distincion.tipos[actual.tipo]}` : '',
+      claseId: clase?.id ?? null,
+      pares,
+      sims,
+      imagenes: await cargarImagenes(supabase, pares.map((p) => p.conocido.concepto)),
+      terminado: estado.etapaActual === null,
+      comprobar,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -417,7 +474,26 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && (
+      {distincion && datosDistincion && (
+        <DistincionTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosDistincion.grupo}
+          etapa={datosDistincion.etapa}
+          tipo={datosDistincion.tipo}
+          nombreSet={datosDistincion.nombreSet}
+          titulo={programa.nombre}
+          claseId={datosDistincion.claseId}
+          pares={datosDistincion.pares}
+          sims={datosDistincion.sims}
+          imagenes={datosDistincion.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosDistincion.terminado}
+          comprobar={datosDistincion.comprobar}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

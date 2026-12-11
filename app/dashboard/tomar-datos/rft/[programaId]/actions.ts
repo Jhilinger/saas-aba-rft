@@ -20,6 +20,7 @@ import { nombreConcepto } from '../../../vinculo-generado-servidor'
 import { esPrueba, leerNaming } from '../../../naming-generado'
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
+import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -557,6 +558,17 @@ export async function cambiarConocidoOposicion(programaAlumnoId: string, claseId
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
   const r = await cambiarParOposicion(supabase, programaAlumnoId, claseId)
+  if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return r
+}
+
+// Distinción: el alumno no sabe el color de un objeto del vínculo (comprobación al empezar el
+// set): se cambia por otro
+export async function cambiarConocidoDistincion(programaAlumnoId: string, claseId: string, concepto: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const r = await cambiarConocidoDistincionServidor(supabase, programaAlumnoId, claseId, concepto)
   if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return r
 }
