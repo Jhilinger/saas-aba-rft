@@ -168,11 +168,12 @@ export default function ContenidoEstimulo({
     // Borde fino para que el blanco (y los tonos claros) se distingan del fondo
     return <span className="block rounded-2xl ring-1 ring-slate-300" style={{ width: f(0.8), height: f(0.8), backgroundColor: estimulo.color }} />
   }
+  // Textos muy cortos (números, letras, sílabas) grandes, que ocupen la tarjeta
   if ('t' in estimulo) {
     return (
       <span
         className="text-center font-serif font-bold leading-tight text-slate-800"
-        style={{ fontSize: f(estimulo.t.length > 12 ? 0.11 : estimulo.t.length > 7 ? 0.15 : 0.2), padding: `0 ${f(0.06)}` }}
+        style={{ fontSize: f(estimulo.t.length > 12 ? 0.11 : estimulo.t.length > 7 ? 0.15 : estimulo.t.length > 3 ? 0.2 : 0.42), padding: `0 ${f(0.06)}` }}
       >
         {estimulo.t}
       </span>
