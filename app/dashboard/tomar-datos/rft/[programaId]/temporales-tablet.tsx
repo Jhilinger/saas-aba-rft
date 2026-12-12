@@ -363,7 +363,7 @@ export default function TemporalesTablet({
                   <div key={k} className="flex flex-col items-center gap-1">
                     <button
                       aria-label={`${k + 1}`}
-                      data-ok={process.env.NODE_ENV === 'development' && ((ordenar && enPregunta && ev.orden![tocados.length] === k) || (tocaTarjeta && k === ev.correcta)) ? '' : undefined}
+                      data-ok={process.env.NODE_ENV === 'development' && ((ordenar && enPregunta && ev.orden!.find((x) => !tocados.includes(x)) === k) || (tocaTarjeta && k === ev.correcta)) ? '' : undefined}
                       disabled={!tocable}
                       onClick={() => (ordenar ? tocarEnOrden(k) : responder(k, String(k + 1), 'tarjeta'))}
                       className={`relative rounded-3xl border-4 p-2 transition ${borde} ${tocaTarjeta && ev.tocables.includes(k) && !tocable && !ordenar ? 'opacity-40' : ''}`}
