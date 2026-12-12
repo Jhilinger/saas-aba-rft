@@ -12,6 +12,7 @@ import { leerComparacion } from './comparacion-generada'
 import { leerDistincion } from './distincion-generada'
 import { leerEspacial } from './espaciales-generada'
 import { leerTemporal } from './temporales-generada'
+import { leerCausal } from './causales-generada'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -28,6 +29,8 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (es) return `${G.set(es.n)} · ${t.espaciales.etapas[es.etapa].toLowerCase()} · ${t.espaciales.tipos[es.tipo]}`
   const tm = leerTemporal(grupo)
   if (tm) return `${G.set(tm.n)} · ${t.temporales.etapas[tm.etapa].toLowerCase()} · ${t.temporales.tipos[tm.tipo]}`
+  const cs = leerCausal(grupo)
+  if (cs) return `${G.set(cs.n)} · ${t.causales.etapas[cs.etapa].toLowerCase()} · ${t.causales.tipos[cs.tipo]}`
   const set = leerSet(grupo)
   if (set) return `${G.set(set.n)} · ${set.rol === 'enseñar' ? G.roles.ensenar : G.roles.probar}`
   const v = leerVinculo(grupo)
@@ -65,6 +68,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (es) return G.set(es.n)
   const tm = leerTemporal(grupo)
   if (tm) return G.set(tm.n)
+  const cs = leerCausal(grupo)
+  if (cs) return G.set(cs.n)
   const set = leerSet(grupo)
   if (set) return G.set(set.n)
   const v = leerVinculo(grupo)

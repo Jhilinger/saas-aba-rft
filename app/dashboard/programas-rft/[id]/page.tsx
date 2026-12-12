@@ -12,6 +12,8 @@ import { asegurarEspaciales } from '../../espaciales-generada-servidor'
 import { estadoEspaciales, usaEspacialesGenerada } from '../../espaciales-generada'
 import { asegurarTemporales } from '../../temporales-generada-servidor'
 import { estadoTemporales, usaTemporalesGenerada } from '../../temporales-generada'
+import { asegurarCausales } from '../../causales-generada-servidor'
+import { estadoCausales, usaCausalesGenerada } from '../../causales-generada'
 import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
@@ -125,7 +127,8 @@ export default async function ProgramaRftPage({
   const esDistincion = usaDistincionGenerada(programa.secuencia_rft)
   const esEspaciales = usaEspacialesGenerada(programa.secuencia_rft)
   const esTemporales = usaTemporalesGenerada(programa.secuencia_rft)
-  const porMarco = esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esCausales = usaCausalesGenerada(programa.secuencia_rft)
+  const porMarco = esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || esCausales || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
@@ -210,6 +213,7 @@ export default async function ProgramaRftPage({
   await asegurarDistincion(supabase, id)
   await asegurarEspaciales(supabase, id)
   await asegurarTemporales(supabase, id)
+  await asegurarCausales(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -389,6 +393,9 @@ export default async function ProgramaRftPage({
       esTemporales && t.temporales.fases.clave,
       esTemporales && t.temporales.fases.vinculo,
       esTemporales && t.temporales.fases.redes,
+      esCausales && t.causales.fases.clave,
+      esCausales && t.causales.fases.vinculo,
+      esCausales && t.causales.fases.redes,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -424,6 +431,20 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          causales={
+            esCausales
+              ? (() => {
+                  const e = estadoCausales(grupos, dominioFases ?? [])
+                  return {
+                    clave: e.clave,
+                    vinculo: e.vinculo,
+                    redes: e.redes,
+                    faseActual: e.fase,
+                    estadoActual: e.actual ? `${t.causales.etapas[e.actual.etapa]} · ${t.causales.tipos[e.actual.tipo]}` : null,
+                  }
                 })()
               : undefined
           }

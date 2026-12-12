@@ -22,6 +22,7 @@ import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
+import { empezarDosCausas as empezarDosCausasServidor } from '../../../causales-generada-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -580,6 +581,16 @@ export async function empezarRedCuatro(programaAlumnoId: string) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
   const r = await empezarRedCuatroServidor(supabase, programaAlumnoId)
+  if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return r
+}
+
+// Causales: terminadas las etapas obligatorias, empezar dos causas y negación (opcional)
+export async function empezarDosCausas(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const r = await empezarDosCausasServidor(supabase, programaAlumnoId)
   if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return r
 }
