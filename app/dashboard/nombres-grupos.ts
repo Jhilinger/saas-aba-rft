@@ -13,6 +13,7 @@ import { leerDistincion } from './distincion-generada'
 import { leerEspacial } from './espaciales-generada'
 import { leerTemporal } from './temporales-generada'
 import { leerCausal } from './causales-generada'
+import { leerJer } from './jerarquia-generada'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -31,6 +32,8 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (tm) return `${G.set(tm.n)} · ${t.temporales.etapas[tm.etapa].toLowerCase()} · ${t.temporales.tipos[tm.tipo]}`
   const cs = leerCausal(grupo)
   if (cs) return `${G.set(cs.n)} · ${t.causales.etapas[cs.etapa].toLowerCase()} · ${t.causales.tipos[cs.tipo]}`
+  const jr = leerJer(grupo)
+  if (jr) return `${G.set(jr.n)} · ${t.jerarquia.etapas[jr.etapa].toLowerCase()} · ${t.jerarquia.tipos[jr.tipo]}`
   const set = leerSet(grupo)
   if (set) return `${G.set(set.n)} · ${set.rol === 'enseñar' ? G.roles.ensenar : G.roles.probar}`
   const v = leerVinculo(grupo)
@@ -70,6 +73,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (tm) return G.set(tm.n)
   const cs = leerCausal(grupo)
   if (cs) return G.set(cs.n)
+  const jr = leerJer(grupo)
+  if (jr) return G.set(jr.n)
   const set = leerSet(grupo)
   if (set) return G.set(set.n)
   const v = leerVinculo(grupo)

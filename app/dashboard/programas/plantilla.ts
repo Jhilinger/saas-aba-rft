@@ -12,6 +12,7 @@ import { esGrupoDistincion } from '../distincion-generada'
 import { esGrupoEspacial } from '../espaciales-generada'
 import { esGrupoTemporal } from '../temporales-generada'
 import { esGrupoCausal } from '../causales-generada'
+import { esGrupoJer } from '../jerarquia-generada'
 import { leerConsignasPrograma } from '../consignas-rft'
 import { leerActividadConceptos } from '../conceptos'
 import { idiomaClinica } from '../textos/servidor'
@@ -174,7 +175,7 @@ export async function compararConPlantilla(supabase: Supabase, programaAlumnoId:
     // Los sets de la clave los genera la app en cada PEI: no son sobrantes
     const candidatos = [...new Set((clasesCopia ?? []).map((c) => c.grupo))]
       // Los grupos que genera la app (sets de la clave, vínculos, redes) solo están en el PEI
-      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g))
+      .filter((g) => !gruposBase.has(g) && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
     if (candidatos.length) {
       // Con datos: bloques con ese grupo o, en registros antiguos sin grupo, ensayos o
       // relaciones entrenadas de alguna de sus clases (sus estímulos no se pueden borrar)

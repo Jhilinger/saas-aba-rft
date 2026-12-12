@@ -15,6 +15,10 @@ import CausalesTablet from './causales-tablet'
 import { asegurarCausales } from '../../../causales-generada-servidor'
 import { estadoCausales, faseEtapaCausal, usaCausalesGenerada } from '../../../causales-generada'
 import { CONCEPTOS_CAUSALES_GEN } from '../../../causales-ensayos'
+import JerarquiaTablet from './jerarquia-tablet'
+import { asegurarJerarquia } from '../../../jerarquia-generada-servidor'
+import { estadoJerarquia, faseEtapaJer, usaJerarquiaGenerada } from '../../../jerarquia-generada'
+import { CONCEPTOS_JERARQUIA } from '../../../jerarquia-banco'
 import { asegurarTemporales } from '../../../temporales-generada-servidor'
 import { estadoTemporales, faseEtapaTemporal, usaTemporalesGenerada } from '../../../temporales-generada'
 import { CONCEPTOS_TEMPORALES } from '../../../temporales-ensayos'
@@ -93,6 +97,7 @@ export default async function TomarDatosRftPage({
   await asegurarEspaciales(supabase, programaId)
   await asegurarTemporales(supabase, programaId)
   await asegurarCausales(supabase, programaId)
+  await asegurarJerarquia(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -515,6 +520,48 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones Jerárquicas»: el set que toca
+  const jerarquia = usaJerarquiaGenerada(programa.secuencia_rft)
+  let datosJerarquia: {
+    grupo: string | null
+    etapa: ReturnType<typeof estadoJerarquia>['etapaActual']
+    tipo: 'enseñar' | 'probar' | 'puente' | null
+    nombreSet: string
+    claseId: string | null
+    sims: string[]
+    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
+    terminado: boolean
+    puedeCompletar: boolean
+    completarHecha: boolean
+  } | null = null
+  if (jerarquia) {
+    const tx = await textosServidor()
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoJerarquia((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const actual = estado.actual
+    const clase = (clases ?? []).find((c) => c.grupo === actual?.grupo)
+    const sims = [...(clase?.estimulos_rft ?? [])]
+      .sort((a, b) => (a.etiqueta ?? '').localeCompare(b.etiqueta ?? ''))
+      .map((e) => (e.pantalla as { sim?: string } | null)?.sim)
+      .filter((x): x is string => !!x)
+    datosJerarquia = {
+      grupo: actual?.grupo ?? null,
+      etapa: actual?.etapa ?? null,
+      tipo: actual?.tipo ?? null,
+      nombreSet: actual ? `${tx.jerarquia.etapas[actual.etapa]} · ${tx.jerarquia.tipos[actual.tipo]}` : '',
+      claseId: clase?.id ?? null,
+      sims,
+      // La clave y el vínculo usan imágenes de objetos conocidos
+      imagenes: actual && (faseEtapaJer(actual.etapa) === 'clave' || actual.etapa === 'vinculo') ? await cargarImagenes(supabase, CONCEPTOS_JERARQUIA) : {},
+      terminado: estado.etapaActual === null,
+      puedeCompletar: estado.puedeCompletar,
+      completarHecha: estado.completarHecha,
+    }
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -682,7 +729,26 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && (
+      {jerarquia && datosJerarquia && (
+        <JerarquiaTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosJerarquia.grupo}
+          etapa={datosJerarquia.etapa}
+          tipo={datosJerarquia.tipo}
+          nombreSet={datosJerarquia.nombreSet}
+          titulo={programa.nombre}
+          claseId={datosJerarquia.claseId}
+          sims={datosJerarquia.sims}
+          imagenes={datosJerarquia.imagenes}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosJerarquia.terminado}
+          puedeCompletar={datosJerarquia.puedeCompletar}
+          completarHecha={datosJerarquia.completarHecha}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

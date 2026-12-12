@@ -11,6 +11,7 @@ import { faseEtapaDistincion, leerDistincion } from '../../distincion-generada'
 import { faseEtapaEspacial, leerEspacial } from '../../espaciales-generada'
 import { faseEtapaTemporal, leerTemporal } from '../../temporales-generada'
 import { faseEtapaCausal, leerCausal } from '../../causales-generada'
+import { faseEtapaJer, leerJer } from '../../jerarquia-generada'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
@@ -59,6 +60,8 @@ export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   if (tm) return t.temporales.fases[faseEtapaTemporal(tm.etapa)].nombre
   const cs = leerCausal(grupo)
   if (cs) return t.causales.fases[faseEtapaCausal(cs.etapa)].nombre
+  const jr = leerJer(grupo)
+  if (jr) return t.jerarquia.fases[faseEtapaJer(jr.etapa)].nombre
   const set = leerSet(grupo)
   if (set && (conFases || set.etapa !== 'identidad')) return t.programaMarco.fasesIgualar[set.etapa]
   const etapa = ETAPAS.find(([re]) => re.test(grupo))?.[1]

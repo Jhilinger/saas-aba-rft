@@ -23,6 +23,7 @@ import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
 import { empezarDosCausas as empezarDosCausasServidor } from '../../../causales-generada-servidor'
+import { empezarCompletarRed as empezarCompletarRedServidor } from '../../../jerarquia-generada-servidor'
 
 // En los conceptos generados en la tableta no hay clase ni estímulos fijos:
 // los ids van a null y el ensayo se describe en generado
@@ -591,6 +592,16 @@ export async function empezarDosCausas(programaAlumnoId: string) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
   const r = await empezarDosCausasServidor(supabase, programaAlumnoId)
+  if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return r
+}
+
+// Jerarquía: terminadas las etapas obligatorias, empezar completar la red (opcional)
+export async function empezarCompletarRed(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const r = await empezarCompletarRedServidor(supabase, programaAlumnoId)
   if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return r
 }
