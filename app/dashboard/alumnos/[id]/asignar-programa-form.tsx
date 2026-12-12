@@ -17,7 +17,7 @@ type ProgramaBase = {
   clinica_id: string | null
   visibilidad: string
   creado_por: string
-  // Aviso si el nivel o dominio anterior no está consolidado (no bloquea)
+  // Aviso si el bloque o dominio anterior no está consolidado (no bloquea)
   avisoSecuencia: string | null
   // Requisitos previos que el alumno todavía no domina (solo avisan)
   requisitosPendientes: string[]
@@ -86,7 +86,7 @@ export default function AsignarProgramaForm({
           .map((d) => ({
             clave: d.id,
             titulo: `${d.codigo} · ${d.nombre}`,
-            subtitulo: `Nivel ${n.numero}`,
+            subtitulo: `Bloque ${n.numero} · ${n.nombre}`,
             programas: visibles.filter((p) => p.dominio_id === d.id),
           }))
           .filter((g) => g.programas.length > 0)
@@ -211,8 +211,8 @@ export default function AsignarProgramaForm({
       )}
 
       <p className="text-xs text-slate-500">
-        Los avisos ⚠ son recomendaciones: el nivel o dominio anterior, o los requisitos previos, aún no están consolidados. Puede
-        añadir el programa igualmente si el alumno está preparado (por ejemplo, un niño con desarrollo típico que empieza en el nivel 3).
+        Los avisos ⚠ son recomendaciones: el bloque o dominio anterior, o los requisitos previos, aún no están consolidados. Puede
+        añadir el programa igualmente si el alumno está preparado (por ejemplo, un niño con desarrollo típico que empieza por los marcos relacionales).
       </p>
     </div>
   )

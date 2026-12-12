@@ -124,7 +124,7 @@ export default function EntrevistaClient({
       <Panel className="space-y-2 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
           <span>
-            {estado.contestadas} de {estado.total} preguntas{nivelSalto ? ` · desde el nivel ${nivelSalto}` : ''}
+            {estado.contestadas} de {estado.total} preguntas{nivelSalto ? ` · desde el bloque ${nivelSalto}` : ''}
           </span>
           {!cerrada && (
             <button onClick={anular} className="text-xs text-slate-400 hover:text-rose-700">
@@ -196,7 +196,7 @@ export default function EntrevistaClient({
           <p className="text-lg font-semibold text-slate-800">{resumen}</p>
           <p className="text-sm text-slate-600">
             Es una orientación. Elija los programas con su criterio y las recomendaciones del currículo; el primer bloque sin ayudas de cada
-            programa es la prueba real, y si el alumno no aprende, mire los requisitos del programa o baje de dominio o de nivel.
+            programa es la prueba real, y si el alumno no aprende, mire los requisitos del programa o baje de dominio o de bloque.
           </p>
         </Panel>
       )}

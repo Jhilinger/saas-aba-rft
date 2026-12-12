@@ -152,7 +152,7 @@ export default async function ProgramaDetallePage({
         {dominio && nivel ? (
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-indigo-50 px-2.5 py-1 font-medium text-indigo-700">
-              Nivel {nivel.numero} · {nivel.nombre}
+              Bloque {nivel.numero} · {nivel.nombre}
             </span>
             <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
               Dominio {dominio.codigo} · {dominio.nombre}

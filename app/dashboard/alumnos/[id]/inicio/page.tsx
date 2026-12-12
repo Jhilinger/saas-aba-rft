@@ -15,7 +15,7 @@ import { puedeDisenar } from '../../../permisos'
 // detalle está en «Progreso»
 
 // Un tono del color del logo por nivel (más oscuro cuanto más alto)
-const TONO_NIVEL: Record<number, string> = { 1: '#7fb7c1', 2: '#3f8f9e', 3: '#1a6677', 4: '#0b3a47' }
+const TONO_NIVEL: Record<number, string> = { 1: '#8fc3cc', 2: '#56a0ad', 3: '#2a7a8a', 4: '#16566a', 5: '#0b3442' }
 const VACIO = '#e2e8f0'
 
 export default async function InicioPage({ params }: { params: Promise<{ id: string }> }) {
@@ -116,12 +116,12 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
           {[...porNivel].reverse().map((n) => (
             <li key={n.numero} className="flex items-center gap-2">
               <span className="h-3 w-3 rounded-sm" style={{ background: TONO_NIVEL[n.numero] ?? TONO_NIVEL[4] }} />
-              Nivel {n.numero}: <span className="tabular-nums">{n.aprendidos}/{n.total}</span>
+              Bloque {n.numero}: <span className="tabular-nums">{n.aprendidos}/{n.total}</span>
             </li>
           ))}
         </ul>
         <p className="max-w-md text-center text-xs text-slate-500">
-          Un cuadrado por programa del currículo: el nivel 1 abajo y el 4 arriba. Están rellenos los aprendidos, en la intervención o ya en el punto de partida.
+          Un cuadrado por programa del currículo: el bloque 1 abajo y el 5 arriba. Están rellenos los aprendidos, en la intervención o ya en el punto de partida.
         </p>
       </div>
 

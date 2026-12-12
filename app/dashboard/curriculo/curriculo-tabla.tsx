@@ -267,7 +267,7 @@ export default function CurriculoTabla({
         return (
           <section key={nivel.numero} className="space-y-2">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Nivel {nivel.numero} · <span className="normal-case tracking-normal">{nivel.nombre}</span>
+              Bloque {nivel.numero} · <span className="normal-case tracking-normal">{nivel.nombre}</span>
             </h2>
             <Panel className="overflow-hidden">{grupos}</Panel>
           </section>

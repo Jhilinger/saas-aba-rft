@@ -99,7 +99,7 @@ export default function PeiTabla({ programas, niveles }: { programas: Programa[]
         return (
           <section key={n.numero} className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Nivel {n.numero} · <span className="normal-case tracking-normal">{n.nombre}</span>
+              Bloque {n.numero} · <span className="normal-case tracking-normal">{n.nombre}</span>
             </h3>
             <Panel className="overflow-hidden">
               {dominios.map((d) => (

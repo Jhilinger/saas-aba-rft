@@ -39,7 +39,7 @@ export default async function CurriculoBasePage() {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Biblioteca clínica</p>
         <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">Currículo</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Programas del currículo organizados por niveles y dominios. Abre cualquiera para ver su objetivo,
+          Programas del currículo organizados por bloques y dominios. Abre cualquiera para ver su objetivo,
           materiales, instrucciones y estímulos de plantilla.
         </p>
       </div>

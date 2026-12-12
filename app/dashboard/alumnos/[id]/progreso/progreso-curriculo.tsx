@@ -105,7 +105,7 @@ export default function ProgresoCurriculo({
       n.dominios.flatMap((d) =>
         visibles(d.programas).map((p) => ({
           Código: p.codigo ?? '',
-          Nivel: n.numero,
+          Bloque: n.numero,
           Dominio: `${d.codigo} ${d.nombre}`,
           Programa: p.nombre,
           Tipo: ETIQUETA_TIPO[p.tipo] ?? p.tipo,
@@ -116,7 +116,7 @@ export default function ProgresoCurriculo({
     for (const p of fueraDelCurriculo) {
       filas.push({
         Código: '',
-        Nivel: 0,
+        Bloque: 0,
         Dominio: 'Fuera del currículo',
         Programa: p.nombre,
         Tipo: ETIQUETA_TIPO[p.tipo] ?? p.tipo,
@@ -180,7 +180,7 @@ export default function ProgresoCurriculo({
             key={n.numero}
             className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl border border-dashed border-slate-200 px-4 py-2.5 text-sm sm:px-5"
           >
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Nivel {n.numero}</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Bloque {n.numero}</span>
             <span className="text-xs text-slate-500 sm:order-last">Sin programas todavía</span>
             {/* En móvil el nombre baja a su propia línea en vez de quedar aplastado */}
             <span className="min-w-0 basis-full text-slate-600 sm:basis-0 sm:flex-1">{n.nombre}</span>
@@ -190,7 +190,7 @@ export default function ProgresoCurriculo({
           <div className="space-y-2 border-b border-slate-100 p-4 sm:p-5">
             <div className="flex items-baseline justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Nivel {n.numero}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Bloque {n.numero}</p>
                 <h3 className="font-semibold text-slate-800">{n.nombre}</h3>
               </div>
               <span className="text-2xl font-bold tabular-nums text-slate-800">{n.porcentaje}%</span>

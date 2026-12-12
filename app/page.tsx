@@ -16,7 +16,7 @@ function Nodo() {
 
 const CIFRAS = [
   { valor: '159', texto: 'programas listos para aplicar' },
-  { valor: '4 × 16', texto: 'niveles y dominios de aprendizaje' },
+  { valor: '5 × 27', texto: 'bloques y apartados de aprendizaje' },
   { valor: '+1.400', texto: 'imágenes de estímulos incluidas' },
   { valor: '0', texto: 'datos perdidos si se corta el wifi' },
 ]
@@ -172,10 +172,11 @@ const BENEFICIOS = [
 ]
 
 const NIVELES = [
-  { numero: 1, nombre: 'Fundamentos', texto: 'Atención conjunta, peticiones, correspondencia y primeras claves de coordinación.' },
-  { numero: 2, nombre: 'Coordinación y equivalencia', texto: 'Vínculo mutuo y combinatorio, lectura funcional y transformación de funciones.' },
-  { numero: 3, nombre: 'Marcos relacionales', texto: 'Distinción, oposición, comparación, espacio, tiempo, jerarquía y condicionalidad.' },
-  { numero: 4, nombre: 'Deícticos y cognición social', texto: 'Toma de perspectiva, analogías y metáforas, lenguaje figurado, ACT y autorregulación.' },
+  { numero: 1, nombre: 'Habilidades previas', texto: 'Atención, imitación generalizada, igualar, tolerancia y grafomotricidad.' },
+  { numero: 2, nombre: 'Lenguaje básico', texto: 'Imitación vocal, oyente y seguir instrucciones, mandos, naming e intraverbales.' },
+  { numero: 3, nombre: 'Operantes relacionales', texto: 'Un apartado por marco: coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad, deícticos y relacionar relaciones.' },
+  { numero: 4, nombre: 'Académico', texto: 'Lectoescritura, matemáticas, comprensión y conocimiento del medio, construidos sobre los marcos.' },
+  { numero: 5, nombre: 'Social y emocional', texto: 'Emociones y teoría de la mente, lenguaje no literal y pragmática, reglas y autorregulación.' },
 ]
 
 // Esquema del aprendizaje derivado: se enseñan dos relaciones y emergen cuatro
@@ -220,24 +221,25 @@ function MaquetaDerivacion() {
   )
 }
 
-// Los cuatro niveles del currículo como una escalera
+// Los cinco bloques del currículo como una escalera
 function EscaleraNiveles() {
-  const alturas = ['lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0']
+  const alturas = ['lg:mt-32', 'lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0']
+  const ultimo = NIVELES.length - 1
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
       {NIVELES.map((n, i) => (
         <div
           key={n.numero}
           className={`rounded-2xl border bg-white p-5 shadow-sm ${alturas[i]}`}
-          style={{ borderColor: i === 3 ? 'var(--brand-accent)' : 'var(--brand-primary-soft)' }}
+          style={{ borderColor: i === ultimo ? 'var(--brand-accent)' : 'var(--brand-primary-soft)' }}
         >
           <span
             className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white"
-            style={{ backgroundColor: i === 3 ? 'var(--brand-accent)' : 'var(--brand-primary)', opacity: 0.55 + i * 0.15 }}
+            style={{ backgroundColor: i === ultimo ? 'var(--brand-accent)' : 'var(--brand-primary)', opacity: 0.55 + i * 0.11 }}
           >
             {n.numero}
           </span>
-          <p className="mt-3 font-semibold text-slate-800">Nivel {n.numero} · {n.nombre}</p>
+          <p className="mt-3 font-semibold text-slate-800">Bloque {n.numero} · {n.nombre}</p>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{n.texto}</p>
         </div>
       ))}
@@ -421,7 +423,7 @@ export default async function Home() {
             </h2>
             <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
               Construido desde la investigación y probado en el día a día de un centro. Va de las
-              primeras claves relacionales a la toma de perspectiva y el lenguaje figurado, y cada
+              operantes básicas a los marcos relacionales y, sobre ellos, a lo académico y lo social, y cada
               programa trae sus fases de entrenamiento y de prueba: vínculo mutuo, combinatorio y
               transformación de funciones.
             </p>
@@ -430,7 +432,7 @@ export default async function Home() {
             <EscaleraNiveles />
           </div>
           <p className="mt-8 text-center text-sm text-slate-500">
-            4 niveles · 16 dominios · 159 programas, que se desbloquean en orden a medida que el alumno los domina.
+            5 bloques · 27 apartados · 138 programas: primero las operantes básicas, después los marcos relacionales y, sobre ellos, las aplicaciones académicas y sociales.
           </p>
         </div>
       </section>

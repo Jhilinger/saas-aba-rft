@@ -32,7 +32,7 @@ export default async function EntrevistasPage({ params }: { params: Promise<{ id
         <p className="text-sm text-slate-600">
           Usted pregunta y la familia responde. Las preguntas siguen el orden del currículo, cada una con un ejemplo. No es exhaustiva: sitúa
           aproximadamente en nivel y dominio. La prueba real es el primer bloque sin ayudas de cada programa; si el alumno no aprende, mire los
-          requisitos del programa o baje de dominio o de nivel.
+          requisitos del programa o baje de dominio o de bloque.
         </p>
         <NuevaEntrevista alumnoId={alumnoId} />
       </Panel>

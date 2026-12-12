@@ -48,7 +48,7 @@ const PROGRAMAS_ABSTRAER_CLAVES = new Set([
 export async function cargarSiguientesPasos(supabase: Supabase, programaAlumnoId: string): Promise<Paso[]> {
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, alumno_id, nivel_rft, secuencia_rft, porcentaje_dominio, sin_error, actividad_tablet, programa_base_id, programas_base(nombre, tipo_relacion, dominio_id, orden, dominios_curriculo(nivel))')
+    .select('id, alumno_id, nivel_rft, secuencia_rft, porcentaje_dominio, sin_error, actividad_tablet, programa_base_id, programas_base(nombre, tipo_relacion, dominio_id, orden, dominios_curriculo(nivel, numero))')
     .eq('id', programaAlumnoId)
     .single()
   if (!programa) return []
@@ -171,8 +171,9 @@ export async function cargarSiguientesPasos(supabase: Supabase, programaAlumnoId
     dominio: dominioPaso,
     secuencias,
     porcentajeDominio: programa.porcentaje_dominio,
-    // Verbales del nivel 3 (no la abstracción generada): admiten fichas iguales
-    conFichas: base?.dominios_curriculo?.nivel === 3 && !actividad && !PROGRAMAS_ABSTRAER_CLAVES.has(programa.programa_base_id ?? ''),
+    // Verbales de los marcos (bloque 3, sin coordinación ni deícticos, que antes no eran del
+    // nivel 3; no la abstracción generada): admiten fichas iguales
+    conFichas: base?.dominios_curriculo?.nivel === 3 && ![1, 9].includes(base?.dominios_curriculo?.numero ?? 0) && !actividad && !PROGRAMAS_ABSTRAER_CLAVES.has(programa.programa_base_id ?? ''),
     sinErrorActivo: !!leerSinError(programa.sin_error)?.activo,
     requisitosPendientes,
     programaAnterior: anteriores?.[0]?.nombre ?? null,

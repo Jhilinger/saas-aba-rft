@@ -73,7 +73,7 @@ export default function DiaADiaTerapeutaPage() {
           <h2 className="mb-2 text-lg font-semibold text-slate-900">4. Consulta el progreso</h2>
           <p>
             En <strong>Progreso</strong>, dentro de la ficha del alumno, ves de un vistazo cuánto
-            ha avanzado en cada nivel y dominio del currículo. Al pulsar un dominio se despliegan
+            ha avanzado en cada bloque y dominio del currículo. Al pulsar un dominio se despliegan
             sus programas, y desde cada uno accedes a su gráfico de evolución, con la línea base
             diferenciada de la intervención y la línea de tendencia.
           </p>

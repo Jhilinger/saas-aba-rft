@@ -218,7 +218,7 @@ export async function calcularIndicadores(
           : `derivado: ${logrosAhora.derivados} de ${logrosAhora.total} logros sin enseñanza directa`,
       tendencia: tendencia(derivadoAhora, derivadoAntes, 10, true),
       explicacion:
-        'Cómo está aprendiendo ahora: de los objetivos conseguidos en el periodo, qué parte surgió sin enseñarla directamente (relaciones derivadas en los tests) y cuál por enseñanza directa. Depende mucho de lo que se esté trabajando: en el Nivel 1 lo normal es que sea casi todo directo.',
+        'Cómo está aprendiendo ahora: de los objetivos conseguidos en el periodo, qué parte surgió sin enseñarla directamente (relaciones derivadas en los tests) y cuál por enseñanza directa. Depende mucho de lo que se esté trabajando: en las habilidades previas y el lenguaje básico lo normal es que sea casi todo directo.',
     },
     {
       clave: 'independencia',

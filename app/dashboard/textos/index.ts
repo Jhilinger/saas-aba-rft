@@ -39,9 +39,10 @@ const es = {
           'Con otros tres estímulos conocidos (A) y estímulos desconocidos (B), se enseña A–B y, además, a relacionar cada estímulo B con un segundo estímulo desconocido (C) (B–C), con sus tests de vinculación mutua (B–A y C–B). Después se realizan los tests de vinculación combinatoria (A–C y C–A), con la relación que nunca se ha enseñado, y el test de transformación de funciones sobre los estímulos C.',
       },
     },
-    // Programa «Igualar Imágenes»: la clave de igualdad en cinco fases (2026-12-04)
+    // La clave de igualdad en cinco fases (2026-12-04, en «Igualar Imágenes»; desde el
+    // 2026-12-12, primera etapa de «Derivar Relaciones de Coordinación»)
     igualar: {
-      nombre: 'Igualar',
+      nombre: 'Abstraer la clave',
       descripcion:
         'La clave de igualdad («¿Qué es lo mismo que esto?») en cinco fases, cada una requisito de la siguiente: la misma imagen; el mismo objeto en otra foto; y, con figuras, una sola dimensión: el mismo color, la misma forma y el mismo tamaño («¿Cuál es del mismo color que esto?»). En las de una dimensión, la opción que se parece a la muestra en otra propiedad es incorrecta: el alumno tiene que atender a la que se pregunta. En cada fase se enseña un set y se prueba la generalización con estímulos nuevos; la fase está superada con dos pruebas seguidas superadas a la primera. Fuera de la tableta, generalice con objetos y juguetes reales (encajables, clasificar por color, forma o tamaño).',
     },
@@ -56,7 +57,7 @@ const es = {
       naming: {
         nombre: 'Naming',
         descripcion:
-          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?». Superado el test, la categoría está superada; con dos categorías, el naming está establecido.',
+          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?». Superado el test, el naming está superado en este programa. En «Aprender a Nombrar» cada set sale de una categoría del banco; en los programas de conocimiento del medio, de la suya.',
       },
       ampliacion: {
         nombre: 'Ampliación',
@@ -187,7 +188,7 @@ const es = {
     ampliando: 'Preparando el conjunto…',
     faltanPersonas: 'Añada las personas del alumno con su foto en «Personas del alumno»: con tres se puede empezar; hacen falta seis en total.',
     avisoImitar: 'El alumno no ha superado «Imitar Palabras». Es un requisito importante para el hablante: sin imitación vocal, es difícil que diga los nombres (Feder, Luciano y Ruiz, 2015). Puede continuar.',
-    terminado: 'Categoría superada: el alumno ya aprende nombres a la primera como oyente y los dice. Con dos categorías superadas, el naming está establecido.',
+    terminado: 'Superado: el alumno ya aprende nombres a la primera como oyente y los dice.',
     sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',
   },
   // Personas u objetos propios del alumno en los programas de Naming (foto del terapeuta)

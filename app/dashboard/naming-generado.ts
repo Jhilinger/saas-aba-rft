@@ -36,6 +36,10 @@ export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null 
 // nombre cambia con el idioma
 export const ID_IMITAR_PALABRAS = '9c73ce7a-b8b0-4293-95d8-34f9d9cc3de5'
 
+// «Aprender a Nombrar» (2026-12-12): naming genérico con las imágenes de todas las
+// categorías; las categorías por contenido pasan a conocimiento del medio
+export const ID_APRENDER_A_NOMBRAR = '7d1c2b8e-5a0f-4e3b-9c6d-2f4a8b1e6c01'
+
 export const esGrupoNaming = (grupo: string) => leerNaming(grupo) !== null
 
 // Grupo del PEI con los objetos o personas propios del alumno (nombre y foto que sube el

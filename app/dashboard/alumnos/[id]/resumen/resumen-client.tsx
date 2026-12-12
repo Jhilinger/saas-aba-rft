@@ -197,7 +197,7 @@ export default function ResumenClient({
           return (
             <div key={nv.numero} className="space-y-1.5">
               <p className="pt-1 text-sm font-semibold text-slate-700">
-                Nivel {nv.numero} · {nv.nombre}
+                Bloque {nv.numero} · {nv.nombre}
               </p>
               {ds.map((d) => (
                 <div key={d.codigo} className="grid grid-cols-[1fr_3rem] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[14rem_1fr_3rem]">
