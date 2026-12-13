@@ -11,8 +11,9 @@ import type { Json } from '@/database.types'
 export const ID_IMITACION_GENERALIZADA = '9c4e1a70-3b2d-4f81-a6e5-0d7b2c8f1a04'
 export const ID_IMITACION_VOCAL = 'b7d2e4f1-6a3c-4e58-9d07-3f1a2c5e8b16'
 export const ID_OYENTE_GENERALIZADO = 'c3a9e6d2-4b1f-4f7a-8e25-6d0b9a1c3f27'
+export const ID_IGUALAR = 'e5b8c2a4-7d1f-4c39-a6e0-2f9d4b7c1e38'
 
-export type GenFases = 'imitacion' | 'vocal' | 'oyente'
+export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar'
 export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos'
 export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number }
 
@@ -29,7 +30,12 @@ export type DefFase = {
   largo?: number
   fuentes?: string[]
   nuevosDe?: string[]
-  unir?: 'frase' | 'silabas'
+  // grupos: «Separar: cuchara / coche» (cada conjunto con modelos de una sola fase)
+  unir?: 'frase' | 'silabas' | 'grupos'
+  // Fase opcional: no bloquea las demás ni cuenta para terminar; se abre al superar abreTras y
+  // empieza cuando el terapeuta lo pide (mientras dura, es la fase actual)
+  opcional?: boolean
+  abreTras?: string
 }
 export type DefPrograma = {
   gen: GenFases
@@ -86,6 +92,28 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'pasos2', numero: '4', tipo: 'cadena', conjunto: 'Dos pasos', largo: 2, fuentes: ['acciones', 'conObjeto'], unir: 'frase' },
       { id: 'pasos3', numero: '5', tipo: 'cadena', conjunto: 'Tres pasos', largo: 3, fuentes: ['acciones', 'conObjeto'], unir: 'frase' },
       { id: 'genOyente', numero: '6', tipo: 'generalizacion', conjunto: 'Otra persona, lejos y en rutinas', fuentes: ['acciones', 'conObjeto'], nuevosDe: ['acciones', 'conObjeto'] },
+    ],
+  },
+  igualar: {
+    gen: 'igualar',
+    programaBaseId: ID_IGUALAR,
+    banco: 'igualar',
+    fases: [
+      { id: 'idObjetos', numero: '1', tipo: 'banco', conjunto: 'Objetos idénticos' },
+      { id: 'idImagenes', numero: '2', tipo: 'banco', conjunto: 'Imágenes idénticas' },
+      { id: 'objImagen', numero: '3', tipo: 'banco', conjunto: 'Objeto con su imagen' },
+      { id: 'ejemplares', numero: '4', tipo: 'banco', conjunto: 'Distinto ejemplar' },
+      { id: 'color', numero: '5', tipo: 'banco', conjunto: 'Por color' },
+      { id: 'forma', numero: '6', tipo: 'banco', conjunto: 'Por forma' },
+      { id: 'tamano', numero: '7', tipo: 'banco', conjunto: 'Por tamaño' },
+      { id: 'clas2', numero: '8', tipo: 'cadena', conjunto: 'Clasificar en dos grupos', largo: 2, fuentes: ['idObjetos', 'color', 'forma'], unir: 'grupos' },
+      { id: 'clas3', numero: '8', tipo: 'cadena', conjunto: 'Clasificar en tres grupos', largo: 3, fuentes: ['idObjetos', 'color', 'forma'], unir: 'grupos' },
+      { id: 'genIgualar', numero: '9', tipo: 'generalizacion', conjunto: 'Otra persona y otro material', fuentes: ['idObjetos', 'ejemplares', 'color'], nuevosDe: ['ejemplares', 'color'] },
+      { id: 'sonidos', numero: 'A', tipo: 'banco', conjunto: 'Sonidos', opcional: true, abreTras: 'idObjetos' },
+      { id: 'texturas', numero: 'B', tipo: 'banco', conjunto: 'Texturas', opcional: true, abreTras: 'idObjetos' },
+      { id: 'olores', numero: 'C', tipo: 'banco', conjunto: 'Olores', opcional: true, abreTras: 'idObjetos' },
+      { id: 'sabores', numero: 'D', tipo: 'banco', conjunto: 'Sabores', opcional: true, abreTras: 'idObjetos' },
+      { id: 'intermodal', numero: 'E', tipo: 'banco', conjunto: 'Intermodal', opcional: true, abreTras: 'idObjetos' },
     ],
   },
 }
@@ -223,24 +251,41 @@ function estadoDeFase(fase: string, conjuntos: ConjuntoFase[]): EstadoFase {
   return { ...base, estado: 'en_curso', ronda, actual: ensenar, ofrecerUnoAUno }
 }
 
-// Recorrido completo: las fases se abren en orden (la de emparejamiento, si se empieza, va primero)
+// Recorrido completo: las fases se abren en orden (la de emparejamiento, si se empieza, va primero).
+// Las fases opcionales van aparte: si hay una empezada y sin superar, es la actual
 export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[]): { fases: EstadoFase[]; actual: EstadoFase | null } {
   const fases: EstadoFase[] = []
+  const bloqueada = (fase: string): EstadoFase => ({ fase, estado: 'bloqueada', ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos: [] })
   let abierta = true
   for (const f of def.fases) {
+    if (f.opcional) continue
     if (!abierta) {
-      fases.push({ fase: f.id, estado: 'bloqueada', ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos: [] })
+      fases.push(bloqueada(f.id))
       continue
     }
     const e = f.tipo === 'emparejamiento' ? estadoEmparejamiento(f.id, conjuntos) : estadoDeFase(f.id, conjuntos)
     fases.push(e)
     if (e.estado !== 'superada' && e.estado !== 'opcional') abierta = false
   }
-  return { fases, actual: fases.find((f) => f.estado === 'pendiente' || f.estado === 'en_curso') ?? null }
+  let opcionalActual: EstadoFase | null = null
+  for (const f of def.fases) {
+    if (!f.opcional) continue
+    const empezada = conjuntos.some((c) => c.paso.fase === f.id)
+    const abre = !f.abreTras || fases.find((x) => x.fase === f.abreTras)?.estado === 'superada'
+    if (!empezada) {
+      fases.push(abre ? { ...bloqueada(f.id), estado: 'opcional' } : bloqueada(f.id))
+      continue
+    }
+    const e = estadoDeFase(f.id, conjuntos)
+    fases.push(e)
+    if (!opcionalActual && e.estado !== 'superada') opcionalActual = e
+  }
+  return { fases, actual: opcionalActual ?? fases.find((f) => f.estado === 'pendiente' || f.estado === 'en_curso') ?? null }
 }
 
 // Une modelos: «Aplaudir, soplar y sacar la lengua» o «Pa-ta-ma»
 export function unirModelos(nombres: string[], unir: DefFase['unir']): string {
+  if (unir === 'grupos') return `Separar: ${nombres.map((n) => n.toLowerCase()).sort((x, y) => x.localeCompare(y)).join(' / ')}`
   if (unir === 'silabas') {
     const t = nombres.map((n) => n.toLowerCase()).join('-')
     return t.charAt(0).toUpperCase() + t.slice(1)

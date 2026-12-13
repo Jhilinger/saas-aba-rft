@@ -6,12 +6,16 @@ import { useRouter } from 'next/navigation'
 import { Panel } from '../../../ui'
 import { useToast } from '../../../providers/toast-provider'
 import { useTextos } from '../../textos/cliente'
-import { anadirModelo, cambiarModelo, cambiarObjeto, empezarEmparejamiento, ensenarUnoAUno, guardarListaInicial, retirarModelo } from './imitacion-actions'
+import { anadirModelo, cambiarModelo, cambiarObjeto, empezarEmparejamiento, empezarFaseOpcional, ensenarUnoAUno, guardarListaInicial, retirarModelo } from './imitacion-actions'
 
 export type FilaFase = {
   fase: string
   numero: string
   estado: 'bloqueada' | 'pendiente' | 'en_curso' | 'superada' | 'opcional'
+  // Fase opcional que empieza el terapeuta (sensoriales de Igualar); si no, la de emparejar
+  opcional: boolean
+  // Número de la fase que la abre (opcionales)
+  abreTras: string | null
   sondeos: { ronda: number; aciertos: number; total: number; superado: boolean }[]
 }
 export type PasoActual = {
@@ -40,7 +44,7 @@ export default function ImitacionPanel({
   disena,
 }: {
   programaAlumnoId: string
-  gen: 'imitacion' | 'vocal' | 'oyente'
+  gen: 'imitacion' | 'vocal' | 'oyente' | 'igualar'
   // Fases con banco (para añadir modelos propios)
   fasesBanco: string[]
   // Lista inicial «ya lo hace» pendiente (si no, null)
@@ -66,7 +70,8 @@ export default function ImitacionPanel({
   const [marcados, setMarcados] = useState<string[]>([])
   const [paraAlumno, setParaAlumno] = useState(false)
   const [verPropios, setVerPropios] = useState(false)
-  const todas = fases.every((f) => f.estado === 'superada' || f.estado === 'opcional')
+  const todas = fases.every((f) => f.estado === 'superada' || f.estado === 'opcional' || (f.opcional && f.estado !== 'en_curso'))
+  const opcionalEnCurso = fases.some((f) => f.opcional && (f.estado === 'en_curso' || f.estado === 'pendiente'))
 
   const ejecutar = (fn: () => Promise<{ error?: string; success?: boolean }>, tras?: () => void) =>
     iniciar(async () => {
@@ -153,9 +158,18 @@ export default function ImitacionPanel({
                     </span>
                   ))}
                   {f.estado === 'superada' && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t.superada}</span>}
-                  {f.estado === 'bloqueada' && <span className="text-xs">{t.seAbreAlTerminar}</span>}
+                  {f.estado === 'bloqueada' && <span className="text-xs">{f.abreTras ? t.seAbreTras(f.abreTras) : t.seAbreAlTerminar}</span>}
                   {f.estado === 'opcional' && <span className="text-xs text-slate-500">{t.opcional}</span>}
-                  {f.estado === 'opcional' && puedeEmparejar && !soloLectura && (
+                  {f.estado === 'opcional' && f.opcional && !opcionalEnCurso && !soloLectura && (
+                    <button
+                      disabled={pendiente}
+                      onClick={() => ejecutar(() => empezarFaseOpcional(programaAlumnoId, f.fase))}
+                      className="rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                    >
+                      {t.empezarFase}
+                    </button>
+                  )}
+                  {f.estado === 'opcional' && !f.opcional && puedeEmparejar && !soloLectura && (
                     <button
                       disabled={pendiente}
                       onClick={() => ejecutar(() => empezarEmparejamiento(programaAlumnoId))}
@@ -164,6 +178,7 @@ export default function ImitacionPanel({
                       {t.empezarEmparejamiento}
                     </button>
                   )}
+                  {enCurso && !esActual && !f.opcional && opcionalEnCurso && <span className="text-xs text-slate-500">{t.enEspera}</span>}
                   {esActual && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-indigo-700">{t.etapas[actual.etapa]}</span>}
                   {esActual && !soloLectura && (
                     <Link href={`/dashboard/tomar-datos/aba/${actual.conjuntoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
@@ -202,7 +217,7 @@ export default function ImitacionPanel({
                             onClick={() => ejecutar(() => cambiarModelo(programaAlumnoId, e.id))}
                             className="text-xs text-indigo-600 hover:underline disabled:opacity-50"
                           >
-                            {['objetos', 'conObjeto'].includes(actual.fase) ? t.noTengo : t.cambiar}
+                            {['objetos', 'conObjeto'].includes(actual.fase) || (gen === 'igualar' && actual.fase !== 'idImagenes') ? t.noTengo : t.cambiar}
                           </button>
                         )}
                       </li>

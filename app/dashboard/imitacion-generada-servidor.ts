@@ -136,8 +136,10 @@ function cadenas(d: Datos, f: DefFase, n: number): Modelo[] {
       if (elegidos.some((x) => x.nombre === m.nombre)) continue
       // Cada modelo, una sola vez por conjunto mientras haya de sobra
       if (intento < 150 && enEsteSet.has(m.nombre)) continue
+      // Grupos para clasificar: todos de la misma fase (dimensión)
+      if (f.unir === 'grupos' && elegidos.length > 0 && elegidos[0].fase !== m.fase) continue
       // Mezclar tipos: el siguiente, de otra fase si hay
-      if (intento < 120 && elegidos.length > 0 && elegidos[elegidos.length - 1].fase === m.fase && (f.fuentes?.length ?? 0) > 1) continue
+      if (f.unir !== 'grupos' && intento < 120 && elegidos.length > 0 && elegidos[elegidos.length - 1].fase === m.fase && (f.fuentes?.length ?? 0) > 1) continue
       elegidos.push(m)
     }
     if (elegidos.length === largo) anadir(elegidos)
@@ -285,6 +287,18 @@ export async function crearEmparejamiento(supabase: Supabase, programaAlumnoId: 
     .slice(0, 3)
     .map((m) => ({ nombre: m.nombre, modelo_id: null }))
   return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase: emp.id, etapa: 'ensenar', ronda: 1 }, sonidos))
+}
+
+// Fase opcional (sensoriales de Igualar): la empieza el terapeuta cuando ya está abierta y no hay
+// otra opcional en curso
+export async function empezarOpcional(supabase: Supabase, programaAlumnoId: string, fase: string) {
+  const d = await cargarFases(supabase, programaAlumnoId)
+  if (!d) return false
+  const f = d.def.fases.find((x) => x.id === fase)
+  const rec = recorridoFases(d.def, d.conjuntos)
+  if (!f?.opcional || rec.fases.find((x) => x.fase === fase)?.estado !== 'opcional') return false
+  if (rec.actual && defFase(d.def, rec.actual.fase).opcional) return false
+  return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase, etapa: 'sondeo', ronda: 1 }, modelosNuevos(d, fase, MODELOS_SONDEO)))
 }
 
 export type { DefPrograma }

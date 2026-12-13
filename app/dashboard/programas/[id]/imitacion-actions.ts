@@ -3,7 +3,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { fasesConBanco } from '../../imitacion-generada'
-import { asegurarFases, cambiarObjetoMatriz, cargarFases, crearEmparejamiento, crearUnoAUno, sinVer } from '../../imitacion-generada-servidor'
+import { asegurarFases, cambiarObjetoMatriz, cargarFases, crearEmparejamiento, crearUnoAUno, empezarOpcional, sinVer } from '../../imitacion-generada-servidor'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 
 const refrescar = (id: string) => revalidatePath(`/dashboard/programas/${id}`)
@@ -20,6 +20,13 @@ export async function empezarEmparejamiento(programaAlumnoId: string) {
   const ok = await crearEmparejamiento(supabase, programaAlumnoId)
   refrescar(programaAlumnoId)
   return ok ? { success: true } : { error: 'Solo se puede empezar por emparejar antes de tomar datos.' }
+}
+
+export async function empezarFaseOpcional(programaAlumnoId: string, fase: string) {
+  const supabase = await createClient()
+  const ok = await empezarOpcional(supabase, programaAlumnoId, fase)
+  refrescar(programaAlumnoId)
+  return ok ? { success: true } : { error: 'Esta fase no se puede empezar ahora (termine antes la opcional en curso).' }
 }
 
 // Lista inicial: modelos que el alumno ya hace por sí solo (salen primero). Con ella se crea el

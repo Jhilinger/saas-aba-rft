@@ -62,7 +62,11 @@ export default async function TomarDatosAbaPage({
   // Programas con fases (Imitación Generalizada): en el sondeo, un ensayo por modelo
   const paso = leerPaso(conjunto.paso)
   const aviso = paso ? claveAviso(paso) : null
-  const avisoPaso = aviso ? (await textosServidor()).imitacion.programas[aviso.gen].avisos[aviso.clave] || null : null
+  const ti = aviso ? (await textosServidor()).imitacion : null
+  // Aviso de la etapa y, si la fase lo tiene, el suyo (material, cómo presentar)
+  const deFase = paso ? ti?.fases[paso.fase] : undefined
+  const avisoPaso =
+    ti && aviso ? (deFase?.sustituye ? deFase.aviso : [ti.programas[aviso.gen].avisos[aviso.clave], deFase?.aviso].filter(Boolean).join(' ')) || null : null
   const ensayosFijos = paso?.etapa === 'sondeo' ? conjunto.estimulos_alumno.length : null
 
   return (

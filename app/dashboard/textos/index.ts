@@ -849,6 +849,24 @@ const es = {
           emparejamiento: '',
         },
       },
+      igualar: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 modelos nuevos: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otros. Las fases sensoriales (A a E) son opcionales: se abren al superar la 1 y las empieza usted cuando el alumno las necesite.',
+        terminado: 'Programa superado: iguala a la primera objetos, imágenes, ejemplares distintos y por color, forma y tamaño, clasifica y lo hace con otra persona y otro material.',
+        avisos: {
+          sondeo:
+            'Sondeo: en cada ensayo ponga delante 3 comparaciones (la igual y dos distintas, cambiando su posición), dele el modelo y diga una sola vez «Pon con el igual». Sin ayudas ni refuerzo por la respuesta. «Lo hace» si lo pone con su igual a la primera. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: que lo presente otra persona, con otro material (otros objetos, otra mesa) o en una rutina (al recoger: «guarda cada cosa con las suyas»). Cada modelo una vez, sin ayudas. «Lo hace» si lo pone con su igual a la primera.',
+          ensenar:
+            'Enseñar: los modelos mezclados al azar, con 3 comparaciones en posiciones que cambian. Tras un error no diga «No»: retire el modelo, quite comparaciones (deje 1 o 2) y vuelva a presentarlo; vuelva a 3 en cuanto acierte. Refuerce enseguida cada acierto.',
+          ensenarGeneralizacion: 'Enseñar con otra persona o con otro material. Refuerce cada acierto y retire las ayudas cuanto antes.',
+          uno: 'Uno a uno: un solo modelo en ensayos seguidos, empezando con 1 o 2 comparaciones y subiendo a 3. Refuerce cada acierto.',
+          dos: 'Dos alternados: los dos modelos mezclados al azar, con 3 comparaciones. Refuerce cada acierto.',
+          emparejamiento: '',
+          sondeoMatriz: '',
+          ensenarMatriz: '',
+        },
+      },
     },
     fases: {
       objetos: { nombre: 'Acciones con objetos', ejemplo: 'empujar un coche, meter una pelota en un cubo' },
@@ -876,11 +894,79 @@ const es = {
       pasos2: { nombre: 'Dos pasos', ejemplo: 'aplaude y siéntate' },
       pasos3: { nombre: 'Tres pasos', ejemplo: 'toca la nariz, salta y dame el coche' },
       genOyente: { nombre: 'Otra persona, lejos y en rutinas', ejemplo: 'sin señalar ni mirar al objeto' },
-    } as Record<string, { nombre: string; ejemplo: string }>,
+      idObjetos: { nombre: 'Objetos idénticos', ejemplo: 'cuchara con cuchara, coche con coche' },
+      idImagenes: { nombre: 'Imágenes idénticas', ejemplo: 'lámina con lámina' },
+      objImagen: {
+        nombre: 'Objeto con su imagen',
+        ejemplo: 'la pelota con su foto, y al revés',
+        aviso: 'En la mitad de los ensayos dele el objeto y ponga fotos; en la otra mitad, dele la foto y ponga objetos.',
+      },
+      ejemplares: {
+        nombre: 'Distinto ejemplar',
+        ejemplo: 'dos tazas diferentes',
+        aviso: 'Su igual es otro ejemplar del mismo objeto, distinto del modelo (otra taza, otro coche), no uno idéntico.',
+      },
+      color: {
+        nombre: 'Por color',
+        ejemplo: 'bloque rojo con pelota roja',
+        aviso: 'El modelo y su igual son objetos distintos del mismo color; las otras comparaciones, de otros colores.',
+      },
+      forma: {
+        nombre: 'Por forma',
+        ejemplo: 'círculo con círculo, aunque cambie el color',
+        aviso: 'Use encajables o piezas: su igual tiene la misma forma con otro color o tamaño; las otras comparaciones, otras formas.',
+      },
+      tamano: {
+        nombre: 'Por tamaño',
+        ejemplo: 'pelota grande con cubo grande',
+        aviso: 'Su igual tiene el mismo tamaño que el modelo; entre las comparaciones ponga algo del otro tamaño.',
+      },
+      clas2: {
+        nombre: 'Clasificar en dos grupos',
+        ejemplo: 'separar cucharas y coches',
+        aviso:
+          'Clasificar: mezcle de 6 a 9 cosas de los dos grupos indicados, ponga un ejemplo de cada grupo en su caja o bandeja y diga «Pon cada uno con los suyos». «Lo hace» si las reparte todas bien. En el sondeo, sin ayudas ni refuerzo por la respuesta (con 4 de 5, la fase está superada). Al enseñar, tras un error no diga «No»: retire esa cosa y vuelva a presentarla con menos cosas en la mesa.',
+        sustituye: true,
+      },
+      clas3: {
+        nombre: 'Clasificar en tres grupos',
+        ejemplo: 'separar rojo, azul y amarillo',
+        aviso:
+          'Clasificar: mezcle 9 cosas de los tres grupos indicados, ponga un ejemplo de cada grupo en su caja o bandeja y diga «Pon cada uno con los suyos». «Lo hace» si las reparte todas bien. En el sondeo, sin ayudas ni refuerzo por la respuesta (con 4 de 5, la fase está superada). Al enseñar, tras un error no diga «No»: retire esa cosa y vuelva a presentarla con menos cosas en la mesa.',
+        sustituye: true,
+      },
+      genIgualar: { nombre: 'Otra persona y otro material', ejemplo: 'al recoger, «guarda cada cosa con las suyas»' },
+      sonidos: {
+        nombre: 'Sonidos',
+        ejemplo: 'botellas opacas que suenan igual',
+        aviso: 'Botellas opacas por parejas: agite el modelo y deje que lo agite; después agite cada comparación. «Lo hace» si elige la que suena igual.',
+      },
+      texturas: {
+        nombre: 'Texturas',
+        ejemplo: 'lija con lija, sin mirar',
+        aviso: 'Sin mirar (dentro de una bolsa o tras una pantalla): toca el modelo y busca por el tacto la igual entre 3.',
+      },
+      olores: {
+        nombre: 'Olores',
+        ejemplo: 'bote de limón con bote de limón',
+        aviso: 'Botes tapados con algodón: huele el modelo y elige entre 3 el que huele igual. Evite olores fuertes o irritantes.',
+      },
+      sabores: {
+        nombre: 'Sabores',
+        ejemplo: 'dulce con dulce',
+        aviso: 'Antes de empezar, confirme con la familia alergias e intolerancias. Muestras muy pequeñas que se vean iguales: prueba el modelo y elige entre 3 la que sabe igual.',
+      },
+      intermodal: {
+        nombre: 'Intermodal',
+        ejemplo: 've la cuchara y la busca a ciegas en una bolsa',
+        aviso: 'Por el tacto: ve el objeto y lo busca a ciegas en una bolsa entre 3, o lo toca a ciegas y señala el que ve. Por el sonido: suena detrás de una pantalla y elige el instrumento que lo hace.',
+      },
+    } as Record<string, { nombre: string; ejemplo: string; aviso?: string; sustituye?: boolean }>,
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar' } as Record<string, string>,
     superada: '✓ Superada',
     opcional: 'Opcional',
     seAbreAlTerminar: 'Se abre al superar la anterior',
+    seAbreTras: (numero: string) => `Opcional: se abre al superar la fase ${numero}`,
     sondeo: (ronda: number, aciertos: number, total: number) => `Sondeo ${ronda}: ${aciertos} de ${total}`,
     tomarDatos: 'Tomar datos',
     noTengo: 'No tengo este objeto',
@@ -889,6 +975,8 @@ const es = {
     unoAUno: 'Enseñar uno a uno',
     unoAUnoAyuda: 'No llega al 50 % en los dos últimos bloques. Puede enseñar un modelo solo, después dos alternados y después volver a los tres.',
     empezarEmparejamiento: 'Empezar por emparejar sonidos',
+    empezarFase: 'Empezar esta fase',
+    enEspera: 'En espera: se sigue al terminar la fase opcional',
     noQuedan: 'No quedan modelos nuevos para esta fase: añada modelos de la clínica o del alumno.',
     lista: {
       titulo: 'Antes de empezar: ¿qué sonidos hace ya por sí solo?',

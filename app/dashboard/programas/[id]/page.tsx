@@ -346,7 +346,7 @@ export default async function ProgramaAlumnoPage({
             cambiable: !imitacion.datos.conjuntos.some((c) => c.paso.fase === fm.id && c.bloques.length > 0),
           }
         })()}
-        fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: defFase(defFases, f.fase).numero, estado: f.estado, sondeos: f.sondeos }))}
+        fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: defFase(defFases, f.fase).numero, estado: f.estado, opcional: !!defFase(defFases, f.fase).opcional, abreTras: (() => { const x = defFase(defFases, f.fase).abreTras; return x ? defFase(defFases, x).numero : null })(), sondeos: f.sondeos }))}
         actual={
           actual && fa
             ? {
