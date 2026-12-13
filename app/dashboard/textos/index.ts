@@ -889,8 +889,8 @@ const es = {
         },
       },
       escribir: {
-        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase tiene su lista: primero, un sondeo copiando en la tableta; lo que no copia bien se enseña de 3 en 3 desde el paso 3 (inicio, flecha y final) hasta copiarlo; al final, sonda en papel con toda la lista (80 %). Se copia siempre de un modelo: escribir al dictado se deriva en «Escribir Vocales y Sílabas» y «Escribir Palabras».',
-        terminado: 'Programa superado: copia con lápiz y papel vocales, consonantes, sílabas y palabras en su tipo de letra.',
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase tiene su lista: primero, un sondeo copiando en la tableta; lo que no copia bien se enseña de 3 en 3 desde el paso 3 (inicio, flecha y final) hasta copiarlo; al final, sonda en papel con toda la lista (80 %). Se copia siempre de un modelo: escribir al dictado se deriva en «Escribir Vocales y Sílabas», «Escribir Palabras» y «Escribir Números».',
+        terminado: 'Programa superado: copia con lápiz y papel vocales, números del 0 al 9, consonantes, sílabas y palabras en su tipo de letra.',
         avisos: {
           sondeo: 'Sondeo en la tableta: copia cada modelo una vez, sin color al trazar, sin ayudas ni refuerzo por la respuesta. Dígale solo «Copia», sin nombrar la letra. La tableta lo puntúa.',
           sondeoGeneralizacion: '',
@@ -905,21 +905,21 @@ const es = {
             'Sonda en papel (no en la tableta): en una hoja con pauta, escriba el modelo con el tipo de letra del alumno y diga «Copia», una vez por modelo, sin ayudas ni refuerzo por la respuesta. «Lo hace» si la forma y el orden de los trazos son correctos y está dentro de la pauta. Con el 80 %, la fase está superada; lo que falle se vuelve a enseñar en la tableta.',
         },
       },
-      numeros: {
-        ayuda: 'La app prepara los conjuntos: primero, un sondeo copiando los números en la tableta; los que no copia bien se enseñan de 3 en 3 desde el paso 3 (inicio, flecha y final) hasta copiarlos; al final, sonda en papel con los diez (80 %). Escribirlos al dictado se deriva en «Escribir Números».',
-        terminado: 'Programa superado: copia con lápiz y papel los números del 0 al 9.',
+      tolerar: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase va por escalones (más tiempo, más turnos o una negativa más difícil) con las mismas tres situaciones; al dominar un escalón, se pasa al siguiente. «Situaciones necesarias» (higiene, médico, peluquería) es opcional: la empieza usted cuando el alumno la necesite.',
+        terminado: 'Programa superado: permanece sentado, espera sin tocar y su turno, y acepta un «no» o un «ahora no» sin conducta problema.',
         avisos: {
-          sondeo: 'Sondeo en la tableta: copia cada número del modelo una vez, sin color al trazar, sin ayudas ni refuerzo por la respuesta. Dígale solo «Copia», sin nombrar el número. La tableta lo puntúa.',
+          sondeo: '',
           sondeoGeneralizacion: '',
           sondeoMatriz: '',
-          ensenar: 'Enseñar en la tableta: los números mezclados, con la ayuda del paso que indica el conjunto. Refuerce enseguida cada número bien hecho; tras un error, la tableta enseña cómo se hace y se repite.',
+          ensenar:
+            'Escalón en curso: el tiempo, los turnos o el tipo de negativa están en el nombre del conjunto. Marque «Lo hace» si lo consigue sin conducta problema. Refuerce enseguida al cumplirse el escalón. Si no lo consigue, no le dé lo que pedía como consecuencia de la conducta problema: empiece un ensayo nuevo con calma.',
           ensenarGeneralizacion: '',
           ensenarMatriz: '',
           uno: '',
           dos: '',
           emparejamiento: '',
-          papel:
-            'Sonda en papel (no en la tableta): en una hoja con pauta, escriba el número y diga «Copia», una vez por número, sin ayudas ni refuerzo por la respuesta. «Lo hace» si la forma y el orden de los trazos son correctos. Con el 80 %, está superado; lo que falle se vuelve a enseñar en la tableta.',
+          papel: '',
         },
       },
     },
@@ -1020,6 +1020,31 @@ const es = {
       eSilabas: { nombre: 'Sílabas', ejemplo: 'ma, pe, li' },
       ePalabras: { nombre: 'Palabras', ejemplo: 'mamá, pato, luna' },
       digitos: { nombre: 'Números del 0 al 9', ejemplo: '1, 2, 3…' },
+      sentado: {
+        nombre: 'Permanecer sentado',
+        ejemplo: 'en la mesa de trabajo, 30 s → 3 min',
+        aviso: 'Diga «Siéntate» y ponga en marcha el cronómetro en cuanto se siente; refuerce también durante el intervalo, no solo al final. Si se levanta antes, «No lo hace»: llévelo de vuelta con calma y empiece otro ensayo.',
+      },
+      sinTocar: {
+        nombre: 'Esperar sin tocar',
+        ejemplo: 'su juguete delante, «Espera», 3 s → 30 s',
+        aviso: 'Ponga el objeto delante, diga «Espera» con la palma hacia él y ponga en marcha el cronómetro. Al cumplirse, «¡Ya!» y déjele cogerlo: ese es el refuerzo. Si lo toca antes, «No lo hace»: retírelo un momento y empiece otro ensayo.',
+      },
+      turno: {
+        nombre: 'Esperar turno',
+        ejemplo: 'lanzar la pelota, de 1 a 3 turnos',
+        aviso: 'Cada ensayo es una ronda: diga de quién es el turno («Ahora espera») y, al llegar el suyo, «Ahora tú». «Lo hace» si espera todos los turnos del escalón sin interrumpir ni coger el material.',
+      },
+      aceptarNo: {
+        nombre: 'Aceptar un no',
+        ejemplo: '«Ahora no, pero puedes coger esto»',
+        aviso: 'Espere a que pida bien y deniegue según el escalón. «Lo hace» si acepta (coge la alternativa, dice «vale» o espera tranquilo) sin conducta problema. Conceda al menos 3 de cada 4 peticiones a lo largo del día para que pedir no pierda valor.',
+      },
+      situaciones: {
+        nombre: 'Situaciones necesarias',
+        ejemplo: 'cortar las uñas, cepillar los dientes',
+        aviso: 'Acuerde con la familia las situaciones y anticipe con «primero… luego…». «Lo hace» si tolera el paso sin conducta de escape; puede decir que no le gusta sin que eso retire la situación. Si el escape es intenso, no fuerce: vuelva al paso anterior.',
+      },
       intermodal: {
         nombre: 'Intermodal',
         ejemplo: 've la cuchara y la busca a ciegas en una bolsa',

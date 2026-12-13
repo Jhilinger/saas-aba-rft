@@ -14,9 +14,9 @@ export const ID_OYENTE_GENERALIZADO = 'c3a9e6d2-4b1f-4f7a-8e25-6d0b9a1c3f27'
 export const ID_IGUALAR = 'e5b8c2a4-7d1f-4c39-a6e0-2f9d4b7c1e38'
 export const ID_TRAZOS = 'f1a7c3e9-2b4d-4e6f-8a1c-5d3b7e9f2a40'
 export const ID_ESCRIBIR_COPIANDO = 'a8d4f2b6-3c5e-4f71-9b2a-6e4c8d1f3b52'
-export const ID_COPIAR_NUMEROS = 'b9e5a3c7-4d6f-4a82-8c3b-7f5d9e2a4c63'
+export const ID_TOLERAR = 'd4c8b2e6-5a1f-4b93-8e7d-1c6f3a9b5e20'
 
-export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'numeros'
+export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'tolerar'
 export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos' | 'papel'
 // nivel: paso de ayuda de la escritura en la tableta (1 repasar, 2 puntos, 3 inicio y flecha, 4 copiar)
 export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number; nivel?: number }
@@ -26,8 +26,10 @@ export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: n
 // se supera con el 50 % en 2 bloques · matriz: verbo × objeto (fuentes = [verbos, objetos] del banco);
 // se enseña la diagonal y se sondean combinaciones no enseñadas · lista: escritura en la tableta con
 // una lista cerrada de formas (sondeo copiando, enseñar desde el paso 3 bajando o subiendo de paso,
-// y sonda final en papel con todas)
-export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento' | 'matriz' | 'lista'
+// y sonda final en papel con todas) · escalones: una serie fija de escalones (tiempo, turnos o pasos)
+// con las mismas situaciones del banco; al dominar uno se pasa al siguiente (el nombre del escalón
+// lleva el tiempo que mide el cronómetro de la toma de datos)
+export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento' | 'matriz' | 'lista' | 'escalones'
 export type DefFase = {
   id: string
   numero: string
@@ -42,6 +44,7 @@ export type DefFase = {
   // empieza cuando el terapeuta lo pide (mientras dura, es la fase actual)
   opcional?: boolean
   abreTras?: string
+  escalones?: string[]
 }
 export type DefPrograma = {
   gen: GenFases
@@ -145,17 +148,24 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
     eligeLetra: true,
     fases: [
       { id: 'eVocales', numero: '1', tipo: 'lista', conjunto: 'Vocales' },
-      { id: 'eConsonantes', numero: '2', tipo: 'lista', conjunto: 'Consonantes' },
-      { id: 'eSilabas', numero: '3', tipo: 'lista', conjunto: 'Sílabas' },
-      { id: 'ePalabras', numero: '4', tipo: 'lista', conjunto: 'Palabras' },
+      { id: 'digitos', numero: '2', tipo: 'lista', conjunto: 'Números del 0 al 9' },
+      { id: 'eConsonantes', numero: '3', tipo: 'lista', conjunto: 'Consonantes' },
+      { id: 'eSilabas', numero: '4', tipo: 'lista', conjunto: 'Sílabas' },
+      { id: 'ePalabras', numero: '5', tipo: 'lista', conjunto: 'Palabras' },
     ],
   },
-  numeros: {
-    gen: 'numeros',
-    programaBaseId: ID_COPIAR_NUMEROS,
-    banco: 'numeros',
-    sinPropios: true,
-    fases: [{ id: 'digitos', numero: '1', tipo: 'lista', conjunto: 'Números del 0 al 9' }],
+  // Respuesta de tolerancia (Hanley y otros, 2014): esperar y aceptar un «no»
+  tolerar: {
+    gen: 'tolerar',
+    programaBaseId: ID_TOLERAR,
+    banco: 'tolerar',
+    fases: [
+      { id: 'sentado', numero: '1', tipo: 'escalones', conjunto: 'Permanecer sentado', escalones: ['30 s', '1 min', '3 min'] },
+      { id: 'sinTocar', numero: '2', tipo: 'escalones', conjunto: 'Esperar sin tocar', escalones: ['3 s', '5 s', '10 s', '30 s'] },
+      { id: 'turno', numero: '3', tipo: 'escalones', conjunto: 'Esperar turno', escalones: ['1 turno', '2 turnos', '3 turnos'] },
+      { id: 'aceptarNo', numero: '4', tipo: 'escalones', conjunto: 'Aceptar un no', escalones: ['Con alternativa, poco preferido', 'Con alternativa, muy preferido', 'Ahora no: esperar', 'No, sin alternativa'] },
+      { id: 'situaciones', numero: 'A', tipo: 'escalones', conjunto: 'Situaciones necesarias', escalones: ['Paso 1: ver y tocar', 'Paso 2: acercarlo al cuerpo', 'Paso 3: hacerlo'], opcional: true, abreTras: 'sentado' },
+    ],
   },
 }
 
@@ -165,9 +175,9 @@ export const LADO_MATRIZ = 5
 export const defPorBase = (programaBaseId: string | null | undefined): DefPrograma | null =>
   Object.values(PROGRAMAS_FASES).find((d) => d.programaBaseId === programaBaseId) ?? null
 
-export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tipo === 'banco').map((f) => f.id)
+export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'escalones').map((f) => f.id)
 // Fases a las que quien diseña puede añadir modelos propios
-export const fasesConPropios = (def: DefPrograma) => (def.sinPropios ? [] : def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'lista').map((f) => f.id))
+export const fasesConPropios = (def: DefPrograma) => (def.sinPropios ? [] : def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'lista' || f.tipo === 'escalones').map((f) => f.id))
 export const defFase = (def: DefPrograma, fase: string) => def.fases.find((f) => f.id === fase)!
 
 export const MODELOS_SONDEO = 5
@@ -182,13 +192,14 @@ export function leerPaso(p: Json | null | undefined): PasoFase | null {
   const def = PROGRAMAS_FASES[o.gen as GenFases]
   if (!def || !def.fases.some((f) => f.id === o.fase)) return null
   if (!['sondeo', 'ensenar', 'uno', 'dos', 'papel'].includes(o.etapa as string)) return null
-  const nivel = [1, 2, 3, 4].includes(Number(o.nivel)) ? Number(o.nivel) : undefined
+  const nivel = Number.isInteger(Number(o.nivel)) && Number(o.nivel) >= 1 && Number(o.nivel) <= 9 ? Number(o.nivel) : undefined
   return { gen: def.gen, fase: o.fase as string, etapa: o.etapa as EtapaFase, ronda: Number(o.ronda) || 1, ...(nivel ? { nivel } : {}) }
 }
 
 export function nombreConjunto(p: PasoFase): string {
   const f = defFase(PROGRAMAS_FASES[p.gen], p.fase)
   if (f.tipo === 'emparejamiento') return f.conjunto
+  if (f.tipo === 'escalones') return `${f.conjunto} · ${f.escalones?.[(p.nivel ?? 1) - 1] ?? ''}`
   if (f.tipo === 'lista') {
     const e = p.etapa === 'sondeo' ? `sondeo ${p.ronda}` : p.etapa === 'papel' ? `en papel ${p.ronda}` : `enseñar ${p.ronda}, paso ${p.nivel ?? 3}`
     return `${f.conjunto} · ${e}`
@@ -373,6 +384,25 @@ function estadoLista(fase: string, conjuntos: ConjuntoFase[], modelos: ModeloLis
   return crear({ etapa: 'papel', ronda: ronda('papel'), modelos: lista.map((m) => ({ nombre: m.nombre, modelo_id: m.id })) })
 }
 
+// Fase de escalones: empieza por el primero con las situaciones del banco; al dominar un escalón se
+// crea el siguiente con las mismas situaciones; con el último dominado, la fase está superada
+export const SITUACIONES_ESCALON = 3
+function estadoEscalones(f: DefFase, conjuntos: ConjuntoFase[], modelos: ModeloLista[]): EstadoFase {
+  const propios = conjuntos.filter((c) => c.paso.fase === f.id).sort((a, b) => a.orden - b.orden)
+  const base = { fase: f.id, ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos: [] }
+  const total = f.escalones?.length ?? 0
+  const ultimo = propios[propios.length - 1]
+  if (!ultimo) {
+    const ms = modelos.filter((m) => m.fase === f.id).sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre)).slice(0, SITUACIONES_ESCALON)
+    if (!ms.length) return { ...base, estado: 'pendiente' }
+    return { ...base, estado: 'pendiente', accion: 'crear_lista', crear: { etapa: 'ensenar', ronda: 1, nivel: 1, modelos: ms.map((m) => ({ nombre: m.nombre, modelo_id: m.id })) } }
+  }
+  const nivel = ultimo.paso.nivel ?? 1
+  if (!dominado(ultimo)) return { ...base, estado: 'en_curso', actual: ultimo }
+  if (nivel >= total) return { ...base, estado: 'superada' }
+  return { ...base, estado: 'en_curso', accion: 'crear_lista', crear: { etapa: 'ensenar', ronda: 1, nivel: nivel + 1, modelos: ultimo.estimulos.map((e) => ({ nombre: e.nombre, modelo_id: e.modelo_id })) } }
+}
+
 // Recorrido completo: las fases se abren en orden (la de emparejamiento, si se empieza, va primero).
 // Las fases opcionales van aparte: si hay una empezada y sin superar, es la actual
 export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[], modelos: ModeloLista[] = []): { fases: EstadoFase[]; actual: EstadoFase | null } {
@@ -385,7 +415,14 @@ export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[], mode
       fases.push(bloqueada(f.id))
       continue
     }
-    const e = f.tipo === 'emparejamiento' ? estadoEmparejamiento(f.id, conjuntos) : f.tipo === 'lista' ? estadoLista(f.id, conjuntos, modelos) : estadoDeFase(f.id, conjuntos)
+    const e =
+      f.tipo === 'emparejamiento'
+        ? estadoEmparejamiento(f.id, conjuntos)
+        : f.tipo === 'lista'
+          ? estadoLista(f.id, conjuntos, modelos)
+          : f.tipo === 'escalones'
+            ? estadoEscalones(f, conjuntos, modelos)
+            : estadoDeFase(f.id, conjuntos)
     fases.push(e)
     if (e.estado !== 'superada' && e.estado !== 'opcional') abierta = false
   }
@@ -398,7 +435,7 @@ export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[], mode
       fases.push(abre ? { ...bloqueada(f.id), estado: 'opcional' } : bloqueada(f.id))
       continue
     }
-    const e = estadoDeFase(f.id, conjuntos)
+    const e = f.tipo === 'escalones' ? estadoEscalones(f, conjuntos, modelos) : estadoDeFase(f.id, conjuntos)
     fases.push(e)
     if (!opcionalActual && e.estado !== 'superada') opcionalActual = e
   }

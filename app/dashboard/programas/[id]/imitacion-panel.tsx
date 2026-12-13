@@ -27,6 +27,8 @@ export type PasoActual = {
   ofrecerUnoAUno: boolean
   ofrecerBajar: boolean
   nivel?: number
+  // Fases de escalones: el escalón en curso («1 min», «2 turnos»)
+  escalon?: string
 }
 export type ModeloPropio = { id: string; fase: string; nombre: string; delAlumno: boolean }
 export type ModeloLista = { id: string; fase: string; nombre: string }
@@ -205,7 +207,7 @@ export default function ImitacionPanel({
                     </button>
                   )}
                   {enCurso && !esActual && !f.opcional && opcionalEnCurso && <span className="text-xs text-slate-500">{t.enEspera}</span>}
-                  {esActual && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-indigo-700">{t.etapas[actual.etapa]}{actual.nivel ? ` · ${t.niveles[actual.nivel]}` : ''}</span>}
+                  {esActual && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-indigo-700">{actual.escalon ?? t.etapas[actual.etapa]}{actual.nivel ? ` · ${t.niveles[actual.nivel]}` : ''}</span>}
                   {esActual && !soloLectura && (
                     <Link href={`/dashboard/tomar-datos/aba/${actual.conjuntoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
                       {t.tomarDatos}

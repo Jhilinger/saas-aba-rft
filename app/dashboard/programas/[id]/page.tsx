@@ -361,7 +361,8 @@ export default async function ProgramaAlumnoPage({
                 })),
                 ofrecerUnoAUno: fa.ofrecerUnoAUno,
                 ofrecerBajar: !!fa.ofrecerBajar,
-                nivel: actual.paso.etapa === 'ensenar' ? actual.paso.nivel : undefined,
+                nivel: actual.paso.etapa === 'ensenar' && defFase(defFases, fa.fase).tipo === 'lista' ? actual.paso.nivel : undefined,
+                escalon: defFase(defFases, fa.fase).escalones?.[(actual.paso.nivel ?? 1) - 1],
               }
             : null
         }

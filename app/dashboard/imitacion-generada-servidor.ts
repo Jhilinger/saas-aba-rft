@@ -6,6 +6,7 @@ import {
   LADO_MATRIZ,
   MODELOS_ENSENAR,
   MODELOS_SONDEO,
+  SITUACIONES_ESCALON,
   aciertosPorEstimulo,
   defFase,
   defPorBase,
@@ -213,7 +214,7 @@ function matriz(d: Datos, f: DefFase, n: number, etapa: PasoFase['etapa'], exclu
 
 function modelosNuevos(d: Datos, fase: string, n: number, excluir = new Set<string>(), etapa: PasoFase['etapa'] = 'sondeo'): Modelo[] {
   const f = defFase(d.def, fase)
-  if (f.tipo === 'banco') return elegirDelBanco(d, fase, n, excluir)
+  if (f.tipo === 'banco' || f.tipo === 'escalones') return elegirDelBanco(d, fase, n, excluir)
   if (f.tipo === 'cadena') return cadenas(d, f, n)
   if (f.tipo === 'matriz') return matriz(d, f, n, etapa, excluir)
   // Generalización: sobre todo modelos que ya imita, más alguno nuevo
@@ -262,7 +263,10 @@ export async function asegurarFases(supabase: Supabase, programaAlumnoId: string
     const paso = (etapa: PasoFase['etapa']): PasoFase => ({ gen: d.def.gen, fase: f.fase, etapa, ronda: f.ronda })
     let creado: string | null = null
     if (f.accion === 'crear_lista' && f.crear) {
-      creado = await crearConjunto(supabase, d, { gen: d.def.gen, fase: f.fase, etapa: f.crear.etapa, ronda: f.crear.ronda, ...(f.crear.nivel ? { nivel: f.crear.nivel } : {}) }, f.crear.modelos)
+      // Primer escalón: las situaciones del alumno y las que ya hace primero
+      const primerEscalon = defFase(d.def, f.fase).tipo === 'escalones' && !d.conjuntos.some((c) => c.paso.fase === f.fase)
+      const modelos = primerEscalon ? elegirDelBanco(d, f.fase, SITUACIONES_ESCALON) : f.crear.modelos
+      creado = await crearConjunto(supabase, d, { gen: d.def.gen, fase: f.fase, etapa: f.crear.etapa, ronda: f.crear.ronda, ...(f.crear.nivel ? { nivel: f.crear.nivel } : {}) }, modelos)
     } else if (f.accion === 'crear_sondeo') {
       creado = await crearConjunto(supabase, d, paso('sondeo'), modelosNuevos(d, f.fase, MODELOS_SONDEO))
     } else if (f.accion === 'crear_ensenar') {
@@ -328,6 +332,8 @@ export async function empezarOpcional(supabase: Supabase, programaAlumnoId: stri
   const rec = recorrido(d)
   if (!f?.opcional || rec.fases.find((x) => x.fase === fase)?.estado !== 'opcional') return false
   if (rec.actual && defFase(d.def, rec.actual.fase).opcional) return false
+  if (f.tipo === 'escalones')
+    return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase, etapa: 'ensenar', ronda: 1, nivel: 1 }, elegirDelBanco(d, fase, SITUACIONES_ESCALON)))
   return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase, etapa: 'sondeo', ronda: 1 }, modelosNuevos(d, fase, MODELOS_SONDEO)))
 }
 
