@@ -133,7 +133,8 @@ export default function TomarDatosClient({
   const [notas, setNotas] = useState('')
   const [isPending, startTransition] = useTransition()
   // Con material o en la tableta (solo si el conjunto tiene actividad)
-  const [modo, setModo] = useState<'material' | 'tableta'>('material')
+  // (escribir: en la tableta por defecto)
+  const [modo, setModo] = useState<'material' | 'tableta'>(escritura ? 'tableta' : 'material')
   const [enTableta, setEnTableta] = useState(false)
   // Contar en la tableta: cuántos objetos sale en cada ensayo del bloque
   const [cantidades, setCantidades] = useState<number[]>([])
@@ -226,7 +227,7 @@ export default function TomarDatosClient({
       setTipoSonda(guardado.tipoSonda ?? 'normal')
       setInicioBloque(guardado.inicioBloque ?? null)
       setDuracionBloque(guardado.duracionBloque ?? null)
-      setModo(guardado.modo ?? 'material')
+      setModo(guardado.modo ?? (escritura ? 'tableta' : 'material'))
       setCorrecciones(guardado.correcciones ?? { total: 0, bien: 0 })
       setCantidades(guardado.cantidades ?? [])
       if (guardado.ensayos.length > 0 && guardado.ensayos.length === guardado.secuencia.length) {

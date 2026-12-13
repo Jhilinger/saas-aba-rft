@@ -1998,6 +1998,7 @@ export type Database = {
       programas_alumno: {
         Row: {
           modelos_preferentes: string[] | null
+          tipo_letra: string | null
           modelos_descartados: string[]
           actividad_tablet: Json | null
           alternar_ejemplares: boolean
@@ -2043,6 +2044,7 @@ export type Database = {
         }
         Insert: {
           modelos_preferentes?: string[] | null
+          tipo_letra?: string | null
           modelos_descartados?: string[]
           actividad_tablet?: Json | null
           alternar_ejemplares?: boolean
@@ -2088,6 +2090,7 @@ export type Database = {
         }
         Update: {
           modelos_preferentes?: string[] | null
+          tipo_letra?: string | null
           modelos_descartados?: string[]
           actividad_tablet?: Json | null
           alternar_ejemplares?: boolean

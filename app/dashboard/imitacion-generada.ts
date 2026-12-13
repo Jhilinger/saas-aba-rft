@@ -12,16 +12,22 @@ export const ID_IMITACION_GENERALIZADA = '9c4e1a70-3b2d-4f81-a6e5-0d7b2c8f1a04'
 export const ID_IMITACION_VOCAL = 'b7d2e4f1-6a3c-4e58-9d07-3f1a2c5e8b16'
 export const ID_OYENTE_GENERALIZADO = 'c3a9e6d2-4b1f-4f7a-8e25-6d0b9a1c3f27'
 export const ID_IGUALAR = 'e5b8c2a4-7d1f-4c39-a6e0-2f9d4b7c1e38'
+export const ID_TRAZOS = 'f1a7c3e9-2b4d-4e6f-8a1c-5d3b7e9f2a40'
+export const ID_ESCRIBIR_COPIANDO = 'a8d4f2b6-3c5e-4f71-9b2a-6e4c8d1f3b52'
+export const ID_COPIAR_NUMEROS = 'b9e5a3c7-4d6f-4a82-8c3b-7f5d9e2a4c63'
 
-export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar'
-export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos'
-export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number }
+export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'numeros'
+export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos' | 'papel'
+// nivel: paso de ayuda de la escritura en la tableta (1 repasar, 2 puntos, 3 inicio y flecha, 4 copiar)
+export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number; nivel?: number }
 
 // banco: modelos de su banco · cadena: une modelos ya imitados de otras fases · generalizacion:
 // modelos ya imitados y alguno nuevo, con otra persona · emparejamiento: opcional, sin sondeo,
 // se supera con el 50 % en 2 bloques · matriz: verbo × objeto (fuentes = [verbos, objetos] del banco);
-// se enseña la diagonal y se sondean combinaciones no enseñadas
-export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento' | 'matriz'
+// se enseña la diagonal y se sondean combinaciones no enseñadas · lista: escritura en la tableta con
+// una lista cerrada de formas (sondeo copiando, enseñar desde el paso 3 bajando o subiendo de paso,
+// y sonda final en papel con todas)
+export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento' | 'matriz' | 'lista'
 export type DefFase = {
   id: string
   numero: string
@@ -44,6 +50,10 @@ export type DefPrograma = {
   fases: DefFase[]
   // Fases cuyos modelos se ofrecen en la lista inicial «ya lo hace»
   listaInicial?: string[]
+  // Escritura: se elige el tipo de letra al empezar (programas_alumno.tipo_letra)
+  eligeLetra?: boolean
+  // Sin modelos propios (formas dibujadas en la app)
+  sinPropios?: boolean
 }
 
 export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
@@ -116,6 +126,37 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'intermodal', numero: 'E', tipo: 'banco', conjunto: 'Intermodal', opcional: true, abreTras: 'idObjetos' },
     ],
   },
+  trazos: {
+    gen: 'trazos',
+    programaBaseId: ID_TRAZOS,
+    banco: 'trazos',
+    sinPropios: true,
+    fases: [
+      { id: 'rectos', numero: '1', tipo: 'lista', conjunto: 'Trazos rectos' },
+      { id: 'curvos', numero: '2', tipo: 'lista', conjunto: 'Trazos curvos' },
+      { id: 'bucles', numero: '3', tipo: 'lista', conjunto: 'Bucles y muelles' },
+      { id: 'figuras', numero: '4', tipo: 'lista', conjunto: 'Figuras' },
+    ],
+  },
+  escribir: {
+    gen: 'escribir',
+    programaBaseId: ID_ESCRIBIR_COPIANDO,
+    banco: 'escribir',
+    eligeLetra: true,
+    fases: [
+      { id: 'eVocales', numero: '1', tipo: 'lista', conjunto: 'Vocales' },
+      { id: 'eConsonantes', numero: '2', tipo: 'lista', conjunto: 'Consonantes' },
+      { id: 'eSilabas', numero: '3', tipo: 'lista', conjunto: 'Sílabas' },
+      { id: 'ePalabras', numero: '4', tipo: 'lista', conjunto: 'Palabras' },
+    ],
+  },
+  numeros: {
+    gen: 'numeros',
+    programaBaseId: ID_COPIAR_NUMEROS,
+    banco: 'numeros',
+    sinPropios: true,
+    fases: [{ id: 'digitos', numero: '1', tipo: 'lista', conjunto: 'Números del 0 al 9' }],
+  },
 }
 
 // Lado de la matriz (verbos × objetos)
@@ -125,6 +166,8 @@ export const defPorBase = (programaBaseId: string | null | undefined): DefProgra
   Object.values(PROGRAMAS_FASES).find((d) => d.programaBaseId === programaBaseId) ?? null
 
 export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tipo === 'banco').map((f) => f.id)
+// Fases a las que quien diseña puede añadir modelos propios
+export const fasesConPropios = (def: DefPrograma) => (def.sinPropios ? [] : def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'lista').map((f) => f.id))
 export const defFase = (def: DefPrograma, fase: string) => def.fases.find((f) => f.id === fase)!
 
 export const MODELOS_SONDEO = 5
@@ -138,13 +181,18 @@ export function leerPaso(p: Json | null | undefined): PasoFase | null {
   const o = p as Record<string, unknown>
   const def = PROGRAMAS_FASES[o.gen as GenFases]
   if (!def || !def.fases.some((f) => f.id === o.fase)) return null
-  if (!['sondeo', 'ensenar', 'uno', 'dos'].includes(o.etapa as string)) return null
-  return { gen: def.gen, fase: o.fase as string, etapa: o.etapa as EtapaFase, ronda: Number(o.ronda) || 1 }
+  if (!['sondeo', 'ensenar', 'uno', 'dos', 'papel'].includes(o.etapa as string)) return null
+  const nivel = [1, 2, 3, 4].includes(Number(o.nivel)) ? Number(o.nivel) : undefined
+  return { gen: def.gen, fase: o.fase as string, etapa: o.etapa as EtapaFase, ronda: Number(o.ronda) || 1, ...(nivel ? { nivel } : {}) }
 }
 
 export function nombreConjunto(p: PasoFase): string {
   const f = defFase(PROGRAMAS_FASES[p.gen], p.fase)
   if (f.tipo === 'emparejamiento') return f.conjunto
+  if (f.tipo === 'lista') {
+    const e = p.etapa === 'sondeo' ? `sondeo ${p.ronda}` : p.etapa === 'papel' ? `en papel ${p.ronda}` : `enseñar ${p.ronda}, paso ${p.nivel ?? 3}`
+    return `${f.conjunto} · ${e}`
+  }
   const etapa = p.etapa === 'sondeo' ? `sondeo ${p.ronda}` : p.etapa === 'ensenar' ? `enseñar ${p.ronda}` : p.etapa === 'uno' ? 'uno a uno' : 'dos alternados'
   return `${f.conjunto} · ${etapa}`
 }
@@ -191,7 +239,10 @@ export function aciertosPorEstimulo(c: ConjuntoFase): Map<string, number> {
   return new Map([...m].map(([k, v]) => [k, v.t ? v.a / v.t : 0]))
 }
 
-export type Accion = 'crear_sondeo' | 'crear_ensenar' | 'crear_dos'
+export type Accion = 'crear_sondeo' | 'crear_ensenar' | 'crear_dos' | 'crear_lista'
+// Fase de lista: qué conjunto crear (modelos ya elegidos)
+export type CrearLista = { etapa: EtapaFase; ronda: number; nivel?: number; modelos: { nombre: string; modelo_id: string | null }[] }
+export type ModeloLista = { id: string; fase: string; nombre: string; orden: number }
 
 export type EstadoFase = {
   fase: string
@@ -203,7 +254,10 @@ export type EstadoFase = {
   // Lo que la app debe crear (automático)
   accion: Accion | null
   ofrecerUnoAUno: boolean
-  sondeos: { ronda: number; aciertos: number; total: number; superado: boolean }[]
+  sondeos: { ronda: number; aciertos: number; total: number; superado: boolean; papel?: boolean }[]
+  // Fases de lista
+  crear?: CrearLista
+  ofrecerBajar?: boolean
 }
 
 const dominado = (c: ConjuntoFase) => c.estado === 'dominado' || c.estado === 'mantenimiento'
@@ -251,9 +305,77 @@ function estadoDeFase(fase: string, conjuntos: ConjuntoFase[]): EstadoFase {
   return { ...base, estado: 'en_curso', ronda, actual: ensenar, ofrecerUnoAUno }
 }
 
+// Fase de lista cerrada (escritura): solo cuenta el último conjunto de la fase. Un modelo está
+// aprendido si lo copió bien en un sondeo o si se dominó copiando (paso 4). Cuando todos lo están, sonda
+// en papel con todos (80 %); lo que falle en papel se vuelve a enseñar copiando y se sondea otra vez en
+// papel solo eso
+const NIVEL_INICIAL = 3
+const NIVEL_COPIA = 4
+function estadoLista(fase: string, conjuntos: ConjuntoFase[], modelos: ModeloLista[]): EstadoFase {
+  const propios = conjuntos.filter((c) => c.paso.fase === fase).sort((a, b) => a.orden - b.orden)
+  const ronda = (e: EtapaFase) => Math.max(0, ...propios.filter((c) => c.paso.etapa === e).map((c) => c.paso.ronda)) + 1
+  const sondeos = propios
+    .filter((c) => c.paso.etapa === 'sondeo' || c.paso.etapa === 'papel')
+    .flatMap((c) => {
+      const r = resultadoSondeo(c)
+      return r ? [{ ronda: c.paso.ronda, aciertos: r.aciertos, total: r.total, superado: r.superado, ...(c.paso.etapa === 'papel' ? { papel: true } : {}) }] : []
+    })
+  const base = { fase, ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos }
+  const modelo = (e: EstimuloConjunto) => ({ nombre: e.nombre, modelo_id: e.modelo_id })
+  const crear = (c: CrearLista): EstadoFase => ({ ...base, estado: propios.length ? 'en_curso' : 'pendiente', ronda: c.ronda, accion: 'crear_lista', crear: c })
+  const ensenar = (ms: { nombre: string; modelo_id: string | null }[], nivel: number, r = ronda('ensenar')) => crear({ etapa: 'ensenar', ronda: r, nivel, modelos: ms })
+
+  const ultimo = propios[propios.length - 1]
+  if (ultimo) {
+    const r = ultimo.paso.etapa === 'sondeo' || ultimo.paso.etapa === 'papel' ? resultadoSondeo(ultimo) : null
+    if ((ultimo.paso.etapa === 'sondeo' || ultimo.paso.etapa === 'papel') && !r) return { ...base, estado: 'en_curso', ronda: ultimo.paso.ronda, actual: ultimo }
+    if (ultimo.paso.etapa === 'ensenar') {
+      const nivel = ultimo.paso.nivel ?? NIVEL_INICIAL
+      if (!dominado(ultimo)) {
+        const ult = porFecha(ultimo.bloques.filter((b) => b.fase === 'intervencion')).slice(-2)
+        const ofrecerBajar = nivel > 1 && ult.length === 2 && ult.every((b) => (b.porcentaje ?? 0) < UMBRAL_UNO_A_UNO)
+        return { ...base, estado: 'en_curso', ronda: ultimo.paso.ronda, actual: ultimo, ofrecerBajar }
+      }
+      // Sube un paso con los mismos modelos (misma ronda)
+      if (nivel < NIVEL_COPIA) return ensenar(ultimo.estimulos.map(modelo), nivel + 1, ultimo.paso.ronda)
+    }
+    if (ultimo.paso.etapa === 'papel' && r!.superado) return { ...base, estado: 'superada', ronda: ultimo.paso.ronda }
+    if (ultimo.paso.etapa === 'sondeo' && r!.fallados.size > 0) {
+      const fallados = ultimo.estimulos.filter((e) => r!.fallados.has(e.id)).slice(0, 3).map(modelo)
+      return ensenar(fallados, NIVEL_INICIAL)
+    }
+  }
+  // Tras una sonda en papel fallida: enseñar (copiando) lo fallado y volver a sondearlo en papel
+  const papeles = propios.filter((c) => c.paso.etapa === 'papel')
+  const papel = papeles[papeles.length - 1]
+  if (papel) {
+    const r = resultadoSondeo(papel)!
+    const enseñadosDespues = new Set(
+      propios.filter((c) => c.orden > papel.orden && c.paso.etapa === 'ensenar' && (c.paso.nivel ?? 0) >= NIVEL_COPIA && dominado(c)).flatMap((c) => c.estimulos.map((e) => e.nombre))
+    )
+    const falladosPapel = papel.estimulos.filter((e) => r.fallados.has(e.id))
+    const quedan = falladosPapel.filter((e) => !enseñadosDespues.has(e.nombre))
+    if (quedan.length) return ensenar(quedan.slice(0, 3).map(modelo), NIVEL_COPIA)
+    return crear({ etapa: 'papel', ronda: ronda('papel'), modelos: falladosPapel.map(modelo) })
+  }
+  // Aprendidos: acertados en un sondeo o dominados copiando
+  const aprendidos = new Set<string>()
+  for (const c of propios) {
+    if (c.paso.etapa === 'sondeo') {
+      const r = resultadoSondeo(c)
+      for (const e of c.estimulos) if (r?.acertados.has(e.id)) aprendidos.add(e.nombre)
+    } else if (c.paso.etapa === 'ensenar' && (c.paso.nivel ?? 0) >= NIVEL_COPIA && dominado(c)) for (const e of c.estimulos) aprendidos.add(e.nombre)
+  }
+  const lista = modelos.filter((m) => m.fase === fase).sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre))
+  const quedan = lista.filter((m) => !aprendidos.has(m.nombre))
+  if (quedan.length) return crear({ etapa: 'sondeo', ronda: ronda('sondeo'), nivel: NIVEL_COPIA, modelos: quedan.slice(0, 5).map((m) => ({ nombre: m.nombre, modelo_id: m.id })) })
+  if (!lista.length) return { ...base, estado: 'pendiente' }
+  return crear({ etapa: 'papel', ronda: ronda('papel'), modelos: lista.map((m) => ({ nombre: m.nombre, modelo_id: m.id })) })
+}
+
 // Recorrido completo: las fases se abren en orden (la de emparejamiento, si se empieza, va primero).
 // Las fases opcionales van aparte: si hay una empezada y sin superar, es la actual
-export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[]): { fases: EstadoFase[]; actual: EstadoFase | null } {
+export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[], modelos: ModeloLista[] = []): { fases: EstadoFase[]; actual: EstadoFase | null } {
   const fases: EstadoFase[] = []
   const bloqueada = (fase: string): EstadoFase => ({ fase, estado: 'bloqueada', ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos: [] })
   let abierta = true
@@ -263,7 +385,7 @@ export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[]): { f
       fases.push(bloqueada(f.id))
       continue
     }
-    const e = f.tipo === 'emparejamiento' ? estadoEmparejamiento(f.id, conjuntos) : estadoDeFase(f.id, conjuntos)
+    const e = f.tipo === 'emparejamiento' ? estadoEmparejamiento(f.id, conjuntos) : f.tipo === 'lista' ? estadoLista(f.id, conjuntos, modelos) : estadoDeFase(f.id, conjuntos)
     fases.push(e)
     if (e.estado !== 'superada' && e.estado !== 'opcional') abierta = false
   }
@@ -295,11 +417,12 @@ export function unirModelos(nombres: string[], unir: DefFase['unir']): string {
 }
 
 // Qué aviso de textos.imitacion.avisos corresponde a cada paso en la toma de datos
-export type ClaveAviso = 'sondeo' | 'sondeoGeneralizacion' | 'sondeoMatriz' | 'ensenar' | 'ensenarGeneralizacion' | 'ensenarMatriz' | 'uno' | 'dos' | 'emparejamiento'
+export type ClaveAviso = 'sondeo' | 'sondeoGeneralizacion' | 'sondeoMatriz' | 'ensenar' | 'ensenarGeneralizacion' | 'ensenarMatriz' | 'uno' | 'dos' | 'emparejamiento' | 'papel'
 export function claveAviso(p: PasoFase): { gen: GenFases; clave: ClaveAviso } {
   const tipo = defFase(PROGRAMAS_FASES[p.gen], p.fase).tipo
   const gen = p.gen
   if (tipo === 'emparejamiento') return { gen, clave: 'emparejamiento' }
+  if (p.etapa === 'papel') return { gen, clave: 'papel' }
   if (p.etapa === 'sondeo') return { gen, clave: tipo === 'generalizacion' ? 'sondeoGeneralizacion' : tipo === 'matriz' ? 'sondeoMatriz' : 'sondeo' }
   if (p.etapa === 'uno' || p.etapa === 'dos') return { gen, clave: p.etapa }
   return { gen, clave: tipo === 'generalizacion' ? 'ensenarGeneralizacion' : tipo === 'matriz' ? 'ensenarMatriz' : 'ensenar' }

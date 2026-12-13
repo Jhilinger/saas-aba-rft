@@ -1,4 +1,7 @@
 import type { createClient } from '@/utils/supabase/server'
+import type { Json } from '@/database.types'
+import { TRAZOS, PREFIJO_TRAZO } from './escritura/trazos'
+import type { TipoLetra } from './escritura/actividad'
 import {
   LADO_MATRIZ,
   MODELOS_ENSENAR,
@@ -34,7 +37,7 @@ const barajar = <T,>(xs: T[]) => {
 export async function cargarFases(supabase: Supabase, programaAlumnoId: string) {
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, alumno_id, programa_base_id, modelos_descartados, modelos_preferentes')
+    .select('id, alumno_id, programa_base_id, modelos_descartados, modelos_preferentes, tipo_letra')
     .eq('id', programaAlumnoId)
     .maybeSingle()
   const def = defPorBase(programa?.programa_base_id)
@@ -77,6 +80,27 @@ export async function cargarFases(supabase: Supabase, programaAlumnoId: string) 
 }
 
 type Datos = NonNullable<Awaited<ReturnType<typeof cargarFases>>>
+
+// Recorrido con los modelos del banco (las fases de lista los necesitan)
+export const recorrido = (d: Datos) =>
+  recorridoFases(d.def, d.conjuntos, d.banco.filter((m) => !d.programa.modelos_descartados.includes(m.id)))
+
+// Escritura en la tableta: la actividad de cada paso de ayuda (1 repasar · 2 puntos · 3 inicio,
+// flecha y final · 4 copiar); en el sondeo, sin color al trazar. En papel, sin tableta
+const AYUDA_ESCRITURA: Record<number, { paso: number; tamano: string; banda: string }> = {
+  1: { paso: 1, tamano: 'grande', banda: 'ancha' },
+  2: { paso: 2, tamano: 'grande', banda: 'media' },
+  3: { paso: 3, tamano: 'mediano', banda: 'media' },
+  4: { paso: 4, tamano: 'mediano', banda: 'media' },
+}
+function actividadEscritura(d: Datos, paso: PasoFase): Json | null {
+  if (defFase(d.def, paso.fase).tipo !== 'lista' || paso.etapa === 'papel') return null
+  const a = AYUDA_ESCRITURA[paso.nivel ?? 3]
+  const letra: TipoLetra | undefined = d.def.eligeLetra ? ((d.programa.tipo_letra as TipoLetra | null) ?? 'palo') : undefined
+  return { tipo: 'trazo', ...a, feedback: paso.etapa !== 'sondeo', ...(letra ? { letra } : {}) }
+}
+const CLAVE_TRAZO = new Map(Object.entries(TRAZOS).map(([k, v]) => [v.nombre, k]))
+const conceptoDe = (d: Datos, nombre: string) => (d.def.banco === 'trazos' && CLAVE_TRAZO.has(nombre) ? PREFIJO_TRAZO + CLAVE_TRAZO.get(nombre) : null)
 
 // Modelos del banco de una fase sin ver: primero los que ya hace, luego los del alumno, luego por orden
 export function sinVer(d: Datos, fase: string): ModeloBanco[] {
@@ -209,13 +233,16 @@ async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoFase, model
       programa_alumno_id: d.programa.id,
       nombre: nombreConjunto(paso),
       orden: d.maxOrden + 1,
-      estado: paso.etapa === 'sondeo' ? 'linea_base' : 'adquisicion',
+      estado: paso.etapa === 'sondeo' || paso.etapa === 'papel' ? 'linea_base' : 'adquisicion',
       paso,
+      actividad_tablet: actividadEscritura(d, paso),
     })
     .select('id')
     .single()
   if (error || !c) return null
-  await supabase.from('estimulos_alumno').insert(modelos.map((m, i) => ({ conjunto_id: c.id, nombre: m.nombre, modelo_id: m.modelo_id, orden: i + 1 })))
+  await supabase
+    .from('estimulos_alumno')
+    .insert(modelos.map((m, i) => ({ conjunto_id: c.id, nombre: m.nombre, modelo_id: m.modelo_id, orden: i + 1, concepto_imagen: conceptoDe(d, m.nombre) })))
   return c.id
 }
 
@@ -223,17 +250,20 @@ async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoFase, model
 // tomar datos. Devuelve el recorrido y, si falta algo, un aviso: 'noQuedan' (sin modelos nuevos)
 // o 'lista' (falta la lista inicial de lo que ya hace).
 export async function asegurarFases(supabase: Supabase, programaAlumnoId: string) {
-  const aviso: 'noQuedan' | 'lista' | null = null
+  const aviso: 'noQuedan' | 'lista' | 'letra' | null = null
   for (let vuelta = 0; vuelta < 4; vuelta++) {
     const d = await cargarFases(supabase, programaAlumnoId)
     if (!d) return null
-    const rec = recorridoFases(d.def, d.conjuntos)
+    const rec = recorrido(d)
     if (d.def.listaInicial && d.programa.modelos_preferentes === null && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'lista' as const }
+    if (d.def.eligeLetra && !d.programa.tipo_letra && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'letra' as const }
     const f = rec.actual
     if (!f || !f.accion) return { ...rec, datos: d, aviso }
     const paso = (etapa: PasoFase['etapa']): PasoFase => ({ gen: d.def.gen, fase: f.fase, etapa, ronda: f.ronda })
     let creado: string | null = null
-    if (f.accion === 'crear_sondeo') {
+    if (f.accion === 'crear_lista' && f.crear) {
+      creado = await crearConjunto(supabase, d, { gen: d.def.gen, fase: f.fase, etapa: f.crear.etapa, ronda: f.crear.ronda, ...(f.crear.nivel ? { nivel: f.crear.nivel } : {}) }, f.crear.modelos)
+    } else if (f.accion === 'crear_sondeo') {
       creado = await crearConjunto(supabase, d, paso('sondeo'), modelosNuevos(d, f.fase, MODELOS_SONDEO))
     } else if (f.accion === 'crear_ensenar') {
       // Primero los que falló en el sondeo; se completa con nuevos
@@ -252,7 +282,7 @@ export async function asegurarFases(supabase: Supabase, programaAlumnoId: string
     if (!creado) return { ...rec, datos: d, aviso: 'noQuedan' as const }
   }
   const d = await cargarFases(supabase, programaAlumnoId)
-  return d ? { ...recorridoFases(d.def, d.conjuntos), datos: d, aviso } : null
+  return d ? { ...recorrido(d), datos: d, aviso } : null
 }
 
 // Los n modelos con menos aciertos en la enseñanza
@@ -267,7 +297,7 @@ export function peoresDe(c: ConjuntoFase, n: number): Modelo[] {
 export async function crearUnoAUno(supabase: Supabase, programaAlumnoId: string) {
   const d = await cargarFases(supabase, programaAlumnoId)
   if (!d) return false
-  const f = recorridoFases(d.def, d.conjuntos).actual
+  const f = recorrido(d).actual
   if (!f?.ofrecerUnoAUno || !f.actual) return false
   return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase: f.fase, etapa: 'uno', ronda: f.ronda }, peoresDe(f.actual, 1)))
 }
@@ -295,10 +325,20 @@ export async function empezarOpcional(supabase: Supabase, programaAlumnoId: stri
   const d = await cargarFases(supabase, programaAlumnoId)
   if (!d) return false
   const f = d.def.fases.find((x) => x.id === fase)
-  const rec = recorridoFases(d.def, d.conjuntos)
+  const rec = recorrido(d)
   if (!f?.opcional || rec.fases.find((x) => x.fase === fase)?.estado !== 'opcional') return false
   if (rec.actual && defFase(d.def, rec.actual.fase).opcional) return false
   return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase, etapa: 'sondeo', ronda: 1 }, modelosNuevos(d, fase, MODELOS_SONDEO)))
+}
+
+// Escritura: si no avanza, se baja un paso de ayuda con los mismos modelos
+export async function bajarPasoEscritura(supabase: Supabase, programaAlumnoId: string) {
+  const d = await cargarFases(supabase, programaAlumnoId)
+  if (!d) return false
+  const f = recorrido(d).actual
+  if (!f?.ofrecerBajar || !f.actual) return false
+  const p = f.actual.paso
+  return !!(await crearConjunto(supabase, d, { ...p, nivel: (p.nivel ?? 3) - 1 }, f.actual.estimulos.map((e) => ({ nombre: e.nombre, modelo_id: e.modelo_id }))))
 }
 
 export type { DefPrograma }

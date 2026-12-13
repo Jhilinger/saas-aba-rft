@@ -29,7 +29,7 @@ import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
-import { PROGRAMAS_FASES, defFase, defPorBase, fasesConBanco, recorridoFases } from '../../imitacion-generada'
+import { PROGRAMAS_FASES, defFase, defPorBase, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
 import { asegurarFases, cargarFases, ladosMatriz } from '../../imitacion-generada-servidor'
 import { textosServidor } from '../../textos/servidor'
 
@@ -324,7 +324,8 @@ export default async function ProgramaAlumnoPage({
       <ImitacionPanel
         programaAlumnoId={id}
         gen={defFases.gen}
-        fasesBanco={bancoFases}
+        fasesBanco={fasesConPropios(defFases)}
+        tipoLetra={defFases.eligeLetra ? (imitacion.datos.programa.tipo_letra ?? null) : undefined}
         lista={
           imitacion.aviso === 'lista'
             ? imitacion.datos.banco
@@ -359,13 +360,15 @@ export default async function ProgramaAlumnoPage({
                   cambiable: actual.bloques.length === 0 && ['sondeo', 'ensenar'].includes(actual.paso.etapa) && !!e.modelo_id && bancoFases.includes(fa.fase),
                 })),
                 ofrecerUnoAUno: fa.ofrecerUnoAUno,
+                ofrecerBajar: !!fa.ofrecerBajar,
+                nivel: actual.paso.etapa === 'ensenar' ? actual.paso.nivel : undefined,
               }
             : null
         }
         aviso={imitacion.aviso}
         propios={imitacion.datos.banco.filter((m) => m.clinica_id).map((m) => ({ id: m.id, fase: m.fase, nombre: m.nombre, delAlumno: !!m.alumno_id }))}
         soloLectura={false}
-        disena={disena}
+        disena={disena && fasesConPropios(defFases).length > 0}
       />
     )
   })()

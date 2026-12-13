@@ -2,8 +2,8 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { fasesConBanco } from '../../imitacion-generada'
-import { asegurarFases, cambiarObjetoMatriz, cargarFases, crearEmparejamiento, crearUnoAUno, empezarOpcional, sinVer } from '../../imitacion-generada-servidor'
+import { fasesConBanco, fasesConPropios } from '../../imitacion-generada'
+import { asegurarFases, bajarPasoEscritura, cambiarObjetoMatriz, cargarFases, crearEmparejamiento, crearUnoAUno, empezarOpcional, sinVer } from '../../imitacion-generada-servidor'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 
 const refrescar = (id: string) => revalidatePath(`/dashboard/programas/${id}`)
@@ -27,6 +27,24 @@ export async function empezarFaseOpcional(programaAlumnoId: string, fase: string
   const ok = await empezarOpcional(supabase, programaAlumnoId, fase)
   refrescar(programaAlumnoId)
   return ok ? { success: true } : { error: 'Esta fase no se puede empezar ahora (termine antes la opcional en curso).' }
+}
+
+export async function bajarPaso(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const ok = await bajarPasoEscritura(supabase, programaAlumnoId)
+  refrescar(programaAlumnoId)
+  return ok ? { success: true } : { error: 'Ahora no toca bajar de paso.' }
+}
+
+// Escritura: tipo de letra del alumno (vale para los conjuntos que se creen desde ahora)
+export async function guardarTipoLetra(programaAlumnoId: string, tipo: string) {
+  if (!['palo', 'script', 'ligada'].includes(tipo)) return { error: 'Tipo de letra no válido' }
+  const supabase = await createClient()
+  const { error } = await supabase.from('programas_alumno').update({ tipo_letra: tipo }).eq('id', programaAlumnoId)
+  if (error) return { error: error.message }
+  await asegurarFases(supabase, programaAlumnoId)
+  refrescar(programaAlumnoId)
+  return { success: true }
 }
 
 // Lista inicial: modelos que el alumno ya hace por sí solo (salen primero). Con ella se crea el
@@ -80,7 +98,7 @@ export async function anadirModelo(programaAlumnoId: string, fase: string, nombr
   if (!perfil?.clinica_id) return { error: 'Su usuario no pertenece a una clínica.' }
   const d = await cargarFases(supabase, programaAlumnoId)
   if (!d) return { error: 'Programa no encontrado' }
-  if (!fasesConBanco(d.def).includes(fase)) return { error: 'Fase no válida' }
+  if (!fasesConPropios(d.def).includes(fase)) return { error: 'Fase no válida' }
   const texto1 = texto.charAt(0).toUpperCase() + texto.slice(1)
   const { data: modelo, error } = await supabase
     .from('modelos_banco')
