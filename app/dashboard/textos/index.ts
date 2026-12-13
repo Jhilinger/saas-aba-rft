@@ -922,6 +922,47 @@ const es = {
           papel: '',
         },
       },
+      rja: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Seguir el señalado y seguir la mirada van por escalones (la ayuda se retira de más a menos) con las mismas tres cosas interesantes; al dominar un escalón, se pasa al siguiente. Al final, sondeo con otra persona y en otro sitio.',
+        terminado: 'Programa superado: mira lo que otra persona señala o mira, también solo con los ojos, con personas y en sitios distintos.',
+        avisos: {
+          sondeo: '',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: lo hace otra persona (familia, otro terapeuta) en otro sitio o en una rutina, sin ayudas ni refuerzo por la respuesta. «Lo hace» si mira la cosa en menos de 3 s. Con 4 de 5, el programa está superado.',
+          sondeoMatriz: '',
+          ensenar:
+            'Ponga la cosa interesante donde indica el escalón, sin que el alumno la esté mirando. Diga «¡Mira!» con el gesto del escalón (señalar o mirar). «Lo hace» si mira la cosa en menos de 3 s; refuerce enseguida con la propia cosa (que se encienda, se mueva o dársela). Si no mira, acérquela o señale más cerca y repita.',
+          ensenarGeneralizacion:
+            'Enseñar con otra persona u otro sitio: la persona nueva dice «¡Mira!» y señala o mira; refuerce con la propia cosa. Si hace falta, señale más cerca.',
+          ensenarMatriz: '',
+          uno: 'Uno a uno: una sola cosa en ensayos seguidos, con el gesto del escalón.',
+          dos: 'Dos alternados: las dos cosas mezcladas al azar.',
+          emparejamiento: '',
+          papel: '',
+        },
+      },
+      ija: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 situaciones nuevas: con 4 de 5, se supera; si no, se enseñan 3 y se vuelve a sondear con otras. Lo que refuerza es su reacción hacia lo compartido («¡Sí, un avión!»), nunca darle la cosa: eso sería enseñar un mando. Si su atención aún no le refuerza, empiece por «Que compartir valga».',
+        terminado: 'Programa superado: alterna la mirada, muestra, señala y comenta para compartir, ante novedades y con personas distintas.',
+        empezarEmparejamiento: 'Empezar por «Que compartir valga»',
+        avisos: {
+          sondeo:
+            'Sondeo: monte la situación sin decir nada y espere 5 s mirando también la cosa. «Lo hace» si inicia como pide la fase. Sin ayudas; si inicia, reaccione con entusiasmo hacia la cosa, pero no se la dé. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: otra persona, en otro sitio o en una rutina, monta la situación sin decir nada y espera 5 s. «Lo hace» si señala o comenta para compartir. Con 4 de 5, el programa está superado.',
+          sondeoMatriz: '',
+          ensenar:
+            'Monte la situación sin decir nada y espere 5 s. Si no inicia, ayude con el gesto de la fase (mire la cosa y luego al alumno, o señale usted) y retire la ayuda en cuanto pueda. Al iniciar, reaccione enseguida con entusiasmo hacia la cosa («¡Sí, un avión!»). No le dé la cosa como consecuencia. Varíe lo concreto dentro de cada situación para que siga siendo novedad.',
+          ensenarGeneralizacion:
+            'Enseñar con otra persona u otro sitio: la persona nueva monta la situación y reacciona con entusiasmo cuando el alumno comparte.',
+          ensenarMatriz: '',
+          uno: 'Uno a uno: una sola situación en ensayos seguidos; varíe lo concreto para que siga siendo novedad.',
+          dos: 'Dos situaciones alternadas al azar.',
+          emparejamiento:
+            'Que compartir valga: muestre algo interesante y, mientras el alumno lo mira, reaccione con entusiasmo hacia ello («¡Hala, mira!»), sin pedirle nada. Después espere 5 s: «Lo hace» si le mira a usted. Se supera con el 50 % en 2 bloques.',
+          papel: '',
+        },
+      },
     },
     fases: {
       objetos: { nombre: 'Acciones con objetos', ejemplo: 'empujar un coche, meter una pelota en un cubo' },
@@ -1020,6 +1061,15 @@ const es = {
       eSilabas: { nombre: 'Sílabas', ejemplo: 'ma, pe, li' },
       ePalabras: { nombre: 'Palabras', ejemplo: 'mamá, pato, luna' },
       digitos: { nombre: 'Números del 0 al 9', ejemplo: '1, 2, 3…' },
+      senalado: { nombre: 'Seguir el señalado', ejemplo: '«¡Mira!» señalando: cerca → al otro lado → fuera de su vista' },
+      mirada: { nombre: 'Seguir la mirada', ejemplo: '«¡Mira!» girando la cabeza → solo con los ojos' },
+      genRja: { nombre: 'Otra persona y otro sitio', ejemplo: 'su madre señala un perro en el parque' },
+      empCompartir: { nombre: 'Que compartir valga', ejemplo: 'su reacción con lo interesante, sin pedirle nada' },
+      alternar: { nombre: 'Alternar la mirada', ejemplo: 'mira la cosa, a usted y otra vez la cosa', aviso: '«Lo hace» si mira la cosa, después a usted y otra vez la cosa.' },
+      mostrar: { nombre: 'Mostrar', ejemplo: 'le enseña el juguete nuevo, sin dárselo', aviso: '«Lo hace» si le enseña la cosa mirándole, sin dársela para que haga algo con ella.' },
+      senalar: { nombre: 'Señalar para compartir', ejemplo: 'señala el avión y le mira', aviso: '«Lo hace» si señala la cosa y le mira (no para pedirla).' },
+      comentar: { nombre: 'Comentar', ejemplo: 'señala y dice «¡Mira!» o «¡Un avión!»', aviso: '«Lo hace» si señala o mira la cosa y dice algo para compartir («¡Mira!», su nombre, «¡Hala!»).' },
+      genIja: { nombre: 'Otra persona y otro sitio', ejemplo: 'en el parque, señala un perro a su padre' },
       sentado: {
         nombre: 'Permanecer sentado',
         ejemplo: 'en la mesa de trabajo, 30 s → 3 min',

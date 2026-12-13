@@ -203,7 +203,7 @@ export default function ImitacionPanel({
                       onClick={() => ejecutar(() => empezarEmparejamiento(programaAlumnoId))}
                       className="rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
                     >
-                      {t.empezarEmparejamiento}
+                      {'empezarEmparejamiento' in T ? T.empezarEmparejamiento : t.empezarEmparejamiento}
                     </button>
                   )}
                   {enCurso && !esActual && !f.opcional && opcionalEnCurso && <span className="text-xs text-slate-500">{t.enEspera}</span>}

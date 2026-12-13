@@ -15,8 +15,10 @@ export const ID_IGUALAR = 'e5b8c2a4-7d1f-4c39-a6e0-2f9d4b7c1e38'
 export const ID_TRAZOS = 'f1a7c3e9-2b4d-4e6f-8a1c-5d3b7e9f2a40'
 export const ID_ESCRIBIR_COPIANDO = 'a8d4f2b6-3c5e-4f71-9b2a-6e4c8d1f3b52'
 export const ID_TOLERAR = 'd4c8b2e6-5a1f-4b93-8e7d-1c6f3a9b5e20'
+export const ID_RESPONDER_AC = 'e7a3c9d1-2f6b-4c84-9a5e-3b8d1f7c2a61'
+export const ID_INICIAR_AC = 'f2b6d8e4-7c1a-4d95-8b3f-6a9e2c5d1b72'
 
-export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'tolerar'
+export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'tolerar' | 'rja' | 'ija'
 export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos' | 'papel'
 // nivel: paso de ayuda de la escritura en la tableta (1 repasar, 2 puntos, 3 inicio y flecha, 4 copiar)
 export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number; nivel?: number }
@@ -165,6 +167,33 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'turno', numero: '3', tipo: 'escalones', conjunto: 'Esperar turno', escalones: ['1 turno', '2 turnos', '3 turnos'] },
       { id: 'aceptarNo', numero: '4', tipo: 'escalones', conjunto: 'Aceptar un no', escalones: ['Con alternativa, poco preferido', 'Con alternativa, muy preferido', 'Ahora no: esperar', 'No, sin alternativa'] },
       { id: 'situaciones', numero: 'A', tipo: 'escalones', conjunto: 'Situaciones necesarias', escalones: ['Paso 1: ver y tocar', 'Paso 2: acercarlo al cuerpo', 'Paso 3: hacerlo'], opcional: true, abreTras: 'sentado' },
+    ],
+  },
+  // Atención conjunta: dos operantes (Holth, 2005). Responder: la mirada o el señalar del otro es el
+  // discriminativo y refuerza lo que encuentra; la ayuda se retira por escalones
+  rja: {
+    gen: 'rja',
+    programaBaseId: ID_RESPONDER_AC,
+    banco: 'rja',
+    fases: [
+      { id: 'senalado', numero: '1', tipo: 'escalones', conjunto: 'Seguir el señalado', escalones: ['Cerca, al alcance de la mano', 'Al otro lado de la sala', 'Fuera de su campo visual'] },
+      { id: 'mirada', numero: '2', tipo: 'escalones', conjunto: 'Seguir la mirada', escalones: ['Girando la cabeza', 'Solo con los ojos'] },
+      { id: 'genRja', numero: '3', tipo: 'generalizacion', conjunto: 'Otra persona y otro sitio', fuentes: ['senalado', 'mirada'], nuevosDe: ['senalado', 'mirada'] },
+    ],
+  },
+  // Iniciar: lo que refuerza es la reacción del otro hacia lo compartido, nunca el objeto (si no,
+  // sería un mando). Emparejar, opcional, si la atención del adulto aún no refuerza
+  ija: {
+    gen: 'ija',
+    programaBaseId: ID_INICIAR_AC,
+    banco: 'ija',
+    fases: [
+      { id: 'empCompartir', numero: '0', tipo: 'emparejamiento', conjunto: 'Que compartir valga' },
+      { id: 'alternar', numero: '1', tipo: 'banco', conjunto: 'Alternar la mirada' },
+      { id: 'mostrar', numero: '2', tipo: 'banco', conjunto: 'Mostrar' },
+      { id: 'senalar', numero: '3', tipo: 'banco', conjunto: 'Señalar para compartir' },
+      { id: 'comentar', numero: '4', tipo: 'banco', conjunto: 'Comentar' },
+      { id: 'genIja', numero: '5', tipo: 'generalizacion', conjunto: 'Otra persona y otro sitio', fuentes: ['senalar', 'comentar'], nuevosDe: ['senalar', 'comentar'] },
     ],
   },
 }
