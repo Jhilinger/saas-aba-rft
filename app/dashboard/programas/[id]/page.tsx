@@ -29,8 +29,9 @@ import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
-import { FASES_CON_BANCO, FASES_IMITACION, ID_IMITACION_GENERALIZADA } from '../../imitacion-generada'
-import { asegurarImitacion } from '../../imitacion-generada-servidor'
+import { PROGRAMAS_FASES, defFase, defPorBase, fasesConBanco, recorridoFases } from '../../imitacion-generada'
+import { asegurarFases, cargarFases } from '../../imitacion-generada-servidor'
+import { textosServidor } from '../../textos/servidor'
 
 export default async function ProgramaAlumnoPage({
   params,
@@ -296,36 +297,67 @@ export default async function ProgramaAlumnoPage({
   }
 
   // «Imitación Generalizada»: la app crea el conjunto que toca antes de listarlos
-  const imitacion = programa.programa_base_id === ID_IMITACION_GENERALIZADA ? await asegurarImitacion(supabase, id) : null
-  const panelImitacion = imitacion && (
-    <ImitacionPanel
-      programaAlumnoId={id}
-      fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: FASES_IMITACION.find((x) => x.id === f.fase)!.numero, estado: f.estado, sondeos: f.sondeos }))}
-      actual={
-        imitacion.actual?.actual
-          ? {
-              fase: imitacion.actual.fase,
-              etapa: imitacion.actual.actual.paso.etapa,
-              conjuntoId: imitacion.actual.actual.id,
-              estimulos: imitacion.actual.actual.estimulos.map((e) => ({
-                id: e.id,
-                nombre: e.nombre,
-                cambiable:
-                  imitacion.actual!.actual!.bloques.length === 0 &&
-                  ['sondeo', 'ensenar'].includes(imitacion.actual!.actual!.paso.etapa) &&
-                  !!e.modelo_id &&
-                  FASES_CON_BANCO.includes(imitacion.actual!.fase),
-              })),
-              ofrecerUnoAUno: imitacion.actual.ofrecerUnoAUno,
-            }
-          : null
-      }
-      aviso={imitacion.aviso}
-      propios={imitacion.datos.banco.filter((m) => m.clinica_id).map((m) => ({ id: m.id, fase: m.fase, nombre: m.nombre, delAlumno: !!m.alumno_id }))}
-      soloLectura={false}
-      disena={disena}
-    />
-  )
+  // Programas con fases (Imitación Generalizada, Imitación Vocal): la app crea el conjunto que toca
+  // antes de listarlos
+  const defFases = defPorBase(programa.programa_base_id)
+  const imitacion = defFases ? await asegurarFases(supabase, id) : null
+  // Imitación vocal: aviso si aún no ha superado «Cara y boca» de Imitación Generalizada
+  let avisoMotor: string | null = null
+  if (imitacion && defFases?.gen === 'vocal') {
+    const tx = (await textosServidor()).imitacion.motor
+    const { data: motor } = await supabase
+      .from('programas_alumno')
+      .select('id')
+      .eq('alumno_id', programa.alumno_id)
+      .eq('programa_base_id', PROGRAMAS_FASES.imitacion.programaBaseId)
+      .maybeSingle()
+    const dm = motor ? await cargarFases(supabase, motor.id) : null
+    const oro = dm ? recorridoFases(dm.def, dm.conjuntos).fases.find((f) => f.fase === 'orofacial') : null
+    avisoMotor = !motor ? tx.sinPrograma : oro?.estado !== 'superada' ? tx.pendiente : null
+  }
+  const panelImitacion = imitacion && defFases && (() => {
+    const actual = imitacion.actual?.actual ?? null
+    const fa = imitacion.actual
+    const bancoFases = fasesConBanco(defFases)
+    const conBloques = imitacion.datos.conjuntos.some((c) => c.bloques.length > 0)
+    return (
+      <ImitacionPanel
+        programaAlumnoId={id}
+        gen={defFases.gen}
+        fasesBanco={bancoFases}
+        lista={
+          imitacion.aviso === 'lista'
+            ? imitacion.datos.banco
+                .filter((m) => defFases.listaInicial?.includes(m.fase))
+                .sort((a, b) => defFases.fases.findIndex((f) => f.id === a.fase) - defFases.fases.findIndex((f) => f.id === b.fase) || a.orden - b.orden)
+                .map((m) => ({ id: m.id, fase: m.fase, nombre: m.nombre }))
+            : null
+        }
+        puedeEmparejar={imitacion.aviso !== 'lista' && !conBloques}
+        avisoMotor={avisoMotor}
+        fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: defFase(defFases, f.fase).numero, estado: f.estado, sondeos: f.sondeos }))}
+        actual={
+          actual && fa
+            ? {
+                fase: fa.fase,
+                etapa: defFase(defFases, fa.fase).tipo === 'emparejamiento' ? 'emparejar' : actual.paso.etapa,
+                conjuntoId: actual.id,
+                estimulos: actual.estimulos.map((e) => ({
+                  id: e.id,
+                  nombre: e.nombre,
+                  cambiable: actual.bloques.length === 0 && ['sondeo', 'ensenar'].includes(actual.paso.etapa) && !!e.modelo_id && bancoFases.includes(fa.fase),
+                })),
+                ofrecerUnoAUno: fa.ofrecerUnoAUno,
+              }
+            : null
+        }
+        aviso={imitacion.aviso}
+        propios={imitacion.datos.banco.filter((m) => m.clinica_id).map((m) => ({ id: m.id, fase: m.fase, nombre: m.nombre, delAlumno: !!m.alumno_id }))}
+        soloLectura={false}
+        disena={disena}
+      />
+    )
+  })()
 
   const { data: conjuntos } = await supabase
     .from('conjuntos_estimulos_alumno')

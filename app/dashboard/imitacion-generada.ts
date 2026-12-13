@@ -1,84 +1,139 @@
-// «Imitación Generalizada» (1.2.0): programa ABA con fases que lleva la app. Cada fase empieza con
-// un sondeo de modelos nuevos (4 de 5 a la primera la supera); si no, se enseña un conjunto de 3
-// (criterio del programa) y se vuelve a sondear con otros. Si la enseñanza no avanza, se puede
-// enseñar uno a uno (uno solo → dos alternados → de nuevo los tres).
+// Programas ABA con fases que lleva la app: «Imitación Generalizada» (1.2.0) e «Imitación Vocal
+// Generalizada» (2.1.0). Cada fase empieza con un sondeo de modelos nuevos (4 de 5 a la primera la
+// supera); si no, se enseña un conjunto de 3 (criterio del programa) y se vuelve a sondear con otros.
+// Si la enseñanza no avanza, se puede enseñar uno a uno (uno solo → dos alternados → los tres).
+// Cada programa se describe con su lista de fases (PROGRAMAS_FASES); el motor es común.
 // Aquí solo la lógica pura: qué paso toca a partir de los conjuntos del alumno. Los nombres de
-// fase de aquí son los de los conjuntos que se guardan; los de pantalla están en textos.imitacion.
+// conjunto de aquí son los que se guardan; los de pantalla están en textos.imitacion.
 
 import type { Json } from '@/database.types'
 
 export const ID_IMITACION_GENERALIZADA = '9c4e1a70-3b2d-4f81-a6e5-0d7b2c8f1a04'
-export const BANCO_IMITACION = 'imitacion'
+export const ID_IMITACION_VOCAL = 'b7d2e4f1-6a3c-4e58-9d07-3f1a2c5e8b16'
 
-export type FaseImitacion = 'objetos' | 'gruesa' | 'fina' | 'orofacial' | 'sec2' | 'sec3' | 'generalizacion'
-export type EtapaImitacion = 'sondeo' | 'ensenar' | 'uno' | 'dos'
-export type PasoImitacion = { gen: 'imitacion'; fase: FaseImitacion; etapa: EtapaImitacion; ronda: number }
+export type GenFases = 'imitacion' | 'vocal'
+export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos'
+export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number }
 
-export const FASES_IMITACION: { id: FaseImitacion; numero: string; nombre: string }[] = [
-  { id: 'objetos', numero: '1', nombre: 'Acciones con objetos' },
-  { id: 'gruesa', numero: '2', nombre: 'Motricidad gruesa' },
-  { id: 'fina', numero: '3', nombre: 'Motricidad fina' },
-  { id: 'orofacial', numero: '4', nombre: 'Cara y boca' },
-  { id: 'sec2', numero: '5', nombre: 'Secuencias de 2 movimientos' },
-  { id: 'sec3', numero: '5', nombre: 'Secuencias de 3 movimientos' },
-  { id: 'generalizacion', numero: '6', nombre: 'Otra persona y otro sitio' },
-]
+// banco: modelos de su banco · cadena: une modelos ya imitados de otras fases · generalizacion:
+// modelos ya imitados y alguno nuevo, con otra persona · emparejamiento: opcional, sin sondeo,
+// se supera con el 50 % en 2 bloques
+export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento'
+export type DefFase = {
+  id: string
+  numero: string
+  tipo: TipoFase
+  conjunto: string
+  largo?: number
+  fuentes?: string[]
+  nuevosDe?: string[]
+  unir?: 'frase' | 'silabas'
+}
+export type DefPrograma = {
+  gen: GenFases
+  programaBaseId: string
+  banco: string
+  fases: DefFase[]
+  // Fases cuyos modelos se ofrecen en la lista inicial «ya lo hace»
+  listaInicial?: string[]
+}
 
-// Fases con banco propio de modelos (las demás combinan o reutilizan modelos ya imitados)
-export const FASES_CON_BANCO: FaseImitacion[] = ['objetos', 'gruesa', 'fina', 'orofacial']
+export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
+  imitacion: {
+    gen: 'imitacion',
+    programaBaseId: ID_IMITACION_GENERALIZADA,
+    banco: 'imitacion',
+    fases: [
+      { id: 'objetos', numero: '1', tipo: 'banco', conjunto: 'Acciones con objetos' },
+      { id: 'gruesa', numero: '2', tipo: 'banco', conjunto: 'Motricidad gruesa' },
+      { id: 'fina', numero: '3', tipo: 'banco', conjunto: 'Motricidad fina' },
+      { id: 'orofacial', numero: '4', tipo: 'banco', conjunto: 'Cara y boca' },
+      { id: 'sec2', numero: '5', tipo: 'cadena', conjunto: 'Secuencias de 2 movimientos', largo: 2, fuentes: ['gruesa', 'fina', 'orofacial'], unir: 'frase' },
+      { id: 'sec3', numero: '5', tipo: 'cadena', conjunto: 'Secuencias de 3 movimientos', largo: 3, fuentes: ['gruesa', 'fina', 'orofacial'], unir: 'frase' },
+      { id: 'generalizacion', numero: '6', tipo: 'generalizacion', conjunto: 'Otra persona y otro sitio', fuentes: ['gruesa', 'fina', 'orofacial'], nuevosDe: ['gruesa', 'fina'] },
+    ],
+  },
+  vocal: {
+    gen: 'vocal',
+    programaBaseId: ID_IMITACION_VOCAL,
+    banco: 'vocal',
+    listaInicial: ['vocales', 'onomatopeyas', 'silabas'],
+    fases: [
+      { id: 'emparejamiento', numero: '0', tipo: 'emparejamiento', conjunto: 'Emparejar sonidos' },
+      { id: 'vocales', numero: '1', tipo: 'banco', conjunto: 'Vocales y sonidos' },
+      { id: 'onomatopeyas', numero: '2', tipo: 'banco', conjunto: 'Onomatopeyas' },
+      { id: 'silabas', numero: '3', tipo: 'banco', conjunto: 'Sílabas' },
+      { id: 'cad2', numero: '4', tipo: 'cadena', conjunto: 'Sílabas encadenadas de dos', largo: 2, fuentes: ['silabas'], unir: 'silabas' },
+      { id: 'cad3', numero: '4', tipo: 'cadena', conjunto: 'Sílabas encadenadas de tres', largo: 3, fuentes: ['silabas'], unir: 'silabas' },
+      { id: 'pal2', numero: '5', tipo: 'banco', conjunto: 'Palabras de dos sílabas' },
+      { id: 'pal3', numero: '5', tipo: 'banco', conjunto: 'Palabras de tres o más sílabas' },
+      { id: 'fra2', numero: '6', tipo: 'banco', conjunto: 'Frases de 2 palabras' },
+      { id: 'fra34', numero: '6', tipo: 'banco', conjunto: 'Frases de 3 o 4 palabras' },
+      { id: 'entonacion', numero: '7', tipo: 'banco', conjunto: 'Entonación' },
+      { id: 'genVocal', numero: '7', tipo: 'generalizacion', conjunto: 'Otra persona, sin «Di…»', fuentes: ['onomatopeyas', 'pal2', 'pal3', 'fra2'], nuevosDe: ['pal2', 'fra2'] },
+    ],
+  },
+}
+
+export const defPorBase = (programaBaseId: string | null | undefined): DefPrograma | null =>
+  Object.values(PROGRAMAS_FASES).find((d) => d.programaBaseId === programaBaseId) ?? null
+
+export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tipo === 'banco').map((f) => f.id)
+export const defFase = (def: DefPrograma, fase: string) => def.fases.find((f) => f.id === fase)!
 
 export const MODELOS_SONDEO = 5
 export const MODELOS_ENSENAR = 3
 export const PORCENTAJE_SONDEO = 80 // 4 de 5
 const UMBRAL_UNO_A_UNO = 50
+const CRITERIO_EMPAREJAMIENTO = 50
 
-export function leerPaso(p: Json | null | undefined): PasoImitacion | null {
+export function leerPaso(p: Json | null | undefined): PasoFase | null {
   if (!p || typeof p !== 'object' || Array.isArray(p)) return null
   const o = p as Record<string, unknown>
-  if (o.gen !== 'imitacion') return null
-  if (!FASES_IMITACION.some((f) => f.id === o.fase)) return null
+  const def = PROGRAMAS_FASES[o.gen as GenFases]
+  if (!def || !def.fases.some((f) => f.id === o.fase)) return null
   if (!['sondeo', 'ensenar', 'uno', 'dos'].includes(o.etapa as string)) return null
-  return { gen: 'imitacion', fase: o.fase as FaseImitacion, etapa: o.etapa as EtapaImitacion, ronda: Number(o.ronda) || 1 }
+  return { gen: def.gen, fase: o.fase as string, etapa: o.etapa as EtapaFase, ronda: Number(o.ronda) || 1 }
 }
 
-export const nombreFase = (f: FaseImitacion) => FASES_IMITACION.find((x) => x.id === f)!.nombre
-
-export function nombreConjunto(p: PasoImitacion): string {
+export function nombreConjunto(p: PasoFase): string {
+  const f = defFase(PROGRAMAS_FASES[p.gen], p.fase)
+  if (f.tipo === 'emparejamiento') return f.conjunto
   const etapa = p.etapa === 'sondeo' ? `sondeo ${p.ronda}` : p.etapa === 'ensenar' ? `enseñar ${p.ronda}` : p.etapa === 'uno' ? 'uno a uno' : 'dos alternados'
-  return `${nombreFase(p.fase)} · ${etapa}`
+  return `${f.conjunto} · ${etapa}`
 }
 
 // Datos de un conjunto tal como los carga el servidor
 export type DetalleEnsayo = { estimulo_id: string; correcto: boolean; ayuda: string }
 export type BloqueConjunto = { fecha: string; fase: string; porcentaje: number | null; aciertos: number; total_ensayos: number; ensayos_aba_detalle: DetalleEnsayo[] }
 export type EstimuloConjunto = { id: string; nombre: string; modelo_id: string | null; orden: number }
-export type ConjuntoImitacion = {
+export type ConjuntoFase = {
   id: string
   nombre: string
   estado: string
   orden: number
-  paso: PasoImitacion
+  paso: PasoFase
   estimulos: EstimuloConjunto[]
   bloques: BloqueConjunto[]
 }
 
 const aciertoDe = (d: DetalleEnsayo) => d.correcto && d.ayuda === 'independiente'
+const porFecha = (bs: BloqueConjunto[]) => [...bs].sort((x, y) => x.fecha.localeCompare(y.fecha))
 
 // Resultado del sondeo: su primer bloque
-export function resultadoSondeo(c: ConjuntoImitacion) {
-  const b = [...c.bloques].sort((x, y) => x.fecha.localeCompare(y.fecha))[0]
+export function resultadoSondeo(c: ConjuntoFase) {
+  const b = porFecha(c.bloques)[0]
   if (!b) return null
   const fallados = new Set<string>()
   const acertados = new Set<string>()
   for (const d of b.ensayos_aba_detalle) (aciertoDe(d) ? acertados : fallados).add(d.estimulo_id)
   for (const id of acertados) fallados.delete(id)
-  const total = b.total_ensayos || 1
-  const porcentaje = Math.round((b.aciertos / total) * 100)
+  const porcentaje = Math.round((b.aciertos / (b.total_ensayos || 1)) * 100)
   return { aciertos: b.aciertos, total: b.total_ensayos, porcentaje, superado: porcentaje >= PORCENTAJE_SONDEO, fallados, acertados }
 }
 
 // Aciertos por estímulo en la enseñanza (para elegir con cuál empezar uno a uno)
-export function aciertosPorEstimulo(c: ConjuntoImitacion): Map<string, number> {
+export function aciertosPorEstimulo(c: ConjuntoFase): Map<string, number> {
   const m = new Map<string, { a: number; t: number }>()
   for (const b of c.bloques)
     for (const d of b.ensayos_aba_detalle) {
@@ -93,20 +148,32 @@ export function aciertosPorEstimulo(c: ConjuntoImitacion): Map<string, number> {
 export type Accion = 'crear_sondeo' | 'crear_ensenar' | 'crear_dos'
 
 export type EstadoFase = {
-  fase: FaseImitacion
-  estado: 'bloqueada' | 'pendiente' | 'en_curso' | 'superada'
+  fase: string
+  // opcional: fase de emparejamiento sin empezar (no bloquea las siguientes)
+  estado: 'bloqueada' | 'pendiente' | 'en_curso' | 'superada' | 'opcional'
   ronda: number
   // Conjunto en el que hay que tomar datos ahora
-  actual: ConjuntoImitacion | null
+  actual: ConjuntoFase | null
   // Lo que la app debe crear (automático)
   accion: Accion | null
   ofrecerUnoAUno: boolean
   sondeos: { ronda: number; aciertos: number; total: number; superado: boolean }[]
 }
 
-const dominado = (c: ConjuntoImitacion) => c.estado === 'dominado' || c.estado === 'mantenimiento'
+const dominado = (c: ConjuntoFase) => c.estado === 'dominado' || c.estado === 'mantenimiento'
 
-function estadoDeFase(fase: FaseImitacion, conjuntos: ConjuntoImitacion[]): Omit<EstadoFase, 'estado'> & { estado: 'pendiente' | 'en_curso' | 'superada' } {
+function estadoEmparejamiento(fase: string, conjuntos: ConjuntoFase[]): EstadoFase {
+  const base = { fase, ronda: 1, accion: null, ofrecerUnoAUno: false, sondeos: [] }
+  const c = conjuntos.find((x) => x.paso.fase === fase)
+  if (!c) return { ...base, estado: 'opcional', actual: null }
+  const pct = porFecha(c.bloques)
+    .filter((b) => b.fase === 'intervencion')
+    .map((b) => b.porcentaje ?? 0)
+  const superada = pct.some((p, i) => i > 0 && p >= CRITERIO_EMPAREJAMIENTO && pct[i - 1] >= CRITERIO_EMPAREJAMIENTO)
+  return { ...base, estado: superada ? 'superada' : 'en_curso', actual: superada ? null : c }
+}
+
+function estadoDeFase(fase: string, conjuntos: ConjuntoFase[]): EstadoFase {
   const propios = conjuntos.filter((c) => c.paso.fase === fase)
   const sondeos = propios
     .filter((c) => c.paso.etapa === 'sondeo')
@@ -121,7 +188,7 @@ function estadoDeFase(fase: FaseImitacion, conjuntos: ConjuntoImitacion[]): Omit
   if (!ultimo.r) return { ...base, estado: 'en_curso', ronda, actual: ultimo.c }
   if (ultimo.r.superado) return { ...base, estado: 'superada', ronda }
 
-  const deRonda = (e: EtapaImitacion) => propios.find((c) => c.paso.ronda === ronda && c.paso.etapa === e) ?? null
+  const deRonda = (e: EtapaFase) => propios.find((c) => c.paso.ronda === ronda && c.paso.etapa === e) ?? null
   const ensenar = deRonda('ensenar')
   if (!ensenar) return { ...base, estado: 'en_curso', ronda, accion: 'crear_ensenar' }
   if (dominado(ensenar)) return { ...base, estado: 'en_curso', ronda: ronda + 1, accion: 'crear_sondeo' }
@@ -132,38 +199,45 @@ function estadoDeFase(fase: FaseImitacion, conjuntos: ConjuntoImitacion[]): Omit
   if (uno && !dos) return { ...base, estado: 'en_curso', ronda, accion: 'crear_dos' }
   if (dos && !dominado(dos)) return { ...base, estado: 'en_curso', ronda, actual: dos }
 
-  const intervencion = ensenar.bloques.filter((b) => b.fase === 'intervencion').sort((a, b) => a.fecha.localeCompare(b.fecha))
-  const ultimos = intervencion.slice(-2)
+  const ultimos = porFecha(ensenar.bloques.filter((b) => b.fase === 'intervencion')).slice(-2)
   const ofrecerUnoAUno =
     !uno && ensenar.estimulos.length > 1 && ultimos.length === 2 && ultimos.every((b) => (b.porcentaje ?? 0) < UMBRAL_UNO_A_UNO)
   return { ...base, estado: 'en_curso', ronda, actual: ensenar, ofrecerUnoAUno }
 }
 
-// Recorrido completo: las fases se abren en orden
-export function recorridoImitacion(conjuntos: ConjuntoImitacion[]): { fases: EstadoFase[]; actual: EstadoFase | null } {
+// Recorrido completo: las fases se abren en orden (la de emparejamiento, si se empieza, va primero)
+export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[]): { fases: EstadoFase[]; actual: EstadoFase | null } {
   const fases: EstadoFase[] = []
   let abierta = true
-  for (const f of FASES_IMITACION) {
+  for (const f of def.fases) {
     if (!abierta) {
       fases.push({ fase: f.id, estado: 'bloqueada', ronda: 1, actual: null, accion: null, ofrecerUnoAUno: false, sondeos: [] })
       continue
     }
-    const e = estadoDeFase(f.id, conjuntos)
+    const e = f.tipo === 'emparejamiento' ? estadoEmparejamiento(f.id, conjuntos) : estadoDeFase(f.id, conjuntos)
     fases.push(e)
-    if (e.estado !== 'superada') abierta = false
+    if (e.estado !== 'superada' && e.estado !== 'opcional') abierta = false
   }
   return { fases, actual: fases.find((f) => f.estado === 'pendiente' || f.estado === 'en_curso') ?? null }
 }
 
-// Une modelos en una secuencia: «Aplaudir, soplar y sacar la lengua»
-export function textoSecuencia(nombres: string[]): string {
+// Une modelos: «Aplaudir, soplar y sacar la lengua» o «Pa-ta-ma»
+export function unirModelos(nombres: string[], unir: DefFase['unir']): string {
+  if (unir === 'silabas') {
+    const t = nombres.map((n) => n.toLowerCase()).join('-')
+    return t.charAt(0).toUpperCase() + t.slice(1)
+  }
   const partes = nombres.map((n, i) => (i === 0 ? n : n.charAt(0).toLowerCase() + n.slice(1)))
   return partes.length < 2 ? partes.join('') : `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`
 }
 
 // Qué aviso de textos.imitacion.avisos corresponde a cada paso en la toma de datos
-export function claveAviso(p: PasoImitacion): 'sondeoGeneralizacion' | 'sondeo' | 'ensenarGeneralizacion' | 'ensenar' | 'uno' | 'dos' {
-  if (p.etapa === 'sondeo') return p.fase === 'generalizacion' ? 'sondeoGeneralizacion' : 'sondeo'
-  if (p.etapa === 'uno' || p.etapa === 'dos') return p.etapa
-  return p.fase === 'generalizacion' ? 'ensenarGeneralizacion' : 'ensenar'
+export type ClaveAviso = 'sondeo' | 'sondeoGeneralizacion' | 'ensenar' | 'ensenarGeneralizacion' | 'uno' | 'dos' | 'emparejamiento'
+export function claveAviso(p: PasoFase): { gen: GenFases; clave: ClaveAviso } {
+  const tipo = defFase(PROGRAMAS_FASES[p.gen], p.fase).tipo
+  const gen = p.gen
+  if (tipo === 'emparejamiento') return { gen, clave: 'emparejamiento' }
+  if (p.etapa === 'sondeo') return { gen, clave: tipo === 'generalizacion' ? 'sondeoGeneralizacion' : 'sondeo' }
+  if (p.etapa === 'uno' || p.etapa === 'dos') return { gen, clave: p.etapa }
+  return { gen, clave: tipo === 'generalizacion' ? 'ensenarGeneralizacion' : 'ensenar' }
 }

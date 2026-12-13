@@ -1,8 +1,8 @@
 'use server'
 
 import { idiomaClinica } from '../../textos/servidor'
-import { ID_IMITACION_GENERALIZADA } from '../../imitacion-generada'
-import { asegurarImitacion } from '../../imitacion-generada-servidor'
+import { defPorBase } from '../../imitacion-generada'
+import { asegurarFases } from '../../imitacion-generada-servidor'
 import { textosDe } from '../../textos'
 import { nombreDominio, programasSinAdaptar, traducirClasesRft, traducirConjuntos, traducirFila, traducirFilas } from '../../traducciones-servidor'
 import { createClient } from '@/utils/supabase/server'
@@ -125,8 +125,8 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
       }
     }
 
-    // Programas con fases (Imitación Generalizada): la app crea ya el primer sondeo
-    if (programaBaseId === ID_IMITACION_GENERALIZADA) await asegurarImitacion(supabase, programaAlumno.id)
+    // Programas con fases (Imitación Generalizada, Vocal): la app crea ya el primer sondeo
+    if (defPorBase(programaBaseId)) await asegurarFases(supabase, programaAlumno.id)
 
     if (base.formato_recogida === 'analisis_tareas') {
       const { data: pasosBase } = await supabase

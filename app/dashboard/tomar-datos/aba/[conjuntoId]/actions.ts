@@ -4,7 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Enums, Json } from '@/database.types'
 import { duracionValida, latenciaMedia, latenciaValida } from '../../tiempos'
-import { asegurarImitacion } from '../../../imitacion-generada-servidor'
+import { asegurarFases } from '../../../imitacion-generada-servidor'
 
 type EnsayoInput = {
   estimuloId: string
@@ -121,7 +121,7 @@ export async function guardarBloqueAba(
   }
 
   // Programas con fases: la app prepara ya el paso siguiente (sondeo, enseñanza…)
-  if (conjuntoAntes?.paso) await asegurarImitacion(supabase, programaAlumnoId)
+  if (conjuntoAntes?.paso) await asegurarFases(supabase, programaAlumnoId)
 
   revalidatePath(`/dashboard/programas/${programaAlumnoId}`)
   revalidatePath(`/dashboard/alumnos/${alumnoId}`)

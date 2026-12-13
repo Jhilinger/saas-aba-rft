@@ -61,7 +61,8 @@ export default async function TomarDatosAbaPage({
   const alumnoNombre = programa?.alumnos?.nombre_anonimizado ?? ''
   // Programas con fases (Imitación Generalizada): en el sondeo, un ensayo por modelo
   const paso = leerPaso(conjunto.paso)
-  const avisoPaso = paso ? (await textosServidor()).imitacion.avisos[claveAviso(paso)] : null
+  const aviso = paso ? claveAviso(paso) : null
+  const avisoPaso = aviso ? (await textosServidor()).imitacion.programas[aviso.gen].avisos[aviso.clave] || null : null
   const ensayosFijos = paso?.etapa === 'sondeo' ? conjunto.estimulos_alumno.length : null
 
   return (
@@ -94,6 +95,7 @@ export default async function TomarDatosAbaPage({
         imagenes={imagenes}
         avisoPaso={avisoPaso}
         ensayosFijos={ensayosFijos}
+        sinAyudasPaso={aviso?.clave === 'emparejamiento'}
       />
     </div>
   )

@@ -6,12 +6,12 @@ import { useRouter } from 'next/navigation'
 import { Panel } from '../../../ui'
 import { useToast } from '../../../providers/toast-provider'
 import { useTextos } from '../../textos/cliente'
-import { anadirModelo, cambiarModelo, ensenarUnoAUno, retirarModelo } from './imitacion-actions'
+import { anadirModelo, cambiarModelo, empezarEmparejamiento, ensenarUnoAUno, guardarListaInicial, retirarModelo } from './imitacion-actions'
 
 export type FilaFase = {
   fase: string
   numero: string
-  estado: 'bloqueada' | 'pendiente' | 'en_curso' | 'superada'
+  estado: 'bloqueada' | 'pendiente' | 'en_curso' | 'superada' | 'opcional'
   sondeos: { ronda: number; aciertos: number; total: number; superado: boolean }[]
 }
 export type PasoActual = {
@@ -22,11 +22,15 @@ export type PasoActual = {
   ofrecerUnoAUno: boolean
 }
 export type ModeloPropio = { id: string; fase: string; nombre: string; delAlumno: boolean }
-
-const FASES_BANCO = ['objetos', 'gruesa', 'fina', 'orofacial']
+export type ModeloLista = { id: string; fase: string; nombre: string }
 
 export default function ImitacionPanel({
   programaAlumnoId,
+  gen,
+  fasesBanco,
+  lista,
+  puedeEmparejar,
+  avisoMotor,
   fases,
   actual,
   aviso,
@@ -35,9 +39,16 @@ export default function ImitacionPanel({
   disena,
 }: {
   programaAlumnoId: string
+  gen: 'imitacion' | 'vocal'
+  // Fases con banco (para añadir modelos propios)
+  fasesBanco: string[]
+  // Lista inicial «ya lo hace» pendiente (si no, null)
+  lista: ModeloLista[] | null
+  puedeEmparejar: boolean
+  avisoMotor: string | null
   fases: FilaFase[]
   actual: PasoActual | null
-  aviso: string | null
+  aviso: 'noQuedan' | 'lista' | null
   propios: ModeloPropio[]
   soloLectura: boolean
   disena: boolean
@@ -47,10 +58,12 @@ export default function ImitacionPanel({
   const toast = useToast()
   const [pendiente, iniciar] = useTransition()
   const [nombre, setNombre] = useState('')
-  const [fase, setFase] = useState(actual && FASES_BANCO.includes(actual.fase) ? actual.fase : 'objetos')
+  const T = useTextos().imitacion.programas[gen]
+  const [fase, setFase] = useState(actual && fasesBanco.includes(actual.fase) ? actual.fase : fasesBanco[0])
+  const [marcados, setMarcados] = useState<string[]>([])
   const [paraAlumno, setParaAlumno] = useState(false)
   const [verPropios, setVerPropios] = useState(false)
-  const todas = fases.every((f) => f.estado === 'superada')
+  const todas = fases.every((f) => f.estado === 'superada' || f.estado === 'opcional')
 
   const ejecutar = (fn: () => Promise<{ error?: string; success?: boolean }>, tras?: () => void) =>
     iniciar(async () => {
@@ -66,10 +79,48 @@ export default function ImitacionPanel({
     <Panel className="space-y-3 p-4">
       <div>
         <p className="text-sm font-semibold text-slate-700">{t.titulo}</p>
-        <p className="text-xs text-slate-500">{t.ayuda}</p>
+        <p className="text-xs text-slate-500">{T.ayuda}</p>
       </div>
-      {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t.terminado}</p>}
-      {aviso && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{aviso}</p>}
+      {todas && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{T.terminado}</p>}
+      {aviso === 'noQuedan' && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t.noQuedan}</p>}
+      {avisoMotor && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{avisoMotor}</p>}
+      {lista && (
+        <div className="space-y-2 rounded-lg border border-indigo-300 bg-indigo-50/60 p-3 text-sm">
+          <p className="font-medium text-indigo-800">{t.lista.titulo}</p>
+          <p className="text-xs text-slate-600">{t.lista.ayuda}</p>
+          {[...new Set(lista.map((m) => m.fase))].map((f) => (
+            <div key={f}>
+              <p className="text-xs font-semibold text-slate-600">{t.fases[f]?.nombre ?? f}</p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {lista
+                  .filter((m) => m.fase === f)
+                  .map((m) => {
+                    const on = marcados.includes(m.id)
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setMarcados((xs) => (on ? xs.filter((x) => x !== m.id) : [...xs, m.id]))}
+                        className={`rounded-full border px-2.5 py-1 text-xs ${on ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'}`}
+                      >
+                        {m.nombre}
+                      </button>
+                    )
+                  })}
+              </div>
+            </div>
+          ))}
+          {!soloLectura && (
+            <button
+              disabled={pendiente}
+              onClick={() => ejecutar(() => guardarListaInicial(programaAlumnoId, marcados))}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {t.lista.guardar}
+            </button>
+          )}
+        </div>
+      )}
       <ol className="space-y-2">
         {fases.map((f) => {
           const enCurso = f.estado === 'en_curso' || f.estado === 'pendiente'
@@ -100,6 +151,16 @@ export default function ImitacionPanel({
                   ))}
                   {f.estado === 'superada' && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t.superada}</span>}
                   {f.estado === 'bloqueada' && <span className="text-xs">{t.seAbreAlTerminar}</span>}
+                  {f.estado === 'opcional' && <span className="text-xs text-slate-500">{t.opcional}</span>}
+                  {f.estado === 'opcional' && puedeEmparejar && !soloLectura && (
+                    <button
+                      disabled={pendiente}
+                      onClick={() => ejecutar(() => empezarEmparejamiento(programaAlumnoId))}
+                      className="rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                    >
+                      {t.empezarEmparejamiento}
+                    </button>
+                  )}
                   {esActual && <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-indigo-700">{t.etapas[actual.etapa]}</span>}
                   {esActual && !soloLectura && (
                     <Link href={`/dashboard/tomar-datos/aba/${actual.conjuntoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
@@ -154,7 +215,7 @@ export default function ImitacionPanel({
             <div className="mt-2 space-y-3 text-sm">
               <p className="text-xs text-slate-500">{t.propiosAyuda}</p>
               {propios.length === 0 && <p className="text-xs text-slate-500">{t.ninguno}</p>}
-              {FASES_BANCO.filter((f) => propios.some((m) => m.fase === f)).map((f) => (
+              {fasesBanco.filter((f) => propios.some((m) => m.fase === f)).map((f) => (
                 <div key={f}>
                   <p className="text-xs font-semibold text-slate-600">{t.fases[f].nombre}</p>
                   <ul className="mt-1 space-y-1">
@@ -190,7 +251,7 @@ export default function ImitacionPanel({
                   <label className="flex flex-col text-xs text-slate-600">
                     {t.fase}
                     <select value={fase} onChange={(e) => setFase(e.target.value)} className="mt-1 rounded-lg border border-slate-300 px-2 py-1.5 text-base sm:text-sm">
-                      {FASES_BANCO.map((f) => (
+                      {fasesBanco.map((f) => (
                         <option key={f} value={f}>
                           {t.fases[f].nombre}
                         </option>
@@ -201,7 +262,7 @@ export default function ImitacionPanel({
                     <input type="checkbox" checked={paraAlumno} onChange={(e) => setParaAlumno(e.target.checked)} />
                     {t.paraAlumno}
                   </label>
-                  <button disabled={pendiente || nombre.trim().length < 3} className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">
+                  <button disabled={pendiente || nombre.trim().length < 1} className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">
                     {t.anadir}
                   </button>
                 </form>

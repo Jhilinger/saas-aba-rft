@@ -791,10 +791,43 @@ const es = {
       bloque: (n: number) => `bloque ${n}`,
     },
   },
-  // «Imitación Generalizada» (1.2.0): hoja de ruta por fases, modelos y avisos en la toma de datos
+  // Programas ABA con fases («Imitación Generalizada», «Imitación Vocal Generalizada»): hoja de
+  // ruta, modelos y avisos en la toma de datos. Lo propio de cada programa va en programas.<gen>
   imitacion: {
     titulo: 'Hoja de ruta',
-    ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 modelos nuevos: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otros.',
+    programas: {
+      imitacion: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 modelos nuevos: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otros.',
+        terminado: 'Programa superado: imita a la primera modelos nuevos de todas las fases, también con otra persona y en otro sitio.',
+        avisos: {
+          sondeo:
+            'Sondeo: presente cada modelo una vez. Diga «Haz esto» y haga el modelo, sin ayudas ni refuerzo por la respuesta (puede reforzar que esté atento). Cuenta solo si lo imita a la primera. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: que haga de modelo otra persona (otro terapeuta, un familiar) o hágalo en otro sitio, sin decir «Haz esto» antes (solo «Mira» o nada). Cada modelo una vez, sin ayudas ni refuerzo por la respuesta. Cuenta solo si lo imita a la primera.',
+          ensenar: 'Enseñar: los modelos mezclados al azar. Diga «Haz esto» y haga el modelo; refuerce enseguida cada imitación y, tras un error, repita con la ayuda necesaria.',
+          ensenarGeneralizacion: 'Enseñar en otro contexto: que haga de modelo otra persona o hágalo en otro sitio. Refuerce cada imitación y retire las ayudas cuanto antes.',
+          uno: 'Uno a uno: un solo modelo en ensayos seguidos. Refuerce cada imitación y retire la ayuda poco a poco.',
+          dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
+          emparejamiento: '',
+        },
+      },
+      vocal: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 modelos nuevos: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otros. Cuenta como imitación si coinciden el número de sílabas y las vocales.',
+        terminado: 'Programa superado: imita a la primera sonidos, sílabas, palabras y frases nuevas y la entonación, también con otra persona.',
+        avisos: {
+          sondeo:
+            'Sondeo: presente cada modelo una vez. Diga «Di…» y el modelo, claro y un poco exagerado, sin ayudas ni refuerzo por la respuesta. Cuenta si coinciden el número de sílabas y las vocales, aunque haya errores de articulación de su edad. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: que haga de modelo otra persona, sin decir «Di…» antes (en el juego, de forma natural). Cada modelo una vez, sin ayudas ni refuerzo por la respuesta. Cuenta solo si lo imita a la primera.',
+          ensenar: 'Enseñar: los modelos mezclados al azar. Diga «Di…» y el modelo; refuerce enseguida cada imitación y, al principio, también las aproximaciones, pero marque «Lo hace» solo si coinciden sílabas y vocales.',
+          ensenarGeneralizacion: 'Enseñar con otra persona: que haga de modelo otro adulto, sin «Di…» antes. Refuerce cada imitación.',
+          uno: 'Uno a uno: un solo modelo en ensayos seguidos. Refuerce cada imitación y también las aproximaciones al principio.',
+          dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
+          emparejamiento:
+            'Emparejar sonidos: diga el sonido tres veces mientras le da el reforzador (no le pida que lo diga). Después observe 10 segundos: «Lo hace» si vocaliza algo, cualquier sonido. Se supera con el 50 % en 2 bloques.',
+        },
+      },
+    },
     fases: {
       objetos: { nombre: 'Acciones con objetos', ejemplo: 'empujar un coche, meter una pelota en un cubo' },
       gruesa: { nombre: 'Motricidad gruesa', ejemplo: 'aplaudir, levantar los brazos' },
@@ -803,18 +836,40 @@ const es = {
       sec2: { nombre: 'Secuencias de 2 movimientos', ejemplo: 'aplaudir y sacar la lengua' },
       sec3: { nombre: 'Secuencias de 3 movimientos', ejemplo: 'aplaudir, soplar y tocarse la cabeza' },
       generalizacion: { nombre: 'Otra persona y otro sitio', ejemplo: 'otro adulto hace de modelo, sin decir «Haz esto»' },
+      emparejamiento: { nombre: 'Emparejar sonidos (opcional)', ejemplo: 'si vocaliza muy poco: el sonido junto con el reforzador' },
+      vocales: { nombre: 'Vocales y sonidos', ejemplo: 'a, o, mmm' },
+      onomatopeyas: { nombre: 'Onomatopeyas', ejemplo: 'muu, pum, guau guau' },
+      silabas: { nombre: 'Sílabas', ejemplo: 'ma, pa, ta' },
+      cad2: { nombre: 'Sílabas encadenadas de dos', ejemplo: 'ma-ma, pa-ta' },
+      cad3: { nombre: 'Sílabas encadenadas de tres', ejemplo: 'pa-ta-ma' },
+      pal2: { nombre: 'Palabras de dos sílabas', ejemplo: 'agua, pato' },
+      pal3: { nombre: 'Palabras de tres o más sílabas', ejemplo: 'pelota, zapato' },
+      fra2: { nombre: 'Frases de 2 palabras', ejemplo: 'más agua, hola mamá' },
+      fra34: { nombre: 'Frases de 3 o 4 palabras', ejemplo: 'dame la pelota' },
+      entonacion: { nombre: 'Entonación', ejemplo: '«Hola» flojito, «¿Agua?» como pregunta' },
+      genVocal: { nombre: 'Otra persona, sin «Di…»', ejemplo: 'otro adulto hace de modelo, en el juego' },
     } as Record<string, { nombre: string; ejemplo: string }>,
-    etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados' } as Record<string, string>,
+    etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar' } as Record<string, string>,
     superada: '✓ Superada',
+    opcional: 'Opcional',
     seAbreAlTerminar: 'Se abre al superar la anterior',
     sondeo: (ronda: number, aciertos: number, total: number) => `Sondeo ${ronda}: ${aciertos} de ${total}`,
     tomarDatos: 'Tomar datos',
-    modelos: 'Modelos',
     noTengo: 'No tengo este objeto',
     cambiar: 'Cambiar por otro',
     unoAUno: 'Enseñar uno a uno',
     unoAUnoAyuda: 'No llega al 50 % en los dos últimos bloques. Puede enseñar un modelo solo, después dos alternados y después volver a los tres.',
-    terminado: 'Programa superado: imita a la primera modelos nuevos de todas las fases, también con otra persona y en otro sitio.',
+    empezarEmparejamiento: 'Empezar por emparejar sonidos',
+    noQuedan: 'No quedan modelos nuevos para esta fase: añada modelos de la clínica o del alumno.',
+    lista: {
+      titulo: 'Antes de empezar: ¿qué sonidos hace ya por sí solo?',
+      ayuda: 'Marque los que el alumno produce espontáneamente, aunque no los imite todavía. La app empezará por ellos. Si no hace ninguno, guarde sin marcar nada.',
+      guardar: 'Guardar y empezar',
+    },
+    motor: {
+      sinPrograma: 'Este alumno no tiene «Imitación Generalizada» en el PEI. La imitación vocal suele ir mejor cuando ya imita movimientos de la cara y la boca.',
+      pendiente: 'Aún no ha superado la fase «Cara y boca» de Imitación Generalizada. Puede empezar igualmente, pero la imitación vocal suele ir mejor después.',
+    },
     propios: 'Modelos propios',
     propiosAyuda: 'Los de la clínica los usa la app con todos sus alumnos; los del alumno, solo con él (y entran en el conjunto de enseñanza en curso de esa fase).',
     nuevoModelo: 'Modelo (una frase corta)',
@@ -825,16 +880,6 @@ const es = {
     deLaClinica: 'De la clínica',
     delAlumno: 'De este alumno',
     ninguno: 'Todavía no hay modelos propios.',
-    avisos: {
-      sondeoGeneralizacion:
-        'Sondeo de generalización: que haga de modelo otra persona (otro terapeuta, un familiar) o hágalo en otro sitio, sin decir «Haz esto» antes (solo «Mira» o nada). Cada modelo una vez, sin ayudas ni refuerzo por la respuesta. Cuenta solo si lo imita a la primera.',
-      sondeo:
-        'Sondeo: presente cada modelo una vez. Diga «Haz esto» y haga el modelo, sin ayudas ni refuerzo por la respuesta (puede reforzar que esté atento). Cuenta solo si lo imita a la primera. Con 4 de 5, la fase está superada.',
-      ensenarGeneralizacion: 'Enseñar en otro contexto: que haga de modelo otra persona o hágalo en otro sitio. Refuerce cada imitación y retire las ayudas cuanto antes.',
-      ensenar: 'Enseñar: los modelos mezclados al azar. Diga «Haz esto» y haga el modelo; refuerce enseguida cada imitación y, tras un error, repita con la ayuda necesaria.',
-      uno: 'Uno a uno: un solo modelo en ensayos seguidos. Refuerce cada imitación y retire la ayuda poco a poco.',
-      dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
-    },
   },
 }
 

@@ -80,6 +80,7 @@ export default function TomarDatosClient({
   imagenes,
   avisoPaso = null,
   ensayosFijos = null,
+  sinAyudasPaso = false,
 }: {
   conjuntoId: string
   // Nombre del conjunto: si lleva un tiempo («Esperar 5 s»), la pantalla ofrece un cronómetro
@@ -99,6 +100,8 @@ export default function TomarDatosClient({
   // un ensayo por modelo sin elegir tamaño
   avisoPaso?: string | null
   ensayosFijos?: number | null
+  // Emparejar sonidos: no se pide respuesta, así que no hay ayudas ni corrección
+  sinAyudasPaso?: boolean
 }) {
   // Juego de los vasos o contar en la pantalla, según el conjunto
   const actividad = leerActividad(actividadTablet)
@@ -115,7 +118,7 @@ export default function TomarDatosClient({
   // Igual que en línea base: en una sonda no se dan ayudas, se comprueba si
   // el alumno lo hace por sí mismo en el nuevo contexto o tras el tiempo.
   const enSonda = tipoSonda !== 'normal'
-  const sinAyudas = enLineaBase || enSonda
+  const sinAyudas = enLineaBase || enSonda || sinAyudasPaso
   const [secuencia, setSecuencia] = useState<Estimulo[] | null>(null)
   const [mostrandoAyudas, setMostrandoAyudas] = useState(false)
   // Igual que en los niveles 2 a 4: ayuda elegida antes de responder, menú «⋯»,

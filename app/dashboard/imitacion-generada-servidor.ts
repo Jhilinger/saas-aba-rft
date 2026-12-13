@@ -1,18 +1,19 @@
 import type { createClient } from '@/utils/supabase/server'
 import {
-  BANCO_IMITACION,
-  FASES_CON_BANCO,
   MODELOS_ENSENAR,
   MODELOS_SONDEO,
   aciertosPorEstimulo,
+  defFase,
+  defPorBase,
   leerPaso,
   nombreConjunto,
-  recorridoImitacion,
+  recorridoFases,
   resultadoSondeo,
-  textoSecuencia,
-  type ConjuntoImitacion,
-  type FaseImitacion,
-  type PasoImitacion,
+  unirModelos,
+  type ConjuntoFase,
+  type DefFase,
+  type DefPrograma,
+  type PasoFase,
 } from './imitacion-generada'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -29,13 +30,14 @@ const barajar = <T,>(xs: T[]) => {
   return a
 }
 
-export async function cargarImitacion(supabase: Supabase, programaAlumnoId: string) {
+export async function cargarFases(supabase: Supabase, programaAlumnoId: string) {
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, alumno_id, modelos_descartados')
+    .select('id, alumno_id, programa_base_id, modelos_descartados, modelos_preferentes')
     .eq('id', programaAlumnoId)
     .maybeSingle()
-  if (!programa) return null
+  const def = defPorBase(programa?.programa_base_id)
+  if (!programa || !def) return null
   const [{ data: filas }, { data: banco }] = await Promise.all([
     supabase
       .from('conjuntos_estimulos_alumno')
@@ -44,14 +46,14 @@ export async function cargarImitacion(supabase: Supabase, programaAlumnoId: stri
     supabase
       .from('modelos_banco')
       .select('id, fase, nombre, orden, clinica_id, alumno_id')
-      .eq('banco', BANCO_IMITACION)
+      .eq('banco', def.banco)
       .eq('activo', true)
       .or(`alumno_id.is.null,alumno_id.eq.${programa.alumno_id}`),
   ])
   const todos = filas ?? []
-  const conjuntos: ConjuntoImitacion[] = todos.flatMap((c) => {
+  const conjuntos: ConjuntoFase[] = todos.flatMap((c) => {
     const paso = leerPaso(c.paso)
-    if (!paso) return []
+    if (!paso || paso.gen !== def.gen) return []
     return [{
       id: c.id,
       nombre: c.nombre,
@@ -70,30 +72,32 @@ export async function cargarImitacion(supabase: Supabase, programaAlumnoId: stri
       nombresVistos.add(e.nombre.toLowerCase())
     }
   const maxOrden = todos.reduce((m, c) => Math.max(m, c.orden), 0)
-  return { programa, conjuntos, banco: (banco ?? []) as ModeloBanco[], vistos, nombresVistos, maxOrden }
+  return { def, programa, conjuntos, banco: (banco ?? []) as ModeloBanco[], vistos, nombresVistos, maxOrden, preferentes: new Set(programa.modelos_preferentes ?? []) }
 }
 
-type Datos = NonNullable<Awaited<ReturnType<typeof cargarImitacion>>>
+type Datos = NonNullable<Awaited<ReturnType<typeof cargarFases>>>
 
-// Modelos del banco de una fase sin ver: primero los del alumno, después por orden
-export function sinVer(d: Datos, fase: FaseImitacion): ModeloBanco[] {
+// Modelos del banco de una fase sin ver: primero los que ya hace, luego los del alumno, luego por orden
+export function sinVer(d: Datos, fase: string): ModeloBanco[] {
+  const peso = (m: ModeloBanco) => (d.preferentes.has(m.id) ? 0 : m.alumno_id ? 1 : 2)
   return d.banco
     .filter((m) => m.fase === fase && !d.vistos.has(m.id))
-    .sort((a, b) => (a.alumno_id ? 0 : 1) - (b.alumno_id ? 0 : 1) || a.orden - b.orden || a.nombre.localeCompare(b.nombre))
+    .sort((a, b) => peso(a) - peso(b) || a.orden - b.orden || a.nombre.localeCompare(b.nombre))
 }
 
-// Elige n de entre los primeros (los más fáciles), al azar, para repartir modelos entre alumnos
-function elegirDelBanco(d: Datos, fase: FaseImitacion, n: number, excluir = new Set<string>()): Modelo[] {
+// Elige n: los preferentes y del alumno primero; del resto, al azar entre los primeros (los más
+// fáciles), para repartir modelos entre alumnos
+function elegirDelBanco(d: Datos, fase: string, n: number, excluir = new Set<string>()): Modelo[] {
   const lista = sinVer(d, fase).filter((m) => !excluir.has(m.id))
-  const delAlumno = lista.filter((m) => m.alumno_id)
-  const resto = lista.filter((m) => !m.alumno_id)
-  const elegidos = [...delAlumno.slice(0, n), ...barajar(resto.slice(0, n + 2))].slice(0, n)
+  const primero = lista.filter((m) => d.preferentes.has(m.id) || m.alumno_id)
+  const resto = lista.filter((m) => !d.preferentes.has(m.id) && !m.alumno_id)
+  const elegidos = [...primero.slice(0, n), ...barajar(resto.slice(0, n + 2))].slice(0, n)
   return elegidos.map((m) => ({ nombre: m.nombre, modelo_id: m.id }))
 }
 
 // Modelos que el alumno ya imita: acertados en un sondeo o de un conjunto de enseñanza dominado
-function conocidos(d: Datos, fases: FaseImitacion[]): (Modelo & { fase: FaseImitacion })[] {
-  const out = new Map<string, Modelo & { fase: FaseImitacion }>()
+function conocidos(d: Datos, fases: string[]): (Modelo & { fase: string })[] {
+  const out = new Map<string, Modelo & { fase: string }>()
   for (const c of d.conjuntos) {
     if (!fases.includes(c.paso.fase)) continue
     let ids: string[] = []
@@ -105,45 +109,55 @@ function conocidos(d: Datos, fases: FaseImitacion[]): (Modelo & { fase: FaseImit
   return [...out.values()]
 }
 
-// Secuencias nuevas con modelos que ya imita, mezclando tipos cuando se puede
-function secuencias(d: Datos, largo: number, n: number, excluir = new Set<string>()): Modelo[] {
-  const base = conocidos(d, ['gruesa', 'fina', 'orofacial'])
-  if (base.length < largo) return []
+// Cadenas nuevas con modelos que ya imita: secuencias de movimientos (mezclando tipos) o sílabas
+// encadenadas (las de dos empiezan por repetidas: «Ma-ma»)
+function cadenas(d: Datos, f: DefFase, n: number): Modelo[] {
+  const largo = f.largo ?? 2
+  const base = conocidos(d, f.fuentes ?? [])
+  if (base.length === 0) return []
   const out: Modelo[] = []
-  const usados = new Set([...d.nombresVistos, ...excluir])
-  // Cada modelo, una sola vez por conjunto mientras haya de sobra
+  const usados = new Set(d.nombresVistos)
   const enEsteSet = new Set<string>()
+  const anadir = (elegidos: typeof base) => {
+    const texto = unirModelos(elegidos.map((m) => m.nombre), f.unir)
+    if (usados.has(texto.toLowerCase())) return
+    usados.add(texto.toLowerCase())
+    for (const m of elegidos) enEsteSet.add(m.nombre)
+    out.push({ nombre: texto, modelo_id: null })
+  }
+  if (f.unir === 'silabas' && largo === 2)
+    for (const m of barajar(base).slice(0, 2)) anadir([m, m])
+  if (base.length < largo) return out
   for (let intento = 0; intento < 200 && out.length < n; intento++) {
     const elegidos: typeof base = []
     for (const m of barajar(base)) {
       if (elegidos.length === largo) break
       if (elegidos.some((x) => x.nombre === m.nombre)) continue
+      // Cada modelo, una sola vez por conjunto mientras haya de sobra
       if (intento < 150 && enEsteSet.has(m.nombre)) continue
       // Mezclar tipos: el siguiente, de otra fase si hay
-      if (intento < 120 && elegidos.length > 0 && elegidos[elegidos.length - 1].fase === m.fase) continue
+      if (intento < 120 && elegidos.length > 0 && elegidos[elegidos.length - 1].fase === m.fase && (f.fuentes?.length ?? 0) > 1) continue
       elegidos.push(m)
     }
-    if (elegidos.length < largo) continue
-    const texto = textoSecuencia(elegidos.map((m) => m.nombre))
-    if (usados.has(texto.toLowerCase())) continue
-    usados.add(texto.toLowerCase())
-    for (const m of elegidos) enEsteSet.add(m.nombre)
-    out.push({ nombre: texto, modelo_id: null })
+    if (elegidos.length === largo) anadir(elegidos)
   }
-  return out
+  return out.slice(0, n)
 }
 
-function modelosNuevos(d: Datos, fase: FaseImitacion, n: number, excluir = new Set<string>()): Modelo[] {
-  if (FASES_CON_BANCO.includes(fase)) return elegirDelBanco(d, fase, n, excluir)
-  if (fase === 'sec2') return secuencias(d, 2, n, excluir)
-  if (fase === 'sec3') return secuencias(d, 3, n, excluir)
+function modelosNuevos(d: Datos, fase: string, n: number, excluir = new Set<string>()): Modelo[] {
+  const f = defFase(d.def, fase)
+  if (f.tipo === 'banco') return elegirDelBanco(d, fase, n, excluir)
+  if (f.tipo === 'cadena') return cadenas(d, f, n)
   // Generalización: sobre todo modelos que ya imita, más alguno nuevo
-  const viejos = barajar(conocidos(d, ['gruesa', 'fina', 'orofacial'])).filter((m) => !excluir.has(m.modelo_id ?? m.nombre)).slice(0, n - 2)
-  const nuevos = [...elegirDelBanco(d, 'gruesa', 1, excluir), ...elegirDelBanco(d, 'fina', 1, excluir)]
+  const nuevosDe = f.nuevosDe ?? []
+  const viejos = barajar(conocidos(d, f.fuentes ?? []))
+    .filter((m) => !excluir.has(m.modelo_id ?? m.nombre))
+    .slice(0, n - nuevosDe.length)
+  const nuevos = nuevosDe.flatMap((x) => elegirDelBanco(d, x, 1, excluir))
   return barajar([...viejos, ...nuevos]).slice(0, n)
 }
 
-async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoImitacion, modelos: Modelo[]) {
+async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoFase, modelos: Modelo[]) {
   if (modelos.length === 0) return null
   const { data: c, error } = await supabase
     .from('conjuntos_estimulos_alumno')
@@ -161,19 +175,19 @@ async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoImitacion, 
   return c.id
 }
 
-const NO_QUEDAN = 'No quedan modelos nuevos para esta fase: añada modelos de la clínica o del alumno.'
-
 // Crea lo que toque (sondeo, enseñanza o «dos alternados») hasta que haya un conjunto en el que
-// tomar datos. Devuelve el recorrido y, si falta, un aviso.
-export async function asegurarImitacion(supabase: Supabase, programaAlumnoId: string) {
-  let aviso: string | null = null
-  for (let vuelta = 0; vuelta < 3; vuelta++) {
-    const d = await cargarImitacion(supabase, programaAlumnoId)
+// tomar datos. Devuelve el recorrido y, si falta algo, un aviso: 'noQuedan' (sin modelos nuevos)
+// o 'lista' (falta la lista inicial de lo que ya hace).
+export async function asegurarFases(supabase: Supabase, programaAlumnoId: string) {
+  const aviso: 'noQuedan' | 'lista' | null = null
+  for (let vuelta = 0; vuelta < 4; vuelta++) {
+    const d = await cargarFases(supabase, programaAlumnoId)
     if (!d) return null
-    const rec = recorridoImitacion(d.conjuntos)
+    const rec = recorridoFases(d.def, d.conjuntos)
+    if (d.def.listaInicial && d.programa.modelos_preferentes === null && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'lista' as const }
     const f = rec.actual
     if (!f || !f.accion) return { ...rec, datos: d, aviso }
-    const paso = (etapa: PasoImitacion['etapa']): PasoImitacion => ({ gen: 'imitacion', fase: f.fase, etapa, ronda: f.ronda })
+    const paso = (etapa: PasoFase['etapa']): PasoFase => ({ gen: d.def.gen, fase: f.fase, etapa, ronda: f.ronda })
     let creado: string | null = null
     if (f.accion === 'crear_sondeo') {
       creado = await crearConjunto(supabase, d, paso('sondeo'), modelosNuevos(d, f.fase, MODELOS_SONDEO))
@@ -189,17 +203,14 @@ export async function asegurarImitacion(supabase: Supabase, programaAlumnoId: st
       const ensenar = d.conjuntos.find((c) => c.paso.fase === f.fase && c.paso.etapa === 'ensenar' && c.paso.ronda === f.ronda)
       if (ensenar) creado = await crearConjunto(supabase, d, paso('dos'), peoresDe(ensenar, 2))
     }
-    if (!creado) {
-      aviso = NO_QUEDAN
-      return { ...rec, datos: d, aviso }
-    }
+    if (!creado) return { ...rec, datos: d, aviso: 'noQuedan' as const }
   }
-  const d = await cargarImitacion(supabase, programaAlumnoId)
-  return d ? { ...recorridoImitacion(d.conjuntos), datos: d, aviso } : null
+  const d = await cargarFases(supabase, programaAlumnoId)
+  return d ? { ...recorridoFases(d.def, d.conjuntos), datos: d, aviso } : null
 }
 
 // Los n modelos con menos aciertos en la enseñanza
-export function peoresDe(c: ConjuntoImitacion, n: number): Modelo[] {
+export function peoresDe(c: ConjuntoFase, n: number): Modelo[] {
   const ac = aciertosPorEstimulo(c)
   return [...c.estimulos]
     .sort((a, b) => (ac.get(a.id) ?? 0) - (ac.get(b.id) ?? 0) || a.orden - b.orden)
@@ -208,9 +219,28 @@ export function peoresDe(c: ConjuntoImitacion, n: number): Modelo[] {
 }
 
 export async function crearUnoAUno(supabase: Supabase, programaAlumnoId: string) {
-  const d = await cargarImitacion(supabase, programaAlumnoId)
+  const d = await cargarFases(supabase, programaAlumnoId)
   if (!d) return false
-  const f = recorridoImitacion(d.conjuntos).actual
+  const f = recorridoFases(d.def, d.conjuntos).actual
   if (!f?.ofrecerUnoAUno || !f.actual) return false
-  return !!(await crearConjunto(supabase, d, { gen: 'imitacion', fase: f.fase, etapa: 'uno', ronda: f.ronda }, peoresDe(f.actual, 1)))
+  return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase: f.fase, etapa: 'uno', ronda: f.ronda }, peoresDe(f.actual, 1)))
 }
+
+// Fase de emparejamiento (opcional): solo antes de tomar datos en la primera fase. Sus estímulos
+// son sonidos de la primera fase con banco, sin modelo_id (no cuentan como vistos)
+export async function crearEmparejamiento(supabase: Supabase, programaAlumnoId: string) {
+  const d = await cargarFases(supabase, programaAlumnoId)
+  if (!d) return false
+  const emp = d.def.fases.find((f) => f.tipo === 'emparejamiento')
+  const primera = d.def.fases.find((f) => f.tipo === 'banco')
+  if (!emp || !primera || d.conjuntos.some((c) => c.paso.fase === emp.id)) return false
+  if (d.conjuntos.some((c) => c.bloques.length > 0)) return false
+  const sonidos = d.banco
+    .filter((m) => m.fase === primera.id && !m.alumno_id)
+    .sort((a, b) => (d.preferentes.has(a.id) ? 0 : 1) - (d.preferentes.has(b.id) ? 0 : 1) || a.orden - b.orden)
+    .slice(0, 3)
+    .map((m) => ({ nombre: m.nombre, modelo_id: null }))
+  return !!(await crearConjunto(supabase, d, { gen: d.def.gen, fase: emp.id, etapa: 'ensenar', ronda: 1 }, sonidos))
+}
+
+export type { DefPrograma }
