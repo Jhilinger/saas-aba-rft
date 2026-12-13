@@ -3,7 +3,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { fasesConBanco } from '../../imitacion-generada'
-import { asegurarFases, cargarFases, crearEmparejamiento, crearUnoAUno, sinVer } from '../../imitacion-generada-servidor'
+import { asegurarFases, cambiarObjetoMatriz, cargarFases, crearEmparejamiento, crearUnoAUno, sinVer } from '../../imitacion-generada-servidor'
 import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 
 const refrescar = (id: string) => revalidatePath(`/dashboard/programas/${id}`)
@@ -99,4 +99,12 @@ export async function retirarModelo(programaAlumnoId: string, modeloId: string) 
   if (error) return { error: error.message }
   refrescar(programaAlumnoId)
   return { success: true }
+}
+
+// Matriz verbo × objeto: «No tengo este objeto» cambia el objeto en todas sus combinaciones
+export async function cambiarObjeto(programaAlumnoId: string, modeloId: string) {
+  const supabase = await createClient()
+  const r = await cambiarObjetoMatriz(supabase, programaAlumnoId, modeloId)
+  refrescar(programaAlumnoId)
+  return r
 }

@@ -10,15 +10,17 @@ import type { Json } from '@/database.types'
 
 export const ID_IMITACION_GENERALIZADA = '9c4e1a70-3b2d-4f81-a6e5-0d7b2c8f1a04'
 export const ID_IMITACION_VOCAL = 'b7d2e4f1-6a3c-4e58-9d07-3f1a2c5e8b16'
+export const ID_OYENTE_GENERALIZADO = 'c3a9e6d2-4b1f-4f7a-8e25-6d0b9a1c3f27'
 
-export type GenFases = 'imitacion' | 'vocal'
+export type GenFases = 'imitacion' | 'vocal' | 'oyente'
 export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos'
 export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number }
 
 // banco: modelos de su banco · cadena: une modelos ya imitados de otras fases · generalizacion:
 // modelos ya imitados y alguno nuevo, con otra persona · emparejamiento: opcional, sin sondeo,
-// se supera con el 50 % en 2 bloques
-export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento'
+// se supera con el 50 % en 2 bloques · matriz: verbo × objeto (fuentes = [verbos, objetos] del banco);
+// se enseña la diagonal y se sondean combinaciones no enseñadas
+export type TipoFase = 'banco' | 'cadena' | 'generalizacion' | 'emparejamiento' | 'matriz'
 export type DefFase = {
   id: string
   numero: string
@@ -73,7 +75,23 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'genVocal', numero: '7', tipo: 'generalizacion', conjunto: 'Otra persona, sin «Di…»', fuentes: ['onomatopeyas', 'pal2', 'pal3', 'fra2'], nuevosDe: ['pal2', 'fra2'] },
     ],
   },
+  oyente: {
+    gen: 'oyente',
+    programaBaseId: ID_OYENTE_GENERALIZADO,
+    banco: 'oyente',
+    fases: [
+      { id: 'acciones', numero: '1', tipo: 'banco', conjunto: 'Acciones con el cuerpo' },
+      { id: 'conObjeto', numero: '2', tipo: 'banco', conjunto: 'Una acción con un objeto' },
+      { id: 'matriz', numero: '3', tipo: 'matriz', conjunto: 'Matriz verbo y objeto', fuentes: ['verbos', 'objMatriz'] },
+      { id: 'pasos2', numero: '4', tipo: 'cadena', conjunto: 'Dos pasos', largo: 2, fuentes: ['acciones', 'conObjeto'], unir: 'frase' },
+      { id: 'pasos3', numero: '5', tipo: 'cadena', conjunto: 'Tres pasos', largo: 3, fuentes: ['acciones', 'conObjeto'], unir: 'frase' },
+      { id: 'genOyente', numero: '6', tipo: 'generalizacion', conjunto: 'Otra persona, lejos y en rutinas', fuentes: ['acciones', 'conObjeto'], nuevosDe: ['acciones', 'conObjeto'] },
+    ],
+  },
 }
+
+// Lado de la matriz (verbos × objetos)
+export const LADO_MATRIZ = 5
 
 export const defPorBase = (programaBaseId: string | null | undefined): DefPrograma | null =>
   Object.values(PROGRAMAS_FASES).find((d) => d.programaBaseId === programaBaseId) ?? null
@@ -232,12 +250,12 @@ export function unirModelos(nombres: string[], unir: DefFase['unir']): string {
 }
 
 // Qué aviso de textos.imitacion.avisos corresponde a cada paso en la toma de datos
-export type ClaveAviso = 'sondeo' | 'sondeoGeneralizacion' | 'ensenar' | 'ensenarGeneralizacion' | 'uno' | 'dos' | 'emparejamiento'
+export type ClaveAviso = 'sondeo' | 'sondeoGeneralizacion' | 'sondeoMatriz' | 'ensenar' | 'ensenarGeneralizacion' | 'ensenarMatriz' | 'uno' | 'dos' | 'emparejamiento'
 export function claveAviso(p: PasoFase): { gen: GenFases; clave: ClaveAviso } {
   const tipo = defFase(PROGRAMAS_FASES[p.gen], p.fase).tipo
   const gen = p.gen
   if (tipo === 'emparejamiento') return { gen, clave: 'emparejamiento' }
-  if (p.etapa === 'sondeo') return { gen, clave: tipo === 'generalizacion' ? 'sondeoGeneralizacion' : 'sondeo' }
+  if (p.etapa === 'sondeo') return { gen, clave: tipo === 'generalizacion' ? 'sondeoGeneralizacion' : tipo === 'matriz' ? 'sondeoMatriz' : 'sondeo' }
   if (p.etapa === 'uno' || p.etapa === 'dos') return { gen, clave: p.etapa }
-  return { gen, clave: tipo === 'generalizacion' ? 'ensenarGeneralizacion' : 'ensenar' }
+  return { gen, clave: tipo === 'generalizacion' ? 'ensenarGeneralizacion' : tipo === 'matriz' ? 'ensenarMatriz' : 'ensenar' }
 }

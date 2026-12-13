@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Panel } from '../../../ui'
 import { useToast } from '../../../providers/toast-provider'
 import { useTextos } from '../../textos/cliente'
-import { anadirModelo, cambiarModelo, empezarEmparejamiento, ensenarUnoAUno, guardarListaInicial, retirarModelo } from './imitacion-actions'
+import { anadirModelo, cambiarModelo, cambiarObjeto, empezarEmparejamiento, ensenarUnoAUno, guardarListaInicial, retirarModelo } from './imitacion-actions'
 
 export type FilaFase = {
   fase: string
@@ -31,6 +31,7 @@ export default function ImitacionPanel({
   lista,
   puedeEmparejar,
   avisoMotor,
+  matriz,
   fases,
   actual,
   aviso,
@@ -39,13 +40,15 @@ export default function ImitacionPanel({
   disena,
 }: {
   programaAlumnoId: string
-  gen: 'imitacion' | 'vocal'
+  gen: 'imitacion' | 'vocal' | 'oyente'
   // Fases con banco (para añadir modelos propios)
   fasesBanco: string[]
   // Lista inicial «ya lo hace» pendiente (si no, null)
   lista: ModeloLista[] | null
   puedeEmparejar: boolean
   avisoMotor: string | null
+  // Matriz verbo × objeto: sus objetos (se pueden cambiar mientras no tenga datos)
+  matriz: { fase: string; verbos: string[]; objetos: { id: string; nombre: string }[]; cambiable: boolean } | null
   fases: FilaFase[]
   actual: PasoActual | null
   aviso: 'noQuedan' | 'lista' | null
@@ -169,6 +172,24 @@ export default function ImitacionPanel({
                   )}
                 </span>
               </div>
+              {matriz && matriz.fase === f.fase && enCurso && (
+                <div className="mt-2 rounded bg-white px-2 py-1.5 text-xs text-slate-600">
+                  <p className="font-semibold">{t.objetosMatriz}</p>
+                  <p className="mt-0.5">{matriz.verbos.join(' · ')}</p>
+                  <ul className="mt-1 flex flex-wrap gap-1">
+                    {matriz.objetos.map((o) => (
+                      <li key={o.id} className="flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5">
+                        {o.nombre}
+                        {matriz.cambiable && !soloLectura && (
+                          <button disabled={pendiente} onClick={() => ejecutar(() => cambiarObjeto(programaAlumnoId, o.id))} title={t.noTengo} className="text-indigo-600 hover:underline disabled:opacity-50">
+                            ({t.noTengo})
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {esActual && (
                 <div className="mt-2 space-y-2">
                   <ul className="space-y-1">
@@ -181,7 +202,7 @@ export default function ImitacionPanel({
                             onClick={() => ejecutar(() => cambiarModelo(programaAlumnoId, e.id))}
                             className="text-xs text-indigo-600 hover:underline disabled:opacity-50"
                           >
-                            {actual.fase === 'objetos' ? t.noTengo : t.cambiar}
+                            {['objetos', 'conObjeto'].includes(actual.fase) ? t.noTengo : t.cambiar}
                           </button>
                         )}
                       </li>

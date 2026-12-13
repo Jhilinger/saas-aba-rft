@@ -30,7 +30,7 @@ import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
 import { PROGRAMAS_FASES, defFase, defPorBase, fasesConBanco, recorridoFases } from '../../imitacion-generada'
-import { asegurarFases, cargarFases } from '../../imitacion-generada-servidor'
+import { asegurarFases, cargarFases, ladosMatriz } from '../../imitacion-generada-servidor'
 import { textosServidor } from '../../textos/servidor'
 
 export default async function ProgramaAlumnoPage({
@@ -335,6 +335,17 @@ export default async function ProgramaAlumnoPage({
         }
         puedeEmparejar={imitacion.aviso !== 'lista' && !conBloques}
         avisoMotor={avisoMotor}
+        matriz={(() => {
+          const fm = defFases.fases.find((x) => x.tipo === 'matriz')
+          if (!fm) return null
+          const { verbos, objetos } = ladosMatriz(imitacion.datos, fm)
+          return {
+            fase: fm.id,
+            verbos: verbos.map((v) => v.nombre),
+            objetos: objetos.map((o) => ({ id: o.id, nombre: o.nombre })),
+            cambiable: !imitacion.datos.conjuntos.some((c) => c.paso.fase === fm.id && c.bloques.length > 0),
+          }
+        })()}
         fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: defFase(defFases, f.fase).numero, estado: f.estado, sondeos: f.sondeos }))}
         actual={
           actual && fa

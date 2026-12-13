@@ -1,5 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import {
+  LADO_MATRIZ,
   MODELOS_ENSENAR,
   MODELOS_SONDEO,
   aciertosPorEstimulo,
@@ -144,10 +145,51 @@ function cadenas(d: Datos, f: DefFase, n: number): Modelo[] {
   return out.slice(0, n)
 }
 
-function modelosNuevos(d: Datos, fase: string, n: number, excluir = new Set<string>()): Modelo[] {
+// Verbos y objetos de la matriz: los primeros del banco que no se hayan descartado
+export function ladosMatriz(d: Datos, f: DefFase) {
+  const [fv, fo] = f.fuentes ?? []
+  const lado = (fase: string) =>
+    d.banco
+      .filter((m) => m.fase === fase && !d.programa.modelos_descartados.includes(m.id))
+      .sort((a, b) => (a.alumno_id ? 0 : 1) - (b.alumno_id ? 0 : 1) || a.orden - b.orden)
+      .slice(0, LADO_MATRIZ)
+  return { verbos: lado(fv), objetos: lado(fo) }
+}
+
+// Matriz verbo × objeto: para enseñar, la diagonal; para sondear, combinaciones no vistas de
+// verbos y objetos ya enseñados (si aún no hay, cualquiera fuera de la diagonal)
+function matriz(d: Datos, f: DefFase, n: number, etapa: PasoFase['etapa'], excluir: Set<string>): Modelo[] {
+  const { verbos, objetos } = ladosMatriz(d, f)
+  const texto = (i: number, j: number) => `${verbos[i].nombre} ${objetos[j].nombre}`
+  const libres: [number, number][] = []
+  for (let i = 0; i < verbos.length; i++)
+    for (let j = 0; j < objetos.length; j++)
+      if (!d.nombresVistos.has(texto(i, j).toLowerCase()) && !excluir.has(texto(i, j))) libres.push([i, j])
+  const enseñados = new Set(
+    d.conjuntos.filter((c) => c.paso.fase === f.id && c.paso.etapa !== 'sondeo').flatMap((c) => c.estimulos.map((e) => e.nombre))
+  )
+  const vEns = new Set<number>()
+  const oEns = new Set<number>()
+  for (let i = 0; i < verbos.length; i++) for (let j = 0; j < objetos.length; j++) if (enseñados.has(texto(i, j))) {
+        vEns.add(i)
+        oEns.add(j)
+      }
+  let orden: [number, number][]
+  if (etapa === 'sondeo') {
+    const recombinadas = barajar(libres.filter(([i, j]) => i !== j && vEns.has(i) && oEns.has(j)))
+    const resto = barajar(libres.filter(([i, j]) => i !== j && !(vEns.has(i) && oEns.has(j))))
+    orden = [...recombinadas, ...resto, ...barajar(libres.filter(([i, j]) => i === j))]
+  } else {
+    orden = [...libres.filter(([i, j]) => i === j), ...barajar(libres.filter(([i, j]) => i !== j))]
+  }
+  return orden.slice(0, n).map(([i, j]) => ({ nombre: texto(i, j), modelo_id: null }))
+}
+
+function modelosNuevos(d: Datos, fase: string, n: number, excluir = new Set<string>(), etapa: PasoFase['etapa'] = 'sondeo'): Modelo[] {
   const f = defFase(d.def, fase)
   if (f.tipo === 'banco') return elegirDelBanco(d, fase, n, excluir)
   if (f.tipo === 'cadena') return cadenas(d, f, n)
+  if (f.tipo === 'matriz') return matriz(d, f, n, etapa, excluir)
   // Generalización: sobre todo modelos que ya imita, más alguno nuevo
   const nuevosDe = f.nuevosDe ?? []
   const viejos = barajar(conocidos(d, f.fuentes ?? []))
@@ -195,9 +237,11 @@ export async function asegurarFases(supabase: Supabase, programaAlumnoId: string
       // Primero los que falló en el sondeo; se completa con nuevos
       const sondeo = d.conjuntos.find((c) => c.paso.fase === f.fase && c.paso.etapa === 'sondeo' && c.paso.ronda === f.ronda)
       const r = sondeo ? resultadoSondeo(sondeo) : null
-      const fallados: Modelo[] = (sondeo?.estimulos ?? []).filter((e) => r?.fallados.has(e.id)).slice(0, MODELOS_ENSENAR).map((e) => ({ nombre: e.nombre, modelo_id: e.modelo_id }))
+      // (en la matriz se enseña siempre la diagonal)
+      const esMatriz = defFase(d.def, f.fase).tipo === 'matriz'
+      const fallados: Modelo[] = (esMatriz ? [] : sondeo?.estimulos ?? []).filter((e) => r?.fallados.has(e.id)).slice(0, MODELOS_ENSENAR).map((e) => ({ nombre: e.nombre, modelo_id: e.modelo_id }))
       const excluir = new Set(fallados.map((m) => m.modelo_id ?? m.nombre))
-      const resto = modelosNuevos(d, f.fase, MODELOS_ENSENAR - fallados.length, excluir)
+      const resto = modelosNuevos(d, f.fase, MODELOS_ENSENAR - fallados.length, excluir, 'ensenar')
       creado = await crearConjunto(supabase, d, paso('ensenar'), [...fallados, ...resto])
     } else if (f.accion === 'crear_dos') {
       const ensenar = d.conjuntos.find((c) => c.paso.fase === f.fase && c.paso.etapa === 'ensenar' && c.paso.ronda === f.ronda)
@@ -244,3 +288,22 @@ export async function crearEmparejamiento(supabase: Supabase, programaAlumnoId: 
 }
 
 export type { DefPrograma }
+
+// «No tengo este objeto» en la matriz: el objeto se cambia en todas sus combinaciones. Solo si
+// ningún conjunto de la matriz tiene datos; los que no tienen se borran y se vuelven a crear
+export async function cambiarObjetoMatriz(supabase: Supabase, programaAlumnoId: string, modeloId: string) {
+  const d = await cargarFases(supabase, programaAlumnoId)
+  if (!d) return { error: 'Programa no encontrado' }
+  const f = d.def.fases.find((x) => x.tipo === 'matriz')
+  if (!f) return { error: 'Este programa no tiene matriz' }
+  const propios = d.conjuntos.filter((c) => c.paso.fase === f.id)
+  if (propios.some((c) => c.bloques.length > 0)) return { error: 'La matriz ya tiene datos: no se puede cambiar el objeto.' }
+  if (!ladosMatriz(d, f).objetos.some((m) => m.id === modeloId)) return { error: 'Objeto no encontrado' }
+  await supabase.from('programas_alumno').update({ modelos_descartados: [...d.programa.modelos_descartados, modeloId] }).eq('id', programaAlumnoId)
+  for (const c of propios) {
+    await supabase.from('estimulos_alumno').delete().eq('conjunto_id', c.id)
+    await supabase.from('conjuntos_estimulos_alumno').delete().eq('id', c.id)
+  }
+  await asegurarFases(supabase, programaAlumnoId)
+  return { success: true }
+}

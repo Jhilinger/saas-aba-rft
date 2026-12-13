@@ -809,6 +809,8 @@ const es = {
           uno: 'Uno a uno: un solo modelo en ensayos seguidos. Refuerce cada imitación y retire la ayuda poco a poco.',
           dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
           emparejamiento: '',
+          sondeoMatriz: '',
+          ensenarMatriz: '',
         },
       },
       vocal: {
@@ -825,6 +827,26 @@ const es = {
           dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
           emparejamiento:
             'Emparejar sonidos: diga el sonido tres veces mientras le da el reforzador (no le pida que lo diga). Después observe 10 segundos: «Lo hace» si vocaliza algo, cualquier sonido. Se supera con el 50 % en 2 bloques.',
+          sondeoMatriz: '',
+          ensenarMatriz: '',
+        },
+      },
+      oyente: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 instrucciones nuevas: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otras.',
+        terminado: 'Programa superado: sigue a la primera instrucciones nuevas de todas las fases, también dichas por otra persona, desde lejos y en rutinas.',
+        avisos: {
+          sondeo:
+            'Sondeo: diga cada instrucción una sola vez, sin gestos, sin hacer el modelo y sin mirar al objeto. Si lleva objeto, póngalo delante. Sin ayudas ni refuerzo por la respuesta. «Lo hace» si la cumple en 5 segundos. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: que dé la instrucción otra persona, desde lejos o dentro de una rutina (al recoger, al vestirse), sin señalar ni mirar. Cada instrucción una vez, sin ayudas. «Lo hace» si la cumple en 5 segundos.',
+          sondeoMatriz:
+            'Sondeo de la matriz: ponga delante los 5 objetos de la matriz, cambiando su posición en cada ensayo. Diga la instrucción una vez, sin mirar al objeto ni señalar. Son combinaciones que no se han enseñado. Con 4 de 5, la fase está superada.',
+          ensenar: 'Enseñar: las instrucciones mezcladas al azar. Si no responde, haga el modelo mientras repite la instrucción y retírelo en los ensayos siguientes. Refuerce enseguida cada respuesta correcta.',
+          ensenarGeneralizacion: 'Enseñar con otra persona, desde lejos o en una rutina. Refuerce cada respuesta correcta y retire las ayudas cuanto antes.',
+          ensenarMatriz: 'Enseñar la diagonal de la matriz: con los 5 objetos delante (cambie su posición), cada instrucción combina un verbo y un objeto. Ayude haciendo el modelo y retírelo poco a poco.',
+          uno: 'Uno a uno: una sola instrucción en ensayos seguidos. Refuerce cada respuesta correcta y retire la ayuda poco a poco.',
+          dos: 'Dos alternadas: las dos instrucciones mezcladas al azar. Refuerce cada respuesta correcta.',
+          emparejamiento: '',
         },
       },
     },
@@ -848,6 +870,12 @@ const es = {
       fra34: { nombre: 'Frases de 3 o 4 palabras', ejemplo: 'dame la pelota' },
       entonacion: { nombre: 'Entonación', ejemplo: '«Hola» flojito, «¿Agua?» como pregunta' },
       genVocal: { nombre: 'Otra persona, sin «Di…»', ejemplo: 'otro adulto hace de modelo, en el juego' },
+      acciones: { nombre: 'Acciones con el cuerpo', ejemplo: 'aplaude, siéntate, toca la nariz' },
+      conObjeto: { nombre: 'Una acción con un objeto', ejemplo: 'tira la pelota, empuja el coche' },
+      matriz: { nombre: 'Matriz verbo y objeto', ejemplo: 'empuja el muñeco, sin haberlo enseñado' },
+      pasos2: { nombre: 'Dos pasos', ejemplo: 'aplaude y siéntate' },
+      pasos3: { nombre: 'Tres pasos', ejemplo: 'toca la nariz, salta y dame el coche' },
+      genOyente: { nombre: 'Otra persona, lejos y en rutinas', ejemplo: 'sin señalar ni mirar al objeto' },
     } as Record<string, { nombre: string; ejemplo: string }>,
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar' } as Record<string, string>,
     superada: '✓ Superada',
@@ -856,6 +884,7 @@ const es = {
     sondeo: (ronda: number, aciertos: number, total: number) => `Sondeo ${ronda}: ${aciertos} de ${total}`,
     tomarDatos: 'Tomar datos',
     noTengo: 'No tengo este objeto',
+    objetosMatriz: 'Objetos de la matriz',
     cambiar: 'Cambiar por otro',
     unoAUno: 'Enseñar uno a uno',
     unoAUnoAyuda: 'No llega al 50 % en los dos últimos bloques. Puede enseñar un modelo solo, después dos alternados y después volver a los tres.',
