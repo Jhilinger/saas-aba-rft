@@ -4,6 +4,8 @@ import Link from 'next/link'
 import TomarDatosClient from './tomar-datos-client'
 import type { Tables } from '@/database.types'
 import { cargarImagenes } from '../../../imagenes-estimulo'
+import { claveAviso, leerPaso } from '../../../imitacion-generada'
+import { textosServidor } from '../../../textos/servidor'
 
 type ProgramaAlumnoConRelaciones = Pick<
   Tables<'programas_alumno'>,
@@ -46,7 +48,7 @@ export default async function TomarDatosAbaPage({
     const { data: conjunto } = await supabase
     .from('conjuntos_estimulos_alumno')
     .select(
-      'id, nombre, estado, programa_alumno_id, actividad_tablet, estimulos_alumno(id, nombre, concepto_imagen), programas_alumno(id, nombre, ensayos_por_bloque, alumno_id, alumnos(nombre_anonimizado), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url))'
+      'id, nombre, estado, programa_alumno_id, actividad_tablet, paso, estimulos_alumno(id, nombre, concepto_imagen), programas_alumno(id, nombre, ensayos_por_bloque, alumno_id, alumnos(nombre_anonimizado), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url))'
     )
     .eq('id', conjuntoId)
     .single()
@@ -57,6 +59,10 @@ export default async function TomarDatosAbaPage({
   // Imágenes de los objetos (actividades en tableta)
   const imagenes = await cargarImagenes(supabase, conjunto.estimulos_alumno.map((e) => e.concepto_imagen))
   const alumnoNombre = programa?.alumnos?.nombre_anonimizado ?? ''
+  // Programas con fases (Imitación Generalizada): en el sondeo, un ensayo por modelo
+  const paso = leerPaso(conjunto.paso)
+  const avisoPaso = paso ? (await textosServidor()).imitacion.avisos[claveAviso(paso)] : null
+  const ensayosFijos = paso?.etapa === 'sondeo' ? conjunto.estimulos_alumno.length : null
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
@@ -86,6 +92,8 @@ export default async function TomarDatosAbaPage({
         faseConjunto={conjunto.estado}
         actividadTablet={conjunto.actividad_tablet}
         imagenes={imagenes}
+        avisoPaso={avisoPaso}
+        ensayosFijos={ensayosFijos}
       />
     </div>
   )

@@ -28,6 +28,9 @@ import type { Tables } from '@/database.types'
 import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
+import ImitacionPanel from './imitacion-panel'
+import { FASES_CON_BANCO, FASES_IMITACION, ID_IMITACION_GENERALIZADA } from '../../imitacion-generada'
+import { asegurarImitacion } from '../../imitacion-generada-servidor'
 
 export default async function ProgramaAlumnoPage({
   params,
@@ -54,7 +57,7 @@ export default async function ProgramaAlumnoPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, formato_recogida, direccion_objetivo, direccion_cadena, alumnos(nombre_anonimizado), programas_base(video_url)'
+      'id, nombre, tipo, estado, alumno_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, ensayos_por_bloque, bloques_para_dominio, porcentaje_dominio, formato_recogida, direccion_objetivo, direccion_cadena, programa_base_id, alumnos(nombre_anonimizado), programas_base(video_url)'
     )
     .eq('id', id)
     .single()
@@ -292,6 +295,38 @@ export default async function ProgramaAlumnoPage({
     )
   }
 
+  // «Imitación Generalizada»: la app crea el conjunto que toca antes de listarlos
+  const imitacion = programa.programa_base_id === ID_IMITACION_GENERALIZADA ? await asegurarImitacion(supabase, id) : null
+  const panelImitacion = imitacion && (
+    <ImitacionPanel
+      programaAlumnoId={id}
+      fases={imitacion.fases.map((f) => ({ fase: f.fase, numero: FASES_IMITACION.find((x) => x.id === f.fase)!.numero, estado: f.estado, sondeos: f.sondeos }))}
+      actual={
+        imitacion.actual?.actual
+          ? {
+              fase: imitacion.actual.fase,
+              etapa: imitacion.actual.actual.paso.etapa,
+              conjuntoId: imitacion.actual.actual.id,
+              estimulos: imitacion.actual.actual.estimulos.map((e) => ({
+                id: e.id,
+                nombre: e.nombre,
+                cambiable:
+                  imitacion.actual!.actual!.bloques.length === 0 &&
+                  ['sondeo', 'ensenar'].includes(imitacion.actual!.actual!.paso.etapa) &&
+                  !!e.modelo_id &&
+                  FASES_CON_BANCO.includes(imitacion.actual!.fase),
+              })),
+              ofrecerUnoAUno: imitacion.actual.ofrecerUnoAUno,
+            }
+          : null
+      }
+      aviso={imitacion.aviso}
+      propios={imitacion.datos.banco.filter((m) => m.clinica_id).map((m) => ({ id: m.id, fase: m.fase, nombre: m.nombre, delAlumno: !!m.alumno_id }))}
+      soloLectura={false}
+      disena={disena}
+    />
+  )
+
   const { data: conjuntos } = await supabase
     .from('conjuntos_estimulos_alumno')
     .select('id, nombre, estado, actividad_tablet, estimulos_alumno(id, nombre, descripcion, concepto_imagen)')
@@ -341,6 +376,7 @@ export default async function ProgramaAlumnoPage({
       {cabecera}
       {aviso}
       {alertas}
+      {panelImitacion}
       {infoPanel}
       <ProgramaAbaTabs
        evolucion={
@@ -374,7 +410,7 @@ export default async function ProgramaAlumnoPage({
         }
         conjuntos={
           <section className="space-y-6">
-            {disena && <NuevoConjuntoForm programaAlumnoId={id} />}
+            {disena && !imitacion && <NuevoConjuntoForm programaAlumnoId={id} />}
 
             {enLineaBase.length > 0 && (
               <div className="space-y-3">

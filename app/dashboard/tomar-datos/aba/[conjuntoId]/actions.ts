@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Enums, Json } from '@/database.types'
 import { duracionValida, latenciaMedia, latenciaValida } from '../../tiempos'
+import { asegurarImitacion } from '../../../imitacion-generada-servidor'
 
 type EnsayoInput = {
   estimuloId: string
@@ -45,7 +46,7 @@ export async function guardarBloqueAba(
 
   const { data: conjuntoAntes } = await supabase
     .from('conjuntos_estimulos_alumno')
-    .select('estado')
+    .select('estado, paso')
     .eq('id', conjuntoId)
     .single()
 
@@ -118,6 +119,9 @@ export async function guardarBloqueAba(
     dominioLogrado =
       conjuntoAntes?.estado !== 'dominado' && conjuntoDespues?.estado === 'dominado'
   }
+
+  // Programas con fases: la app prepara ya el paso siguiente (sondeo, enseñanza…)
+  if (conjuntoAntes?.paso) await asegurarImitacion(supabase, programaAlumnoId)
 
   revalidatePath(`/dashboard/programas/${programaAlumnoId}`)
   revalidatePath(`/dashboard/alumnos/${alumnoId}`)

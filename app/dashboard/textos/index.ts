@@ -791,6 +791,51 @@ const es = {
       bloque: (n: number) => `bloque ${n}`,
     },
   },
+  // «Imitación Generalizada» (1.2.0): hoja de ruta por fases, modelos y avisos en la toma de datos
+  imitacion: {
+    titulo: 'Hoja de ruta',
+    ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase empieza con un sondeo de 5 modelos nuevos: con 4 de 5 a la primera, se supera; si no, se enseñan 3 y se vuelve a sondear con otros.',
+    fases: {
+      objetos: { nombre: 'Acciones con objetos', ejemplo: 'empujar un coche, meter una pelota en un cubo' },
+      gruesa: { nombre: 'Motricidad gruesa', ejemplo: 'aplaudir, levantar los brazos' },
+      fina: { nombre: 'Motricidad fina', ejemplo: 'abrir y cerrar las manos, pulgar arriba' },
+      orofacial: { nombre: 'Cara y boca', ejemplo: 'abrir la boca, soplar, sacar la lengua' },
+      sec2: { nombre: 'Secuencias de 2 movimientos', ejemplo: 'aplaudir y sacar la lengua' },
+      sec3: { nombre: 'Secuencias de 3 movimientos', ejemplo: 'aplaudir, soplar y tocarse la cabeza' },
+      generalizacion: { nombre: 'Otra persona y otro sitio', ejemplo: 'otro adulto hace de modelo, sin decir «Haz esto»' },
+    } as Record<string, { nombre: string; ejemplo: string }>,
+    etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados' } as Record<string, string>,
+    superada: '✓ Superada',
+    seAbreAlTerminar: 'Se abre al superar la anterior',
+    sondeo: (ronda: number, aciertos: number, total: number) => `Sondeo ${ronda}: ${aciertos} de ${total}`,
+    tomarDatos: 'Tomar datos',
+    modelos: 'Modelos',
+    noTengo: 'No tengo este objeto',
+    cambiar: 'Cambiar por otro',
+    unoAUno: 'Enseñar uno a uno',
+    unoAUnoAyuda: 'No llega al 50 % en los dos últimos bloques. Puede enseñar un modelo solo, después dos alternados y después volver a los tres.',
+    terminado: 'Programa superado: imita a la primera modelos nuevos de todas las fases, también con otra persona y en otro sitio.',
+    propios: 'Modelos propios',
+    propiosAyuda: 'Los de la clínica los usa la app con todos sus alumnos; los del alumno, solo con él (y entran en el conjunto de enseñanza en curso de esa fase).',
+    nuevoModelo: 'Modelo (una frase corta)',
+    fase: 'Fase',
+    paraAlumno: 'Solo para este alumno',
+    anadir: 'Añadir',
+    retirar: 'Retirar',
+    deLaClinica: 'De la clínica',
+    delAlumno: 'De este alumno',
+    ninguno: 'Todavía no hay modelos propios.',
+    avisos: {
+      sondeoGeneralizacion:
+        'Sondeo de generalización: que haga de modelo otra persona (otro terapeuta, un familiar) o hágalo en otro sitio, sin decir «Haz esto» antes (solo «Mira» o nada). Cada modelo una vez, sin ayudas ni refuerzo por la respuesta. Cuenta solo si lo imita a la primera.',
+      sondeo:
+        'Sondeo: presente cada modelo una vez. Diga «Haz esto» y haga el modelo, sin ayudas ni refuerzo por la respuesta (puede reforzar que esté atento). Cuenta solo si lo imita a la primera. Con 4 de 5, la fase está superada.',
+      ensenarGeneralizacion: 'Enseñar en otro contexto: que haga de modelo otra persona o hágalo en otro sitio. Refuerce cada imitación y retire las ayudas cuanto antes.',
+      ensenar: 'Enseñar: los modelos mezclados al azar. Diga «Haz esto» y haga el modelo; refuerce enseguida cada imitación y, tras un error, repita con la ayuda necesaria.',
+      uno: 'Uno a uno: un solo modelo en ensayos seguidos. Refuerce cada imitación y retire la ayuda poco a poco.',
+      dos: 'Dos alternados: los dos modelos mezclados al azar. Refuerce cada imitación.',
+    },
+  },
 }
 
 export type Textos = typeof es

@@ -78,6 +78,8 @@ export default function TomarDatosClient({
   faseConjunto,
   actividadTablet,
   imagenes,
+  avisoPaso = null,
+  ensayosFijos = null,
 }: {
   conjuntoId: string
   // Nombre del conjunto: si lleva un tiempo («Esperar 5 s»), la pantalla ofrece un cronómetro
@@ -93,6 +95,10 @@ export default function TomarDatosClient({
   // Actividad en tableta del conjunto (juego de los vasos) e imágenes de los objetos
   actividadTablet: Json
   imagenes: ImagenesBanco
+  // Programas con fases (Imitación Generalizada): cómo presentar este paso y, en el sondeo,
+  // un ensayo por modelo sin elegir tamaño
+  avisoPaso?: string | null
+  ensayosFijos?: number | null
 }) {
   // Juego de los vasos o contar en la pantalla, según el conjunto
   const actividad = leerActividad(actividadTablet)
@@ -103,7 +109,7 @@ export default function TomarDatosClient({
   const puedeSonda = faseConjunto === 'dominado' || faseConjunto === 'mantenimiento'
   const claveProgreso = `aba:${conjuntoId}`
 
-  const [tamanoBloque, setTamanoBloque] = useState<number>(ensayosPorBloque)
+  const [tamanoBloque, setTamanoBloque] = useState<number>(ensayosFijos ?? ensayosPorBloque)
   const [tipoSonda, setTipoSonda] = useState<'normal' | 'generalizacion' | 'mantenimiento'>('normal')
   const [contexto, setContexto] = useState('')
   // Igual que en línea base: en una sonda no se dan ayudas, se comprueba si
@@ -369,7 +375,10 @@ export default function TomarDatosClient({
     return (
       <Panel className="p-4 sm:p-6 space-y-4">
         {sinConexion && <BannerSinConexion />}
-        {enLineaBase && (
+        {avisoPaso && (
+          <div className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{avisoPaso}</div>
+        )}
+        {enLineaBase && !avisoPaso && (
           <div className="rounded-lg bg-sky-50 border border-sky-200 p-3 text-sm text-sky-800">
             Estás en fase de <strong>línea base</strong>: no se evalúa el criterio de dominio ni se registran ayudas, solo el nivel de partida sin intervención.
           </div>
@@ -412,8 +421,8 @@ export default function TomarDatosClient({
           </div>
         )}
 
-        <p className="text-sm font-medium text-slate-600">Tamaño del bloque</p>
-        <div className="flex gap-2">
+        {!ensayosFijos && <p className="text-sm font-medium text-slate-600">Tamaño del bloque</p>}
+        <div className={`flex gap-2 ${ensayosFijos ? 'hidden' : ''}`}>
           {(tipoSonda === 'normal' ? [10, 20] : [1, 3, 5]).map((n) => (
             <button
               key={n}

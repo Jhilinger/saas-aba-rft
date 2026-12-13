@@ -753,6 +753,7 @@ export type Database = {
       }
       conjuntos_estimulos_alumno: {
         Row: {
+          paso: Json | null
           actividad_tablet: Json | null
           conjunto_base_id: string | null
           created_at: string
@@ -763,6 +764,7 @@ export type Database = {
           programa_alumno_id: string
         }
         Insert: {
+          paso?: Json | null
           actividad_tablet?: Json | null
           conjunto_base_id?: string | null
           created_at?: string
@@ -773,6 +775,7 @@ export type Database = {
           programa_alumno_id: string
         }
         Update: {
+          paso?: Json | null
           actividad_tablet?: Json | null
           conjunto_base_id?: string | null
           created_at?: string
@@ -1109,6 +1112,7 @@ export type Database = {
       }
       estimulos_alumno: {
         Row: {
+          modelo_id: string | null
           concepto_imagen: string | null
           conjunto_id: string
           descripcion: string | null
@@ -1118,6 +1122,7 @@ export type Database = {
           orden: number
         }
         Insert: {
+          modelo_id?: string | null
           concepto_imagen?: string | null
           conjunto_id: string
           descripcion?: string | null
@@ -1127,6 +1132,7 @@ export type Database = {
           orden?: number
         }
         Update: {
+          modelo_id?: string | null
           concepto_imagen?: string | null
           conjunto_id?: string
           descripcion?: string | null
@@ -1671,6 +1677,60 @@ export type Database = {
           },
         ]
       }
+      modelos_banco: {
+        Row: {
+          activo: boolean
+          alumno_id: string | null
+          banco: string
+          clinica_id: string | null
+          creado_por: string | null
+          created_at: string
+          fase: string
+          id: string
+          nombre: string
+          orden: number
+        }
+        Insert: {
+          activo?: boolean
+          alumno_id?: string | null
+          banco: string
+          clinica_id?: string | null
+          creado_por?: string | null
+          created_at?: string
+          fase: string
+          id?: string
+          nombre: string
+          orden?: number
+        }
+        Update: {
+          activo?: boolean
+          alumno_id?: string | null
+          banco?: string
+          clinica_id?: string | null
+          creado_por?: string | null
+          created_at?: string
+          fase?: string
+          id?: string
+          nombre?: string
+          orden?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "modelos_banco_alumno_id_fkey"
+            columns: ["alumno_id"]
+            isOneToOne: false
+            referencedRelation: "alumnos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "modelos_banco_clinica_id_fkey"
+            columns: ["clinica_id"]
+            isOneToOne: false
+            referencedRelation: "clinicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       niveles_curriculo: {
         Row: {
           nombre: string
@@ -1937,6 +1997,7 @@ export type Database = {
       }
       programas_alumno: {
         Row: {
+          modelos_descartados: string[]
           actividad_tablet: Json | null
           alternar_ejemplares: boolean
           alumno_id: string
@@ -1980,6 +2041,7 @@ export type Database = {
           visible_familia: boolean
         }
         Insert: {
+          modelos_descartados?: string[]
           actividad_tablet?: Json | null
           alternar_ejemplares?: boolean
           alumno_id: string
@@ -2023,6 +2085,7 @@ export type Database = {
           visible_familia?: boolean
         }
         Update: {
+          modelos_descartados?: string[]
           actividad_tablet?: Json | null
           alternar_ejemplares?: boolean
           alumno_id?: string
