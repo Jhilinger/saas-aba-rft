@@ -17,8 +17,9 @@ export const ID_ESCRIBIR_COPIANDO = 'a8d4f2b6-3c5e-4f71-9b2a-6e4c8d1f3b52'
 export const ID_TOLERAR = 'd4c8b2e6-5a1f-4b93-8e7d-1c6f3a9b5e20'
 export const ID_RESPONDER_AC = 'e7a3c9d1-2f6b-4c84-9a5e-3b8d1f7c2a61'
 export const ID_INICIAR_AC = 'f2b6d8e4-7c1a-4d95-8b3f-6a9e2c5d1b72'
+export const ID_PEDIR = 'a3e9c5b1-8d2f-4a76-9c14-5b7e3d9f2c83'
 
-export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'tolerar' | 'rja' | 'ija'
+export type GenFases = 'imitacion' | 'vocal' | 'oyente' | 'igualar' | 'trazos' | 'escribir' | 'tolerar' | 'rja' | 'ija' | 'pedir'
 export type EtapaFase = 'sondeo' | 'ensenar' | 'uno' | 'dos' | 'papel'
 // nivel: paso de ayuda de la escritura en la tableta (1 repasar, 2 puntos, 3 inicio y flecha, 4 copiar)
 export type PasoFase = { gen: GenFases; fase: string; etapa: EtapaFase; ronda: number; nivel?: number }
@@ -194,6 +195,24 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'senalar', numero: '3', tipo: 'banco', conjunto: 'Señalar para compartir' },
       { id: 'comentar', numero: '4', tipo: 'banco', conjunto: 'Comentar' },
       { id: 'genIja', numero: '5', tipo: 'generalizacion', conjunto: 'Otra persona y otro sitio', fuentes: ['senalar', 'comentar'], nuevosDe: ['senalar', 'comentar'] },
+    ],
+  },
+  // Pedir (mando): respuesta bajo control de una operación motivadora, reforzada por lo que pide.
+  // Las fases cambian la operación motivadora y lo que se consigue (Sundberg y otros, 2002, para el
+  // mando de información); Elegir, la topografía de selección, va por escalones de opciones
+  pedir: {
+    gen: 'pedir',
+    programaBaseId: ID_PEDIR,
+    banco: 'pedir',
+    fases: [
+      { id: 'elegir', numero: '1', tipo: 'escalones', conjunto: 'Elegir', escalones: ['2 opciones', '3 opciones', '4 opciones'] },
+      { id: 'pedirVe', numero: '2', tipo: 'banco', conjunto: 'Pedir lo que ve' },
+      { id: 'pedirFalta', numero: '3', tipo: 'banco', conjunto: 'Pedir lo que falta' },
+      { id: 'pedirAccion', numero: '4', tipo: 'banco', conjunto: 'Pedir acciones y ayuda' },
+      { id: 'rechazar', numero: '5', tipo: 'banco', conjunto: 'Rechazar' },
+      { id: 'pedirInfo', numero: '6', tipo: 'banco', conjunto: 'Pedir información' },
+      { id: 'permiso', numero: '7', tipo: 'banco', conjunto: 'Pedir permiso' },
+      { id: 'genPedir', numero: '8', tipo: 'generalizacion', conjunto: 'Otra persona y otro sitio', fuentes: ['pedirVe', 'pedirFalta', 'pedirAccion'], nuevosDe: ['pedirVe', 'pedirAccion'] },
     ],
   },
 }

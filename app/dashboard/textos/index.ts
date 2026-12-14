@@ -963,6 +963,26 @@ const es = {
           papel: '',
         },
       },
+      pedir: {
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Elegir va por escalones (2, 3 y 4 opciones). Las demás fases empiezan con un sondeo de 5 situaciones nuevas: con 4 de 5, se supera; si no, se enseñan 3 y se vuelve a sondear con otras. Pedir puede ser con palabra, signo o pictograma, según el alumno.',
+        terminado: 'Programa superado: elige, pide lo que ve, lo que falta, acciones y ayuda, rechaza, pide información y permiso en situaciones nuevas, también con otras personas.',
+        avisos: {
+          sondeo:
+            'Sondeo: prepare la situación (que quiera algo, que le falte, que no pueda o que no quiera) y espere 5 s sin decir nada ni preguntar «¿Qué quieres?». «Lo hace» si pide como indica la fase. Sin ayudas; si pide, dele enseguida lo que pide. Con 4 de 5, la fase está superada.',
+          sondeoGeneralizacion:
+            'Sondeo de generalización: otra persona, en otro sitio o en una rutina (también otro niño), con la situación preparada y sin preguntar. «Lo hace» si pide sin ayuda. Con 4 de 5, el programa está superado.',
+          sondeoMatriz: '',
+          ensenar:
+            'Prepare la situación y espere a que muestre interés. Si no pide, dé el modelo directo de lo que tiene que decir (no «Di…» ni «¿Qué quieres?») y retírelo por demora (0 s, 2 s, 4 s). En cuanto pida, dele enseguida lo que pide. No anticipe la petición. Varíe lo concreto dentro de cada situación.',
+          ensenarGeneralizacion:
+            'Enseñar con otra persona u otro sitio: la persona nueva prepara la situación, da el modelo si hace falta y entrega enseguida lo que pide.',
+          ensenarMatriz: '',
+          uno: 'Uno a uno: una sola situación en ensayos seguidos, retirando el modelo por demora.',
+          dos: 'Dos situaciones alternadas al azar.',
+          emparejamiento: '',
+          papel: '',
+        },
+      },
     },
     fases: {
       objetos: { nombre: 'Acciones con objetos', ejemplo: 'empujar un coche, meter una pelota en un cubo' },
@@ -1070,6 +1090,43 @@ const es = {
       senalar: { nombre: 'Señalar para compartir', ejemplo: 'señala el avión y le mira', aviso: '«Lo hace» si señala la cosa y le mira (no para pedirla).' },
       comentar: { nombre: 'Comentar', ejemplo: 'señala y dice «¡Mira!» o «¡Un avión!»', aviso: '«Lo hace» si señala o mira la cosa y dice algo para compartir («¡Mira!», su nombre, «¡Hala!»).' },
       genIja: { nombre: 'Otra persona y otro sitio', ejemplo: 'en el parque, señala un perro a su padre' },
+      elegir: {
+        nombre: 'Elegir',
+        ejemplo: 'entre 2, 3 y 4 opciones, señala o coge una',
+        aviso: 'Escalón en curso: el número de opciones está en el nombre del conjunto. Ponga delante esas opciones (del tipo de la situación: comida, juguetes…) y diga «¿Cuál quieres?». «Lo hace» si señala o coge una en 5 s, sea cual sea; dele enseguida la elegida y no corrija la elección. Si no elige, ayúdele a tomar una. Cambie las posiciones entre ensayos.',
+        sustituye: true,
+      },
+      pedirVe: {
+        nombre: 'Pedir lo que ve',
+        ejemplo: 'la galleta a la vista y fuera de su alcance: «Galleta»',
+        aviso: '«Lo hace» si pide lo que ve con su nombre (o su signo o pictograma), sin preguntarle. Use lo que en ese momento quiere: si pierde el interés, cambie de cosa.',
+      },
+      pedirFalta: {
+        nombre: 'Pedir lo que falta',
+        ejemplo: 'yogur sin cuchara: «Cuchara»',
+        aviso: 'Empiece una actividad que quiera sin algo imprescindible (fuera de su vista). «Lo hace» si pide lo que falta, sin que le pregunte «¿Qué te falta?».',
+      },
+      pedirAccion: {
+        nombre: 'Pedir acciones y ayuda',
+        ejemplo: 'bote cerrado: «Ayuda», «Abre», «Otra vez»',
+        aviso: '«Lo hace» si pide la acción o ayuda a un adulto cuando no puede solo. Ayude solo en la parte bloqueada. Intercale tareas que sí puede hacer solo, sin reforzar ahí la petición de ayuda (no se registran).',
+      },
+      rechazar: {
+        nombre: 'Rechazar',
+        ejemplo: 'un alimento que no le gusta: «No quiero», «Para»',
+        aviso: 'Solo con situaciones evitables y poco molestas. «Lo hace» si rechaza con palabra, signo o gesto en lugar de con conducta problema; retire enseguida lo que rechaza. Si aparece conducta problema, no retire por ella: espere calma, dé el modelo y retire tras la respuesta.',
+      },
+      pedirInfo: {
+        nombre: 'Pedir información',
+        ejemplo: '«¿Dónde está?», «¿Qué es?», «¿Quién lo tiene?»',
+        aviso: 'Mezcle las tres: esconda algo que quiere («¿Dónde está?»), enséñele una caja cerrada con algo dentro («¿Qué es?») o deje que otra persona tenga lo que quiere («¿Quién lo tiene?»). «Lo hace» si pregunta; responda enseguida con la información que le permite conseguirlo.',
+      },
+      permiso: {
+        nombre: 'Pedir permiso',
+        ejemplo: 'el juguete de otro: «¿Puedo cogerlo?» y espera',
+        aviso: '«Lo hace» si pide permiso y espera la respuesta antes de cogerlo o de empezar. Durante la enseñanza, diga siempre que sí. Intercale cosas de libre acceso que puede coger sin pedir (no se registran).',
+      },
+      genPedir: { nombre: 'Otra persona y otro sitio', ejemplo: 'en casa pide agua a su madre; en el patio, la pelota a un compañero' },
       sentado: {
         nombre: 'Permanecer sentado',
         ejemplo: 'en la mesa de trabajo, 30 s → 3 min',
