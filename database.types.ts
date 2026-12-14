@@ -335,6 +335,7 @@ export type Database = {
           aciertos: number
           aciertos_por_minuto: number | null
           apoyo_visual: boolean
+          demora_minutos: number | null
           con_texto: boolean
           controles_aciertos: number
           controles_total: number
@@ -360,6 +361,7 @@ export type Database = {
           aciertos?: number
           aciertos_por_minuto?: number | null
           apoyo_visual?: boolean
+          demora_minutos?: number | null
           con_texto?: boolean
           controles_aciertos?: number
           controles_total?: number
@@ -385,6 +387,7 @@ export type Database = {
           aciertos?: number
           aciertos_por_minuto?: number | null
           apoyo_visual?: boolean
+          demora_minutos?: number | null
           con_texto?: boolean
           controles_aciertos?: number
           controles_total?: number
@@ -2024,6 +2027,7 @@ export type Database = {
           materiales: string | null
           nivel_rft: string | null
           naming_conocidos: string[]
+          naming_demoras: number[]
           nombre: string
           objetivo: string | null
           opciones_clase: boolean
@@ -2070,6 +2074,7 @@ export type Database = {
           materiales?: string | null
           nivel_rft?: string | null
           naming_conocidos?: string[]
+          naming_demoras?: number[]
           nombre: string
           objetivo?: string | null
           opciones_clase?: boolean
@@ -2116,6 +2121,7 @@ export type Database = {
           materiales?: string | null
           nivel_rft?: string | null
           naming_conocidos?: string[]
+          naming_demoras?: number[]
           nombre?: string
           objetivo?: string | null
           opciones_clase?: boolean

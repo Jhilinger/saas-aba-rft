@@ -3,7 +3,7 @@ import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { textosServidor } from '../../../textos/servidor'
-import { estadoNaming, ID_IMITAR_PALABRAS, leerNaming, usaNamingGenerado, type RolNaming } from '../../../naming-generado'
+import { esPrueba, estadoDemoras, estadoNaming, ID_IMITAR_PALABRAS, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
 import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
@@ -199,6 +199,8 @@ export default async function TomarDatosRftPage({
     puedeAmpliar: boolean
     ampliaciones: number
     agotado: boolean
+    demoras: number[]
+    prueba: EstadoDemoras | null
   } | null = null
   if (naming) {
     const { data: dominioTodo } = await supabase
@@ -222,10 +224,26 @@ export default async function TomarDatosRftPage({
       .select('estado')
       .eq('alumno_id', programa.alumno_id)
       .eq('programa_base_id', ID_IMITAR_PALABRAS)
+    // Test en curso: si ya se hizo la presentación, la prueba demorada que toca
+    const rolActual = grupoActual ? leerNaming(grupoActual)?.rol ?? null : null
+    const { data: ajustesNaming } = await supabase.from('programas_alumno').select('porcentaje_dominio, naming_demoras').eq('id', programaId).single()
+    const demoras = leerDemoras(ajustesNaming?.naming_demoras)
+    let prueba: EstadoDemoras | null = null
+    if (grupoActual && rolActual && esPrueba(rolActual)) {
+      const { data: bloquesGrupo } = await supabase
+        .from('bloques_ensayo_rft')
+        .select('fecha, porcentaje, forma_respuesta, demora_minutos')
+        .eq('programa_alumno_id', programaId)
+        .eq('grupo', grupoActual)
+        .eq('fase', 'generalizacion')
+      prueba = estadoDemoras(rolActual, bloquesGrupo ?? [], demoras, Number(ajustesNaming?.porcentaje_dominio ?? 80))
+    }
     datosNaming = {
       grupo: grupoActual,
-      rol: grupoActual ? leerNaming(grupoActual)?.rol ?? null : null,
+      rol: rolActual,
       objetos,
+      demoras,
+      prueba,
       relleno,
       imagenes: await cargarImagenes(supabase, [
         ...objetos.map((o) => o.concepto_imagen),
@@ -617,6 +635,8 @@ export default async function TomarDatosRftPage({
           puedeAmpliar={datosNaming.puedeAmpliar}
           ampliaciones={datosNaming.ampliaciones}
           agotado={datosNaming.agotado}
+          demoras={datosNaming.demoras}
+          prueba={datosNaming.prueba}
         />
       )}
 

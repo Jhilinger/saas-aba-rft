@@ -124,3 +124,39 @@ export function estadoNaming(grupos: string[], dominio: Dominio[]) {
   }
   return { sets, oyente, naming, etapaActual, actual, crear, puedeAmpliar, ampliaciones, siguienteN: (sets.at(-1)?.n ?? 0) + 1 }
 }
+
+// ----- Pruebas demoradas (usuario, 2026-12-14) -----
+// Feder, Luciano y Ruiz (2015) probaban a los 5 y a los 15 min; Luciano, Gómez-Becerra y
+// Rodríguez-Valverde (2007), hasta horas después. Siempre dentro de la sesión (decidido el
+// 2026-12-03), salvo que la sesión acabe antes: la prueba queda para la siguiente.
+// Un test (probar oyente, naming o ampliación) son: el bloque de presentación con la
+// prueba inmediata (como antes; se supera con el % de dominio) y una prueba por demora,
+// contada desde el final de ese bloque, con cada objeto una vez por función y sin errores.
+// Un fallo en cualquiera de ellas da el test por no superado sin esperar a las demás.
+export const DEMORAS_NAMING = [5, 15]
+export const OPCIONES_DEMORAS = [[1, 3], [3, 10], [5, 15], [10, 30]]
+
+export function leerDemoras(valor: unknown): number[] {
+  const d = Array.isArray(valor) ? valor.filter((x): x is number => Number.isInteger(x) && x >= 1 && x <= 1440) : []
+  return d.length ? [...d].sort((a, b) => a - b) : DEMORAS_NAMING
+}
+
+type BloqueDemora = { fecha: string; porcentaje: number | null; forma_respuesta: string | null; demora_minutos: number | null }
+export type EstadoDemoras =
+  | { estado: 'sin empezar' | 'superado' | 'fallado' }
+  | { estado: 'esperando'; minutos: number; desde: string; numero: number; total: number }
+
+export function estadoDemoras(rol: RolNaming, bloques: BloqueDemora[], demoras: number[], criterio: number): EstadoDemoras {
+  const formas = formasRol(rol)
+  const deForma = (f: Forma) => bloques.filter((b) => (b.forma_respuesta ?? 'oyente') === f).sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha))
+  const inmediatos = formas.map((f) => deForma(f).filter((b) => b.demora_minutos === null).at(-1))
+  if (inmediatos.some((b) => b && (b.porcentaje ?? 0) < criterio)) return { estado: 'fallado' }
+  if (inmediatos.some((b) => !b)) return { estado: 'sin empezar' }
+  // Las demoras se cuentan desde el último bloque de presentación (en la ampliación, el de hablante)
+  const desde = inmediatos.map((b) => b!.fecha).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!
+  const pruebas = formas.flatMap((f) => deForma(f).filter((b) => b.demora_minutos !== null && Date.parse(b.fecha) > Date.parse(desde)))
+  if (pruebas.some((b) => (b.porcentaje ?? 0) < 100)) return { estado: 'fallado' }
+  const k = demoras.findIndex((m) => formas.some((f) => !pruebas.some((b) => b.demora_minutos === m && (b.forma_respuesta ?? 'oyente') === f)))
+  if (k === -1) return { estado: 'superado' }
+  return { estado: 'esperando', minutos: demoras[k], desde, numero: k + 1, total: demoras.length }
+}

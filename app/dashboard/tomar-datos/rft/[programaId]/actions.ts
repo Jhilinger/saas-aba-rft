@@ -17,7 +17,7 @@ import { nombreGrupo } from '../../../nombres-grupos'
 import { textosServidor } from '../../../textos/servidor'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
-import { esPrueba, leerNaming } from '../../../naming-generado'
+import { esPrueba, estadoDemoras, formasRol, leerDemoras, leerNaming, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras } from '../../../naming-generado'
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
@@ -121,7 +121,9 @@ export async function guardarBloqueRft(
   // Fichas iguales como apoyo visual (programas verbales): no cuenta para el dominio
   apoyoVisual = false,
   // Marca de tiempo del inicio del bloque: lo identifica (reintentos sin duplicar)
-  inicioBloque: number | null = null
+  inicioBloque: number | null = null,
+  // Naming: minutos de la prueba demorada (null en el bloque de presentación)
+  demoraMinutos: number | null = null
 ) {
   const forma = formaRespuesta === 'hablante' ? 'hablante' : 'oyente'
   const supabase = await createClient()
@@ -142,6 +144,7 @@ export async function guardarBloqueRft(
         derivado: false,
         dominadoAhora: false,
         valoracion: null,
+        estadoPrueba: null,
       }
     }
   }
@@ -246,6 +249,7 @@ export async function guardarBloqueRft(
       con_texto: modo === 'tableta' && conTexto === true,
       forma_respuesta: forma,
       apoyo_visual: apoyoVisual === true,
+      demora_minutos: Number.isInteger(demoraMinutos) && demoraMinutos! >= 1 && demoraMinutos! <= 1440 ? demoraMinutos : null,
       sin_error: escalon,
       aciertos,
       notas: notas?.trim() || null,
@@ -366,8 +370,50 @@ export async function guardarBloqueRft(
   // respuestas correctas, se mira si el niño responde de forma consistente. Si no, el
   // grupo se descarta (fila no dominada con via_entrenamiento) y la app prepara otro
   let valoracion: ReturnType<typeof valoracionConsistente> | null = null
+  // Tests de naming: el resultado lo dan el bloque de presentación y las pruebas demoradas
+  // juntos (naming-generado, estadoDemoras); hasta la última prueba, el test sigue abierto
+  const naming = leerNaming(grupo)
+  const pruebaNaming = naming && esPrueba(naming.rol) && fase === 'generalizacion' ? naming.rol : null
+  let estadoPrueba: EstadoDemoras['estado'] | null = null
   const esValoracion = (leerVinculo(grupo)?.rol === 'nuevo' || leerRed(grupo)?.rol === 'nueva') && fase === 'entrenamiento' && posicionOrigen === 'A' && posicionDestino === 'A'
-  if (esValoracion) {
+  if (pruebaNaming) {
+    const [{ data: prog }, { data: bloquesGrupo }] = await Promise.all([
+      supabase.from('programas_alumno').select('porcentaje_dominio, naming_demoras').eq('id', programaAlumnoId).single(),
+      supabase
+        .from('bloques_ensayo_rft')
+        .select('fecha, porcentaje, forma_respuesta, demora_minutos')
+        .eq('programa_alumno_id', programaAlumnoId)
+        .eq('grupo', grupo)
+        .eq('fase', 'generalizacion'),
+    ])
+    const e = estadoDemoras(pruebaNaming, bloquesGrupo ?? [], leerDemoras(prog?.naming_demoras), Number(prog?.porcentaje_dominio ?? 80))
+    estadoPrueba = e.estado
+    if (e.estado === 'superado' || e.estado === 'fallado') {
+      const superado = e.estado === 'superado'
+      // Una fila por función (la ampliación tiene dos); con el cliente de administración,
+      // como en la valoración: el bloque ya se guardó con el del usuario
+      const { error: errorDominio } = await createAdminClient()
+        .from('dominio_rft_fases')
+        .upsert(
+          formasRol(pruebaNaming).map((f) => {
+            const p = pasoForma(pruebaNaming, f)
+            return {
+              programa_alumno_id: programaAlumnoId,
+              grupo,
+              fase: 'generalizacion' as FaseRft,
+              posicion_origen: p.origen,
+              posicion_destino: p.destino,
+              forma_respuesta: f,
+              dominado: superado,
+              via_entrenamiento: !superado,
+            }
+          }),
+          { onConflict: 'programa_alumno_id,grupo,fase,posicion_origen,posicion_destino,forma_respuesta' }
+        )
+      if (errorDominio) return { error: errorDominio.message }
+      dominadoAhora = superado
+    }
+  } else if (esValoracion) {
     valoracion = valoracionConsistente(
       ensayos.flatMap((e) => (e.pregunta && e.respuesta ? [{ pregunta: e.pregunta, respuesta: e.respuesta }] : []))
     )
@@ -448,6 +494,7 @@ export async function guardarBloqueRft(
     derivado,
     dominadoAhora,
     valoracion,
+    estadoPrueba,
   }
 }
 
@@ -604,4 +651,14 @@ export async function empezarCompletarRed(programaAlumnoId: string) {
   const r = await empezarCompletarRedServidor(supabase, programaAlumnoId)
   if (!r.error) revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return r
+}
+
+// Demoras de las pruebas de naming de este alumno (una de las opciones fijas)
+export async function cambiarDemorasNaming(programaAlumnoId: string, demoras: number[]) {
+  if (!OPCIONES_DEMORAS.some((o) => o.length === demoras.length && o.every((m, k) => m === demoras[k]))) return { error: 'Demoras no válidas' }
+  const supabase = await createClient()
+  const { error } = await supabase.from('programas_alumno').update({ naming_demoras: demoras }).eq('id', programaAlumnoId)
+  if (error) return { error: error.message }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
 }

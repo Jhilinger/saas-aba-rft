@@ -7,8 +7,8 @@ import { useToast } from '../../../../providers/toast-provider'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
-import { ampliarNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
-import { esPrueba, etapaRol, formasRol, pasoForma, type Forma, type RolNaming } from '../../../naming-generado'
+import { ampliarNaming, cambiarDemorasNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
+import { esPrueba, etapaRol, formasRol, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras, type Forma, type RolNaming } from '../../../naming-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
@@ -16,6 +16,8 @@ import type { Json } from '@/database.types'
 // Naming en la tableta (Feder, Luciano y Ruiz, 2015): el terapeuta presenta cada objeto
 // («Mira, esto es…»), sigue una pantalla de espera (una barra que se vacía en 3 s) y el objeto
 // se pide más tarde entre tres imágenes. Hablante: «¿Qué es esto?» y el terapeuta marca.
+// En los tests, tras el bloque de presentación, pruebas demoradas (por defecto a los 5 y
+// a los 15 min; usuario, 2026-12-14): la tableta cuenta el tiempo mientras se hace otra cosa.
 // Sin cajas: Luciano y colaboradores usaban material; aquí, un dispositivo (usuario, 2026-12-09).
 
 
@@ -103,6 +105,33 @@ function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTable
   return ev
 }
 
+// Prueba demorada: cada objeto una vez por función. Primero «¿Qué es esto?»: si fuera
+// después, el «Toca…» le habría dado el nombre justo antes
+function secuenciaDemorada(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTablet[]): Evento[] {
+  const delSet = new Set(objetos.map((x) => x.palabra.toLowerCase()))
+  const rellenoValido = relleno.filter((x) => !delSet.has(x.palabra.toLowerCase()))
+  // Opciones: la correcta, otra del set y una nueva (o la tercera del set, si no hay)
+  const opciones = (o: number): ObjetoTablet[] => {
+    const otros = barajar([0, 1, 2].filter((x) => x !== o))
+    const nueva = barajar(rellenoValido)[0] ?? objetos[otros[1]]
+    return barajar([objetos[o], objetos[otros[0]], nueva])
+  }
+  const formas = formasRol(rol)
+  const ev: Evento[] = []
+  if (formas.includes('hablante')) barajar([0, 1, 2]).forEach((o) => ev.push({ t: 'preguntar', o, demora: true }))
+  if (formas.includes('oyente')) {
+    let orden = barajar([0, 1, 2])
+    if (ev.length && orden[0] === ev.at(-1)!.o) orden = [orden[1], orden[0], orden[2]]
+    orden.forEach((o) => ev.push({ t: 'pedir', o, demora: true, opciones: opciones(o) }))
+  }
+  return ev
+}
+
+const mmss = (ms: number) => {
+  const s = Math.ceil(ms / 1000)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
 function Imagen({ o, imagenes, lado }: { o: ObjetoTablet; imagenes: ImagenesBanco; lado: string }) {
   const pantalla = parsearEstimuloPantalla(o.pantalla)
   const url = (c: string) => urlImagen(imagenes, c, 'entrenamiento', 0)
@@ -129,7 +158,12 @@ export default function NamingTablet({
   puedeAmpliar = false,
   ampliaciones = 0,
   agotado = false,
+  demoras = [5, 15],
+  prueba: estadoPrueba = null,
 }: {
+  // Demoras de las pruebas de este alumno y estado del test en curso
+  demoras?: number[]
+  prueba?: EstadoDemoras | null
   // Sin estímulos nuevos en la categoría para seguir ampliando
   agotado?: boolean
   // Categoría superada: se puede ampliar a un nuevo conjunto de estímulos
@@ -162,7 +196,18 @@ export default function NamingTablet({
   const [correccion, setCorreccion] = useState(false)
   const [registros, setRegistros] = useState<Registro[]>([])
   const [estrellas, setEstrellas] = useState(0)
-  const [resultado, setResultado] = useState<{ aciertos: number; total: number; superado: boolean | null } | null>(null)
+  // superado null: bloque de enseñanza, o test con pruebas demoradas pendientes («sigue»)
+  const [resultado, setResultado] = useState<{ aciertos: number; total: number; superado: boolean | null; sigue: boolean } | null>(null)
+  // Prueba demorada en curso (minutos y desde cuándo se cuentan)
+  const [demoraActual, setDemoraActual] = useState<{ minutos: number; desde: string } | null>(null)
+  // Reloj de la cuenta atrás hasta la prueba demorada
+  const [reloj, setReloj] = useState(() => Date.now())
+  const contando = estadoPrueba?.estado === 'esperando' && !eventos && !resultado
+  useEffect(() => {
+    if (!contando) return
+    const id = setInterval(() => setReloj(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [contando])
   const [salir, setSalir] = useState(false)
   const inicioEnsayo = useRef(0)
   const inicioBloque = useRef(0)
@@ -211,13 +256,20 @@ export default function NamingTablet({
     setEstrellas(0)
     setResultado(null)
     setI(0)
-    setEventos(secuencia(rol, objetosValidos, relleno))
+    if (estadoPrueba?.estado === 'esperando') {
+      setDemoraActual({ minutos: estadoPrueba.minutos, desde: estadoPrueba.desde })
+      setEventos(secuenciaDemorada(rol, objetosValidos, relleno))
+    } else {
+      setDemoraActual(null)
+      setEventos(secuencia(rol, objetosValidos, relleno))
+    }
   }
 
   // Un bloque por función (la ampliación guarda dos: oyente y hablante)
   const terminar = (lista: Registro[]) => {
     startTransition(async () => {
       let superado = true
+      let estadoTest: string | null = null
       for (const forma of formasRol(rol)) {
         const paso = pasoForma(rol, forma)
         const deForma = lista.filter((r) => r.forma === forma)
@@ -250,16 +302,20 @@ export default function NamingTablet({
           paso.forma,
           false,
           // Identifica el bloque (reintentos): uno distinto por función
-          inicioBloque.current + (forma === 'hablante' ? 1 : 0)
+          inicioBloque.current + (forma === 'hablante' ? 1 : 0),
+          demoraActual?.minutos ?? null
         )
         if (res.error) {
           toast(res.error, 'error')
           return
         }
         superado = superado && !!res.dominadoAhora
+        estadoTest = res.estadoPrueba ?? null
       }
       const aciertos = lista.filter((r) => r.correcto && r.ayuda === 'independiente').length
-      setResultado({ aciertos, total: lista.length, superado: prueba ? superado : null })
+      // Test: superado o no al cerrarse; mientras falten pruebas demoradas, sigue abierto
+      const sigue = prueba && (estadoTest === 'esperando' || estadoTest === 'sin empezar')
+      setResultado({ aciertos, total: lista.length, superado: prueba && !sigue ? estadoTest === 'superado' || superado : null, sigue })
       setEventos(null)
     })
   }
@@ -287,7 +343,13 @@ export default function NamingTablet({
       ayuda,
       latenciaMs: ahora() - inicioEnsayo.current,
       respuesta,
-      generado: { naming: rol, demorada: ev && ev.t !== 'presentar' ? ev.demora : false, ...extra } as Json,
+      generado: {
+        naming: rol,
+        demorada: ev && ev.t !== 'presentar' ? ev.demora : false,
+        // Prueba demorada: la demora prevista y la real (si se hizo más tarde, p. ej. otro día)
+        ...(demoraActual ? { demoraMinutos: demoraActual.minutos, minutosReales: Math.round((ahora() - Date.parse(demoraActual.desde)) / 60000) } : {}),
+        ...extra,
+      } as Json,
     }
   }
 
@@ -349,7 +411,7 @@ export default function NamingTablet({
       <div className="fixed inset-0 z-50 flex flex-col bg-white">
         <div className="flex items-start gap-3 border-b border-slate-200 px-4 py-2 text-sm text-slate-700">
           <span className="whitespace-nowrap pt-0.5 text-xs text-slate-400">
-            {T.roles[rol]} · {Math.max(hechas, 1)}/{peticiones}
+            {T.roles[rol]}{demoraActual ? ` · ${T.demora.corto(demoraActual.minutos)}` : ''} · {Math.max(hechas, 1)}/{peticiones}
           </span>
           <span className="min-w-0 flex-1">{barra}</span>
           {salir ? (
@@ -445,15 +507,41 @@ export default function NamingTablet({
       {resultado && (
         <Panel className="space-y-2 p-5">
           <p className={`text-lg font-semibold ${resultado.superado === false ? 'text-amber-800' : 'text-emerald-800'}`}>
-            {resultado.superado === null ? T.guardado : resultado.superado ? T.superado : T.noSuperado}
+            {resultado.sigue ? T.demora.sigue : resultado.superado === null ? T.guardado : resultado.superado ? T.superado : T.noSuperado}
           </p>
           <p className="text-sm text-slate-600">{T.aciertos(resultado.aciertos, resultado.total)}</p>
+          {resultado.sigue && <p className="text-sm text-slate-700">{T.demora.sigueAyuda}</p>}
           {resultado.superado !== null && <p className="text-sm text-slate-700">{T.tras[rol]?.[resultado.superado ? 0 : 1]}</p>}
           {conRefuerzo && refuerzo.fichas && estrellas > 0 && <p className="text-sm text-slate-600">{t.tomaDatos.canjear}</p>}
           <Button onClick={() => { setResultado(null); router.refresh() }}>{T.siguiente}</Button>
         </Panel>
       )}
-      {!resultado && (
+      {!resultado && estadoPrueba?.estado === 'esperando' && (() => {
+        const restante = Date.parse(estadoPrueba.desde) + estadoPrueba.minutos * 60000 - reloj
+        return (
+          <Panel className="space-y-4 p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{titulo}</p>
+              <p className="text-lg font-semibold text-slate-800">
+                {T.roles[rol]} · {T.demora.titulo(estadoPrueba.numero, estadoPrueba.total, estadoPrueba.minutos)}
+              </p>
+            </div>
+            {restante > 0 ? (
+              <div className="space-y-1">
+                <p className="text-4xl font-semibold tabular-nums text-indigo-700" aria-live="off">{mmss(restante)}</p>
+                <p className="text-sm text-slate-600">{T.demora.mientras}</p>
+              </div>
+            ) : (
+              <p className="text-sm font-medium text-emerald-800">{T.demora.lista}</p>
+            )}
+            <p className="text-xs text-slate-500">{T.demora.otroDia}</p>
+            <Button onClick={empezar} disabled={pendiente || restante > 0}>
+              {T.demora.empezar}
+            </Button>
+          </Panel>
+        )
+      })()}
+      {!resultado && estadoPrueba?.estado !== 'esperando' && (
         <Panel className="space-y-4 p-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{titulo}</p>
@@ -490,6 +578,34 @@ export default function NamingTablet({
               ))}
             </ul>
           </div>
+          {prueba && (
+            <div>
+              <p className="text-sm font-medium text-slate-700">{T.demora.ajuste}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {OPCIONES_DEMORAS.map((o) => {
+                  const activa = o.length === demoras.length && o.every((m, k) => m === demoras[k])
+                  return (
+                    <button
+                      key={o.join('-')}
+                      disabled={pendiente || activa}
+                      aria-pressed={activa}
+                      className={`rounded-full border px-3 py-1 text-sm ${activa ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                      onClick={() =>
+                        startTransition(async () => {
+                          const res = await cambiarDemorasNaming(programaAlumnoId, o)
+                          if (res.error) toast(res.error, 'error')
+                          router.refresh()
+                        })
+                      }
+                    >
+                      {T.demora.opcion(o)}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="mt-1 text-xs text-slate-500">{T.demora.ajusteAyuda}</p>
+            </div>
+          )}
           <Button onClick={empezar} disabled={pendiente}>
             {T.empezar}
           </Button>

@@ -52,17 +52,17 @@ const es = {
       oyente: {
         nombre: 'Oyente generalizado',
         descripcion:
-          'Test con tres objetos que el alumno no conoce: cada uno se presenta una sola vez («Mira, esto es…») y se pide más tarde entre tres imágenes, tras una pantalla de espera. Si no lo supera, se enseñan esos objetos como oyente (presentar, pedir enseguida y más tarde, con otros ensayos en medio) y se vuelve a probar con objetos nuevos. Antes de cada test, cambie los objetos que el alumno ya conozca.',
+          'Test con tres objetos que el alumno no conoce: cada uno se presenta una sola vez («Mira, esto es…») y se pide más tarde entre tres imágenes, tras una pantalla de espera. Después, pruebas demoradas mientras se hace otra cosa (por defecto, a los 5 y a los 15 min). Si no lo supera, se enseñan esos objetos como oyente (presentar, pedir enseguida y más tarde, con otros ensayos en medio) y se vuelve a probar con objetos nuevos. Antes de cada test, cambie los objetos que el alumno ya conozca.',
       },
       naming: {
         nombre: 'Naming',
         descripcion:
-          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?». Superado el test, el naming está superado en este programa. En «Aprender a Nombrar» cada set sale de una categoría del banco; en los programas de conocimiento del medio, de la suya.',
+          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?», también en pruebas demoradas (por defecto, a los 5 y a los 15 min). Superado el test, el naming está superado en este programa. En «Aprender a Nombrar» cada set sale de una categoría del banco; en los programas de conocimiento del medio, de la suya.',
       },
       ampliacion: {
         nombre: 'Ampliación',
         descripcion:
-          'Opcional, con la categoría superada: un nuevo conjunto de tres estímulos, cada uno presentado una sola vez; más tarde se pide («Toca…») y después se pregunta «¿Qué es esto?». Si no lo supera, se enseñan esos estímulos en las dos funciones y se prueba con otros nuevos. No cambia el estado de la categoría.',
+          'Opcional, con la categoría superada: un nuevo conjunto de tres estímulos, cada uno presentado una sola vez; más tarde se pide («Toca…») y después se pregunta «¿Qué es esto?»; después, pruebas demoradas (por defecto, a los 5 y a los 15 min). Si no lo supera, se enseñan esos estímulos en las dos funciones y se prueba con otros nuevos. No cambia el estado de la categoría.',
       },
     } as Record<string, { nombre: string; descripcion: string }>,
     fasesIgualar: {
@@ -147,11 +147,11 @@ const es = {
       'enseñar ampliación': 'Enseñar ampliación',
     } as Record<string, string>,
     explicacion: {
-      'probar oyente': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez y se pide dos veces, más tarde. Sin refuerzo ni ayudas. Se supera con 5 de 6.',
+      'probar oyente': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez y se pide dos veces, más tarde. Sin refuerzo ni ayudas. Se supera con 5 de 6 y sin errores en las pruebas demoradas.',
       'enseñar oyente': 'Los objetos del test no superado. Cada uno se presenta, se pide enseguida y se vuelve a pedir más tarde, con otros ensayos en medio. Con refuerzo; tras un fallo, se vuelve a pedir con solo la correcta.',
       hablante: 'Con objetos que ya reconoce como oyente. Pregunte «¿Qué es esto?». Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
-      'probar naming': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez («Mira, esto es…») y más tarde se pregunta «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6.',
-      'probar ampliación': 'Tres estímulos nuevos. Cada uno se presenta una sola vez; más tarde se pide dos veces («Toca…») y después se pregunta dos veces «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6 en cada función.',
+      'probar naming': 'Tres objetos que el alumno no conoce. Cada uno se presenta una sola vez («Mira, esto es…») y más tarde se pregunta «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6 y sin errores en las pruebas demoradas.',
+      'probar ampliación': 'Tres estímulos nuevos. Cada uno se presenta una sola vez; más tarde se pide dos veces («Toca…») y después se pregunta dos veces «¿Qué es esto?». Sin refuerzo ni ayudas. Se supera con 5 de 6 en cada función y sin errores en las pruebas demoradas.',
       'enseñar ampliación': 'Los estímulos del test no superado, en las dos funciones: se presentan y se piden enseguida y más tarde; después, «¿Qué es esto?» con ayuda ecoica. Con refuerzo.',
     } as Record<string, string>,
     objetos: 'Objetos de este bloque',
@@ -190,6 +190,20 @@ const es = {
     avisoImitar: 'El alumno no ha superado «Imitar Palabras». Es un requisito importante para el hablante: sin imitación vocal, es difícil que diga los nombres (Feder, Luciano y Ruiz, 2015). Puede continuar.',
     terminado: 'Superado: el alumno ya aprende nombres a la primera como oyente y los dice.',
     sinObjetos: 'No quedan objetos de esta categoría que el alumno no conozca para preparar el siguiente bloque.',
+    // Pruebas demoradas de los tests (Feder, Luciano y Ruiz, 2015; 2026-12-14)
+    demora: {
+      titulo: (n: number, total: number, min: number) => `Prueba demorada ${n} de ${total}: ${min === 1 ? 'al minuto' : `a los ${min} min`}`,
+      corto: (min: number) => (min === 1 ? 'al minuto' : `a los ${min} min`),
+      mientras: 'Mientras, trabaje otros programas o juegue con el alumno. No nombre ni enseñe estos objetos. Vuelva a esta pantalla cuando llegue a 0.',
+      lista: 'Ya puede hacer la prueba.',
+      otroDia: 'Si la sesión termina antes, haga la prueba al empezar la siguiente: queda anotado el tiempo que pasó de verdad.',
+      empezar: 'Empezar la prueba',
+      sigue: 'Bien por ahora',
+      sigueAyuda: 'Faltan las pruebas demoradas. Pulse «Siguiente bloque» para ver cuánto queda.',
+      ajuste: 'Pruebas demoradas',
+      opcion: (d: number[]) => `${d.join(' y ')} min`,
+      ajusteAyuda: 'Tiempo desde la presentación hasta cada prueba. Con alumnos que aún no esperan, empiece por demoras cortas y súbalas.',
+    },
   },
   // Personas u objetos propios del alumno en los programas de Naming (foto del terapeuta)
   // «Derivar Relaciones de Comparación» generado por la app (2026-12-10)
