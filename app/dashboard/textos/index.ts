@@ -1104,6 +1104,23 @@ const es = {
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar', papel: 'En papel' } as Record<string, string>,
     niveles: { 1: 'paso 1: repasar', 2: 'paso 2: puntos', 3: 'paso 3: inicio y flecha', 4: 'paso 4: copiar' } as Record<number, string>,
     papel: (ronda: number, aciertos: number, total: number) => `En papel ${ronda}: ${aciertos} de ${total}`,
+    grafico: {
+      sinDatos: 'Todavía no hay bloques registrados para graficar.',
+      imprimir: '🖨️ Imprimir gráfico',
+      sesion: 'Sesión',
+      sondeo: (pct: number) => `Sondeo con modelos nuevos (relleno: superado, ${pct} % o más)`,
+      ensenanza: 'Enseñanza (con ayudas y modelos ya presentados)',
+      criterio: (pct: number) => `Criterio de enseñanza (${pct} %)`,
+      fases: 'Fases trabajadas',
+      enCurso: 'En curso',
+      verModelos: 'Ver conjuntos y modelos',
+      bloques: (n: number) => (n === 1 ? '1 bloque' : `${n} bloques`),
+      resumen: (sondeos: number, ensenanza: number) => {
+        const s = sondeos === 1 ? '1 sondeo' : `${sondeos} sondeos`
+        const e = ensenanza === 1 ? '1 bloque de enseñanza' : `${ensenanza} bloques de enseñanza`
+        return !sondeos ? e : !ensenanza ? `${s}, sin enseñanza` : `${s} y ${e}`
+      },
+    },
     bajar: 'Bajar un paso de ayuda',
     bajarAyuda: 'No llega al 50 % en los dos últimos bloques. Puede bajar al paso de ayuda anterior con los mismos modelos; al dominarlo, se vuelve a subir.',
     letra: {

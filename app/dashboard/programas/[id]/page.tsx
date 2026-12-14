@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation'
 import NuevoConjuntoForm from './nuevo-conjunto-form'
 import ConjuntoCard from './conjunto-card'
 import EvolucionChart from './evolucion-chart'
+import EvolucionFasesChart from './evolucion-fases-chart'
 import { obtenerEvolucionAba } from './evolucion-actions'
 import MuestrasEscritura, { type Muestra } from '../../escritura/muestras'
 import { NOMBRE_LETRA, type TrazoGuardado } from '../../escritura/actividad'
@@ -29,7 +30,7 @@ import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
-import { PROGRAMAS_FASES, defFase, defPorBase, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
+import { PROGRAMAS_FASES, PORCENTAJE_SONDEO, defFase, defPorBase, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
 import { asegurarFases, cargarFases, ladosMatriz } from '../../imitacion-generada-servidor'
 import { textosServidor } from '../../textos/servidor'
 
@@ -429,6 +430,23 @@ export default async function ProgramaAlumnoPage({
        evolucion={
           <div className="space-y-4">
             <Panel className="p-3 sm:p-5">
+              {imitacion && defFases ? (
+                <EvolucionFasesChart
+                  conjuntos={imitacion.datos.conjuntos.map((c) => ({
+                    id: c.id,
+                    nombre: c.nombre,
+                    fase: c.paso.fase,
+                    // Sondeos con modelos nuevos y la sonda final en papel: la medida del operante
+                    sondeo: c.paso.etapa === 'sondeo' || c.paso.etapa === 'papel',
+                    bloques: datosEvolucion.find((d) => d.id === c.id)?.bloques ?? [],
+                    estimulos: c.estimulos.map((e) => e.nombre),
+                  }))}
+                  fases={imitacion.fases.map((f) => ({ id: f.fase, numero: defFase(defFases, f.fase).numero, superada: f.estado === 'superada' }))}
+                  porcentajeDominio={programa.porcentaje_dominio}
+                  porcentajeSondeo={PORCENTAJE_SONDEO}
+                  titulo={`${alumnoNombre} — ${programa.nombre}`}
+                />
+              ) : (
               <EvolucionChart
                 conjuntos={datosEvolucion}
                 porcentajeDominio={programa.porcentaje_dominio}
@@ -439,6 +457,7 @@ export default async function ProgramaAlumnoPage({
                   estimulos: c.estimulos_alumno.map((e) => e.nombre),
                 }))}
               />
+              )}
             </Panel>
             {extrasConjunto.tipoActividad === 'trazo' && (
               <Panel className="p-3 sm:p-5">
