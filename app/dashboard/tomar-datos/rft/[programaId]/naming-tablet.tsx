@@ -7,8 +7,9 @@ import { useToast } from '../../../../providers/toast-provider'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
-import { ampliarNaming, cambiarDemorasNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
-import { esPrueba, etapaRol, formasRol, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras, type Forma, type RolNaming } from '../../../naming-generado'
+import AmpliarVocabulario, { type CategoriaVocabulario } from './ampliar-vocabulario'
+import { cambiarDemorasNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
+import { esPrueba, etapaRol, formasRol, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras, type Forma, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
@@ -53,19 +54,24 @@ function barajar<T>(lista: T[]): T[] {
 
 // Secuencia del bloque. P = presentar, I = pedir enseguida, D = pedir más tarde (con
 // otros ensayos en medio), Q = «¿Qué es esto?»
-// Cada objeto «n» veces, por rondas barajadas y sin repetir seguido
-function rondas(n: number): number[] {
+// Cada objeto «n» veces, por rondas barajadas y sin repetir seguido (m objetos)
+function rondas(n: number, m = 3): number[] {
   let orden: number[] = []
   for (let k = 0; k < n; k++) {
-    let ronda = barajar([0, 1, 2])
-    if (orden.length && ronda[0] === orden.at(-1)) ronda = [ronda[1], ronda[0], ronda[2]]
+    let ronda = barajar(indices(m))
+    if (orden.length && ronda.length > 1 && ronda[0] === orden.at(-1)) ronda = [ronda[1], ronda[0], ...ronda.slice(2)]
     orden = [...orden, ...ronda]
   }
   return orden
 }
+const indices = (m: number) => Array.from({ length: m }, (_, k) => k)
 
+// Con tres objetos (a, b, c): test = P a, P b, R a, P c, R b, R c y otra ronda de R;
+// enseñar = P a, R a, P b, R b, R a, P c, R c, R b, R c y otra ronda de R. Los lotes de la
+// ampliación pueden tener de 1 a 10: el mismo patrón con más objetos
 function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTablet[]): Evento[] {
-  const [a, b, c] = barajar([0, 1, 2])
+  const m = objetos.length
+  const orden = barajar(indices(m))
   const presentados = new Set<number>()
   // Opciones: la correcta, una ya presentada (o de relleno) y una que aún no ha salido
   // El relleno nunca repite una palabra del set (la correcta saldría dos veces)
@@ -73,11 +79,11 @@ function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTable
   const rellenoValido = relleno.filter((x) => !delSet.has(x.palabra.toLowerCase()))
   const opciones = (o: number): ObjetoTablet[] => {
     const yaVista = [...presentados].filter((x) => x !== o)
-    const sinSalir = [0, 1, 2].filter((x) => x !== o && !presentados.has(x))
+    const sinSalir = indices(m).filter((x) => x !== o && !presentados.has(x))
     const r = barajar(rellenoValido)
     const d1 = yaVista.length ? objetos[yaVista[Math.floor(Math.random() * yaVista.length)]] : r[0]
-    // Sin objetos nuevos de la categoría para rellenar, el otro objeto del set
-    const otroDelSet = [0, 1, 2].map((x) => objetos[x]).find((x) => x && x !== objetos[o] && x !== d1)
+    // Sin objetos nuevos de la categoría para rellenar, otro objeto del set
+    const otroDelSet = indices(m).map((x) => objetos[x]).find((x) => x && x !== objetos[o] && x !== d1)
     const d2 = sinSalir.length ? objetos[sinSalir[Math.floor(Math.random() * sinSalir.length)]] : (r.find((x) => x !== d1) ?? otroDelSet)
     return barajar([objetos[o], d1 ?? otroDelSet, d2].filter((x, i, l) => x && l.indexOf(x) === i) as ObjetoTablet[])
   }
@@ -86,21 +92,33 @@ function secuencia(rol: RolNaming, objetos: ObjetoTablet[], relleno: ObjetoTable
   const Q = (o: number, demora: boolean): Evento => ({ t: 'preguntar', o, demora })
   const ev: Evento[] = []
   const push = (...xs: (() => Evento)[]) => xs.forEach((f) => ev.push(f()))
-  if (rol === 'probar oyente') push(() => P(a), () => P(b), () => R(a, true), () => P(c), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
-  else if (rol === 'enseñar oyente')
-    push(() => P(a), () => R(a, false), () => P(b), () => R(b, false), () => R(a, true), () => P(c), () => R(c, false), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
-  else if (rol === 'probar naming') push(() => P(a), () => P(b), () => Q(a, true), () => P(c), () => Q(b, true), () => Q(c, true), () => Q(a, true), () => Q(b, true), () => Q(c, true))
-  else if (rol === 'probar ampliación') {
-    // Como el test de oyente y, después, «¿Qué es esto?» dos veces cada uno
-    push(() => P(a), () => P(b), () => R(a, true), () => P(c), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
-    rondas(2).forEach((o) => push(() => Q(o, true)))
-  } else if (rol === 'enseñar ampliación') {
-    // Como enseñar oyente y, después, «¿Qué es esto?» dos veces cada uno
-    push(() => P(a), () => R(a, false), () => P(b), () => R(b, false), () => R(a, true), () => P(c), () => R(c, false), () => R(b, true), () => R(c, true), () => R(a, true), () => R(b, true), () => R(c, true))
-    rondas(2).forEach((o) => push(() => Q(o, false)))
+  // Test: presentar uno a uno y pedir el anterior; al final, otra ronda
+  const probar = (pedir: (o: number) => Evento) => {
+    orden.forEach((o, k) => push(() => P(o), ...(k > 0 ? [() => pedir(orden[k - 1])] : [])))
+    push(() => pedir(orden[m - 1]))
+    rondas(1, m).forEach((k) => push(() => pedir(orden[k])))
+  }
+  // Enseñar: presentar y pedir enseguida; después, el anterior; al final, otra ronda
+  const ensenar = () => {
+    orden.forEach((o, k) => push(() => P(o), () => R(o, false), ...(k > 0 ? [() => R(orden[k - 1], true)] : [])))
+    push(() => R(orden[m - 1], true))
+    rondas(1, m).forEach((k) => push(() => R(orden[k], true)))
+  }
+  const formas = formasRol(rol)
+  if (rol === 'probar oyente') probar((o) => R(o, true))
+  else if (rol === 'enseñar oyente') ensenar()
+  else if (rol === 'probar naming') probar((o) => Q(o, true))
+  else if (etapaRol(rol) === 'ampliacion' && esPrueba(rol)) {
+    // Como el test de oyente y, si se prueba también el hablante, «¿Qué es esto?» dos veces
+    probar((o) => R(o, true))
+    if (formas.includes('hablante')) rondas(2, m).forEach((o) => push(() => Q(o, true)))
+  } else if (etapaRol(rol) === 'ampliacion') {
+    // Como enseñar oyente y, si se enseña también el hablante, «¿Qué es esto?» dos veces
+    ensenar()
+    if (formas.includes('hablante')) rondas(2, m).forEach((o) => push(() => Q(o, false)))
   } else {
     // Hablante: cada objeto tres veces, sin repetir seguido
-    rondas(3).forEach((o) => push(() => Q(o, false)))
+    rondas(3, m).forEach((o) => push(() => Q(o, false)))
   }
   return ev
 }
@@ -111,17 +129,20 @@ function secuenciaDemorada(rol: RolNaming, objetos: ObjetoTablet[], relleno: Obj
   const delSet = new Set(objetos.map((x) => x.palabra.toLowerCase()))
   const rellenoValido = relleno.filter((x) => !delSet.has(x.palabra.toLowerCase()))
   // Opciones: la correcta, otra del set y una nueva (o la tercera del set, si no hay)
+  const m = objetos.length
   const opciones = (o: number): ObjetoTablet[] => {
-    const otros = barajar([0, 1, 2].filter((x) => x !== o))
-    const nueva = barajar(rellenoValido)[0] ?? objetos[otros[1]]
-    return barajar([objetos[o], objetos[otros[0]], nueva])
+    const otros = barajar(indices(m).filter((x) => x !== o)).map((x) => objetos[x])
+    const nuevas = barajar(rellenoValido)
+    // Otra del set y una nueva; si faltan, lo que haya
+    const extra = [otros[0], nuevas[0], ...otros.slice(1), ...nuevas.slice(1)].filter(Boolean).slice(0, 2)
+    return barajar([objetos[o], ...extra])
   }
   const formas = formasRol(rol)
   const ev: Evento[] = []
-  if (formas.includes('hablante')) barajar([0, 1, 2]).forEach((o) => ev.push({ t: 'preguntar', o, demora: true }))
+  if (formas.includes('hablante')) barajar(indices(m)).forEach((o) => ev.push({ t: 'preguntar', o, demora: true }))
   if (formas.includes('oyente')) {
-    let orden = barajar([0, 1, 2])
-    if (ev.length && orden[0] === ev.at(-1)!.o) orden = [orden[1], orden[0], orden[2]]
+    let orden = barajar(indices(m))
+    if (ev.length && orden.length > 1 && orden[0] === ev.at(-1)!.o) orden = [orden[1], orden[0], ...orden.slice(2)]
     orden.forEach((o) => ev.push({ t: 'pedir', o, demora: true, opciones: opciones(o) }))
   }
   return ev
@@ -160,7 +181,10 @@ export default function NamingTablet({
   agotado = false,
   demoras = [5, 15],
   prueba: estadoPrueba = null,
+  vocabulario = null,
 }: {
+  // Ampliar vocabulario: categorías con su registro y opciones del último lote
+  vocabulario?: { categorias: CategoriaVocabulario[]; opciones: OpcionesAmpliacion; conCategorias: boolean } | null
   // Demoras de las pruebas de este alumno y estado del test en curso
   demoras?: number[]
   prueba?: EstadoDemoras | null
@@ -229,26 +253,14 @@ export default function NamingTablet({
         <p className="text-emerald-800">{T.terminado}</p>
         {ampliaciones > 0 && <p className="text-slate-600">{T.ampliaciones(ampliaciones)}</p>}
         {agotado && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">{T.sinMasEstimulos}</p>}
-        {puedeAmpliar && (
-          <div className="space-y-1.5">
-            <Button
-              onClick={() =>
-                startTransition(async () => {
-                  const r = await ampliarNaming(programaAlumnoId)
-                  if (r.error) toast(r.error, 'error')
-                  else router.refresh()
-                })
-              }
-              disabled={pendiente}
-            >
-              {pendiente ? T.ampliando : T.ampliar}
-            </Button>
-            <p className="text-xs text-slate-500">{T.ampliarAyuda}</p>
+        {puedeAmpliar && vocabulario && (
+          <div className="border-t border-slate-100 pt-4">
+            <AmpliarVocabulario programaAlumnoId={programaAlumnoId} categorias={vocabulario.categorias} opciones={vocabulario.opciones} conCategorias={vocabulario.conCategorias} />
           </div>
         )}
       </Panel>
     )
-  if (!grupo || !rol || objetosValidos.length < 3) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos ?? T.sinObjetos}</Panel>
+  if (!grupo || !rol || objetosValidos.length < (prueba || etapaRol(rol) !== 'ampliacion' ? 3 : 1)) return <Panel className="p-5 text-sm text-slate-600">{sinObjetos ?? T.sinObjetos}</Panel>
 
   const empezar = () => {
     inicioBloque.current = ahora()

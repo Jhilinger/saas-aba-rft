@@ -1,6 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { estadoNaming, GRUPO_PROPIOS, ID_APRENDER_A_NOMBRAR, leerNaming, nombreNaming, usaNamingGenerado } from './naming-generado'
+import { CATEGORIA_PROPIOS, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, ID_APRENDER_A_NOMBRAR, leerAmpliacion, leerNaming, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
 import { idiomaClinica } from './textos/servidor'
 import { traducirClasesRft } from './traducciones-servidor'
 
@@ -18,8 +18,9 @@ export const palabraDe = (nombreA: string) => nombreA.replace(/^["«“]+|["»�
 // conocidas, cuyo banco no tiene fotos, son todo el banco
 export { GRUPO_PROPIOS }
 
-// Dominio «Conocimiento del Medio» (bloque académico), con los naming de objetos cotidianos
-const DOMINIO_MEDIO = '4f0f7a7e-3b1e-4c55-9a51-1d2b7c1e0a03'
+// Las antiguas categorías de conocimiento del medio (objetos cotidianos) llevan orden 100 + n
+// desde que se retiraron (2026-12-14): van primero en el banco, por ser las más comunes
+const ORDEN_MEDIO = 100
 
 const conImagen = (o: ObjetoNaming) => !!o.concepto_imagen || !!o.pantalla
 
@@ -34,7 +35,7 @@ export async function objetosCategoria(supabase: Supabase, programaBaseId: strin
   const delAlumno = (propias ?? []).flatMap((c) => {
     const a = c.estimulos_rft.find((e) => e.posicion === 'A')
     const b = c.estimulos_rft.find((e) => e.posicion === 'B')
-    return a && b ? [{ palabra: palabraDe(a.nombre), nombreA: a.nombre, nombreB: b.nombre, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla as Json }] : []
+    return a && b ? [{ palabra: palabraDe(a.nombre), nombreA: a.nombre, nombreB: b.nombre, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla as Json, categoria: CATEGORIA_PROPIOS }] : []
   })
   // Cada nombre una sola vez (los propios del alumno primero)
   const vistos = new Set<string>()
@@ -54,21 +55,24 @@ export async function bancoConFotos(supabase: Supabase, programaBaseId: string |
 // Las palabras, en el idioma de la clínica (banco por idioma: las imágenes son las mismas).
 // «Aprender a Nombrar» no tiene banco propio: usa el de todas las categorías de naming
 // (también las retiradas, cuyas imágenes absorbe), en el orden del currículo
+// Categorías del banco de «Aprender a Nombrar», en orden: primero los objetos cotidianos
+// (alimentos, partes del cuerpo, prendas…); después el resto (acciones, emociones, figuras…)
+export async function categoriasNaming(supabase: Supabase): Promise<{ id: string; nombre: string }[]> {
+  const { data: categorias } = await supabase
+    .from('programas_base')
+    .select('id, nombre, orden')
+    .filter('secuencia_rft', 'cs', JSON.stringify([{ grupo: 'Naming * · probar oyente' }]))
+    .neq('id', ID_APRENDER_A_NOMBRAR)
+  const primero = (c: { orden: number | null }) => ((c.orden ?? 0) >= ORDEN_MEDIO ? 0 : 1)
+  return (categorias ?? [])
+    .sort((x, y) => primero(x) - primero(y) || (x.orden ?? 0) - (y.orden ?? 0))
+    .map((c) => ({ id: c.id, nombre: c.nombre.replace(/^Naming:\s*/, '') }))
+}
+
 async function objetosBase(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
   if (!programaBaseId) return []
   let ids = [programaBaseId]
-  if (programaBaseId === ID_APRENDER_A_NOMBRAR) {
-    const { data: categorias } = await supabase
-      .from('programas_base')
-      .select('id, dominio_id, orden')
-      .filter('secuencia_rft', 'cs', JSON.stringify([{ grupo: 'Naming * · probar oyente' }]))
-      .neq('id', ID_APRENDER_A_NOMBRAR)
-      .order('orden')
-    // Primero los objetos cotidianos de conocimiento del medio (alimentos, partes del cuerpo,
-    // prendas…, en su orden); después el resto (acciones, emociones, figuras, colores…)
-    const primero = (c: { dominio_id: string | null }) => (c.dominio_id === DOMINIO_MEDIO ? 0 : 1)
-    ids = (categorias ?? []).sort((x, y) => primero(x) - primero(y) || (x.orden ?? 0) - (y.orden ?? 0)).map((c) => c.id)
-  }
+  if (programaBaseId === ID_APRENDER_A_NOMBRAR) ids = (await categoriasNaming(supabase)).map((c) => c.id)
   const { data } = await supabase
     .from('clases_rft_base')
     .select('id, orden, programa_base_id, estimulos_rft_base(id, posicion, nombre, concepto_imagen, pantalla)')
@@ -93,6 +97,13 @@ function elegirTres(objetos: ObjetoNaming[]): ObjetoNaming[] {
   const candidatas = [...porCategoria.values()].filter((l) => l.length >= 3).slice(0, 6)
   if (!candidatas.length) return barajar(objetos).slice(0, 3)
   return barajar(candidatas[Math.floor(Math.random() * candidatas.length)]).slice(0, 3)
+}
+
+// Lote de la ampliación de vocabulario: de las categorías elegidas (o de todas, «variado»),
+// mezcladas, tantos como el tamaño del lote
+function elegirLote(objetos: ObjetoNaming[], opciones: OpcionesAmpliacion): ObjetoNaming[] {
+  const elegidos = opciones.categorias.length ? objetos.filter((o) => opciones.categorias.includes(o.categoria ?? '')) : objetos
+  return barajar(elegidos).slice(0, opciones.tamano)
 }
 
 function barajar<T>(lista: T[]): T[] {
@@ -136,7 +147,7 @@ export async function insertarClaseNaming(supabase: Supabase, programaAlumnoId: 
 export async function asegurarNaming(supabase: Supabase, programaAlumnoId: string, ampliar = false): Promise<boolean> {
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, secuencia_rft, programa_base_id, naming_conocidos')
+    .select('id, secuencia_rft, programa_base_id, naming_conocidos, naming_ampliacion')
     .eq('id', programaAlumnoId)
     .maybeSingle()
   if (!programa || !usaNamingGenerado(programa.secuencia_rft)) return false
@@ -145,15 +156,19 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
     supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
   ])
   const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [])
-  const crear = estado.crear ?? (ampliar && estado.puedeAmpliar ? { rol: 'probar ampliación' as const } : null)
+  const opciones = leerAmpliacion(programa.naming_ampliacion)
+  const crear = estado.crear ?? (ampliar && estado.puedeAmpliar ? { rol: opciones.soloOyente ? ('probar ampliación oyente' as const) : ('probar ampliación' as const) } : null)
   if (!crear) return false
   const grupo = nombreNaming(estado.siguienteN, crear.rol)
+  const ampliacion = etapaRol(crear.rol) === 'ampliacion'
 
   let objetos: ObjetoNaming[]
   if ('mismosObjetosDe' in crear && crear.mismosObjetosDe) {
     const de = crear.mismosObjetosDe
+    // En la ampliación se enseñan solo los que falló; los demás quedan aprendidos
+    const fallados = ampliacion ? await clasesConFallos(supabase, programaAlumnoId, de) : null
     objetos = (clases ?? [])
-      .filter((c) => c.grupo === de)
+      .filter((c) => c.grupo === de && (!fallados || fallados.has(c.id)))
       .sort((x, y) => x.nombre.localeCompare(y.nombre))
       .flatMap((c) => {
         const a = c.estimulos_rft.find((e) => e.posicion === 'A')
@@ -163,9 +178,11 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
   } else {
     // Objetos nuevos: ni usados en el programa ni conocidos por el alumno
     const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], programa.naming_conocidos ?? [])
-    objetos = elegirTres((await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra)))
+    const nuevos = (await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra))
+    objetos = ampliacion ? elegirLote(nuevos, opciones) : elegirTres(nuevos)
   }
-  if (objetos.length < 3) return false
+  // Los tests, con tres por lo menos; la enseñanza de la ampliación, con los que falló
+  if (objetos.length < (esPrueba(crear.rol) || !ampliacion ? 3 : 1)) return false
   for (const [i, o] of objetos.entries()) {
     await insertarClaseNaming(supabase, programaAlumnoId, grupo, `Clase ${i + 1}`, o, `${estado.siguienteN}.${i + 1}`)
   }
@@ -188,4 +205,63 @@ export async function objetosSinUsar(supabase: Supabase, programaAlumnoId: strin
   const categoria = banco.find((o) => o.palabra === palabra)?.categoria
   const misma = sinUsar.filter((o) => o.categoria === categoria)
   return misma.length ? misma : sinUsar
+}
+
+// Clases de un set con algún ensayo fallado o con ayuda (en cualquier bloque del set)
+export async function clasesConFallos(supabase: Supabase, programaAlumnoId: string, grupo: string): Promise<Set<string>> {
+  const { data } = await supabase
+    .from('bloques_ensayo_rft')
+    .select('ensayos_rft_detalle(clase_id, correcto, ayuda, tipo_ensayo)')
+    .eq('programa_alumno_id', programaAlumnoId)
+    .eq('grupo', grupo)
+  return new Set(
+    (data ?? []).flatMap((b) =>
+      b.ensayos_rft_detalle.filter((d) => d.clase_id && d.tipo_ensayo === 'principal' && (!d.correcto || d.ayuda !== 'independiente')).map((d) => d.clase_id!)
+    )
+  )
+}
+
+// Vocabulario del alumno en el programa, por categoría: aprendidos en los tests superados,
+// en las enseñanzas terminadas y, en un test de ampliación no superado, los que no falló.
+// «conocidas»: las que ya sabía (marcadas al preparar las pruebas). Por defecto, todas
+// las categorías del banco; los objetos del alumno, como una más.
+export type VocabularioCategoria = { id: string; nombre: string; aprendidas: string[]; conocidas: number; total: number; sinUsar: number }
+export async function vocabularioNaming(supabase: Supabase, programaAlumnoId: string): Promise<VocabularioCategoria[]> {
+  const { data: programa } = await supabase.from('programas_alumno').select('programa_base_id, naming_conocidos').eq('id', programaAlumnoId).maybeSingle()
+  if (!programa) return []
+  const [{ data: clases }, { data: dominio }] = await Promise.all([
+    supabase.from('clases_rft').select('id, grupo, nombre, estimulos_rft(posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
+    supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
+  ])
+  const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [])
+  const palabraClase = (c: ClaseCopia) => palabraDe(c.estimulos_rft.find((e) => e.posicion === 'A')?.nombre ?? '')
+  const aprendidas = new Set<string>()
+  for (const set of estado.sets) {
+    const del = ((clases ?? []) as ClaseCopia[]).filter((c) => c.grupo === set.grupo)
+    if (set.resultado === 'superado' || set.resultado === 'aprendido') del.forEach((c) => aprendidas.add(palabraClase(c)))
+    else if (set.resultado === 'fallado' && etapaRol(set.rol) === 'ampliacion') {
+      const fallos = await clasesConFallos(supabase, programaAlumnoId, set.grupo)
+      del.filter((c) => !fallos.has(c.id)).forEach((c) => aprendidas.add(palabraClase(c)))
+    }
+  }
+  const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], programa.naming_conocidos ?? [])
+  const conocidas = new Set(programa.naming_conocidos ?? [])
+  const banco = await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)
+  const categorias =
+    programa.programa_base_id === ID_APRENDER_A_NOMBRAR
+      ? [...(await categoriasNaming(supabase)), { id: CATEGORIA_PROPIOS, nombre: '' }]
+      : [{ id: programa.programa_base_id ?? '', nombre: '' }]
+  return categorias
+    .map((c) => {
+      const de = banco.filter((o) => (programa.programa_base_id === ID_APRENDER_A_NOMBRAR ? o.categoria === c.id : true))
+      return {
+        id: c.id,
+        nombre: c.nombre,
+        aprendidas: de.filter((o) => aprendidas.has(o.palabra)).map((o) => o.palabra),
+        conocidas: de.filter((o) => conocidas.has(o.palabra)).length,
+        total: de.length,
+        sinUsar: de.filter((o) => !usadas.has(o.palabra)).length,
+      }
+    })
+    .filter((c) => c.total > 0)
 }

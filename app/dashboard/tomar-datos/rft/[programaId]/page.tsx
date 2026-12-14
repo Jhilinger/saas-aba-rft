@@ -1,10 +1,11 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
-import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
+import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
 import { textosServidor } from '../../../textos/servidor'
-import { esPrueba, estadoDemoras, estadoNaming, ID_IMITAR_PALABRAS, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type RolNaming } from '../../../naming-generado'
+import { esPrueba, estadoDemoras, estadoNaming, ID_APRENDER_A_NOMBRAR, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
+import type { CategoriaVocabulario } from './ampliar-vocabulario'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
 import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
 import { asegurarComparacion } from '../../../comparacion-generada-servidor'
@@ -201,6 +202,7 @@ export default async function TomarDatosRftPage({
     agotado: boolean
     demoras: number[]
     prueba: EstadoDemoras | null
+    vocabulario: { categorias: CategoriaVocabulario[]; opciones: OpcionesAmpliacion; conCategorias: boolean } | null
   } | null = null
   if (naming) {
     const { data: dominioTodo } = await supabase
@@ -226,7 +228,7 @@ export default async function TomarDatosRftPage({
       .eq('programa_base_id', ID_IMITAR_PALABRAS)
     // Test en curso: si ya se hizo la presentación, la prueba demorada que toca
     const rolActual = grupoActual ? leerNaming(grupoActual)?.rol ?? null : null
-    const { data: ajustesNaming } = await supabase.from('programas_alumno').select('porcentaje_dominio, naming_demoras').eq('id', programaId).single()
+    const { data: ajustesNaming } = await supabase.from('programas_alumno').select('porcentaje_dominio, naming_demoras, naming_ampliacion').eq('id', programaId).single()
     const demoras = leerDemoras(ajustesNaming?.naming_demoras)
     let prueba: EstadoDemoras | null = null
     if (grupoActual && rolActual && esPrueba(rolActual)) {
@@ -244,6 +246,14 @@ export default async function TomarDatosRftPage({
       objetos,
       demoras,
       prueba,
+      // Naming superado: panel para ampliar vocabulario, con el registro por categoría
+      vocabulario: estado.puedeAmpliar
+        ? {
+            categorias: (await vocabularioNaming(supabase, programaId)).map((c) => ({ ...c, aprendidas: c.aprendidas.length })),
+            opciones: leerAmpliacion(ajustesNaming?.naming_ampliacion),
+            conCategorias: programa.programa_base_id === ID_APRENDER_A_NOMBRAR,
+          }
+        : null,
       relleno,
       imagenes: await cargarImagenes(supabase, [
         ...objetos.map((o) => o.concepto_imagen),
@@ -637,6 +647,7 @@ export default async function TomarDatosRftPage({
           agotado={datosNaming.agotado}
           demoras={datosNaming.demoras}
           prueba={datosNaming.prueba}
+          vocabulario={datosNaming.vocabulario}
         />
       )}
 

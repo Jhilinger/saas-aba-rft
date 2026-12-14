@@ -33,7 +33,6 @@ export const NOMBRE_DOMINIO: Record<string, string> = {
   '4.1': "Leer y escribir",
   '4.2': "Números y cálculo",
   '4.3': "Responder a preguntas",
-  '4.4': "Conocimiento del medio",
   '5.1': "Emociones y ponerse en el lugar del otro",
   '5.2': "Lenguaje no literal y conversación",
   '5.3': "Reglas, pensamientos y autorregulación",

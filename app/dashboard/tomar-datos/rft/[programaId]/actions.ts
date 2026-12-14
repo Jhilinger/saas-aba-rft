@@ -17,7 +17,7 @@ import { nombreGrupo } from '../../../nombres-grupos'
 import { textosServidor } from '../../../textos/servidor'
 import { etiquetaDe, sustitutoDe, valoracionConsistente } from '../../../funciones-psicologicas'
 import { nombreConcepto } from '../../../vinculo-generado-servidor'
-import { esPrueba, estadoDemoras, formasRol, leerDemoras, leerNaming, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras } from '../../../naming-generado'
+import { esPrueba, estadoDemoras, formasRol, leerAmpliacion, leerDemoras, leerNaming, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras } from '../../../naming-generado'
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
@@ -590,11 +590,16 @@ export async function cambiarObjetoNaming(programaAlumnoId: string, claseId: str
 }
 
 // Naming con la categoría superada: el terapeuta amplía a un nuevo conjunto de estímulos
-export async function ampliarNaming(programaAlumnoId: string) {
+// Ampliar vocabulario: guarda las opciones del lote (categorías, tamaño y prueba) y lo prepara
+export async function ampliarNaming(programaAlumnoId: string, opciones?: unknown) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
   const t = await textosServidor()
+  if (opciones !== undefined) {
+    const { error } = await supabase.from('programas_alumno').update({ naming_ampliacion: leerAmpliacion(opciones) as Json }).eq('id', programaAlumnoId)
+    if (error) return { error: error.message }
+  }
   if (!(await asegurarNaming(supabase, programaAlumnoId, true))) return { error: t.naming.sinMasEstimulos }
   revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)

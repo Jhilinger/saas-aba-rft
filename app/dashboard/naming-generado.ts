@@ -14,12 +14,17 @@
 //     tarde «¿Qué es esto?»). Si falla, «enseñar ampliación» (las dos funciones) con esos
 //     objetos y otra prueba con nuevos. Cada set de ampliación guarda dos bloques (oyente y
 //     hablante). No cambia el estado de la categoría.
+//   Ampliar vocabulario (usuario, 2026-12-14): el terapeuta elige categorías, cuántos
+//     nombres a la vez (3, 5 o 10) y si se prueba también el hablante o solo el oyente
+//     («· probar ampliación oyente»). Si no supera el test, se enseñan solo los que falló;
+//     los demás quedan aprendidos. Enseñado el lote, no se prepara otro solo: lo pide el
+//     terapeuta. Los «Naming: X» de conocimiento del medio se retiraron: son su banco.
 
 import { leerSecuencia } from './secuencia-rft'
 import type { Json } from '@/database.types'
 
 export const PREFIJO_NAMING = 'Naming '
-export const ROLES_NAMING = ['probar oyente', 'enseñar oyente', 'hablante', 'probar naming', 'probar ampliación', 'enseñar ampliación'] as const
+export const ROLES_NAMING = ['probar oyente', 'enseñar oyente', 'hablante', 'probar naming', 'probar ampliación', 'enseñar ampliación', 'probar ampliación oyente', 'enseñar ampliación oyente'] as const
 export type RolNaming = (typeof ROLES_NAMING)[number]
 export type EtapaNaming = 'oyente' | 'naming' | 'ampliacion'
 
@@ -28,7 +33,7 @@ export function nombreNaming(n: number, rol: RolNaming) {
 }
 
 export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null {
-  const m = /^Naming (\d+) · (probar oyente|enseñar oyente|hablante|probar naming|probar ampliación|enseñar ampliación)$/.exec(grupo)
+  const m = /^Naming (\d+) · (probar oyente|enseñar oyente|hablante|probar naming|probar ampliación oyente|enseñar ampliación oyente|probar ampliación|enseñar ampliación)$/.exec(grupo)
   return m ? { n: Number(m[1]), rol: m[2] as RolNaming } : null
 }
 
@@ -37,7 +42,7 @@ export function leerNaming(grupo: string): { n: number; rol: RolNaming } | null 
 export const ID_IMITAR_PALABRAS = '9c73ce7a-b8b0-4293-95d8-34f9d9cc3de5'
 
 // «Aprender a Nombrar» (2026-12-12): naming genérico con las imágenes de todas las
-// categorías; las categorías por contenido pasan a conocimiento del medio
+// categorías; desde el 2026-12-14, el vocabulario por categorías se enseña desde aquí
 export const ID_APRENDER_A_NOMBRAR = '7d1c2b8e-5a0f-4e3b-9c6d-2f4a8b1e6c01'
 
 export const esGrupoNaming = (grupo: string) => leerNaming(grupo) !== null
@@ -52,8 +57,8 @@ export function usaNamingGenerado(secuencia: Json | null | undefined) {
 }
 
 export const etapaRol = (rol: RolNaming): EtapaNaming =>
-  rol === 'probar oyente' || rol === 'enseñar oyente' ? 'oyente' : rol === 'probar ampliación' || rol === 'enseñar ampliación' ? 'ampliacion' : 'naming'
-export const esPrueba = (rol: RolNaming) => rol === 'probar oyente' || rol === 'probar naming' || rol === 'probar ampliación'
+  rol === 'probar oyente' || rol === 'enseñar oyente' ? 'oyente' : rol.includes('ampliación') ? 'ampliacion' : 'naming'
+export const esPrueba = (rol: RolNaming) => rol.startsWith('probar')
 export type Forma = 'oyente' | 'hablante'
 // Relación, fase y forma de respuesta de una función del rol
 export function pasoForma(rol: RolNaming, forma: Forma) {
@@ -66,7 +71,9 @@ export function pasoForma(rol: RolNaming, forma: Forma) {
 }
 // Funciones que trabaja cada rol (la ampliación, las dos)
 export const formasRol = (rol: RolNaming): Forma[] =>
-  etapaRol(rol) === 'ampliacion' ? ['oyente', 'hablante'] : etapaRol(rol) === 'oyente' ? ['oyente'] : ['hablante']
+  rol.endsWith('ampliación') ? ['oyente', 'hablante'] : etapaRol(rol) === 'naming' ? ['hablante'] : ['oyente']
+// Enseñanza que sigue a un test no superado de la ampliación (de su misma variante)
+export const ensenanzaDe = (rol: RolNaming): RolNaming => (rol === 'probar ampliación oyente' ? 'enseñar ampliación oyente' : 'enseñar ampliación')
 export const pasosRol = (rol: RolNaming) => formasRol(rol).map((f) => pasoForma(rol, f))
 // Roles de una sola función
 export const pasoRol = (rol: RolNaming) => pasosRol(rol)[0]
@@ -97,16 +104,18 @@ export function estadoNaming(grupos: string[], dominio: Dominio[]) {
     })
   const oyente = sets.some((s) => s.rol === 'probar oyente' && s.resultado === 'superado')
   const naming = oyente && sets.some((s) => s.rol === 'probar naming' && s.resultado === 'superado')
-  // Ampliación: en curso mientras el último set no esté superado
+  // Ampliación: en curso mientras el último lote esté pendiente o sea un test no superado
+  // (toca enseñar lo que falló); enseñado, se espera a que el terapeuta pida otro
   const ultimoAmpliacion = sets.filter((s) => etapaRol(s.rol) === 'ampliacion').at(-1)
-  const ampliando = naming && !!ultimoAmpliacion && ultimoAmpliacion.resultado !== 'superado'
+  const ampliando = naming && !!ultimoAmpliacion && (ultimoAmpliacion.resultado === 'pendiente' || ultimoAmpliacion.resultado === 'fallado')
   const etapaActual: EtapaNaming | null = !oyente ? 'oyente' : !naming ? 'naming' : ampliando ? 'ampliacion' : null
   const deEtapa = etapaActual ? sets.filter((s) => etapaRol(s.rol) === etapaActual) : []
   const ultimo = deEtapa.at(-1)
   const actual = ultimo && ultimo.resultado === 'pendiente' ? ultimo.grupo : null
   // Categoría superada y sin ampliación en curso: se puede ampliar a un nuevo conjunto
   const puedeAmpliar = naming && !ampliando
-  const ampliaciones = sets.filter((s) => s.rol === 'probar ampliación' && s.resultado === 'superado').length
+  // Lotes de ampliación ya probados
+  const ampliaciones = sets.filter((s) => etapaRol(s.rol) === 'ampliacion' && esPrueba(s.rol) && s.resultado !== 'pendiente').length
 
   // Lo que hay que crear: rol y, si se repiten objetos, de qué set salen
   let crear: { rol: RolNaming; mismosObjetosDe?: string } | null = null
@@ -119,8 +128,8 @@ export function estadoNaming(grupos: string[], dominio: Dominio[]) {
     else if (ultimo.resultado === 'aprendido') crear = { rol: 'probar naming' }
     else if (ultimo.resultado === 'fallado') crear = { rol: 'hablante', mismosObjetosDe: ultimo.grupo }
   } else if (etapaActual === 'ampliacion' && ultimo) {
-    if (ultimo.resultado === 'aprendido') crear = { rol: 'probar ampliación' }
-    else if (ultimo.resultado === 'fallado') crear = { rol: 'enseñar ampliación', mismosObjetosDe: ultimo.grupo }
+    // Solo los que falló (naming-generado-servidor)
+    if (ultimo.resultado === 'fallado') crear = { rol: ensenanzaDe(ultimo.rol), mismosObjetosDe: ultimo.grupo }
   }
   return { sets, oyente, naming, etapaActual, actual, crear, puedeAmpliar, ampliaciones, siguienteN: (sets.at(-1)?.n ?? 0) + 1 }
 }
@@ -159,4 +168,16 @@ export function estadoDemoras(rol: RolNaming, bloques: BloqueDemora[], demoras: 
   const k = demoras.findIndex((m) => formas.some((f) => !pruebas.some((b) => b.demora_minutos === m && (b.forma_respuesta ?? 'oyente') === f)))
   if (k === -1) return { estado: 'superado' }
   return { estado: 'esperando', minutos: demoras[k], desde, numero: k + 1, total: demoras.length }
+}
+
+// ----- Opciones de la ampliación de vocabulario (usuario, 2026-12-14) -----
+// categorias: ids de programa base (categorías del banco) o CATEGORIA_PROPIOS; vacío = variado
+export const CATEGORIA_PROPIOS = 'propios'
+export const TAMANOS_LOTE = [3, 5, 10]
+export type OpcionesAmpliacion = { categorias: string[]; tamano: number; soloOyente: boolean }
+export function leerAmpliacion(valor: unknown): OpcionesAmpliacion {
+  const v = (valor && typeof valor === 'object' ? valor : {}) as Record<string, unknown>
+  const categorias = Array.isArray(v.categorias) ? v.categorias.filter((x): x is string => typeof x === 'string').slice(0, 40) : []
+  const tamano = TAMANOS_LOTE.includes(v.tamano as number) ? (v.tamano as number) : 3
+  return { categorias, tamano, soloOyente: v.soloOyente === true }
 }

@@ -1,9 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
-import { ampliarNaming } from '../../tomar-datos/rft/[programaId]/actions'
-import { useToast } from '../../../providers/toast-provider'
+import { useState } from 'react'
 import { Panel } from '../../../ui'
 import Link from 'next/link'
 import PasosGrupo, { estadoDe, type DominioFase, type PasoGrupo } from './pasos-grupo'
@@ -79,9 +76,6 @@ export default function HojaDeRuta({
   // Oposición y comparación generadas comparten las filas de las tres fases
   const oposicion = oposicionProp ?? comparacion ?? distincion ?? espaciales ?? temporales ?? causales ?? jerarquia
   const nombresFases = comparacion ? t.comparacion.fases : distincion ? t.distincion.fases : espaciales ? t.espaciales.fases : temporales ? t.temporales.fases : causales ? t.causales.fases : jerarquia ? t.jerarquia.fases : t.oposicion.fases
-  const router = useRouter()
-  const toast = useToast()
-  const [ampliandoNaming, iniciarAmpliar] = useTransition()
   const H = t.hojaDeRuta
   const claveAbstraida = gruposAbstraccion.length > 0 && abstraccionSinDominar.length === 0
   const hecho = (g: string, p: PasoGrupo) => ['dominado', 'derivado', 'generalizado'].includes(estadoDe(dominio, g, p, 'oyente'))
@@ -212,21 +206,14 @@ export default function HojaDeRuta({
                   )}
                 </>
               )}
+              {/* Las opciones del lote (categorías, tamaño, prueba) se eligen en la toma de datos */}
               {naming.puedeAmpliar && !soloLectura && (
-                <button
-                  type="button"
-                  disabled={ampliandoNaming}
-                  onClick={() =>
-                    iniciarAmpliar(async () => {
-                      const r = await ampliarNaming(programaAlumnoId)
-                      if (r.error) toast(r.error, 'error')
-                      else router.push(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
-                    })
-                  }
-                  className="rounded-lg border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50"
+                <Link
+                  href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`}
+                  className="rounded-lg border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
                 >
-                  {ampliandoNaming ? t.naming.ampliando : t.naming.ampliar}
-                </button>
+                  {t.naming.ampliar}
+                </Link>
               )}
             </span>
           </li>

@@ -2026,6 +2026,7 @@ export type Database = {
           instrucciones_terapeuta: string | null
           materiales: string | null
           nivel_rft: string | null
+          naming_ampliacion: Json | null
           naming_conocidos: string[]
           naming_demoras: number[]
           nombre: string
@@ -2073,6 +2074,7 @@ export type Database = {
           instrucciones_terapeuta?: string | null
           materiales?: string | null
           nivel_rft?: string | null
+          naming_ampliacion?: Json | null
           naming_conocidos?: string[]
           naming_demoras?: number[]
           nombre: string
@@ -2120,6 +2122,7 @@ export type Database = {
           instrucciones_terapeuta?: string | null
           materiales?: string | null
           nivel_rft?: string | null
+          naming_ampliacion?: Json | null
           naming_conocidos?: string[]
           naming_demoras?: number[]
           nombre?: string
