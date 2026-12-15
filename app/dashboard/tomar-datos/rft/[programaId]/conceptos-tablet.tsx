@@ -89,6 +89,10 @@ export default function ConceptosTablet({
   const fase = sonda ? 'generalizacion' : faseDeNivel(actividad, nivel.nombre)
   // Analogía: redes propias del alumno, sin sondas con objetos nuevos ni modo hablante
   const esAnalogia = actividad.tipo === 'analogia'
+  // Producir analogías: el alumno la dice y el terapeuta marca (pantalla de hablante), pero se
+  // registra como un nivel más del programa
+  const producir = esAnalogia && 'modo' in nivel && nivel.modo === 'producir'
+  const comoHablante = hablante || producir
   // Las sondas con objetos nuevos solo tienen sentido con imágenes del banco
   const conSondas = !esAnalogia || esAnalogiaNoArbitraria(actividad, nivel.nombre)
   const grupo = nivel.nombre
@@ -112,7 +116,7 @@ export default function ConceptosTablet({
     }
     for (const consigna of new Set(lista.map((e) => e.consigna))) void precargarFraseRft(consigna)
     setEscalon(escalonDelNivel())
-    setVersionHablante(hablante ? lista.map((e) => aHablante(actividad.tipo, e)) : [])
+    setVersionHablante(comoHablante ? lista.map((e) => aHablante(actividad.tipo, e)) : [])
     setEnsayos(lista)
     setRegistros([])
     setInicio(marcaDeTiempo())
@@ -185,7 +189,7 @@ export default function ConceptosTablet({
     const n = registros.length
     const actual = ensayos[n]
     if (!actual) return <Panel className="p-6 text-center text-slate-500">Guardando bloque…</Panel>
-    if (hablante) {
+    if (comoHablante) {
       const h = versionHablante[n]
       return (
         <PantallaHablante

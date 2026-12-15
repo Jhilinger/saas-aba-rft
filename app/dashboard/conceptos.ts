@@ -39,8 +39,11 @@ export type NivelCausal = { nombre: string; opciones: number }
 // pares_conocidos: imagen del banco con su nombre escrito o con otro (relación
 // arbitraria que el alumno ya conoce; ayuda de Ruiz y Luciano, 2012)
 export type ModoAnalogiaNoArbitraria = 'pares_igual' | 'pares_tamano' | 'pares_oposicion' | 'pares_mezcla' | 'trios_igual' | 'trios_tamano' | 'pares_conocidos'
-export type ModoAnalogia = 'entrenar_red' | 'relaciones_entrenadas' | 'derivadas' | 'analogia' | ModoAnalogiaNoArbitraria
-export type NivelAnalogia = { nombre: string; modo: ModoAnalogia; red?: 1 | 2 }
+// verbal: «A es a B como C es a…» con palabras conocidas, de varios tipos de relación (fase 2 de
+// «Relacionar Relaciones», 2026-12-16); producir: lo mismo sin opciones (lo dice el alumno)
+export type TipoAnalogiaVerbal = 'funcion' | 'oposicion' | 'orden' | 'categoria' | 'lugar_tiempo' | 'mezcla'
+export type ModoAnalogia = 'entrenar_red' | 'relaciones_entrenadas' | 'derivadas' | 'analogia' | 'verbal' | 'producir' | ModoAnalogiaNoArbitraria
+export type NivelAnalogia = { nombre: string; modo: ModoAnalogia; red?: 1 | 2; tipo?: TipoAnalogiaVerbal }
 export type ActividadConceptos =
   | { tipo: 'analogia'; niveles: NivelAnalogia[] }
   | { tipo: 'causal'; niveles: NivelCausal[] }
@@ -202,6 +205,8 @@ export const CONSIGNAS = {
   colorTamano: 'Toca el que es del mismo color y del mismo tamaño',
   // Analogía: relacionar pares
   pareja: '¿Qué pareja es como esta?',
+  completar: '¿Cómo termina la frase?',
+  falta: '¿Qué palabra falta?',
   trio: '¿Qué grupo es como este?',
   // Distinción en una dimensión
   dimColor: '¿Son del mismo color o de color diferente?',
@@ -251,7 +256,8 @@ const cara = (dimension: Dimension, m: number): OpcionGenerada | null => {
 }
 const MODOS: ModoDistincion[] = ['igual_diferente', 'intruso', 'sutil', 'dimension']
 const MODOS_NO_ARBITRARIOS: ModoAnalogiaNoArbitraria[] = ['pares_igual', 'pares_tamano', 'pares_oposicion', 'pares_mezcla', 'trios_igual', 'trios_tamano', 'pares_conocidos']
-const MODOS_ANALOGIA: ModoAnalogia[] = ['entrenar_red', 'relaciones_entrenadas', 'derivadas', 'analogia', ...MODOS_NO_ARBITRARIOS]
+const MODOS_ANALOGIA: ModoAnalogia[] = ['entrenar_red', 'relaciones_entrenadas', 'derivadas', 'analogia', 'verbal', 'producir', ...MODOS_NO_ARBITRARIOS]
+const TIPOS_VERBALES: TipoAnalogiaVerbal[] = ['funcion', 'oposicion', 'orden', 'categoria', 'lugar_tiempo', 'mezcla']
 
 // Nivel de analogía con imágenes del banco (admite sondas con objetos nuevos)
 export function esAnalogiaNoArbitraria(actividad: ActividadConceptos, nombreNivel: string) {
@@ -278,6 +284,7 @@ export function leerActividadConceptos(valor: Json | null | undefined): Activida
       nombre: nombre(n, i),
       modo: MODOS_ANALOGIA.includes(n.modo as ModoAnalogia) ? (n.modo as ModoAnalogia) : ('entrenar_red' as const),
       red: n.red === 2 ? (2 as const) : (1 as const),
+      ...(TIPOS_VERBALES.includes(n.tipo as TipoAnalogiaVerbal) ? { tipo: n.tipo as TipoAnalogiaVerbal } : {}),
     }))
     return lista.length ? { tipo: 'analogia', niveles: lista } : null
   }
@@ -783,6 +790,11 @@ export function aHablante(tipo: ActividadConceptos['tipo'], e: EnsayoGenerado, a
     estimulos: [e.muestra!, e.opciones[correcta].pantalla],
     marcada: null,
   })
+  if (tipo === 'analogia') {
+    // Producir analogías: ve la frase y la completa sin opciones; vale cualquier respuesta con
+    // la misma relación
+    return { clave: e.clave, pregunta: e.consigna, esperada: `${mayus(e.opciones[correcta].etiqueta)} (u otra con la misma relación)`, estimulos: [e.muestra!], marcada: null }
+  }
   if (tipo === 'causal') {
     // Ve la causa (o el efecto) y dice qué pasará (o por qué ha pasado)
     const slug = e.opciones.find((o) => o.correcta)!.etiqueta.split(' ')[0]
@@ -1035,6 +1047,96 @@ function analogia(nivel: NivelAnalogia, semilla: string, n: number, azar: Azar):
   })
 }
 
+// ── Analogías verbales ─────────────────────────────────────────────────────
+// Familias de Carpentier: el mismo par X/Y con tres relaciones distintas; la respuesta cambia con
+// el par base y las opciones son las tres de la familia, así que solo acierta quien mira el par
+// base (Carpentier, Smeets y Barnes-Holmes, 2004). Son las 24 de «Completar Analogías Verbales».
+const FAMILIAS_VERBALES: { x: string; y: string; pares: [string, string][] }[] = [
+  { x: 'pájaro', y: 'pez', pares: [['volar', 'nadar'], ['nido', 'pecera'], ['plumas', 'escamas']] },
+  { x: 'perro', y: 'gato', pares: [['ladrar', 'maullar'], ['cachorro', 'gatito'], ['hueso', 'pescado']] },
+  { x: 'vaca', y: 'gallina', pares: [['mugir', 'cacarear'], ['leche', 'huevos'], ['ternero', 'pollito']] },
+  { x: 'pie', y: 'mano', pares: [['pierna', 'brazo'], ['zapato', 'guante'], ['chutar', 'lanzar']] },
+  { x: 'coche', y: 'barco', pares: [['conductor', 'capitán'], ['carretera', 'mar'], ['garaje', 'puerto']] },
+  { x: 'médico', y: 'profesor', pares: [['curar', 'enseñar'], ['hospital', 'colegio'], ['paciente', 'alumno']] },
+  { x: 'día', y: 'noche', pares: [['claro', 'oscuro'], ['desayuno', 'cena'], ['sol', 'luna']] },
+  { x: 'tren', y: 'avión', pares: [['estación', 'aeropuerto'], ['vía', 'cielo'], ['maquinista', 'piloto']] },
+]
+// Otras relaciones (no solo coordinación ni función): contrarios, orden, categoría y parte-todo,
+// lugar, tiempo y causa. Distractores: algo asociado a C y algo de otra relación
+type Analogia4 = { a: string; b: string; c: string; d: string; malas: [string, string] }
+const ANALOGIAS_VERBALES: Record<Exclude<TipoAnalogiaVerbal, 'funcion' | 'mezcla'>, Analogia4[]> = {
+  oposicion: [
+    { a: 'grande', b: 'pequeño', c: 'caliente', d: 'frío', malas: ['fuego', 'templado'] },
+    { a: 'alto', b: 'bajo', c: 'día', d: 'noche', malas: ['sol', 'claro'] },
+    { a: 'arriba', b: 'abajo', c: 'dentro', d: 'fuera', malas: ['caja', 'encima'] },
+    { a: 'lleno', b: 'vacío', c: 'abierto', d: 'cerrado', malas: ['puerta', 'grande'] },
+    { a: 'rápido', b: 'lento', c: 'fuerte', d: 'débil', malas: ['músculo', 'grande'] },
+    { a: 'mojado', b: 'seco', c: 'limpio', d: 'sucio', malas: ['jabón', 'nuevo'] },
+    { a: 'reír', b: 'llorar', c: 'subir', d: 'bajar', malas: ['escalera', 'saltar'] },
+    { a: 'encender', b: 'apagar', c: 'abrir', d: 'cerrar', malas: ['llave', 'empujar'] },
+  ],
+  orden: [
+    { a: 'pequeño', b: 'mediano', c: 'mediano', d: 'grande', malas: ['pequeño', 'caja'] },
+    { a: 'lunes', b: 'martes', c: 'jueves', d: 'viernes', malas: ['lunes', 'domingo'] },
+    { a: 'uno', b: 'dos', c: 'tres', d: 'cuatro', malas: ['tres', 'diez'] },
+    { a: 'bebé', b: 'niño', c: 'niño', d: 'adulto', malas: ['bebé', 'juguete'] },
+    { a: 'gota', b: 'charco', c: 'charco', d: 'lago', malas: ['gota', 'agua'] },
+    { a: 'primero', b: 'segundo', c: 'segundo', d: 'tercero', malas: ['primero', 'último'] },
+  ],
+  categoria: [
+    { a: 'perro', b: 'animal', c: 'manzana', d: 'fruta', malas: ['árbol', 'pera'] },
+    { a: 'rueda', b: 'coche', c: 'hoja', d: 'árbol', malas: ['verde', 'rama'] },
+    { a: 'rosa', b: 'flor', c: 'sardina', d: 'pez', malas: ['mar', 'atún'] },
+    { a: 'dedo', b: 'mano', c: 'tecla', d: 'piano', malas: ['música', 'botón'] },
+    { a: 'camisa', b: 'ropa', c: 'silla', d: 'mueble', malas: ['sentarse', 'mesa'] },
+    { a: 'página', b: 'libro', c: 'ladrillo', d: 'pared', malas: ['rojo', 'cemento'] },
+  ],
+  lugar_tiempo: [
+    { a: 'techo', b: 'arriba', c: 'suelo', d: 'abajo', malas: ['alfombra', 'casa'] },
+    { a: 'desayuno', b: 'mañana', c: 'cena', d: 'noche', malas: ['plato', 'comida'] },
+    { a: 'lluvia', b: 'mojado', c: 'sol', d: 'calor', malas: ['luna', 'nube'] },
+    { a: 'semilla', b: 'planta', c: 'huevo', d: 'pollito', malas: ['gallina', 'tortilla'] },
+    { a: 'invierno', b: 'frío', c: 'verano', d: 'calor', malas: ['playa', 'otoño'] },
+    { a: 'cocina', b: 'cocinar', c: 'dormitorio', d: 'dormir', malas: ['cama', 'comer'] },
+  ],
+}
+const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+const textoOp = (t: string): Omit<OpcionGenerada, 'correcta'> => ({ pantalla: { t }, etiqueta: t })
+// Un ensayo verbal: la frase incompleta como muestra y las opciones escritas
+function ensayoVerbal(tipo: Exclude<TipoAnalogiaVerbal, 'mezcla'>, azar: Azar): { frase: string; d: string; malas: string[]; c: string; a: string; b: string } {
+  if (tipo === 'funcion') {
+    const f = FAMILIAS_VERBALES[Math.floor(azar() * FAMILIAS_VERBALES.length)]
+    const k = Math.floor(azar() * 3)
+    const [b, d] = f.pares[k]
+    return { frase: `${mayus(f.x)} es a ${b} como ${f.y} es a…`, d, malas: f.pares.filter((_, i) => i !== k).map((p) => p[1]), c: f.y, a: f.x, b }
+  }
+  const lista = ANALOGIAS_VERBALES[tipo]
+  const x = lista[Math.floor(azar() * lista.length)]
+  return { frase: `${mayus(x.a)} es a ${x.b} como ${x.c} es a…`, d: x.d, malas: x.malas, c: x.c, a: x.a, b: x.b }
+}
+function analogiaVerbal(nivel: NivelAnalogia, n: number, azar: Azar): EnsayoGenerado[] {
+  const tipos: Exclude<TipoAnalogiaVerbal, 'mezcla'>[] = ['funcion', 'oposicion', 'orden', 'categoria', 'lugar_tiempo']
+  const tipo = nivel.tipo ?? 'mezcla'
+  const usados = new Set<string>()
+  const lista: EnsayoGenerado[] = []
+  for (let k = 0; lista.length < n && k < n * 6; k++) {
+    const t = tipo === 'mezcla' ? tipos[lista.length % tipos.length] : tipo
+    const v = ensayoVerbal(t, azar)
+    if (usados.has(v.frase)) continue
+    usados.add(v.frase)
+    if (nivel.modo === 'producir') {
+      // La mitad, completar sin opciones; la otra mitad, inventar el tercer término
+      // («El sol es al día como… ¿qué es a la noche?»)
+      const inventar = lista.length % 2 === 1
+      const frase = inventar ? `${mayus(v.a)} es a ${v.b} como ___ es a ${v.d}` : v.frase
+      lista.push({ clave: `${t}${inventar ? ':inventar' : ''}`, consigna: inventar ? CONSIGNAS.falta : CONSIGNAS.completar, muestra: { t: frase }, opciones: [{ ...textoOp(inventar ? v.c : v.d), correcta: true }] })
+    } else {
+      lista.push({ clave: t, consigna: CONSIGNAS.completar, muestra: { t: v.frase }, opciones: barajar([{ ...textoOp(v.d), correcta: true }, ...v.malas.map((m) => ({ ...textoOp(m), correcta: false }))], azar) })
+    }
+  }
+  return tipo === 'mezcla' ? barajar(lista, azar) : lista
+}
+
 export function generarBloque(
   actividad: ActividadConceptos,
   indiceNivel: number,
@@ -1051,6 +1153,7 @@ export function generarBloque(
       if (!conceptos.length && nivel.modo !== 'pares_oposicion') return []
       return analogiaNoArbitraria(nivel.modo as ModoAnalogiaNoArbitraria, conceptos, n, generalizacion, azar)
     }
+    if (nivel.modo === 'verbal' || nivel.modo === 'producir') return analogiaVerbal(nivel, n, azar)
     return analogia(nivel, semilla, n, azar)
   }
   if (actividad.tipo === 'causal') return causal(actividad.niveles[indiceNivel], generalizacion, n, azar)
