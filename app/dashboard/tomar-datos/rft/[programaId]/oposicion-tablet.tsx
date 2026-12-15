@@ -8,7 +8,7 @@ import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import { cambiarConocidoOposicion, guardarBloqueRft } from './actions'
-import { derivada, type PasoOposicion, type Relacion, type RolOposicion } from '../../../oposicion-generada'
+import { derivada, esPuente, type PasoOposicion, type Relacion, type RolOposicion } from '../../../oposicion-generada'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
@@ -180,9 +180,18 @@ function construirComprobacion(rol: RolOposicion, clases: ClaseOpo[]): Ensayo[] 
   return barajar(lista)
 }
 
-function Imagen({ e, imagenes, lado }: { e: EstimuloOpo; imagenes: ImagenesBanco; lado: string }) {
+// Símbolo con la foto de su polo (escalones del puente): se puede dar la vuelta
+const conPolo = (e: EstimuloOpo | null | undefined) => !!e && !!e.pantalla && !!e.concepto_imagen
+
+function Imagen({ e, imagenes, lado, vuelta = false }: { e: EstimuloOpo; imagenes: ImagenesBanco; lado: string; vuelta?: boolean }) {
   const pantalla = parsearEstimuloPantalla(e.pantalla)
   const url = (c: string) => urlImagen(imagenes, c, 'entrenamiento', 0)
+  // Vuelta de la tarjeta: el símbolo enseña la foto de su polo
+  if (vuelta && conPolo(e)) {
+    const foto = url(e.concepto_imagen!)
+    // eslint-disable-next-line @next/next/no-img-element
+    if (foto) return <img src={foto} alt="" className="opo-vuelta h-full w-full object-contain" />
+  }
   if (pantalla) return <ContenidoEstimulo estimulo={pantalla} lado={lado} urlImagen={url} />
   const src = e.concepto_imagen ? url(e.concepto_imagen) : null
   // eslint-disable-next-line @next/next/no-img-element
@@ -229,6 +238,8 @@ export default function OposicionTablet({
   const [registros, setRegistros] = useState<Registro[]>([])
   const [marcada, setMarcada] = useState<{ k: number; bien: boolean } | null>(null)
   const [correccion, setCorreccion] = useState(false)
+  // Puente: los símbolos dados la vuelta tras la respuesta
+  const [vuelta, setVuelta] = useState(false)
   const [estrellas, setEstrellas] = useState(0)
   const [resultado, setResultado] = useState<{ aciertos: number; total: number; superado: boolean | null } | null>(null)
   const [salir, setSalir] = useState(false)
@@ -336,6 +347,7 @@ export default function OposicionTablet({
     if (nuevo) setRegistros(lista)
     setMarcada(null)
     setCorreccion(false)
+    setVuelta(false)
     if (ensayos && i + 1 < ensayos.length) setI(i + 1)
     else terminar(lista)
   }
@@ -357,11 +369,20 @@ export default function OposicionTablet({
     consigna: ev!.consigna,
   })
 
+  // Puente con símbolos: tras la respuesta correcta (o la corrección), los símbolos se dan
+  // la vuelta y enseñan su foto un momento antes de seguir
+  const darVuelta = !prueba && esPuente(rol) && !!ev && [ev.muestra, ...ev.opciones].some(conPolo)
+  const seguir = (r?: Registro, espera = 900) => {
+    if (!darVuelta) return setTimeout(() => avanzar(r), espera)
+    setTimeout(() => setVuelta(true), 500)
+    setTimeout(() => avanzar(r), 2800)
+  }
+
   const elegir = (o: EstimuloOpo, k: number) => {
     if (!ev || marcada) return
     if (correccion) {
       setMarcada({ k, bien: true })
-      setTimeout(() => avanzar(), 700)
+      seguir(undefined, 700)
       return
     }
     const bien = o === ev.correcta
@@ -374,7 +395,7 @@ export default function OposicionTablet({
     setMarcada({ k, bien })
     if (bien) {
       premiar()
-      setTimeout(() => avanzar(r), 900)
+      seguir(r)
     } else {
       // Sin «No»: se vuelve a pedir con solo la correcta
       setRegistros((l) => [...l, r])
@@ -404,6 +425,7 @@ export default function OposicionTablet({
             {correccion ? T.correccion : T.diga} <b className="text-indigo-700">«{ev.consigna}»</b>
             {ev.forma === 'hablante' && <> · {T.respuestaEsperada(ev.esperada ?? '')}</>}
             {!correccion && <>. {prueba ? t.tomaDatos.sinRefuerzo : t.tomaDatos.refuerce}</>}
+            {vuelta && <> · <b>{T.vuelta}</b></>}
           </span>
           {salir ? (
             <span className="flex items-center gap-2 text-xs">
@@ -439,7 +461,7 @@ export default function OposicionTablet({
             <>
               {ev.muestra && (
                 <div className="flex h-52 w-52 items-center justify-center rounded-3xl border-4 border-indigo-200 bg-white p-3">
-                  <Imagen e={ev.muestra} imagenes={imagenes} lado="11rem" />
+                  <Imagen e={ev.muestra} imagenes={imagenes} lado="11rem" vuelta={vuelta} />
                 </div>
               )}
               <div className="flex flex-wrap items-center justify-center gap-5">
@@ -454,7 +476,7 @@ export default function OposicionTablet({
                       marcada?.k === k ? (marcada.bien ? 'border-emerald-500 ring-4 ring-emerald-200' : 'border-rose-500 ring-4 ring-rose-200') : 'border-slate-200'
                     }`}
                   >
-                    <Imagen e={o} imagenes={imagenes} lado="9rem" />
+                    <Imagen e={o} imagenes={imagenes} lado="9rem" vuelta={vuelta} />
                   </button>
                 ))}
               </div>
@@ -470,6 +492,7 @@ export default function OposicionTablet({
             : prueba && !comprobando && <span className="text-xs text-slate-400">{t.refuerzo.tests}</span>}
         </div>
         {pendiente && <div className="absolute inset-0 z-20 flex items-center justify-center bg-white/70 text-sm text-slate-600">{T.guardando}</div>}
+        <style>{`.opo-vuelta{animation:opo-vuelta .45s ease-out}@keyframes opo-vuelta{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}@media (prefers-reduced-motion:reduce){.opo-vuelta{animation:none}}`}</style>
       </div>
     )
   }

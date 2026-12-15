@@ -608,7 +608,7 @@ const es = {
     fases: {
       clave: { nombre: 'Abstraer la clave', descripcion: '«¿Cuál es igual?» y «¿Cuál es lo contrario?» ante el mismo objeto, con ensayos de hablante («¿Son iguales o contrarios?»). Se enseña con unas dimensiones (abierto, lleno, encendido) y se prueba con otras; abstraída con dos tests seguidos superados a la primera.' },
       vinculo: { nombre: 'Vincular mutuamente', descripcion: 'Un símbolo es lo contrario de un conocido (la taza fría). Se enseña y se prueba la relación inversa (el otro polo del mismo objeto sale como confusor) y la transformación de funciones: si es lo contrario de la taza fría, «¿Cuál quema?».' },
-      redes: { nombre: 'Derivar en redes', descripcion: 'Conocido, un símbolo y otro símbolo, con «contrario» e «igual» mezclados. Tests mutuos, combinatorio (dos contrarios dan lo mismo; contrario e igual dan lo contrario) y de transformación con preguntas nunca hechas antes. Si falla el combinatorio, se enseña lo mismo con imágenes.' },
+      redes: { nombre: 'Derivar en redes', descripcion: 'Conocido, un símbolo y otro símbolo, con «contrario» e «igual» mezclados. Tests mutuos, combinatorio (dos contrarios dan lo mismo; contrario e igual dan lo contrario) y de transformación con preguntas nunca hechas antes. Si falla el combinatorio, puente por escalones con la misma red: todo en fotos, después el último en símbolo y después los dos en símbolo; con símbolos, tras cada respuesta el símbolo se da la vuelta y enseña su foto.' },
     } as Record<string, { nombre: string; descripcion: string }>,
     roles: {
       'clave enseñar': 'Enseñar la clave',
@@ -619,7 +619,9 @@ const es = {
       'red nueva': 'Red',
       'red repaso A–B': 'Repaso B–A',
       'red repaso B–C': 'Repaso C–B',
-      'red puente': 'Puente con imágenes',
+      'red puente': 'Puente con fotos',
+      'red puente mixto': 'Puente con un símbolo',
+      'red puente símbolos': 'Puente con símbolos',
       'red funciones': 'Enseñar la transformación',
     } as Record<string, string>,
     pasos: {
@@ -658,6 +660,7 @@ const es = {
     comprobadoBien: 'Conoce los estímulos de este grupo. Siga con la enseñanza.',
     cambiados: (nombres: string[]) => `No conocía ${nombres.length === 1 ? 'un estímulo' : 'algunos estímulos'}: se ha${nombres.length === 1 ? '' : 'n'} cambiado por ${nombres.join(', ')}. Vuelva a comprobar.`,
     empezarEnsenanza: 'Empezar la enseñanza',
+    vuelta: 'Mire: el símbolo enseña su foto',
     explicacion: {
       'clave enseñar': 'Tres pares de contrarios. Con la muestra a la vista, diga la consigna que aparece arriba («igual» o «contrario») y deje que toque; en los ensayos de hablante, pregunte «¿Son iguales o contrarios?» y marque. Con refuerzo.',
       'clave probar': 'Pares de dimensiones que no se han enseñado. Igual que la enseñanza, sin refuerzo ni ayudas.',
@@ -667,7 +670,9 @@ const es = {
       'red nueva': 'Un conocido y dos símbolos por clase, con «igual» y «contrario» mezclados. Lea siempre la consigna de arriba: cambia de un ensayo a otro.',
       'red repaso A–B': 'Los estímulos de la red que no superó, con el símbolo B como muestra, con refuerzo.',
       'red repaso B–C': 'Los estímulos de la red que no superó, con el símbolo C como muestra, con refuerzo.',
-      'red puente': 'La misma red con imágenes en vez de símbolos: el alumno ve que dos contrarios dan lo mismo. Con refuerzo.',
+      'red puente': 'Escalón 1 de 3. La misma red con fotos en vez de símbolos: el alumno ve que dos contrarios dan lo mismo. Con refuerzo.',
+      'red puente mixto': 'Escalón 2 de 3. La misma red: el conocido y el segundo en foto, y el tercero con su símbolo. Tras cada respuesta, el símbolo se da la vuelta y enseña su foto: deje que lo mire antes de seguir. Con refuerzo.',
+      'red puente símbolos': 'Escalón 3 de 3. La misma red con sus dos símbolos. Tras cada respuesta, los símbolos se dan la vuelta y enseñan su foto. Con refuerzo. Después, una red nueva con test.',
       'red funciones': 'Los estímulos de la red que no superó: las preguntas de función entre los símbolos C, con refuerzo.',
     } as Record<string, string>,
   },

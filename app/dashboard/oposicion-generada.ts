@@ -14,8 +14,12 @@
 //   Redes: «Oposición NN · red nueva»: A conocido, B y C símbolos; A–B y B–C «contrario» o
 //     «igual», mezclados. Enseñar A–B, test B–A, enseñar B–C, test C–B, test combinatorio
 //     C–A, test de transformación sobre C. Fallos: «red repaso A–B», «red repaso B–C»,
-//     «red puente» (lo mismo con imágenes en vez de símbolos: de lo físico a lo arbitrario)
-//     y «red funciones». Derivada cuando una red nueva lo supera todo a la primera.
+//     «red puente» y «red funciones». El puente, si falla el combinatorio (usuario,
+//     2026-12-15), va por escalones de lo físico a lo arbitrario con la misma red: todo en
+//     fotos («red puente»); A y B en foto y C con su símbolo («red puente mixto»); A en
+//     foto y B y C con sus símbolos («red puente símbolos»). Con símbolos, tras cada
+//     respuesta el símbolo se da la vuelta y enseña la foto de su polo: la consecuencia
+//     muestra la relación física. Terminado el último escalón, red nueva. Derivada cuando una red nueva lo supera todo a la primera.
 // Las relaciones de cada clase van en clases_rft.respuestas_esperadas.oposicion.
 
 import { leerSecuencia } from './secuencia-rft'
@@ -32,6 +36,8 @@ export const ROLES_OPOSICION = [
   'red repaso A–B',
   'red repaso B–C',
   'red puente',
+  'red puente mixto',
+  'red puente símbolos',
   'red funciones',
 ] as const
 export type RolOposicion = (typeof ROLES_OPOSICION)[number]
@@ -67,6 +73,9 @@ const paso = (fase: string, origen: string, destino: string, tipo: TipoPaso): Pa
   test: fase !== 'entrenamiento',
 })
 
+// Escalones del puente (con símbolos, la vuelta de la tarjeta)
+export const esPuente = (rol: RolOposicion | null) => !!rol && rol.startsWith('red puente')
+
 // Pasos de cada rol, en orden
 export function pasosRol(rol: RolOposicion): PasoOposicion[] {
   switch (rol) {
@@ -94,6 +103,8 @@ export function pasosRol(rol: RolOposicion): PasoOposicion[] {
     case 'red repaso B–C':
       return [paso('entrenamiento', 'C', 'B', 'relacion')]
     case 'red puente':
+    case 'red puente mixto':
+    case 'red puente símbolos':
       return [paso('entrenamiento', 'A', 'B', 'relacion'), paso('entrenamiento', 'B', 'C', 'relacion'), paso('entrenamiento', 'C', 'A', 'combinatorio')]
     case 'red funciones':
       return [paso('entrenamiento', 'A', 'C', 'transformacion')]
@@ -173,7 +184,12 @@ export function estadoOposicion(grupos: string[], dominio: Dominio[]) {
       crear = { rol: p.tipo === 'transformacion' ? 'vínculo funciones' : 'vínculo repaso', mismosDe: ultimo.grupo }
     }
   } else if (faseActual === 'redes') {
-    if (!ultimo || ultimo.resultado === 'aprendido' || ultimo.resultado === 'superado') crear = { rol: 'red nueva' }
+    // Escalones del puente: cada uno con la red que falló
+    const siguienteEscalon: Partial<Record<RolOposicion, RolOposicion>> = { 'red puente': 'red puente mixto', 'red puente mixto': 'red puente símbolos' }
+    const redOriginal = [...deFase].reverse().find((s) => s.rol === 'red nueva')?.grupo
+    const escalon = ultimo && ultimo.resultado === 'aprendido' ? siguienteEscalon[ultimo.rol] : undefined
+    if (escalon && redOriginal) crear = { rol: escalon, mismosDe: redOriginal }
+    else if (!ultimo || ultimo.resultado === 'aprendido' || ultimo.resultado === 'superado') crear = { rol: 'red nueva' }
     else if (ultimo.resultado === 'fallado') {
       const p = pasosRol(ultimo.rol)[ultimo.paso]
       const rol: RolOposicion =

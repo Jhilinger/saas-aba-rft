@@ -120,6 +120,26 @@ export async function asegurarOposicion(supabase: Supabase, programaAlumnoId: st
       const poloC = rel.bc === 'contrario' ? (poloB === p.polo ? p.opuesto : p.polo) : poloB
       return [{ estimulos: [imagen('A', p.polo), imagen('B', poloB), imagen('C', poloC)], relaciones: rel }]
     })
+  } else if (rol === 'red puente mixto' || rol === 'red puente símbolos') {
+    // La misma red con sus símbolos (C, o B y C); cada símbolo guarda la foto de su polo en
+    // concepto_imagen para darse la vuelta tras la respuesta (la tableta pinta el símbolo)
+    nuevas = origen.flatMap((c) => {
+      const est = (pos: string) => c.estimulos_rft.find((e) => e.posicion === pos)
+      const p = parDe(est('A')?.concepto_imagen)
+      const b = est('B')
+      const cc = est('C')
+      if (!p || !b || !cc) return []
+      const rel = relacionesDe(c.respuestas_esperadas)
+      const poloB = rel.ab === 'contrario' ? p.opuesto : p.polo
+      const poloC = rel.bc === 'contrario' ? (poloB === p.polo ? p.opuesto : p.polo) : poloB
+      const conPolo = (posicion: 'B' | 'C', e: { nombre: string; pantalla: unknown }, polo: Polo): Estimulo => ({ posicion, nombre: e.nombre, pantalla: e.pantalla as Json, concepto_imagen: polo.concepto })
+      return [
+        {
+          estimulos: [imagen('A', p.polo), rol === 'red puente mixto' ? imagen('B', poloB) : conPolo('B', b, poloB), conPolo('C', cc, poloC)],
+          relaciones: rel,
+        },
+      ]
+    })
   } else {
     // Repasos y funciones: los mismos estímulos y relaciones que el grupo que falló
     nuevas = origen.map((c) => ({
