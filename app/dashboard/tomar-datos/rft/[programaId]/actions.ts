@@ -20,6 +20,8 @@ import { nombreConcepto } from '../../../vinculo-generado-servidor'
 import { esPrueba, estadoDemoras, formasRol, leerAmpliacion, leerDemoras, leerNaming, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras } from '../../../naming-generado'
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
+import { leerPersonas } from '../../../deicticos-generada'
+import { asegurarSondasDeicticas } from '../../../deicticos-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
 import { empezarDosCausas as empezarDosCausasServidor } from '../../../causales-generada-servidor'
@@ -666,4 +668,50 @@ export async function cambiarDemorasNaming(programaAlumnoId: string, demoras: nu
   if (error) return { error: error.message }
   revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
   return { success: true }
+}
+
+// «Derivar Relaciones Deícticas», fase 2: ficha de personas del programa (la rellena el
+// terapeuta). Al cambiar una persona se borran sus marcas de comprobación
+export async function guardarPersonasDeicticas(programaAlumnoId: string, personas: unknown) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const { data: prog } = await supabase.from('programas_alumno').select('deicticos_personas').eq('id', programaAlumnoId).single()
+  const antes = new Map(leerPersonas(prog?.deicticos_personas).map((p) => [p.id, p]))
+  const nuevas = leerPersonas(personas).slice(0, 20).map((p) => {
+    const id = antes.has(p.id) ? p.id : crypto.randomUUID()
+    const previa = antes.get(id)
+    const igual = previa && previa.nombre === p.nombre && previa.donde === p.donde && previa.hace === p.hace && previa.gusta === p.gusta && previa.extraPregunta === p.extraPregunta && previa.extraRespuesta === p.extraRespuesta
+    return { ...p, id, comprobada: igual ? previa.comprobada : false, noSabe: igual ? previa.noSabe : false }
+  })
+  const { error } = await supabase.from('programas_alumno').update({ deicticos_personas: nuevas as unknown as Json }).eq('id', programaAlumnoId)
+  if (error) return { error: error.message }
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
+}
+
+// Resultado de la comprobación: las personas sin fallos quedan comprobadas; las demás, fuera
+// hasta que se corrija su ficha
+export async function comprobarPersonasDeicticas(programaAlumnoId: string, comprobadas: string[], fallos: string[]) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const { data: prog } = await supabase.from('programas_alumno').select('deicticos_personas').eq('id', programaAlumnoId).single()
+  const personas = leerPersonas(prog?.deicticos_personas).map((p) =>
+    comprobadas.includes(p.id) ? { ...p, comprobada: !fallos.includes(p.id), noSabe: fallos.includes(p.id) } : p
+  )
+  const { error } = await supabase.from('programas_alumno').update({ deicticos_personas: personas as unknown as Json }).eq('id', programaAlumnoId)
+  if (error) return { error: error.message }
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
+  return { success: true }
+}
+
+// Deícticos, fase 3: prepara el grupo de las sondas (opcionales)
+export async function empezarSondasDeicticas(programaAlumnoId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'No autenticado' }
+  const r = await asegurarSondasDeicticas(supabase, programaAlumnoId)
+  return r ? { success: true, ...r } : { error: 'No se han podido preparar las sondas' }
 }

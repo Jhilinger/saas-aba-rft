@@ -17,6 +17,9 @@ import { asegurarCausales } from '../../../causales-generada-servidor'
 import { estadoCausales, faseEtapaCausal, usaCausalesGenerada } from '../../../causales-generada'
 import { CONCEPTOS_CAUSALES_GEN } from '../../../causales-ensayos'
 import JerarquiaTablet from './jerarquia-tablet'
+import DeicticosTablet from './deicticos-tablet'
+import { asegurarDeicticos } from '../../../deicticos-generada-servidor'
+import { esGrupoSondasDeicticas, estadoDeicticos, leerPersonas, resultadoSondas, usaDeicticosGenerada } from '../../../deicticos-generada'
 import { asegurarJerarquia } from '../../../jerarquia-generada-servidor'
 import { estadoJerarquia, faseEtapaJer, usaJerarquiaGenerada } from '../../../jerarquia-generada'
 import { CONCEPTOS_JERARQUIA } from '../../../jerarquia-banco'
@@ -78,7 +81,7 @@ export default async function TomarDatosRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, estado, ensayos_por_bloque, alumno_id, programa_base_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
+      'id, nombre, estado, ensayos_por_bloque, alumno_id, programa_base_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
     )
     .eq('id', programaId)
     .single()
@@ -99,6 +102,7 @@ export default async function TomarDatosRftPage({
   await asegurarTemporales(supabase, programaId)
   await asegurarCausales(supabase, programaId)
   await asegurarJerarquia(supabase, programaId)
+  await asegurarDeicticos(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -548,6 +552,36 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Derivar Relaciones Deícticas»: la parte de la fase 1 que toca (material real)
+  const deicticos = usaDeicticosGenerada(programa.secuencia_rft)
+  let datosDeicticos: ReturnType<typeof estadoDeicticos> & { claseId: string | null } = { ...estadoDeicticos([], []), claseId: null }
+  let sondasDeicticas: { fecha: string; resultados: { sonda: string; superada: boolean }[] } | null = null
+  if (deicticos) {
+    const { data: dominioTodo } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado')
+      .eq('programa_alumno_id', programaId)
+    const estado = estadoDeicticos((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    datosDeicticos = { ...estado, claseId: (clases ?? []).find((c) => c.grupo === estado.actual)?.id ?? null }
+    // Últimas sondas de generalización (fase 3)
+    const grupoSondas = (clases ?? []).find((c) => esGrupoSondasDeicticas(c.grupo))?.grupo
+    if (grupoSondas) {
+      const { data: ultima } = await supabase
+        .from('bloques_ensayo_rft')
+        .select('fecha, ensayos_rft_detalle(correcto, generado)')
+        .eq('programa_alumno_id', programaId)
+        .eq('grupo', grupoSondas)
+        .order('fecha', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      if (ultima)
+        sondasDeicticas = {
+          fecha: ultima.fecha,
+          resultados: resultadoSondas(ultima.ensayos_rft_detalle.map((d) => ({ sonda: ((d.generado ?? {}) as { sonda?: string }).sonda, correcto: d.correcto }))),
+        }
+    }
+  }
+
   // «Derivar Relaciones Jerárquicas»: el set que toca
   const jerarquia = usaJerarquiaGenerada(programa.secuencia_rft)
   let datosJerarquia: {
@@ -779,7 +813,22 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && (
+      {deicticos && (
+        <DeicticosTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosDeicticos.actual}
+          claseId={datosDeicticos.claseId}
+          parte={datosDeicticos.parteActual}
+          hechas={datosDeicticos.hechas}
+          titulo={programa.nombre}
+          terminado={datosDeicticos.terminado}
+          personas={leerPersonas(programa.deicticos_personas)}
+          sondas={sondasDeicticas}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

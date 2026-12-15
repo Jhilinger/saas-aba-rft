@@ -15,6 +15,7 @@ import { esGrupoEspacial } from '../../espaciales-generada'
 import { esGrupoTemporal } from '../../temporales-generada'
 import { esGrupoCausal } from '../../causales-generada'
 import { esGrupoJer } from '../../jerarquia-generada'
+import { esGrupoDeictico, PARTES_DEICTICAS, type ParteDeictica } from '../../deicticos-generada'
 import { useTextos } from '../../textos/cliente'
 
 
@@ -43,7 +44,10 @@ export default function HojaDeRuta({
   temporales,
   causales,
   jerarquia,
+  deicticos,
 }: {
+  // «Derivar Relaciones Deícticas»: partes de la fase 1 hechas y la que toca
+  deicticos?: { hechas: ParteDeictica[]; parteActual: ParteDeictica | null }
   // Programas de Naming: etapas hechas y lo que toca
   naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
   // «Derivar Relaciones de Oposición»: fases hechas, la que toca y en qué paso va
@@ -88,7 +92,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoDeictico(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -104,9 +108,9 @@ export default function HojaDeRuta({
   const [abiertas, setAbiertas] = useState<string[]>([])
   const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
-  if (etapas.length === 0 && !clave && !naming && !oposicion) return null
+  if (etapas.length === 0 && !clave && !naming && !oposicion && !deicticos) return null
   const todas =
-    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null)
+    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null) && (!deicticos || deicticos.parteActual === null)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
 
   return (
@@ -141,6 +145,36 @@ export default function HojaDeRuta({
                     </span>
                   )}
                   {actual && oposicion.estadoActual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
+        {/* Deícticos, fase 1: una fila por parte, cada una requisito de la siguiente */}
+        {deicticos &&
+          PARTES_DEICTICAS.map((p) => {
+            const hecha = deicticos.hechas.includes(p)
+            const actual = deicticos.parteActual === p
+            const cerrada = !hecha && !actual
+            return (
+              <li
+                key={p}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.deicticos.partes[p]}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                    {hecha ? H.estados.aprendida : cerrada ? H.seAbreAlTerminar : H.estados.ensenando}
+                  </span>
+                  {actual && !soloLectura && (
                     <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
                       {H.empezar}
                     </Link>

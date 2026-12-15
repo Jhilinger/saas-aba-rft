@@ -14,6 +14,7 @@ import { leerEspacial } from './espaciales-generada'
 import { leerTemporal } from './temporales-generada'
 import { leerCausal } from './causales-generada'
 import { leerJer } from './jerarquia-generada'
+import { esGrupoSondasDeicticas, leerDeictico } from './deicticos-generada'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -32,6 +33,9 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (tm) return `${G.set(tm.n)} · ${t.temporales.etapas[tm.etapa].toLowerCase()} · ${t.temporales.tipos[tm.tipo]}`
   const cs = leerCausal(grupo)
   if (cs) return `${G.set(cs.n)} · ${t.causales.etapas[cs.etapa].toLowerCase()} · ${t.causales.tipos[cs.tipo]}`
+  if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
+  const dc = leerDeictico(grupo)
+  if (dc) return t.deicticos.partes[dc.parte]
   const jr = leerJer(grupo)
   if (jr) return `${G.set(jr.n)} · ${t.jerarquia.etapas[jr.etapa].toLowerCase()} · ${t.jerarquia.tipos[jr.tipo]}`
   const set = leerSet(grupo)
@@ -73,6 +77,9 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (tm) return G.set(tm.n)
   const cs = leerCausal(grupo)
   if (cs) return G.set(cs.n)
+  if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
+  const dc = leerDeictico(grupo)
+  if (dc) return t.deicticos.partes[dc.parte]
   const jr = leerJer(grupo)
   if (jr) return G.set(jr.n)
   const set = leerSet(grupo)

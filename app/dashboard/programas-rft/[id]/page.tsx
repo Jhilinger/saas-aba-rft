@@ -15,6 +15,9 @@ import { estadoTemporales, usaTemporalesGenerada } from '../../temporales-genera
 import { asegurarCausales } from '../../causales-generada-servidor'
 import { estadoCausales, usaCausalesGenerada } from '../../causales-generada'
 import { asegurarJerarquia } from '../../jerarquia-generada-servidor'
+import { asegurarDeicticos } from '../../deicticos-generada-servidor'
+import { estadoDeicticos, leerPersonas, usaDeicticosGenerada } from '../../deicticos-generada'
+import FichaPersonas from './ficha-personas'
 import { estadoJerarquia, usaJerarquiaGenerada } from '../../jerarquia-generada'
 import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
@@ -108,7 +111,7 @@ export default async function ProgramaRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
+      'id, nombre, tipo, estado, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
     )
     .eq('id', id)
     .single()
@@ -131,7 +134,8 @@ export default async function ProgramaRftPage({
   const esTemporales = usaTemporalesGenerada(programa.secuencia_rft)
   const esCausales = usaCausalesGenerada(programa.secuencia_rft)
   const esJerarquia = usaJerarquiaGenerada(programa.secuencia_rft)
-  const porMarco = esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || esCausales || esJerarquia || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esDeicticos = usaDeicticosGenerada(programa.secuencia_rft)
+  const porMarco = esDeicticos || esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || esCausales || esJerarquia || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
@@ -218,6 +222,7 @@ export default async function ProgramaRftPage({
   await asegurarTemporales(supabase, id)
   await asegurarCausales(supabase, id)
   await asegurarJerarquia(supabase, id)
+  await asegurarDeicticos(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -403,6 +408,8 @@ export default async function ProgramaRftPage({
       esJerarquia && t.jerarquia.fases.clave,
       esJerarquia && t.jerarquia.fases.vinculo,
       esJerarquia && t.jerarquia.fases.redes,
+      esDeicticos && t.deicticos.fases.perspectiva,
+      esDeicticos && t.deicticos.fases.lugar,
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -423,6 +430,7 @@ export default async function ProgramaRftPage({
           <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
         </Panel>
         {personasNaming && panelObjetos}
+        {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         <HojaDeRuta
           programaAlumnoId={id}
           grupos={grupos}
@@ -438,6 +446,14 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          deicticos={
+            esDeicticos
+              ? (() => {
+                  const e = estadoDeicticos(grupos, dominioFases ?? [])
+                  return { hechas: e.hechas, parteActual: e.parteActual }
                 })()
               : undefined
           }
@@ -544,7 +560,8 @@ export default async function ProgramaRftPage({
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
         {!personasNaming && panelObjetos}
-        <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
+        {/* Deícticos: sin estímulos (material real y ficha de personas) */}
+        {!esDeicticos && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
           <summary className="cursor-pointer text-sm font-medium text-slate-600">
             {t.programaMarco.estimulos} <span className="font-normal text-slate-400">· {t.programaMarco.estimulosAyuda}</span>
           </summary>
@@ -559,7 +576,7 @@ export default async function ProgramaRftPage({
               )}
             />
           </div>
-        </details>
+        </details>}
         <AjustesRefuerzo plegable sinVoz alumnoId={programa.alumno_id} inicial={refuerzoAlumno} />
       </div>
     )
