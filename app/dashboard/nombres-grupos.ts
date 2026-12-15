@@ -15,6 +15,7 @@ import { leerTemporal } from './temporales-generada'
 import { leerCausal } from './causales-generada'
 import { leerJer } from './jerarquia-generada'
 import { esGrupoSondasDeicticas, leerDeictico } from './deicticos-generada'
+import { leerLenguaje } from './lenguaje-generado'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -33,6 +34,8 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (tm) return `${G.set(tm.n)} · ${t.temporales.etapas[tm.etapa].toLowerCase()} · ${t.temporales.tipos[tm.tipo]}`
   const cs = leerCausal(grupo)
   if (cs) return `${G.set(cs.n)} · ${t.causales.etapas[cs.etapa].toLowerCase()} · ${t.causales.tipos[cs.tipo]}`
+  const lg = leerLenguaje(grupo)
+  if (lg) return `${t.lenguaje.niveles[lg.nivel]} · ${lg.rol === 'probar' ? t.lenguaje.test : t.lenguaje.ensenar}`
   if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
   const dc = leerDeictico(grupo)
   if (dc) return t.deicticos.partes[dc.parte]
@@ -77,6 +80,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (tm) return G.set(tm.n)
   const cs = leerCausal(grupo)
   if (cs) return G.set(cs.n)
+  const lc = leerLenguaje(grupo)
+  if (lc) return `${t.lenguaje.nivel(lc.nivel)}${lc.rol === 'enseñar' ? ` · ${G.cortos.ensenar}` : ''}`
   if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
   const dc = leerDeictico(grupo)
   if (dc) return t.deicticos.partes[dc.parte]

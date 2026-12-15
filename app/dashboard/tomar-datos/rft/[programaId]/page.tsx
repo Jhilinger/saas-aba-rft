@@ -1,6 +1,10 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
+import { esGrupoRed, estadoRed } from '../../../red-generada'
+import LenguajeTablet from './lenguaje-tablet'
+import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
+import { estadoLenguaje, usaLenguajeGenerado } from '../../../lenguaje-generado'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
 import { textosServidor } from '../../../textos/servidor'
 import { esPrueba, estadoDemoras, estadoNaming, ID_APRENDER_A_NOMBRAR, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
@@ -81,7 +85,7 @@ export default async function TomarDatosRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, estado, ensayos_por_bloque, alumno_id, programa_base_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
+      'id, nombre, estado, ensayos_por_bloque, alumno_id, programa_base_id, nivel_rft, tipo_respuesta, opciones_respuesta, respuesta_por_fase, secuencia_rft, sin_error, consignas, actividad_tablet, opciones_clase, alternar_ejemplares, cruzar_formas, emparejamiento_respondiente, texto_tablet, solo_texto, deicticos_personas, lenguaje_opciones, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(instrucciones_terapeuta, ayudas_posibles, video_url, nombre, dominios_curriculo(nivel))'
     )
     .eq('id', programaId)
     .single()
@@ -103,6 +107,7 @@ export default async function TomarDatosRftPage({
   await asegurarCausales(supabase, programaId)
   await asegurarJerarquia(supabase, programaId)
   await asegurarDeicticos(supabase, programaId)
+  await asegurarLenguaje(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -552,6 +557,21 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Generalizar al lenguaje» (Coordinación): se abre al derivar las redes
+  let datosLenguaje: (ReturnType<typeof estadoLenguaje> & { claseId: string | null }) | null = null
+  if (usaLenguajeGenerado(programa.secuencia_rft)) {
+    const { data: dominioL } = await supabase
+      .from('dominio_rft_fases')
+      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento')
+      .eq('programa_alumno_id', programaId)
+    const grupos = (clases ?? []).map((c) => c.grupo)
+    const redes = grupos.filter(esGrupoRed)
+    if (redes.length && estadoRed(redes, dominioL ?? []).derivada) {
+      const e = estadoLenguaje(grupos, dominioL ?? [])
+      datosLenguaje = { ...e, claseId: (clases ?? []).find((c) => c.grupo === e.actual?.grupo)?.id ?? null }
+    }
+  }
+
   // «Derivar Relaciones Deícticas»: la parte de la fase 1 que toca (material real)
   const deicticos = usaDeicticosGenerada(programa.secuencia_rft)
   let datosDeicticos: ReturnType<typeof estadoDeicticos> & { claseId: string | null } = { ...estadoDeicticos([], []), claseId: null }
@@ -828,7 +848,22 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && (
+      {datosLenguaje && (
+        <LenguajeTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosLenguaje.actual?.grupo ?? null}
+          claseId={datosLenguaje.claseId}
+          rol={datosLenguaje.actual?.rol ?? null}
+          nivel={datosLenguaje.actual?.nivel ?? null}
+          hechos={datosLenguaje.hechos}
+          opciones={programa.lenguaje_opciones}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosLenguaje.terminado}
+        />
+      )}
+
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

@@ -18,6 +18,9 @@ import { asegurarJerarquia } from '../../jerarquia-generada-servidor'
 import { asegurarDeicticos } from '../../deicticos-generada-servidor'
 import { estadoDeicticos, leerPersonas, usaDeicticosGenerada } from '../../deicticos-generada'
 import FichaPersonas from './ficha-personas'
+import { estadoLenguaje, usaLenguajeGenerado } from '../../lenguaje-generado'
+import { asegurarLenguaje } from '../../lenguaje-generado-servidor'
+import { esGrupoRed as esRedLenguaje, estadoRed as estadoRedLenguaje } from '../../red-generada'
 import { estadoJerarquia, usaJerarquiaGenerada } from '../../jerarquia-generada'
 import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
@@ -223,6 +226,7 @@ export default async function ProgramaRftPage({
   await asegurarCausales(supabase, id)
   await asegurarJerarquia(supabase, id)
   await asegurarDeicticos(supabase, id)
+  await asegurarLenguaje(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -327,7 +331,7 @@ export default async function ProgramaRftPage({
   // Recorrido: todos los bloques del programa en orden, con los aciertos de cada clase
   const { data: bloquesRecorrido } = await supabase
     .from('bloques_ensayo_rft')
-    .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, latencia_media_ms, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo, ayuda)')
+    .select('fecha, grupo, fase, posicion_origen, posicion_destino, aciertos, total_ensayos, latencia_media_ms, ensayos_rft_detalle(clase_id, correcto, tipo_ensayo, ayuda, generado)')
     .eq('programa_alumno_id', id)
     .order('fecha', { ascending: true })
   const conFases = etapasClave(programa.secuencia_rft).length > 1
@@ -410,6 +414,7 @@ export default async function ProgramaRftPage({
       esJerarquia && t.jerarquia.fases.redes,
       esDeicticos && t.deicticos.fases.perspectiva,
       esDeicticos && t.deicticos.fases.lugar,
+      usaLenguajeGenerado(programa.secuencia_rft) && { nombre: t.lenguaje.fase, descripcion: t.lenguaje.descripcion },
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
@@ -446,6 +451,15 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          lenguaje={
+            usaLenguajeGenerado(programa.secuencia_rft)
+              ? (() => {
+                  const e = estadoLenguaje(grupos, dominioFases ?? [])
+                  const redes = grupos.filter(esRedLenguaje)
+                  return { hechos: e.hechos, nivelActual: e.nivelActual, abierta: redes.length > 0 && estadoRedLenguaje(redes, dominioFases ?? []).derivada }
                 })()
               : undefined
           }

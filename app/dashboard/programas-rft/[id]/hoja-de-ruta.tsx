@@ -15,6 +15,7 @@ import { esGrupoEspacial } from '../../espaciales-generada'
 import { esGrupoTemporal } from '../../temporales-generada'
 import { esGrupoCausal } from '../../causales-generada'
 import { esGrupoJer } from '../../jerarquia-generada'
+import { esGrupoLenguaje, NIVELES_LENGUAJE, type NivelLenguaje } from '../../lenguaje-generado'
 import { esGrupoDeictico, PARTES_DEICTICAS, type ParteDeictica } from '../../deicticos-generada'
 import { useTextos } from '../../textos/cliente'
 
@@ -45,7 +46,10 @@ export default function HojaDeRuta({
   causales,
   jerarquia,
   deicticos,
+  lenguaje,
 }: {
+  // «Generalizar al lenguaje» (tras las redes): niveles hechos, el que toca y si ya se abrió
+  lenguaje?: { hechos: NivelLenguaje[]; nivelActual: NivelLenguaje | null; abierta: boolean }
   // «Derivar Relaciones Deícticas»: partes de la fase 1 hechas y la que toca
   deicticos?: { hechas: ParteDeictica[]; parteActual: ParteDeictica | null }
   // Programas de Naming: etapas hechas y lo que toca
@@ -92,7 +96,7 @@ export default function HojaDeRuta({
   // Y los de «Vincular combinatoriamente»
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
-  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoDeictico(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
+  const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoDeictico(g) && !esGrupoLenguaje(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -110,7 +114,7 @@ export default function HojaDeRuta({
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
   if (etapas.length === 0 && !clave && !naming && !oposicion && !deicticos) return null
   const todas =
-    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null) && (!deicticos || deicticos.parteActual === null)
+    etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null) && (!deicticos || deicticos.parteActual === null) && (!lenguaje || lenguaje.nivelActual === null)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
 
   return (
@@ -351,6 +355,36 @@ export default function HojaDeRuta({
             </li>
           )
         })()}
+        {/* Generalizar al lenguaje: un nivel por fila, tras derivar las redes */}
+        {lenguaje &&
+          NIVELES_LENGUAJE.map((k) => {
+            const hecha = lenguaje.hechos.includes(k)
+            const actual = lenguaje.abierta && lenguaje.nivelActual === k
+            const cerrada = !hecha && !actual
+            return (
+              <li
+                key={`lenguaje-${k}`}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.lenguaje.fase} · {t.lenguaje.niveles[k]}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                    {hecha ? H.estados.generalizado : cerrada ? H.seAbreAlTerminar : H.estados.generalizando}
+                  </span>
+                  {actual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
         {etapas.map((e) => {
           const esAbs = gruposAbstraccion.includes(e.grupo)
           return (

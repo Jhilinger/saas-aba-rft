@@ -21,6 +21,7 @@ import { esPrueba, estadoDemoras, formasRol, leerAmpliacion, leerDemoras, leerNa
 import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '../../../naming-generado-servidor'
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { leerPersonas } from '../../../deicticos-generada'
+import { esGrupoLenguaje } from '../../../lenguaje-generado'
 import { asegurarSondasDeicticas } from '../../../deicticos-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
@@ -357,7 +358,9 @@ export async function guardarBloqueRft(
   // programa (p. ej. el test sin refuerzo con un set nuevo del paso 0); como sonda
   // suelta sobre algo ya dominado, no
   let generalizacionDeSecuencia = false
-  if (fase === 'generalizacion') {
+  // Tests de «Generalizar al lenguaje»: sin estímulos (la tableta genera las historias)
+  if (fase === 'generalizacion' && esGrupoLenguaje(grupo)) generalizacionDeSecuencia = true
+  else if (fase === 'generalizacion') {
     const [{ data: prog }, { data: clasesGrupo }] = await Promise.all([
       supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),
       supabase.from('clases_rft').select('estimulos_rft(posicion)').eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo),
@@ -714,4 +717,13 @@ export async function empezarSondasDeicticas(programaAlumnoId: string) {
   if (!user) return { error: 'No autenticado' }
   const r = await asegurarSondasDeicticas(supabase, programaAlumnoId)
   return r ? { success: true, ...r } : { error: 'No se han podido preparar las sondas' }
+}
+
+// «Generalizar al lenguaje»: el alumno responde con opciones (en vez de hablando)
+export async function cambiarOpcionesLenguaje(programaAlumnoId: string, opciones: boolean) {
+  const supabase = await createClient()
+  const { error } = await supabase.from('programas_alumno').update({ lenguaje_opciones: opciones }).eq('id', programaAlumnoId)
+  if (error) return { error: error.message }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
 }

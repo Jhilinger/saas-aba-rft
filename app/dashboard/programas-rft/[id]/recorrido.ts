@@ -13,6 +13,7 @@ import { faseEtapaTemporal, leerTemporal } from '../../temporales-generada'
 import { faseEtapaCausal, leerCausal } from '../../causales-generada'
 import { faseEtapaJer, leerJer } from '../../jerarquia-generada'
 import { esGrupoSondasDeicticas, faseParte, leerDeictico } from '../../deicticos-generada'
+import { esGrupoLenguaje, TIPOS_PREGUNTA } from '../../lenguaje-generado'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
@@ -61,6 +62,7 @@ export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   if (tm) return t.temporales.fases[faseEtapaTemporal(tm.etapa)].nombre
   const cs = leerCausal(grupo)
   if (cs) return t.causales.fases[faseEtapaCausal(cs.etapa)].nombre
+  if (esGrupoLenguaje(grupo)) return t.lenguaje.fase
   if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
   const dc = leerDeictico(grupo)
   if (dc) return (faseParte(dc.parte) === 1 ? t.deicticos.fases.perspectiva : t.deicticos.fases.lugar).nombre
@@ -84,7 +86,7 @@ type Bloque = {
   aciertos: number
   total_ensayos: number
   latencia_media_ms: number | null
-  ensayos_rft_detalle: { clase_id: string | null; correcto: boolean; tipo_ensayo: string | null; ayuda: string | null }[]
+  ensayos_rft_detalle: { clase_id: string | null; correcto: boolean; tipo_ensayo: string | null; ayuda: string | null; generado?: unknown }[]
 }
 type Clase = { id: string; nombre: string; estimulos_rft: { posicion: string | null; nombre: string }[] }
 type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean | null; via_entrenamiento: boolean | null }
@@ -137,16 +139,26 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
         consistente: valoracion ? !!fila?.dominado : null,
         conAyuda,
         latenciaMs: b.latencia_media_ms,
-        clases: [...porClase]
-          .map(([id, x]) => ({ clase: nombreClase(porId.get(id)), ...x }))
-          .sort((a, c) => a.clase.localeCompare(c.clase, 'es')),
+        // «Generalizar al lenguaje»: aciertos por tipo de pregunta (dicen dónde falla)
+        clases: esGrupoLenguaje(grupo)
+          ? porTipoLenguaje(b.ensayos_rft_detalle, t)
+          : [...porClase].map(([id, x]) => ({ clase: nombreClase(porId.get(id)), ...x })).sort((a, c) => a.clase.localeCompare(c.clase, 'es')),
       }
     })
+}
+
+// Aciertos de un bloque de lenguaje por tipo de pregunta, en orden fijo
+export function porTipoLenguaje(detalle: { correcto: boolean; generado?: unknown }[], t: Textos) {
+  return TIPOS_PREGUNTA.flatMap((tipo) => {
+    const de = detalle.filter((d) => ((d.generado ?? {}) as { tipo?: string }).tipo === tipo)
+    return de.length ? [{ clase: t.lenguaje.tipos[tipo], aciertos: de.filter((d) => d.correcto).length, total: de.length }] : []
+  })
 }
 
 // Cómo se nombra el paso de un bloque (en el recuadro, la tabla y el CSV)
 export function nombrePaso(b: BloqueRecorrido, t: Textos) {
   const P = t.recorrido.pasos
+  if (esGrupoLenguaje(b.clave)) return b.tipo === 'ensenanza' ? t.lenguaje.pasoEnsenar : t.lenguaje.pasoTest
   const dir = `${b.origen}–${b.destino}`
   if (b.tipo === 'valoracion') return P.valoracion
   if (b.tipo === 'ensenanza') return P.ensenar(dir)

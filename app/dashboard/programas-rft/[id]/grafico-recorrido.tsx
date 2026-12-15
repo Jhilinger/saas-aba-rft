@@ -5,7 +5,9 @@
 // entre grupos (nombre abajo); la forma del punto dice el tipo de bloque; las valoraciones,
 // en una fila aparte; al tocar un punto, el detalle con los aciertos de cada clase.
 // Se imprime (gráfico y tabla completa) y se descarga como imagen o como tabla (CSV).
-// Maqueta aprobada por el usuario el 2026-12-03.
+// Maqueta aprobada por el usuario el 2026-12-03. 2026-12-16: nombres de etapa en dos líneas si
+// son largos, aviso (sombra y flechas) cuando el gráfico se desplaza de lado, al abrir se ve el
+// final (lo más reciente) y botones para ver una sola fase.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '../../../ui'
@@ -41,8 +43,17 @@ function descargar(nombre: string, blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+// Nombre de etapa en una o dos líneas (corta por el espacio más cercano al centro)
+function lineasEtapa(texto: string): string[] {
+  if (texto.length <= 18 || !texto.includes(' ')) return [texto]
+  const mitad = texto.length / 2
+  let corte = -1
+  for (let i = 0; i < texto.length; i++) if (texto[i] === ' ' && (corte < 0 || Math.abs(i - mitad) < Math.abs(corte - mitad))) corte = i
+  return [texto.slice(0, corte), texto.slice(corte + 1)]
+}
+
 export default function GraficoRecorrido({
-  bloques,
+  bloques: todos,
   criterio,
   titulo,
   archivo,
@@ -55,6 +66,13 @@ export default function GraficoRecorrido({
   archivo: string
 }) {
   const t = useTextos()
+  // Una sola fase (null: todas); los números de bloque son siempre los del recorrido completo
+  const [fase, setFase] = useState<string | null>(null)
+  const etapas = useMemo(() => [...new Set(todos.map((b) => b.etapa))], [todos])
+  const { bloques, numeros } = useMemo(() => {
+    const lista = todos.map((b, i) => ({ b, n: i + 1 })).filter((x) => !fase || x.b.etapa === fase)
+    return { bloques: lista.map((x) => x.b), numeros: lista.map((x) => x.n) }
+  }, [todos, fase])
   // La leyenda solo con lo que hay en el gráfico (el Naming e Igualar no tienen
   // transformación de funciones ni valoraciones)
   const hay = {
@@ -84,7 +102,8 @@ export default function GraficoRecorrido({
     if (!anchoVisible || bloques.length === 0) return null
     const ctx = document.createElement('canvas').getContext('2d')
     if (ctx) ctx.font = `600 12px ${FUENTE}`
-    const anchoTexto = (t: string) => (ctx ? ctx.measureText(t).width : t.length * 7) * 1.12 + 28
+    const anchoLinea = (t: string) => (ctx ? ctx.measureText(t).width : t.length * 7) * 1.12
+    const anchoTexto = (t: string) => Math.max(...lineasEtapa(t).map(anchoLinea)) + 28
     const colocar = (paso: number) => {
       const pos: number[] = []
       const limites: Record<number, number> = {}
@@ -111,6 +130,21 @@ export default function GraficoRecorrido({
     const limite = (i: number) => M.izq + (c.limites[i] - M.izq) * escala
     return { ancho, x, limite }
   }, [anchoVisible, bloques])
+
+  // ¿Hay más gráfico a un lado? Al cambiar los datos o la fase, se muestra el final
+  const [lados, setLados] = useState({ izq: false, der: false })
+  const medirLados = () => {
+    const el = contenedor.current
+    if (!el) return
+    setLados({ izq: el.scrollLeft > 4, der: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }
+  useEffect(() => {
+    const el = contenedor.current
+    if (!el || !g) return
+    el.scrollLeft = el.scrollWidth
+    medirLados()
+  }, [g])
+  const desplazar = (sentido: 1 | -1) => contenedor.current?.scrollBy({ left: sentido * contenedor.current.clientWidth * 0.7, behavior: 'smooth' })
 
   const y = (p: number) => M.arriba + (ALTO - M.arriba - M.abajo) * (1 - p / 100)
   const filaValoracion = M.arriba - 22
@@ -156,7 +190,7 @@ export default function GraficoRecorrido({
 
   const descargarTabla = () => descargar(`${archivo}.csv`, new Blob([recorridoCsv(bloques, criterio, t)], { type: 'text/csv;charset=utf-8' }))
 
-  if (bloques.length === 0) {
+  if (todos.length === 0) {
     return (
       <Panel className="p-5">
         <p className="text-sm font-semibold text-slate-700">{t.recorrido.titulo}</p>
@@ -210,7 +244,24 @@ export default function GraficoRecorrido({
         <span className="inline-flex items-center gap-1.5"><svg width="16" height="14"><line x1="0" x2="16" y1="7" y2="7" stroke={C.criterio} strokeWidth="2" /></svg>{t.recorrido.leyenda.criterio(criterio)}</span>
       </div>
 
-      <div ref={contenedor} className="lienzo-recorrido relative overflow-x-auto">
+      {etapas.length > 1 && (
+        <div className="flex flex-wrap gap-1.5 print:hidden" role="group" aria-label={t.recorrido.verFase}>
+          {[null, ...etapas].map((e) => (
+            <button
+              key={e ?? 'todas'}
+              type="button"
+              aria-pressed={fase === e}
+              onClick={() => { setFase(e); setElegido(null) }}
+              className={`rounded-full border px-2.5 py-1 text-xs ${fase === e ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+            >
+              {e ?? t.recorrido.todas}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="relative">
+      <div ref={contenedor} onScroll={medirLados} className="lienzo-recorrido relative overflow-x-auto">
         {g && (
           <svg
             ref={svgRef}
@@ -270,7 +321,9 @@ export default function GraficoRecorrido({
               const izq = i === 0 ? M.izq : g.limite(i)
               return (
                 <text key={`e${i}`} x={izq + 8} y="20" fontSize="12" fontWeight="600" fill={C.tinta}>
-                  {bl.etapa}
+                  {lineasEtapa(bl.etapa).map((l, k) => (
+                    <tspan key={k} x={izq + 8} dy={k === 0 ? 0 : 14}>{l}</tspan>
+                  ))}
                 </text>
               )
             })}
@@ -296,7 +349,7 @@ export default function GraficoRecorrido({
                   key={`p${i}`}
                   tabIndex={0}
                   role="button"
-                  aria-label={t.recorrido.puntoAria(bl.grupo, i + 1)}
+                  aria-label={t.recorrido.puntoAria(bl.grupo, numeros[i])}
                   style={{ cursor: 'pointer', outline: 'none' }}
                   onMouseEnter={() => setElegido(i)}
                   onMouseLeave={() => setElegido(null)}
@@ -357,10 +410,32 @@ export default function GraficoRecorrido({
               </div>
             )}
             <p className="text-slate-500">
-              {fechaCorta(b.fecha)} · {t.recorrido.resultado.bloque(elegido + 1)}
+              {fechaCorta(b.fecha)} · {t.recorrido.resultado.bloque(numeros[elegido])}
             </p>
           </div>
         )}
+      </div>
+      {/* Hay más gráfico a un lado: sombra y flecha */}
+      {lados.izq && (
+        <>
+          {/* El eje de porcentajes se queda a la vista al desplazar */}
+          <svg className="pointer-events-none absolute left-0 top-0 print:hidden" width={M.izq} height={ALTO} aria-hidden="true" fontFamily={FUENTE}>
+            <rect x="0" y="0" width={M.izq} height={ALTO} fill={C.superficie} />
+            {[0, 50, 100].map((p) => (
+              <text key={p} x={M.izq - 8} y={y(p) + 4} textAnchor="end" fontSize="11" fill={C.apagado}>{p} %</text>
+            ))}
+            <text x={M.izq - 8} y={y(criterio) + 4} textAnchor="end" fontSize="11" fill={C.tinta2}>{criterio} %</text>
+          </svg>
+          <button type="button" aria-label={t.recorrido.anteriores} onClick={() => desplazar(-1)} className="absolute inset-y-0 flex w-10 items-center justify-start bg-gradient-to-r from-white to-transparent pl-1 text-lg text-slate-500 print:hidden" style={{ left: M.izq }}>
+            ‹
+          </button>
+        </>
+      )}
+      {lados.der && (
+        <button type="button" aria-label={t.recorrido.siguientes} onClick={() => desplazar(1)} className="absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white to-transparent pr-1 text-lg text-slate-500 print:hidden">
+          ›
+        </button>
+      )}
       </div>
 
       <details open={tablaAbierta} onToggle={(e) => setTablaAbierta((e.target as HTMLDetailsElement).open)}>
@@ -377,7 +452,7 @@ export default function GraficoRecorrido({
             <tbody>
               {bloques.map((bl, i) => (
                 <tr key={i} className="border-b border-slate-100 align-top">
-                  <td className="px-2 py-1.5">{i + 1}</td>
+                  <td className="px-2 py-1.5">{numeros[i]}</td>
                   <td className="whitespace-nowrap px-2 py-1.5">{fechaCorta(bl.fecha)}</td>
                   <td className="px-2 py-1.5">{bl.etapa}</td>
                   <td className="px-2 py-1.5">{bl.grupo}</td>

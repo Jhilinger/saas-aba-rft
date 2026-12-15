@@ -2027,6 +2027,7 @@ export type Database = {
           materiales: string | null
           nivel_rft: string | null
           deicticos_personas: Json
+          lenguaje_opciones: boolean
           naming_ampliacion: Json | null
           naming_conocidos: string[]
           naming_demoras: number[]
@@ -2076,6 +2077,7 @@ export type Database = {
           materiales?: string | null
           nivel_rft?: string | null
           deicticos_personas?: Json
+          lenguaje_opciones?: boolean
           naming_ampliacion?: Json | null
           naming_conocidos?: string[]
           naming_demoras?: number[]
@@ -2125,6 +2127,7 @@ export type Database = {
           materiales?: string | null
           nivel_rft?: string | null
           deicticos_personas?: Json
+          lenguaje_opciones?: boolean
           naming_ampliacion?: Json | null
           naming_conocidos?: string[]
           naming_demoras?: number[]
