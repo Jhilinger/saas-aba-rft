@@ -166,6 +166,11 @@ export default function ProgramaRftClient({
     )
   }
 
+  // Programas con muchos grupos «<fase> · Grupo N»: la hoja de ruta los agrupa por fase; aquí,
+  // los botones de grupo van plegados («Elegir otro grupo»)
+  const RE_FASE = /^(.+) · Grupo \d+$/
+  const plegarGrupos = gruposVisibles.length > 8 && gruposVisibles.every((g) => RE_FASE.test(g)) && new Set(gruposVisibles.map((g) => RE_FASE.exec(g)![1])).size < gruposVisibles.length
+
   const confirmarNuevoGrupo = () => {
     const nombre = nombreNuevoGrupo.trim()
     if (!nombre) return
@@ -181,6 +186,10 @@ export default function ProgramaRftClient({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        {plegarGrupos ? (
+          <details className="min-w-0 flex-1">
+            <summary className="cursor-pointer text-sm text-slate-500">{`Elegir otro grupo (${gruposVisibles.length})`}</summary>
+            <div className="mt-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-slate-500">
             Grupos
@@ -244,6 +253,73 @@ export default function ProgramaRftClient({
           )}
         </div>
 
+            </div>
+          </details>
+        ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-slate-500">
+            Grupos
+            <AyudaTermino clave="grupo" />
+            <AyudaTermino clave="clase" />
+          </span>
+          {gruposVisibles.map((g) => (
+            <button
+              key={g}
+              onClick={() => setGrupoSeleccionado(g)}
+              className={`rounded-lg px-4 py-2 text-sm font-medium ${
+                grupoSeleccionado === g
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              {g}
+            </button>
+          ))}
+
+          {soloLectura ? null : !creandoGrupo ? (
+            <button
+              onClick={() => setCreandoGrupo(true)}
+              className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-50"
+              title="Crear grupo nuevo"
+            >
+              + Grupo
+            </button>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                confirmarNuevoGrupo()
+              }}
+              className="flex items-center gap-1"
+            >
+              <input
+                autoFocus
+                value={nombreNuevoGrupo}
+                onChange={(e) => setNombreNuevoGrupo(e.target.value)}
+                placeholder="Nombre del grupo"
+                className="w-32 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-indigo-600 px-2 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
+              >
+                ✓
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCreandoGrupo(false)
+                  setNombreNuevoGrupo('')
+                }}
+                className="rounded-lg px-2 py-1.5 text-sm text-slate-500 hover:text-slate-600"
+              >
+                ✕
+              </button>
+            </form>
+          )}
+        </div>
+
+        )}
         {grupoSeleccionado && (
           <Link
             href={`/dashboard/tomar-datos/rft/${programaAlumnoId}?grupo=${encodeURIComponent(grupoSeleccionado)}`}
