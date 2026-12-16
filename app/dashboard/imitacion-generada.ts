@@ -48,6 +48,11 @@ export type DefFase = {
   opcional?: boolean
   abreTras?: string
   escalones?: string[]
+  // Banco de la fase, si no es el del programa (los trazos de «Escribir» vienen del banco 'trazos')
+  banco?: string
+  // Lista al dictado: el sondeo y la sonda en papel son al dictado; lo fallado se enseña copiando
+  // (paso 4) y de memoria (paso 5)
+  dictado?: boolean
 }
 export type DefPrograma = {
   gen: GenFases
@@ -144,17 +149,28 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
       { id: 'figuras', numero: '4', tipo: 'lista', conjunto: 'Figuras' },
     ],
   },
+  // «Escribir» (decidido con el usuario el 2026-12-16): un solo programa con trazos, copia y dictado.
+  // El dictado se deriva de leer y copiar (de Rose, de Souza y Hanna, 1996): se prueba sin enseñarlo
+  // y solo lo que falla se enseña copiando y de memoria. Todas las fases acaban con sonda en papel
   escribir: {
     gen: 'escribir',
     programaBaseId: ID_ESCRIBIR_COPIANDO,
     banco: 'escribir',
     eligeLetra: true,
     fases: [
-      { id: 'eVocales', numero: '1', tipo: 'lista', conjunto: 'Vocales' },
-      { id: 'digitos', numero: '2', tipo: 'lista', conjunto: 'Números del 0 al 9' },
-      { id: 'eConsonantes', numero: '3', tipo: 'lista', conjunto: 'Consonantes' },
-      { id: 'eSilabas', numero: '4', tipo: 'lista', conjunto: 'Sílabas' },
-      { id: 'ePalabras', numero: '5', tipo: 'lista', conjunto: 'Palabras' },
+      { id: 'rectos', numero: '1', tipo: 'lista', conjunto: 'Trazos rectos', banco: 'trazos' },
+      { id: 'curvos', numero: '2', tipo: 'lista', conjunto: 'Trazos curvos', banco: 'trazos' },
+      { id: 'bucles', numero: '3', tipo: 'lista', conjunto: 'Bucles y muelles', banco: 'trazos' },
+      { id: 'figuras', numero: '4', tipo: 'lista', conjunto: 'Figuras', banco: 'trazos' },
+      { id: 'eVocales', numero: '5', tipo: 'lista', conjunto: 'Vocales' },
+      { id: 'digitos', numero: '6', tipo: 'lista', conjunto: 'Números del 0 al 9' },
+      { id: 'eConsonantes', numero: '7', tipo: 'lista', conjunto: 'Consonantes' },
+      { id: 'eSilabas', numero: '8', tipo: 'lista', conjunto: 'Sílabas' },
+      { id: 'ePalabras', numero: '9', tipo: 'lista', conjunto: 'Palabras' },
+      { id: 'dSilabas', numero: '10', tipo: 'lista', conjunto: 'Dictado de vocales y sílabas', dictado: true },
+      { id: 'dPalabras', numero: '11', tipo: 'lista', conjunto: 'Dictado de palabras', dictado: true },
+      { id: 'dOraciones', numero: '12', tipo: 'lista', conjunto: 'Dictado de oraciones', dictado: true },
+      { id: 'dNumeros', numero: '13', tipo: 'lista', conjunto: 'Dictado de números', dictado: true },
     ],
   },
   // Respuesta de tolerancia (Hanley y otros, 2014): esperar y aceptar un «no»
@@ -227,6 +243,9 @@ export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tip
 // Fases a las que quien diseña puede añadir modelos propios
 export const fasesConPropios = (def: DefPrograma) => (def.sinPropios ? [] : def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'lista' || f.tipo === 'escalones').map((f) => f.id))
 export const defFase = (def: DefPrograma, fase: string) => def.fases.find((f) => f.id === fase)!
+// Bancos de los que salen los modelos del programa
+export const bancosDe = (def: DefPrograma) => [...new Set([def.banco, ...def.fases.flatMap((f) => (f.banco ? [f.banco] : []))])]
+export const bancoDeFase = (def: DefPrograma, fase: string) => def.fases.find((f) => f.id === fase)?.banco ?? def.banco
 
 export const MODELOS_SONDEO = 5
 export const MODELOS_ENSENAR = 3
@@ -368,9 +387,12 @@ function estadoDeFase(fase: string, conjuntos: ConjuntoFase[]): EstadoFase {
 // aprendido si lo copió bien en un sondeo o si se dominó copiando (paso 4). Cuando todos lo están, sonda
 // en papel con todos (80 %); lo que falle en papel se vuelve a enseñar copiando y se sondea otra vez en
 // papel solo eso
-const NIVEL_INICIAL = 3
-const NIVEL_COPIA = 4
-function estadoLista(fase: string, conjuntos: ConjuntoFase[], modelos: ModeloLista[]): EstadoFase {
+// Al dictado, se enseña desde copiar (paso 4) hasta de memoria (paso 5), y el sondeo es al dictado
+// (nivel 5, en la tableta sin modelo a la vista)
+function estadoLista(f: DefFase, conjuntos: ConjuntoFase[], modelos: ModeloLista[]): EstadoFase {
+  const fase = f.id
+  const NIVEL_INICIAL = f.dictado ? 4 : 3
+  const NIVEL_COPIA = f.dictado ? 5 : 4
   const propios = conjuntos.filter((c) => c.paso.fase === fase).sort((a, b) => a.orden - b.orden)
   const ronda = (e: EtapaFase) => Math.max(0, ...propios.filter((c) => c.paso.etapa === e).map((c) => c.paso.ronda)) + 1
   const sondeos = propios
@@ -467,7 +489,7 @@ export function recorridoFases(def: DefPrograma, conjuntos: ConjuntoFase[], mode
       f.tipo === 'emparejamiento'
         ? estadoEmparejamiento(f.id, conjuntos)
         : f.tipo === 'lista'
-          ? estadoLista(f.id, conjuntos, modelos)
+          ? estadoLista(f, conjuntos, modelos)
           : f.tipo === 'escalones'
             ? estadoEscalones(f, conjuntos, modelos)
             : estadoDeFase(f.id, conjuntos)

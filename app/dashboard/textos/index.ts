@@ -4,6 +4,16 @@
 // Empezado el 2026-12-03 con la página de los programas por marco; el resto de la app se
 // irá pasando por partes.
 
+// Avisos de las fases de dictado de «Escribir» (sustituyen a los de copia en esas etapas)
+const AVISOS_DICTADO = {
+  sondeo:
+    'Sondeo al dictado en la tableta: la tableta dice «Escribe…» y el modelo no se ve hasta que acaba. Sin ayudas ni refuerzo por la respuesta. No se ha enseñado: se prueba si sale de leer y copiar.',
+  ensenar:
+    'Enseñar lo que falló al dictado: primero copiando del modelo (paso 4) y después de memoria (paso 5: lo ve, se tapa y lo escribe). Refuerce enseguida cada respuesta bien hecha; tras un error, la tableta enseña cómo se hace y se repite.',
+  papel:
+    'Sonda al dictado en papel (no en la tableta): en una hoja con pauta, diga «Escribe…» una vez por modelo, sin mostrarlo, sin ayudas ni refuerzo por la respuesta. «Lo hace» si está bien escrito, con la forma correcta y dentro de la pauta. Con el 80 %, la fase está superada; lo que falle se vuelve a enseñar en la tableta.',
+}
+
 const es = {
   programaMarco: {
     // Nombre del marco según el tipo de relación del programa
@@ -1156,8 +1166,8 @@ const es = {
         },
       },
       escribir: {
-        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases. Cada fase tiene su lista: primero, un sondeo copiando en la tableta; lo que no copia bien se enseña de 3 en 3 desde el paso 3 (inicio, flecha y final) hasta copiarlo; al final, sonda en papel con toda la lista (80 %). Se copia siempre de un modelo: escribir al dictado se deriva en «Escribir Vocales y Sílabas», «Escribir Palabras» y «Escribir Números».',
-        terminado: 'Programa superado: copia con lápiz y papel vocales, números del 0 al 9, consonantes, sílabas y palabras en su tipo de letra.',
+        ayuda: 'La app prepara los conjuntos y lleva el recorrido por fases: trazos, copiar y escribir al dictado. Cada fase tiene su lista: primero, un sondeo en la tableta; lo que no sale bien se enseña de 3 en 3 (los trazos y la copia, desde el paso 3: inicio, flecha y final; el dictado, copiando y después de memoria); al final, sonda en papel con toda la lista (80 %). El dictado no se enseña de entrada: se prueba si sale de leer y copiar.',
+        terminado: 'Programa superado: con lápiz y papel, hace los trazos y las figuras, copia en su tipo de letra y escribe al dictado vocales, sílabas, palabras, oraciones y números.',
         avisos: {
           sondeo: 'Sondeo en la tableta: copia cada modelo una vez, sin color al trazar, sin ayudas ni refuerzo por la respuesta. Dígale solo «Copia», sin nombrar la letra. La tableta lo puntúa.',
           sondeoGeneralizacion: '',
@@ -1348,6 +1358,10 @@ const es = {
       eSilabas: { nombre: 'Sílabas', ejemplo: 'ma, pe, li' },
       ePalabras: { nombre: 'Palabras', ejemplo: 'mamá, pato, luna' },
       digitos: { nombre: 'Números del 0 al 9', ejemplo: '1, 2, 3…' },
+      dSilabas: { nombre: 'Dictado de vocales y sílabas', ejemplo: '«Escribe ma»', avisos: AVISOS_DICTADO },
+      dPalabras: { nombre: 'Dictado de palabras', ejemplo: '«Escribe luna»', avisos: AVISOS_DICTADO },
+      dOraciones: { nombre: 'Dictado de oraciones', ejemplo: '«Escribe El gato salta»', avisos: AVISOS_DICTADO },
+      dNumeros: { nombre: 'Dictado de números', ejemplo: '«Escribe siete»', avisos: AVISOS_DICTADO },
       senalado: { nombre: 'Seguir el señalado', ejemplo: '«¡Mira!» señalando: cerca → al otro lado → fuera de su vista' },
       mirada: { nombre: 'Seguir la mirada', ejemplo: '«¡Mira!» girando la cabeza → solo con los ojos' },
       genRja: { nombre: 'Otra persona y otro sitio', ejemplo: 'su madre señala un perro en el parque' },
@@ -1424,9 +1438,9 @@ const es = {
         ejemplo: 've la cuchara y la busca a ciegas en una bolsa',
         aviso: 'Por el tacto: ve el objeto y lo busca a ciegas en una bolsa entre 3, o lo toca a ciegas y señala el que ve. Por el sonido: suena detrás de una pantalla y elige el instrumento que lo hace.',
       },
-    } as Record<string, { nombre: string; ejemplo: string; aviso?: string; sustituye?: boolean }>,
+    } as Record<string, { nombre: string; ejemplo: string; aviso?: string; sustituye?: boolean; avisos?: Partial<Record<string, string>> }>,
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar', papel: 'En papel' } as Record<string, string>,
-    niveles: { 1: 'paso 1: repasar', 2: 'paso 2: puntos', 3: 'paso 3: inicio y flecha', 4: 'paso 4: copiar' } as Record<number, string>,
+    niveles: { 1: 'paso 1: repasar', 2: 'paso 2: puntos', 3: 'paso 3: inicio y flecha', 4: 'paso 4: copiar', 5: 'paso 5: de memoria' } as Record<number, string>,
     papel: (ronda: number, aciertos: number, total: number) => `En papel ${ronda}: ${aciertos} de ${total}`,
     grafico: {
       sinDatos: 'Todavía no hay bloques registrados para graficar.',

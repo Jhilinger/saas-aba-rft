@@ -23,6 +23,11 @@ import type { Json } from '@/database.types'
 import SelectorAyuda, { ayudasDelPrograma, etiquetaAyuda } from '../../../selector-ayuda'
 import CronometroEscalon, { segundosDelConjunto } from './cronometro-escalon'
 
+// Consigna del dictado, como en los antiguos programas RFT de escritura (así ya está grabada): los
+// números se dicen con su nombre
+const NOMBRES_DIGITOS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve']
+const consignaDictado = (nombre: string) => `Escribe ${/^\d$/.test(nombre) ? NOMBRES_DIGITOS[Number(nombre)] : nombre}`
+
 type Estimulo = { id: string; nombre: string; concepto_imagen?: string | null }
 
 type EnsayoRegistrado = {
@@ -512,6 +517,8 @@ export default function TomarDatosClient({
           conFeedback={!sinAyudas}
           correccionPosible={!sinAyudas}
           soloLapiz={soloLapiz}
+          dictado={!!escritura.dictado}
+          consignaHablada={escritura.dictado ? consignaDictado(estimuloActual.nombre) : null}
           onResponder={(r) => {
             let cuenta = correcciones
             if (r.correccion) {

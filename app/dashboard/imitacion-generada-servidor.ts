@@ -8,6 +8,8 @@ import {
   MODELOS_SONDEO,
   SITUACIONES_ESCALON,
   aciertosPorEstimulo,
+  bancoDeFase,
+  bancosDe,
   defFase,
   defPorBase,
   leerPaso,
@@ -51,7 +53,7 @@ export async function cargarFases(supabase: Supabase, programaAlumnoId: string) 
     supabase
       .from('modelos_banco')
       .select('id, fase, nombre, orden, clinica_id, alumno_id')
-      .eq('banco', def.banco)
+      .in('banco', bancosDe(def))
       .eq('activo', true)
       .or(`alumno_id.is.null,alumno_id.eq.${programa.alumno_id}`),
   ])
@@ -93,15 +95,20 @@ const AYUDA_ESCRITURA: Record<number, { paso: number; tamano: string; banda: str
   2: { paso: 2, tamano: 'grande', banda: 'media' },
   3: { paso: 3, tamano: 'mediano', banda: 'media' },
   4: { paso: 4, tamano: 'mediano', banda: 'media' },
+  5: { paso: 5, tamano: 'mediano', banda: 'media' },
 }
 function actividadEscritura(d: Datos, paso: PasoFase): Json | null {
   if (defFase(d.def, paso.fase).tipo !== 'lista' || paso.etapa === 'papel') return null
   const a = AYUDA_ESCRITURA[paso.nivel ?? 3]
-  const letra: TipoLetra | undefined = d.def.eligeLetra ? ((d.programa.tipo_letra as TipoLetra | null) ?? 'palo') : undefined
-  return { tipo: 'trazo', ...a, feedback: paso.etapa !== 'sondeo', ...(letra ? { letra } : {}) }
+  const f = defFase(d.def, paso.fase)
+  const conLetra = d.def.eligeLetra && bancoDeFase(d.def, paso.fase) !== 'trazos'
+  const letra: TipoLetra | undefined = conLetra ? ((d.programa.tipo_letra as TipoLetra | null) ?? 'palo') : undefined
+  // Al dictado, el sondeo es sin modelo a la vista («Escribe…»)
+  const dictado = !!f.dictado && paso.etapa === 'sondeo'
+  return { tipo: 'trazo', ...a, feedback: paso.etapa !== 'sondeo', ...(letra ? { letra } : {}), ...(dictado ? { dictado: true } : {}) }
 }
 const CLAVE_TRAZO = new Map(Object.entries(TRAZOS).map(([k, v]) => [v.nombre, k]))
-const conceptoDe = (d: Datos, nombre: string) => (d.def.banco === 'trazos' && CLAVE_TRAZO.has(nombre) ? PREFIJO_TRAZO + CLAVE_TRAZO.get(nombre) : null)
+const conceptoDe = (d: Datos, fase: string, nombre: string) => (bancoDeFase(d.def, fase) === 'trazos' && CLAVE_TRAZO.has(nombre) ? PREFIJO_TRAZO + CLAVE_TRAZO.get(nombre) : null)
 
 // Modelos del banco de una fase sin ver: primero los que ya hace, luego los del alumno, luego por orden
 export function sinVer(d: Datos, fase: string): ModeloBanco[] {
@@ -243,7 +250,7 @@ async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoFase, model
   if (error || !c) return null
   await supabase
     .from('estimulos_alumno')
-    .insert(modelos.map((m, i) => ({ conjunto_id: c.id, nombre: m.nombre, modelo_id: m.modelo_id, orden: i + 1, concepto_imagen: conceptoDe(d, m.nombre) })))
+    .insert(modelos.map((m, i) => ({ conjunto_id: c.id, nombre: m.nombre, modelo_id: m.modelo_id, orden: i + 1, concepto_imagen: conceptoDe(d, paso.fase, m.nombre) })))
   return c.id
 }
 
@@ -257,7 +264,10 @@ export async function asegurarFases(supabase: Supabase, programaAlumnoId: string
     if (!d) return null
     const rec = recorrido(d)
     if (d.def.listaInicial && d.programa.modelos_preferentes === null && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'lista' as const }
-    if (d.def.eligeLetra && !d.programa.tipo_letra && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'letra' as const }
+    // El tipo de letra se elige al llegar a la primera fase con letras (en «Escribir», tras los trazos)
+    const enLetras = (fase: string) => bancoDeFase(d.def, fase) !== 'trazos'
+    if (d.def.eligeLetra && !d.programa.tipo_letra && rec.actual && enLetras(rec.actual.fase) && !d.conjuntos.some((c) => enLetras(c.paso.fase)))
+      return { ...rec, datos: d, aviso: 'letra' as const }
     const f = rec.actual
     if (!f || !f.accion) return { ...rec, datos: d, aviso }
     const paso = (etapa: PasoFase['etapa']): PasoFase => ({ gen: d.def.gen, fase: f.fase, etapa, ronda: f.ronda })

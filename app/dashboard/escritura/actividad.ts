@@ -9,7 +9,8 @@ export type PasoEscritura = 1 | 2 | 3 | 4 | 5
 export type Tamano = 'grande' | 'mediano' | 'normal'
 export type Banda = 'ancha' | 'media' | 'estrecha'
 export type TipoLetra = 'palo' | 'script' | 'ligada'
-export type ActividadTrazo = { tipo: 'trazo'; paso: PasoEscritura; tamano: Tamano; banda: Banda; feedback: boolean; letra?: TipoLetra }
+// dictado: sin modelo a la vista hasta acabar; la consigna es «Escribe…» (fases de dictado de «Escribir»)
+export type ActividadTrazo = { tipo: 'trazo'; paso: PasoEscritura; tamano: Tamano; banda: Banda; feedback: boolean; letra?: TipoLetra; dictado?: boolean }
 
 export const NOMBRE_PASO: Record<PasoEscritura, string> = {
   1: 'Repasar el trazo',
@@ -38,12 +39,12 @@ export function leerTrazo(valor: Json | null | undefined): ActividadTrazo | null
   const tamano: Tamano = o.tamano === 'mediano' || o.tamano === 'normal' ? o.tamano : 'grande'
   const banda: Banda = o.banda === 'media' || o.banda === 'estrecha' ? o.banda : 'ancha'
   const letra: TipoLetra | undefined = o.letra === 'palo' || o.letra === 'script' || o.letra === 'ligada' ? o.letra : undefined
-  return { tipo: 'trazo', paso, tamano, banda, feedback: o.feedback !== false, ...(letra ? { letra } : {}) }
+  return { tipo: 'trazo', paso, tamano, banda, feedback: o.feedback !== false, ...(letra ? { letra } : {}), ...(o.dictado === true ? { dictado: true } : {}) }
 }
 
 export function describirTrazo(a: ActividadTrazo): string {
   return [
-    `Paso ${a.paso}: ${NOMBRE_PASO[a.paso].toLowerCase()}`,
+    a.dictado ? 'Al dictado' : `Paso ${a.paso}: ${NOMBRE_PASO[a.paso].toLowerCase()}`,
     `tamaño ${NOMBRE_TAMANO[a.tamano]}`,
     NOMBRE_BANDA[a.banda],
     a.letra ? NOMBRE_LETRA[a.letra] : null,

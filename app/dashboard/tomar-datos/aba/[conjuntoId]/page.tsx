@@ -66,7 +66,9 @@ export default async function TomarDatosAbaPage({
   // Aviso de la etapa y, si la fase lo tiene, el suyo (material, cómo presentar)
   const deFase = paso ? ti?.fases[paso.fase] : undefined
   const avisoPaso =
-    ti && aviso ? (deFase?.sustituye ? deFase.aviso : [ti.programas[aviso.gen].avisos[aviso.clave], deFase?.aviso].filter(Boolean).join(' ')) || null : null
+    ti && aviso
+      ? (deFase?.sustituye ? deFase.aviso : [deFase?.avisos?.[aviso.clave] ?? ti.programas[aviso.gen].avisos[aviso.clave], deFase?.aviso].filter(Boolean).join(' ')) || null
+      : null
   const ensayosFijos = paso?.etapa === 'sondeo' || paso?.etapa === 'papel' ? conjunto.estimulos_alumno.length : null
 
   return (
