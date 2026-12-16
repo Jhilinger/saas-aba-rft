@@ -18,6 +18,8 @@ import { asegurarJerarquia } from '../../jerarquia-generada-servidor'
 import { asegurarDeicticos } from '../../deicticos-generada-servidor'
 import { estadoDeicticos, leerPersonas, usaDeicticosGenerada } from '../../deicticos-generada'
 import FichaPersonas from './ficha-personas'
+import { estadoFlex, FASES_FLEX, usaFlexGenerada } from '../../flexibilidad-generada'
+import { asegurarFlex } from '../../flexibilidad-generada-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../lenguaje-generado'
 import { asegurarLenguaje } from '../../lenguaje-generado-servidor'
 import { esGrupoRed as esRedLenguaje, estadoRed as estadoRedLenguaje } from '../../red-generada'
@@ -138,11 +140,14 @@ export default async function ProgramaRftPage({
   const esCausales = usaCausalesGenerada(programa.secuencia_rft)
   const esJerarquia = usaJerarquiaGenerada(programa.secuencia_rft)
   const esDeicticos = usaDeicticosGenerada(programa.secuencia_rft)
-  const porMarco = esDeicticos || esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || esCausales || esJerarquia || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
+  const esFlex = usaFlexGenerada(programa.secuencia_rft)
+  const porMarco = esFlex || esDeicticos || esNaming || esOposicion || esComparacion || esDistincion || esEspaciales || esTemporales || esCausales || esJerarquia || usaClaveGenerada(programa.secuencia_rft) || usaVinculoGenerado(programa.secuencia_rft) || usaRedGenerada(programa.secuencia_rft)
   // Solo la clave de coordinación (sin vínculos ni redes): es el programa de igualdad (2026-12-04)
   const soloClave = usaClaveGenerada(programa.secuencia_rft) && !usaVinculoGenerado(programa.secuencia_rft) && !usaRedGenerada(programa.secuencia_rft)
   const nombreMarco = !porMarco
     ? null
+    : esFlex
+      ? programa.area
     : esNaming
       ? t.programaMarco.naming
       : soloClave && programaBase?.tipo_relacion === 'coordinacion'
@@ -227,6 +232,7 @@ export default async function ProgramaRftPage({
   await asegurarJerarquia(supabase, id)
   await asegurarDeicticos(supabase, id)
   await asegurarLenguaje(supabase, id)
+  await asegurarFlex(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -414,6 +420,7 @@ export default async function ProgramaRftPage({
       esJerarquia && t.jerarquia.fases.redes,
       esDeicticos && t.deicticos.fases.perspectiva,
       esDeicticos && t.deicticos.fases.lugar,
+      esFlex && { nombre: t.flexibilidad.titulo, descripcion: t.flexibilidad.descripcion },
       usaLenguajeGenerado(programa.secuencia_rft) && { nombre: t.lenguaje.fase, descripcion: t.lenguaje.descripcion },
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
@@ -451,6 +458,19 @@ export default async function ProgramaRftPage({
               ? (() => {
                   const e = estadoNaming(grupos, dominioFases ?? [])
                   return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
+                })()
+              : undefined
+          }
+          filasFases={
+            esFlex
+              ? (() => {
+                  const e = estadoFlex(grupos, dominioFases ?? [])
+                  return FASES_FLEX.map((f) => {
+                    const prec = e.hechos.some((h) => h.fase === f && h.etapa === 'precisión')
+                    const hecha = e.faseHecha(f)
+                    const actual = e.pasoActual?.fase === f
+                    return { nombre: t.flexibilidad.fases[f], estado: hecha ? ('hecha' as const) : actual ? ('actual' as const) : ('cerrada' as const), detalle: hecha ? '' : actual ? (prec ? t.flexibilidad.fluidez : t.flexibilidad.precision) : '' }
+                  })
                 })()
               : undefined
           }

@@ -3,6 +3,9 @@ import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { esGrupoRed, estadoRed } from '../../../red-generada'
 import LenguajeTablet from './lenguaje-tablet'
+import FlexibilidadTablet from './flexibilidad-tablet'
+import { asegurarFlex } from '../../../flexibilidad-generada-servidor'
+import { estadoFlex, FASES_FLEX, usaFlexGenerada } from '../../../flexibilidad-generada'
 import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../../lenguaje-generado'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
@@ -108,6 +111,7 @@ export default async function TomarDatosRftPage({
   await asegurarJerarquia(supabase, programaId)
   await asegurarDeicticos(supabase, programaId)
   await asegurarLenguaje(supabase, programaId)
+  await asegurarFlex(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -557,6 +561,15 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Flexibilidad y Fluidez Cognitiva»: el paso que toca
+  const flex = usaFlexGenerada(programa.secuencia_rft)
+  let datosFlex: (ReturnType<typeof estadoFlex> & { claseId: string | null }) | null = null
+  if (flex) {
+    const { data: dominioF } = await supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado').eq('programa_alumno_id', programaId)
+    const e = estadoFlex((clases ?? []).map((c) => c.grupo), dominioF ?? [])
+    datosFlex = { ...e, claseId: (clases ?? []).find((c) => c.grupo === e.actual)?.id ?? null }
+  }
+
   // «Generalizar al lenguaje» (Coordinación): se abre al derivar las redes
   let datosLenguaje: (ReturnType<typeof estadoLenguaje> & { claseId: string | null }) | null = null
   if (usaLenguajeGenerado(programa.secuencia_rft)) {
@@ -848,6 +861,20 @@ export default async function TomarDatosRftPage({
         />
       )}
 
+      {flex && datosFlex && (
+        <FlexibilidadTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosFlex.actual}
+          claseId={datosFlex.claseId}
+          fase={datosFlex.pasoActual?.fase ?? null}
+          etapa={datosFlex.pasoActual?.etapa ?? null}
+          hechas={FASES_FLEX.filter((f) => datosFlex!.faseHecha(f))}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosFlex.terminado}
+        />
+      )}
+
       {datosLenguaje && (
         <LenguajeTablet
           programaAlumnoId={programa.id}
@@ -863,7 +890,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && (
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

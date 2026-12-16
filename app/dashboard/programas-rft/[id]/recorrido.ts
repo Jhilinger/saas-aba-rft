@@ -14,6 +14,7 @@ import { faseEtapaCausal, leerCausal } from '../../causales-generada'
 import { faseEtapaJer, leerJer } from '../../jerarquia-generada'
 import { esGrupoSondasDeicticas, faseParte, leerDeictico } from '../../deicticos-generada'
 import { esGrupoLenguaje, TIPOS_PREGUNTA } from '../../lenguaje-generado'
+import { esGrupoFlex } from '../../flexibilidad-generada'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
 
@@ -63,6 +64,7 @@ export const etapaDe = (grupo: string, conFases: boolean, t: Textos) => {
   const cs = leerCausal(grupo)
   if (cs) return t.causales.fases[faseEtapaCausal(cs.etapa)].nombre
   if (esGrupoLenguaje(grupo)) return t.lenguaje.fase
+  if (esGrupoFlex(grupo)) return t.flexibilidad.titulo
   if (esGrupoSondasDeicticas(grupo)) return t.deicticos.sondas.titulo
   const dc = leerDeictico(grupo)
   if (dc) return (faseParte(dc.parte) === 1 ? t.deicticos.fases.perspectiva : t.deicticos.fases.lugar).nombre
