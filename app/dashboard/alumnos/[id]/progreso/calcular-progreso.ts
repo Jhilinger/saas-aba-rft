@@ -108,7 +108,7 @@ export function calcularProgreso<A extends ProgramaAsignado>({
       ? Math.round(conProgramas.reduce((s, d) => s + (d.dominados / d.total) * 100, 0) / conProgramas.length)
       : null
 
-    return { numero: n.numero, nombre: n.nombre, porcentaje, dominios }
+    return { numero: n.numero, nombre: n.nombre, subtitulo: n.subtitulo, porcentaje, dominios }
   })
 
   // Programas del PEI sin plantilla del currículo (o cuya plantilla no tiene dominio)

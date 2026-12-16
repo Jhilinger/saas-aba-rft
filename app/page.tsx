@@ -172,8 +172,8 @@ const BENEFICIOS = [
 ]
 
 const NIVELES = [
-  { numero: 1, nombre: 'Habilidades previas', texto: 'Atención, imitación generalizada, igualar, tolerancia y grafomotricidad.' },
-  { numero: 2, nombre: 'Lenguaje básico', texto: 'Imitación vocal, oyente y seguir instrucciones, mandos, naming e intraverbales.' },
+  { numero: 1, nombre: 'Habilidades previas', texto: 'Grafomotricidad.' },
+  { numero: 2, nombre: 'Lenguaje inicial', texto: 'Operantes verbales básicas: imitación generalizada, imitación vocal, oyente generalizado y aprender a nombrar.' },
   { numero: 3, nombre: 'Operantes relacionales', texto: 'Un apartado por marco: coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad, deícticos y relacionar relaciones.' },
   { numero: 4, nombre: 'Académico', texto: 'Lectoescritura, matemáticas y comprensión, construidos sobre los marcos.' },
   { numero: 5, nombre: 'Social y emocional', texto: 'Emociones y teoría de la mente, lenguaje no literal y pragmática, reglas y autorregulación.' },

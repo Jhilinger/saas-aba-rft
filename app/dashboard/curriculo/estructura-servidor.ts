@@ -9,7 +9,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 // estructura.ts porque ese archivo también lo usa el navegador.
 export async function cargarEstructuraCurriculo(supabase: Supabase): Promise<EstructuraCurriculo> {
   const [{ data: niveles }, { data: dominios }] = await Promise.all([
-    supabase.from('niveles_curriculo').select('numero, nombre').order('numero'),
+    supabase.from('niveles_curriculo').select('numero, nombre, subtitulo').order('numero'),
     supabase.from('dominios_curriculo').select('id, nivel, numero, codigo, nombre').order('nivel').order('numero'),
   ])
 

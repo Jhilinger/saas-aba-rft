@@ -10,7 +10,7 @@ type Regla = 'texto' | ((ruta: Ruta, raiz: unknown) => boolean)
 const todo = () => true
 
 export const CAMPOS_TRADUCIBLES = {
-  niveles_curriculo: { nombre: 'texto' },
+  niveles_curriculo: { nombre: 'texto', subtitulo: 'texto' },
   dominios_curriculo: { nombre: 'texto' },
   programas_base: {
     nombre: 'texto',

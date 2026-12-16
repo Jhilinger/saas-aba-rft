@@ -30,6 +30,7 @@ type DominioProgreso = {
 export type NivelProgreso = {
   numero: number
   nombre: string
+  subtitulo?: string | null
   porcentaje: number | null
   dominios: DominioProgreso[]
 }
@@ -192,6 +193,7 @@ export default function ProgresoCurriculo({
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">Bloque {n.numero}</p>
                 <h3 className="font-semibold text-slate-800">{n.nombre}</h3>
+                {n.subtitulo && <p className="text-xs text-slate-500">{n.subtitulo}</p>}
               </div>
               <span className="text-2xl font-bold tabular-nums text-slate-800">{n.porcentaje}%</span>
             </div>

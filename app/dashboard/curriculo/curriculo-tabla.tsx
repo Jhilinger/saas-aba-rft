@@ -251,7 +251,9 @@ export default function CurriculoTabla({
       )}
 
       {estructura.niveles.map((nivel) => {
-        const dominios = estructura.dominios.filter((d) => d.nivel === nivel.numero)
+        // Los dominios sin programas a la vista (p. ej., solo con retirados) no se muestran
+        const dominios = estructura.dominios.filter((d) => d.nivel === nivel.numero && porDominio.has(d.id))
+        if (dominios.length === 0) return null
         const grupos = dominios.map((d) =>
           grupo(
             d.id,
@@ -268,6 +270,7 @@ export default function CurriculoTabla({
           <section key={nivel.numero} className="space-y-2">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Bloque {nivel.numero} · <span className="normal-case tracking-normal">{nivel.nombre}</span>
+              {nivel.subtitulo && <span className="font-normal normal-case tracking-normal text-slate-400"> · {nivel.subtitulo}</span>}
             </h2>
             <Panel className="overflow-hidden">{grupos}</Panel>
           </section>

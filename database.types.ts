@@ -1738,14 +1738,17 @@ export type Database = {
         Row: {
           nombre: string
           numero: number
+          subtitulo: string | null
         }
         Insert: {
           nombre: string
           numero: number
+          subtitulo?: string | null
         }
         Update: {
           nombre?: string
           numero?: number
+          subtitulo?: string | null
         }
         Relationships: []
       }

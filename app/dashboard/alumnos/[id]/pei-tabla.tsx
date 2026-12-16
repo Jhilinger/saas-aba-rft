@@ -18,6 +18,7 @@ type Programa = {
 type Nivel = {
   numero: number
   nombre: string
+  subtitulo?: string | null
   dominios: { id: string; codigo: string; nombre: string }[]
 }
 
@@ -100,6 +101,7 @@ export default function PeiTabla({ programas, niveles }: { programas: Programa[]
           <section key={n.numero} className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
               Bloque {n.numero} · <span className="normal-case tracking-normal">{n.nombre}</span>
+              {n.subtitulo && <span className="font-normal normal-case tracking-normal text-slate-400"> · {n.subtitulo}</span>}
             </h3>
             <Panel className="overflow-hidden">
               {dominios.map((d) => (

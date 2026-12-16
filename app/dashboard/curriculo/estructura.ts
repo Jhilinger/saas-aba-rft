@@ -9,7 +9,7 @@ import type { createClient } from '@/utils/supabase/server'
 // dentro del dominio, contigua gracias a la función SQL
 // colocar_programa_curriculo y al trigger de borrado.
 
-export type Nivel = { numero: number; nombre: string }
+export type Nivel = { numero: number; nombre: string; subtitulo?: string | null }
 export type Dominio = { id: string; nivel: number; numero: number; codigo: string; nombre: string }
 export type EstructuraCurriculo = {
   niveles: Nivel[]
