@@ -22,6 +22,7 @@ import { asegurarNaming, insertarClaseNaming, objetosSinUsar, palabraDe } from '
 import { cambiarParOposicion } from '../../../oposicion-generada-servidor'
 import { leerPersonas } from '../../../deicticos-generada'
 import { esGrupoLenguaje } from '../../../lenguaje-generado'
+import { esGrupoComprension } from '../../../comprension-generada'
 import { asegurarSondasDeicticas } from '../../../deicticos-generada-servidor'
 import { cambiarConocidoDistincion as cambiarConocidoDistincionServidor } from '../../../distincion-generada-servidor'
 import { empezarRedCuatro as empezarRedCuatroServidor } from '../../../espaciales-generada-servidor'
@@ -359,7 +360,7 @@ export async function guardarBloqueRft(
   // suelta sobre algo ya dominado, no
   let generalizacionDeSecuencia = false
   // Tests de «Generalizar al lenguaje»: sin estímulos (la tableta genera las historias)
-  if (fase === 'generalizacion' && esGrupoLenguaje(grupo)) generalizacionDeSecuencia = true
+  if (fase === 'generalizacion' && (esGrupoLenguaje(grupo) || esGrupoComprension(grupo))) generalizacionDeSecuencia = true
   else if (fase === 'generalizacion') {
     const [{ data: prog }, { data: clasesGrupo }] = await Promise.all([
       supabase.from('programas_alumno').select('nivel_rft, secuencia_rft').eq('id', programaAlumnoId).single(),

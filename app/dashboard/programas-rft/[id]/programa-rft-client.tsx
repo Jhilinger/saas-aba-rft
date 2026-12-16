@@ -1,5 +1,9 @@
 'use client'
 
+import { esGrupoComprension } from '../../comprension-generada'
+import { esGrupoLenguaje } from '../../lenguaje-generado'
+import { esGrupoFlex } from '../../flexibilidad-generada'
+import { esGrupoDeictico } from '../../deicticos-generada'
 import ClavesTemporales, { type FilaClave } from '../../claves-temporales'
 import GenerarGrupo from '../../generador-rft/generar-grupo'
 import { useState } from 'react'
@@ -74,6 +78,7 @@ export default function ProgramaRftClient({
   conRespuestasEsperadas,
   soloLectura = false,
   pasosRed = false,
+  filasFinales,
   alumnoId = '',
   refuerzoAlumno = { fichas: true, sonido: true },
   imagenes,
@@ -104,6 +109,8 @@ export default function ProgramaRftClient({
   soloLectura?: boolean
   // El programa genera redes («Vincular combinatoriamente»)
   pasosRed?: boolean
+  // Filas de fase tras los grupos (Comprensión Relacional: fases 6 y 7)
+  filasFinales?: { nombre: string; estado: 'hecha' | 'actual' | 'cerrada'; detalle: string }[]
   // Refuerzo de la tableta del alumno
   alumnoId?: string
   refuerzoAlumno?: PreferenciasRefuerzo
@@ -123,7 +130,11 @@ export default function ProgramaRftClient({
   const [creandoGrupo, setCreandoGrupo] = useState(false)
   const [nombreNuevoGrupo, setNombreNuevoGrupo] = useState('')
 
-  const gruposVisibles = [...grupos, ...extraGrupos.filter((g) => !grupos.includes(g))]
+  // Los grupos que genera la app (fases 6 y 7 de Comprensión, lenguaje, flexibilidad, deícticos)
+  // no se eligen a mano
+  const gruposVisibles = [...grupos, ...extraGrupos.filter((g) => !grupos.includes(g))].filter(
+    (g) => !esGrupoComprension(g) && !esGrupoLenguaje(g) && !esGrupoFlex(g) && !esGrupoDeictico(g)
+  )
 
   const clasesDelGrupo = clases
     .filter((c) => c.grupo === grupoSeleccionado)
@@ -386,6 +397,7 @@ export default function ProgramaRftClient({
                 gruposAbstraccion={gruposAbstraccion}
                 abstraccionSinDominar={abstraccionSinDominar}
                 pasosRed={pasosRed}
+                filasFinales={filasFinales}
               />
             ) : (
               dominioDelGrupo.length > 0 && (

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button, Panel } from '../../../../ui'
 import { useToast } from '../../../../providers/toast-provider'
 import { cambiarOpcionesLenguaje, guardarBloqueRft } from './actions'
+import { ensayosHistorias, ensayosMezcla, type PreguntaAprendida } from '../../../comprension-generada'
 import { ensayosLenguaje, faseRolLenguaje, NIVELES_LENGUAJE, TIPOS_PREGUNTA, type EnsayoLenguaje, type NivelLenguaje, type RolLenguaje } from '../../../lenguaje-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
@@ -28,7 +29,10 @@ export default function LenguajeTablet({
   opciones,
   refuerzo,
   terminado,
+  comprension = null,
 }: {
+  // Fases 6 y 7 de «Comprensión Relacional»: otras historias y otros textos (misma pantalla)
+  comprension?: { fase: 'mezcla' | 'historias'; hechas: ('mezcla' | 'historias')[]; preguntas: PreguntaAprendida[] } | null
   programaAlumnoId: string
   alumnoId: string
   grupo: string | null
@@ -62,8 +66,14 @@ export default function LenguajeTablet({
     inicioEnsayo.current = ahora()
   }, [i, ensayos])
 
-  if (terminado) return <Panel className="p-5 text-sm text-emerald-800">{T.terminado}</Panel>
-  if (!grupo || !claseId || !rol || !nivel) return null
+  const C = t.comprension
+  if (terminado) return <Panel className="p-5 text-sm text-emerald-800">{comprension ? C.terminado : T.terminado}</Panel>
+  if (!grupo || !claseId || !rol || (!nivel && !comprension)) return null
+  const nombreNivel = comprension ? C.fases[comprension.fase] : T.niveles[nivel!]
+  const explicacionNivel = comprension ? C.explicacion[comprension.fase] : T.explicacion[nivel!]
+  const chips = comprension
+    ? (['mezcla', 'historias'] as const).map((f) => ({ clave: f, nombre: C.fases[f], hecho: comprension.hechas.includes(f), actual: f === comprension.fase }))
+    : NIVELES_LENGUAJE.map((k) => ({ clave: String(k), nombre: T.niveles[k], hecho: hechos.includes(k), actual: k === nivel }))
 
   const prueba = rol === 'probar'
 
@@ -75,7 +85,7 @@ export default function LenguajeTablet({
     setPorque(false)
     setElegida(null)
     setI(0)
-    setEnsayos(ensayosLenguaje(nivel))
+    setEnsayos(comprension ? (comprension.fase === 'mezcla' ? ensayosMezcla(comprension.preguntas) : ensayosHistorias()) : ensayosLenguaje(nivel!))
   }
 
   const terminar = (lista: Registro[]) =>
@@ -98,7 +108,9 @@ export default function LenguajeTablet({
           pregunta: r.ensayo.pregunta,
           respuesta: r.respuesta,
           forma: opciones ? 'oyente' : 'hablante',
-          generado: { lenguaje: r.ensayo.clase, tipo: r.ensayo.tipo, nivel: r.ensayo.nivel, historia: r.ensayo.historia, esperada: r.ensayo.respuesta } as Json,
+          generado: (comprension
+            ? { comprension: comprension.fase, tipo: r.ensayo.tipo, tipoPregunta: r.ensayo.porque === r.ensayo.historia ? null : r.ensayo.porque, historia: r.ensayo.historia || null, esperada: r.ensayo.respuesta }
+            : { lenguaje: r.ensayo.clase, tipo: r.ensayo.tipo, nivel: r.ensayo.nivel, historia: r.ensayo.historia, esperada: r.ensayo.respuesta }) as Json,
         })),
         undefined,
         Math.round((ahora() - inicioBloque.current) / 1000),
@@ -149,7 +161,7 @@ export default function LenguajeTablet({
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-white">
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-2 text-xs text-slate-400">
-          {T.niveles[nivel]} · {prueba ? T.test : T.ensenar} · {i + 1}/{ensayos.length}
+          {nombreNivel} · {prueba ? T.test : T.ensenar} · {i + 1}/{ensayos.length}
           <span className="flex-1" />
           {salir ? (
             <span className="flex items-center gap-2">
@@ -162,10 +174,12 @@ export default function LenguajeTablet({
           )}
         </div>
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 overflow-y-auto p-5">
+          {ev.historia && (
           <div className="rounded-2xl bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{ev.nueva ? T.leaHistoria : T.mismaHistoria}</p>
-            <p className="mt-1 text-xl leading-relaxed text-slate-800">{ev.historia}</p>
-          </div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{ev.nueva ? T.leaHistoria : T.mismaHistoria}</p>
+              <p className="mt-1 text-xl leading-relaxed text-slate-800">{ev.historia}</p>
+            </div>
+          )}
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{T.pregunte}</p>
             <p className="mt-1 text-3xl font-semibold text-slate-900">«{ev.pregunta}»</p>
@@ -224,11 +238,11 @@ export default function LenguajeTablet({
       {resultado ? (
         <Panel className="space-y-2 p-5">
           <p className={`text-lg font-semibold ${resultado.superado === false ? 'text-amber-800' : 'text-emerald-800'}`}>
-            {resultado.superado === null ? T.guardado : resultado.superado ? T.superado : T.noSuperado}
+            {resultado.superado === null ? T.guardado : resultado.superado ? (comprension ? C.superado : T.superado) : T.noSuperado}
           </p>
           <p className="text-sm text-slate-600">{T.aciertos(resultado.aciertos, resultado.total)}</p>
           <ul className="flex flex-wrap gap-2 text-xs" aria-label={T.porTipo}>
-            {resultado.porTipo.map((x) => (
+            {!comprension && resultado.porTipo.map((x) => (
               <li key={x.tipo} className={`rounded-full px-2.5 py-1 ${x.aciertos === x.total ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
                 {T.tipos[x.tipo]} {x.aciertos}/{x.total}
               </li>
@@ -240,16 +254,16 @@ export default function LenguajeTablet({
       ) : (
         <Panel className="space-y-4 p-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{T.fase}</p>
-            <p className="text-lg font-semibold text-slate-800">{T.niveles[nivel]} · {prueba ? T.test : T.ensenar}</p>
-            <p className="mt-1 text-sm text-slate-600">{T.explicacion[nivel]}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{comprension ? C.titulo : T.fase}</p>
+            <p className="text-lg font-semibold text-slate-800">{nombreNivel} · {prueba ? T.test : T.ensenar}</p>
+            <p className="mt-1 text-sm text-slate-600">{explicacionNivel}</p>
             <p className="mt-1 text-sm text-slate-600">{prueba ? T.ayudaTest : T.ayudaEnsenar}</p>
           </div>
           <ol className="flex flex-wrap gap-2 text-xs">
-            {NIVELES_LENGUAJE.map((k) => (
-              <li key={k} className={`rounded-full px-2.5 py-1 ${hechos.includes(k) ? 'bg-emerald-50 text-emerald-700' : k === nivel ? 'bg-indigo-50 font-semibold text-indigo-700' : 'bg-slate-50 text-slate-400'}`}>
-                {hechos.includes(k) ? '✓ ' : ''}
-                {T.niveles[k]}
+            {chips.map((k) => (
+              <li key={k.clave} className={`rounded-full px-2.5 py-1 ${k.hecho ? 'bg-emerald-50 text-emerald-700' : k.actual ? 'bg-indigo-50 font-semibold text-indigo-700' : 'bg-slate-50 text-slate-400'}`}>
+                {k.hecho ? '✓ ' : ''}
+                {k.nombre}
               </li>
             ))}
           </ol>

@@ -17,6 +17,7 @@ import { leerJer } from './jerarquia-generada'
 import { esGrupoSondasDeicticas, leerDeictico } from './deicticos-generada'
 import { leerLenguaje } from './lenguaje-generado'
 import { leerFlex } from './flexibilidad-generada'
+import { leerComprension } from './comprension-generada'
 import type { Textos } from './textos'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
@@ -35,6 +36,8 @@ export function nombreGrupo(grupo: string, t: Textos): string {
   if (tm) return `${G.set(tm.n)} · ${t.temporales.etapas[tm.etapa].toLowerCase()} · ${t.temporales.tipos[tm.tipo]}`
   const cs = leerCausal(grupo)
   if (cs) return `${G.set(cs.n)} · ${t.causales.etapas[cs.etapa].toLowerCase()} · ${t.causales.tipos[cs.tipo]}`
+  const cp6 = leerComprension(grupo)
+  if (cp6) return `${t.comprension.fases[cp6.fase]} · ${cp6.rol === 'probar' ? t.lenguaje.test : t.lenguaje.ensenar}`
   const fx = leerFlex(grupo)
   if (fx) return `${t.flexibilidad.fases[fx.fase]} · ${fx.etapa === 'fluidez' ? t.flexibilidad.fluidez : t.flexibilidad.precision}`
   const lg = leerLenguaje(grupo)
@@ -83,6 +86,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   if (tm) return G.set(tm.n)
   const cs = leerCausal(grupo)
   if (cs) return G.set(cs.n)
+  const cc6 = leerComprension(grupo)
+  if (cc6) return `${cc6.fase === 'mezcla' ? '6' : '7'}${cc6.rol === 'enseñar' ? ` · ${G.cortos.ensenar}` : ''}`
   const fc = leerFlex(grupo)
   if (fc) return `${t.flexibilidad.fases[fc.fase]}${fc.etapa === 'fluidez' ? ' · F' : ''}`
   const lc = leerLenguaje(grupo)

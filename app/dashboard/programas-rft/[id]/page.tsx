@@ -18,6 +18,8 @@ import { asegurarJerarquia } from '../../jerarquia-generada-servidor'
 import { asegurarDeicticos } from '../../deicticos-generada-servidor'
 import { estadoDeicticos, leerPersonas, usaDeicticosGenerada } from '../../deicticos-generada'
 import FichaPersonas from './ficha-personas'
+import { asegurarComprension, fasesBaseTerminadas, usaComprensionGenerada } from '../../comprension-generada-servidor'
+import { estadoComprension, FASES_COMPRENSION } from '../../comprension-generada'
 import { estadoFlex, FASES_FLEX, usaFlexGenerada } from '../../flexibilidad-generada'
 import { asegurarFlex } from '../../flexibilidad-generada-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../lenguaje-generado'
@@ -233,6 +235,7 @@ export default async function ProgramaRftPage({
   await asegurarDeicticos(supabase, id)
   await asegurarLenguaje(supabase, id)
   await asegurarFlex(supabase, id)
+  await asegurarComprension(supabase, id)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -389,6 +392,19 @@ export default async function ProgramaRftPage({
     .sort((x, y) => x.nombre.localeCompare(y.nombre))
   const panelObjetos = esNaming ? <ObjetosAlumno programaAlumnoId={id} personas={personasNaming} objetos={objetosAlumno} editable={disena} /> : null
 
+  // Comprensión Relacional: filas de las fases 6 y 7 en la hoja de ruta
+  const filasFinalesComprension = usaComprensionGenerada(programa.secuencia_rft)
+              ? (() => {
+                  const abiertas = fasesBaseTerminadas(programa.secuencia_rft, programa.nivel_rft, (clases ?? []) as Parameters<typeof fasesBaseTerminadas>[2], (dominioFases ?? []) as Parameters<typeof fasesBaseTerminadas>[3])
+                  const e = estadoComprension(grupos, (dominioFases ?? []) as Parameters<typeof estadoComprension>[1])
+                  return FASES_COMPRENSION.map((f) => {
+                    const hecha = e.hechas.includes(f)
+                    const actual = abiertas && e.faseActual === f
+                    return { nombre: t.comprension.fases[f], estado: hecha ? ('hecha' as const) : actual ? ('actual' as const) : ('cerrada' as const), detalle: actual ? (e.actual?.rol === 'enseñar' ? t.lenguaje.ensenar : t.lenguaje.test) : '' }
+                  })
+                })()
+              : undefined
+
   if (porMarco) {
     const etapas = [
       usaClaveGenerada(programa.secuencia_rft) && (etapasClave(programa.secuencia_rft).length > 1 ? t.programaMarco.igualar : t.programaMarco.etapas.clave),
@@ -474,6 +490,7 @@ export default async function ProgramaRftPage({
                 })()
               : undefined
           }
+          filasFinales={filasFinalesComprension}
           lenguaje={
             usaLenguajeGenerado(programa.secuencia_rft)
               ? (() => {
@@ -656,6 +673,7 @@ export default async function ProgramaRftPage({
         alumnoId={programa.alumno_id}
         refuerzoAlumno={refuerzoAlumno}
         pasosRed={usaRedGenerada(programa.secuencia_rft)}
+        filasFinales={filasFinalesComprension}
         grupos={grupos}
         clases={clases ?? []}
         testsPorClase={testsPorClase}

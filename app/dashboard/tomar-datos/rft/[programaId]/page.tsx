@@ -4,6 +4,8 @@ import { asegurarRed } from '../../../red-generada-servidor'
 import { esGrupoRed, estadoRed } from '../../../red-generada'
 import LenguajeTablet from './lenguaje-tablet'
 import FlexibilidadTablet from './flexibilidad-tablet'
+import { asegurarComprension, fasesBaseTerminadas, preguntasAprendidas, usaComprensionGenerada } from '../../../comprension-generada-servidor'
+import { estadoComprension } from '../../../comprension-generada'
 import { asegurarFlex } from '../../../flexibilidad-generada-servidor'
 import { estadoFlex, FASES_FLEX, usaFlexGenerada } from '../../../flexibilidad-generada'
 import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
@@ -112,6 +114,7 @@ export default async function TomarDatosRftPage({
   await asegurarDeicticos(supabase, programaId)
   await asegurarLenguaje(supabase, programaId)
   await asegurarFlex(supabase, programaId)
+  await asegurarComprension(supabase, programaId)
 
   const { data: clases } = await supabase
     .from('clases_rft')
@@ -561,6 +564,17 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // «Comprensión Relacional»: fases 6 y 7, al terminar las fases 1–5
+  let datosComprension: (ReturnType<typeof estadoComprension> & { claseId: string | null; preguntas: ReturnType<typeof preguntasAprendidas> }) | null = null
+  if (usaComprensionGenerada(programa.secuencia_rft)) {
+    const { data: dominioC } = await supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado').eq('programa_alumno_id', programaId)
+    const lista = (clases ?? []) as Parameters<typeof preguntasAprendidas>[0]
+    if (fasesBaseTerminadas(programa.secuencia_rft, programa.nivel_rft, lista, dominioC ?? [])) {
+      const e = estadoComprension(lista.map((c) => c.grupo), dominioC ?? [])
+      datosComprension = { ...e, claseId: (clases ?? []).find((c) => c.grupo === e.actual?.grupo)?.id ?? null, preguntas: preguntasAprendidas(lista) }
+    }
+  }
+
   // «Flexibilidad y Fluidez Cognitiva»: el paso que toca
   const flex = usaFlexGenerada(programa.secuencia_rft)
   let datosFlex: (ReturnType<typeof estadoFlex> & { claseId: string | null }) | null = null
@@ -861,6 +875,22 @@ export default async function TomarDatosRftPage({
         />
       )}
 
+      {datosComprension && (
+        <LenguajeTablet
+          programaAlumnoId={programa.id}
+          alumnoId={programa.alumno_id}
+          grupo={datosComprension.actual?.grupo ?? null}
+          claseId={datosComprension.claseId}
+          rol={datosComprension.actual?.rol ?? null}
+          nivel={null}
+          hechos={[]}
+          opciones={programa.lenguaje_opciones}
+          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+          terminado={datosComprension.terminado}
+          comprension={{ fase: datosComprension.actual?.fase ?? datosComprension.faseActual ?? 'mezcla', hechas: datosComprension.hechas, preguntas: datosComprension.preguntas }}
+        />
+      )}
+
       {flex && datosFlex && (
         <FlexibilidadTablet
           programaAlumnoId={programa.id}
@@ -890,7 +920,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && (
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && !datosComprension && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}

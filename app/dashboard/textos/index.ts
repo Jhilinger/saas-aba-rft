@@ -678,6 +678,18 @@ const es = {
       'red funciones': 'Los estímulos de la red que no superó: las preguntas de función entre los símbolos C, con refuerzo.',
     } as Record<string, string>,
   },
+  // «Comprensión Relacional», fases 6 y 7 (2026-12-16)
+  comprension: {
+    titulo: 'Comprensión Relacional',
+    fases: { mezcla: '6 · Preguntas mezcladas', historias: '7 · Preguntas sobre historias' } as Record<string, string>,
+    explicacion: {
+      mezcla: 'Preguntas sin imagen de todo lo aprendido, mezcladas: «¿Qué hace el bombero?», «¿Dónde dormimos?», «¿Cuándo nos bañamos?». Las opciones son del mismo tipo que la pregunta: lo que decide la respuesta es la pregunta.',
+      historias: 'Lea la historia una vez y haga las preguntas: quién, dónde, cuándo, por qué, con quién y qué hizo. A veces se pregunta algo que la historia no dice: la respuesta correcta es «No lo dice».',
+    } as Record<string, string>,
+    terminado: 'Programa terminado: responde a preguntas de todos los tipos sobre lo aprendido y sobre historias nuevas.',
+    filaPendiente: 'Se abre al terminar las fases 1–5',
+    superado: 'Superado: responde a estas preguntas a la primera',
+  },
   // «Flexibilidad y Fluidez Cognitiva» (3.11, 2026-12-16): lógica de SMART con contenido propio
   flexibilidad: {
     titulo: 'Flexibilidad y Fluidez Cognitiva',
