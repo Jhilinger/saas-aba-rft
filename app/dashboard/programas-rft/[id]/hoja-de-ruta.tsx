@@ -110,12 +110,59 @@ export default function HojaDeRuta({
   const iActual = (clave && !clave.abstraida) || (vinculo && !vinculo.aprendida) || (red && !red.derivada) ? -1 : base.findIndex((e) => e.estado === 'pendiente')
   const etapas = base.map((e, i) => (i === iActual ? { ...e, estado: 'actual' as const } : e))
   const [abiertas, setAbiertas] = useState<string[]>([])
+  const [fasesAbiertas, setFasesAbiertas] = useState<string[]>([])
   const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
   if (etapas.length === 0 && !clave && !naming && !oposicion && !deicticos) return null
   const todas =
     etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null) && (!deicticos || deicticos.parteActual === null) && (!lenguaje || lenguaje.nivelActual === null)
   const setActual = clave?.sets.find((x) => x.grupo === clave.actual)
+
+  const etapa = (e: Etapa) => {
+          const esAbs = gruposAbstraccion.includes(e.grupo)
+          return (
+            <li key={e.grupo}>
+              {e.estado !== 'actual' && (
+                <button
+                  type="button"
+                  onClick={() => alternar(e.grupo)}
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${
+                    e.estado === 'hecha' ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-slate-100 bg-slate-50 text-slate-500'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    {esAbs && <span className="mr-1 text-slate-400">Paso 0 ·</span>}
+                    {e.estado === 'cerrada' && '🔒 '}
+                    {e.grupo}
+                  </span>
+                  <span className="shrink-0 text-xs">
+                    {e.estado === 'hecha' ? '✓ Terminada' : e.estado === 'cerrada' ? 'Se abre al terminar la fase anterior' : `${e.hechos} de ${e.total}`}
+                    <span className="ml-2 text-slate-400">{abierta(e) ? '▲' : '▼'}</span>
+                  </span>
+                </button>
+              )}
+              {abierta(e) && (
+                <div className={e.estado === 'actual' ? '' : 'mt-2'}>
+                  <PasosGrupo
+                    programaAlumnoId={programaAlumnoId}
+                    grupo={e.grupo}
+                    grupos={grupos}
+                    pasos={pasosPorGrupo[e.grupo]}
+                    dominio={dominio}
+                    soloLectura={soloLectura || e.estado !== 'actual'}
+                    esAbstraccion={esAbs}
+                    claveAbstraidaPara={claveAbstraida ? grupos.find((g) => !gruposAbstraccion.includes(g)) : undefined}
+                    cerradoPor={esAbs ? [] : abstraccionSinDominar}
+                  />
+                </div>
+              )}
+            </li>
+          )
+  }
+  // Agrupación por fase: todos los grupos «<fase> · Grupo N» y menos fases que grupos
+  const RE_FASE = /^(.+) · Grupo \d+$/
+  const fases = etapas.every((e) => RE_FASE.test(e.grupo)) ? [...new Set(etapas.map((e) => RE_FASE.exec(e.grupo)![1]))] : []
+  const porFases = fases.length > 1 && fases.length < etapas.length ? fases.map((nombre) => ({ nombre, etapas: etapas.filter((e) => RE_FASE.exec(e.grupo)![1] === nombre) })) : null
 
   return (
     <Panel className="space-y-2 p-4">
@@ -385,47 +432,32 @@ export default function HojaDeRuta({
               </li>
             )
           })}
-        {etapas.map((e) => {
-          const esAbs = gruposAbstraccion.includes(e.grupo)
-          return (
-            <li key={e.grupo}>
-              {e.estado !== 'actual' && (
-                <button
-                  type="button"
-                  onClick={() => alternar(e.grupo)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${
-                    e.estado === 'hecha' ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-slate-100 bg-slate-50 text-slate-500'
-                  }`}
-                >
-                  <span className="min-w-0">
-                    {esAbs && <span className="mr-1 text-slate-400">Paso 0 ·</span>}
-                    {e.estado === 'cerrada' && '🔒 '}
-                    {e.grupo}
-                  </span>
-                  <span className="shrink-0 text-xs">
-                    {e.estado === 'hecha' ? '✓ Terminada' : e.estado === 'cerrada' ? 'Se abre al terminar la fase anterior' : `${e.hechos} de ${e.total}`}
-                    <span className="ml-2 text-slate-400">{abierta(e) ? '▲' : '▼'}</span>
-                  </span>
-                </button>
-              )}
-              {abierta(e) && (
-                <div className={e.estado === 'actual' ? '' : 'mt-2'}>
-                  <PasosGrupo
-                    programaAlumnoId={programaAlumnoId}
-                    grupo={e.grupo}
-                    grupos={grupos}
-                    pasos={pasosPorGrupo[e.grupo]}
-                    dominio={dominio}
-                    soloLectura={soloLectura || e.estado !== 'actual'}
-                    esAbstraccion={esAbs}
-                    claveAbstraidaPara={claveAbstraida ? grupos.find((g) => !gruposAbstraccion.includes(g)) : undefined}
-                    cerradoPor={esAbs ? [] : abstraccionSinDominar}
-                  />
-                </div>
-              )}
-            </li>
-          )
-        })}
+        {/* Programas con muchos grupos «<fase> · Grupo N»: una fila por fase con sus grupos dentro */}
+        {porFases
+          ? porFases.map((f) => {
+              const hecha = f.etapas.every((e) => e.estado === 'hecha')
+              const actual = f.etapas.some((e) => e.estado === 'actual')
+              const abiertaFase = actual || fasesAbiertas.includes(f.nombre)
+              return (
+                <li key={f.nombre} className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setFasesAbiertas((a) => (a.includes(f.nombre) ? a.filter((x) => x !== f.nombre) : [...a, f.nombre]))}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm ${
+                      hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : actual ? 'border-indigo-300 bg-indigo-50/60 font-medium text-indigo-800' : 'border-slate-100 bg-slate-50 text-slate-500'
+                    }`}
+                  >
+                    <span className="min-w-0">{!hecha && !actual && '🔒 '}{f.nombre}</span>
+                    <span className="shrink-0 text-xs">
+                      {hecha ? '✓ Terminada' : H.gruposHechos(f.etapas.filter((e) => e.estado === 'hecha').length, f.etapas.length)}
+                      <span className="ml-2 text-slate-400">{abiertaFase ? '▲' : '▼'}</span>
+                    </span>
+                  </button>
+                  {abiertaFase && <ol className="space-y-2 border-l-2 border-slate-100 pl-3">{f.etapas.map(etapa)}</ol>}
+                </li>
+              )
+            })
+          : etapas.map(etapa)}
       </ol>
     </Panel>
   )

@@ -78,6 +78,7 @@ const es = {
     titulo: 'Fases',
     ayuda: 'Enseñe la fase abierta con «Empezar». Cada fase es requisito de la siguiente: se abre al terminar la anterior.',
     todasTerminadas: '✓ Todas las fases terminadas.',
+    gruposHechos: (h: number, n: number) => `${h} de ${n} grupos`,
     empezar: 'Empezar →',
     seAbreAlTerminar: 'Se abre al terminar la fase anterior',
     seAbreAlAbstraer: 'Se abre al abstraer la clave',
