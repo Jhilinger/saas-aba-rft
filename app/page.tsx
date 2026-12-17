@@ -172,9 +172,10 @@ const BENEFICIOS = [
 ]
 
 const NIVELES = [
-  { numero: 2, nombre: 'Lenguaje inicial', texto: 'Operantes verbales básicas: imitación generalizada, imitación vocal, oyente generalizado y aprender a nombrar.' },
-  { numero: 3, nombre: 'Operantes relacionales', texto: 'Un programa por marco: coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad y deícticos (con comprender a los demás), y analogía y metáforas.' },
-  { numero: 4, nombre: 'Académico', texto: 'Lectura y escritura, construidas sobre los marcos.' },
+  { numero: 'N', nombre: 'Naming', texto: 'Imitación motora y vocal generalizada, oyente generalizado y aprender a nombrar: la base para todo lo verbal.' },
+  { numero: 'R', nombre: 'Operantes relacionales', texto: 'Cognición: un programa por marco (coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad, deícticos), analogía y metáforas, flexibilidad y comprensión.' },
+  { numero: 'L', nombre: 'Lectura', texto: 'De las letras a las oraciones, por equivalencia: lo que se enseña a elegir se acaba leyendo y comprendiendo sin enseñarlo.' },
+  { numero: 'E', nombre: 'Escritura', texto: 'Trazos, copia y dictado en la tableta, con sonda en papel en cada fase.' },
 ]
 
 // Esquema del aprendizaje derivado: se enseñan dos relaciones y emergen cuatro
@@ -219,12 +220,13 @@ function MaquetaDerivacion() {
   )
 }
 
-// Los bloques del currículo como una escalera
+// Los módulos del currículo como una escalera: primero el naming, después los marcos; la
+// lectura y la escritura se trabajan en paralelo según el avance
 function EscaleraNiveles() {
-  const alturas = ['lg:mt-16', 'lg:mt-8', 'lg:mt-0']
+  const alturas = ['lg:mt-16', 'lg:mt-8', 'lg:mt-0', 'lg:mt-0']
   const ultimo = NIVELES.length - 1
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
       {NIVELES.map((n, i) => (
         <div
           key={n.numero}
@@ -237,7 +239,7 @@ function EscaleraNiveles() {
           >
             {n.numero}
           </span>
-          <p className="mt-3 font-semibold text-slate-800">Bloque {n.numero} · {n.nombre}</p>
+          <p className="mt-3 font-semibold text-slate-800">{n.nombre}</p>
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{n.texto}</p>
         </div>
       ))}
@@ -430,7 +432,7 @@ export default async function Home() {
             <EscaleraNiveles />
           </div>
           <p className="mt-8 text-center text-sm text-slate-500">
-            3 bloques · 18 programas: primero las operantes verbales básicas, después los marcos relacionales y, sobre ellos, la lectura y la escritura.
+            4 módulos · 18 programas: primero el naming, después los operantes relacionales y, según el avance, la lectura y la escritura.
           </p>
         </div>
       </section>

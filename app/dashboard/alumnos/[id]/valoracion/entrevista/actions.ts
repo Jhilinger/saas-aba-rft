@@ -70,7 +70,12 @@ export async function finalizarEntrevista(entrevistaId: string, notas: string) {
   // Punto de partida por dominio: no se toca lo valorado a mano ni en bloque
   let trasladados = 0
   if (await puedeDisenar(supabase)) {
-    const porDominio = valoracionPorDominio(respuestas, e.nivel_salto)
+    // Las preguntas conservan los códigos de dominio de antes de los módulos (2026-12-17): solo
+    // se traspasan las que siguen cayendo en su programa (los marcos 3.x y el naming 2.4). Las
+    // demás quedan para cuando la entrevista pase a comprobar los prerrequisitos
+    const porDominio = Object.fromEntries(
+      Object.entries(valoracionPorDominio(respuestas, e.nivel_salto)).filter(([c]) => c.startsWith('3.') || c === '2.4')
+    )
     const { data: dominios } = await supabase.from('dominios_curriculo').select('id, codigo')
     const idDominio = new Map((dominios ?? []).map((d) => [d.codigo, d.id]))
     const ids = Object.keys(porDominio).map((c) => idDominio.get(c)).filter((x): x is string => !!x)

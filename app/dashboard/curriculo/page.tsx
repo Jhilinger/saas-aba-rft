@@ -49,7 +49,7 @@ export default async function CurriculoPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           {esSuperadmin
-            ? 'Organiza el currículo por bloques y dominios.'
+            ? 'Organiza el currículo por módulos.'
             : 'Programas propios de tu clínica, compartidos con todo el equipo. No forman parte del currículo: no cuentan en los porcentajes de progreso ni bloquean la secuencia del PEI.'}
         </p>
       </div>

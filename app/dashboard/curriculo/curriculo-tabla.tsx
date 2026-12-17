@@ -124,7 +124,7 @@ export default function CurriculoTabla({
       if (filtroTipo && p.tipo !== filtroTipo) continue
       if (texto) {
         const codigo = codificador.codigo(p) ?? ''
-        if (!p.nombre.toLowerCase().includes(texto) && !codigo.startsWith(texto)) continue
+        if (!p.nombre.toLowerCase().includes(texto) && !codigo.toLowerCase().startsWith(texto)) continue
       }
       const clave = p.dominio_id ?? SIN_DOMINIO
       if (!mapa.has(clave)) mapa.set(clave, [])
@@ -148,6 +148,37 @@ export default function CurriculoTabla({
 
   const todasLasClaves = [...estructura.dominios.map((d) => d.id), SIN_DOMINIO]
   const todoAbierto = todasLasClaves.every((c) => abiertos.has(c) || !porDominio.has(c))
+
+  // Fila de un programa (con su código, etiquetas y acciones)
+  const fila = (p: Programa, ordenables: Programa[]) => {
+    const codigo = codificador.codigo(p)
+    const posicion = ordenables.indexOf(p)
+    const reordenable = !filtrando && p.orden !== null && puedeGestionar(p)
+    return (
+      <div
+        key={p.id}
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-slate-50 sm:pl-11"
+      >
+        <span className="w-14 shrink-0 font-mono text-xs text-slate-500">{codigo ?? '—'}</span>
+        <Link
+          href={`/dashboard/curriculo/${p.id}`}
+          className={`min-w-0 flex-1 font-medium hover:underline ${p.activo ? 'text-slate-800' : 'text-slate-400 line-through'}`}
+        >
+          {p.nombre}
+        </Link>
+        {/* En móvil, las etiquetas y acciones bajan a su propia línea */}
+        <div className="flex w-full flex-wrap items-center gap-2 pl-[4.25rem] sm:w-auto sm:pl-0">
+          {tipoBadge(p)}
+          {origenBadge(p)}
+          {!p.activo && <span className="text-xs text-slate-500">Inactivo</span>}
+          {reordenable && (
+            <FlechasOrden id={p.id} esPrimero={posicion === 0} esUltimo={posicion === ordenables.length - 1} />
+          )}
+          {puedeGestionar(p) && <ProgramaRowActions id={p.id} activo={p.activo} />}
+        </div>
+      </div>
+    )
+  }
 
   const grupo = (clave: string, titulo: ReactNode, lista: Programa[]) => {
     // Al filtrar se muestran abiertos solo los dominios con resultados
@@ -178,35 +209,7 @@ export default function CurriculoTabla({
         {abierto && (
           <div className="pb-2">
             {lista.length === 0 && <p className="px-4 pb-3 pl-11 text-sm text-slate-400">Sin programas todavía.</p>}
-            {lista.map((p) => {
-              const codigo = codificador.codigo(p)
-              const posicion = ordenables.indexOf(p)
-              const reordenable = !filtrando && p.orden !== null && puedeGestionar(p)
-              return (
-                <div
-                  key={p.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm hover:bg-slate-50 sm:pl-11"
-                >
-                  <span className="w-14 shrink-0 font-mono text-xs text-slate-500">{codigo ?? '—'}</span>
-                  <Link
-                    href={`/dashboard/curriculo/${p.id}`}
-                    className={`min-w-0 flex-1 font-medium hover:underline ${p.activo ? 'text-slate-800' : 'text-slate-400 line-through'}`}
-                  >
-                    {p.nombre}
-                  </Link>
-                  {/* En móvil, las etiquetas y acciones bajan a su propia línea */}
-                  <div className="flex w-full flex-wrap items-center gap-2 pl-[4.25rem] sm:w-auto sm:pl-0">
-                    {tipoBadge(p)}
-                    {origenBadge(p)}
-                    {!p.activo && <span className="text-xs text-slate-500">Inactivo</span>}
-                    {reordenable && (
-                      <FlechasOrden id={p.id} esPrimero={posicion === 0} esUltimo={posicion === ordenables.length - 1} />
-                    )}
-                    {puedeGestionar(p) && <ProgramaRowActions id={p.id} activo={p.activo} />}
-                  </div>
-                </div>
-              )
-            })}
+            {lista.map((p) => fila(p, ordenables))}
           </div>
         )}
       </div>
@@ -222,7 +225,7 @@ export default function CurriculoTabla({
           type="search"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar por nombre o código (ej. 2.1)..."
+          placeholder="Buscar por nombre o código (ej. R3)..."
           className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-base sm:text-sm"
         />
         <select
@@ -234,7 +237,7 @@ export default function CurriculoTabla({
           <option value="aba_clasico">Aprendizaje Directo</option>
           <option value="rft">Aprendizaje Relacional</option>
         </select>
-        {!filtrando && (
+        {!filtrando && porDominio.has(SIN_DOMINIO) && (
           <button
             type="button"
             onClick={() => setAbiertos(todoAbierto ? new Set() : new Set(todasLasClaves))}
@@ -254,25 +257,16 @@ export default function CurriculoTabla({
         // Los dominios sin programas a la vista (p. ej., solo con retirados) no se muestran
         const dominios = estructura.dominios.filter((d) => d.nivel === nivel.numero && porDominio.has(d.id))
         if (dominios.length === 0) return null
-        const grupos = dominios.map((d) =>
-          grupo(
-            d.id,
-            <>
-              <span className="mr-2 font-mono text-indigo-600">{d.codigo}</span>
-              {d.nombre}
-            </>,
-            porDominio.get(d.id) ?? []
-          )
-        )
-        if (filtrando && grupos.every((g) => g === null)) return null
-
+        // Módulos: cada dominio es el hueco de un programa, así que se listan los programas
+        const lista = dominios.flatMap((d) => porDominio.get(d.id) ?? [])
+        if (lista.length === 0) return null
         return (
           <section key={nivel.numero} className="space-y-2">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Bloque {nivel.numero} · <span className="normal-case tracking-normal">{nivel.nombre}</span>
+              {nivel.nombre}
               {nivel.subtitulo && <span className="font-normal normal-case tracking-normal text-slate-400"> · {nivel.subtitulo}</span>}
             </h2>
-            <Panel className="overflow-hidden">{grupos}</Panel>
+            <Panel className="overflow-hidden py-1">{lista.map((p) => fila(p, [p]))}</Panel>
           </section>
         )
       })}

@@ -9,7 +9,7 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 // estructura.ts porque ese archivo también lo usa el navegador.
 export async function cargarEstructuraCurriculo(supabase: Supabase): Promise<EstructuraCurriculo> {
   const [{ data: niveles }, { data: dominios }] = await Promise.all([
-    supabase.from('niveles_curriculo').select('numero, nombre, subtitulo').order('numero'),
+    supabase.from('niveles_curriculo').select('numero, nombre, subtitulo, letra').order('numero'),
     supabase.from('dominios_curriculo').select('id, nivel, numero, codigo, nombre').order('nivel').order('numero'),
   ])
 
@@ -19,8 +19,10 @@ export async function cargarEstructuraCurriculo(supabase: Supabase): Promise<Est
     traducirFilas(supabase, 'niveles_curriculo', niveles ?? [], idioma, (n) => n.numero),
     traducirFilas(supabase, 'dominios_curriculo', dominios ?? [], idioma),
   ])
+  // En los módulos (niveles con letra), el código del dominio es la letra y el número (R3)
+  const letra = new Map(nivelesT.map((n) => [n.numero, n.letra]))
   return {
     niveles: nivelesT,
-    dominios: dominiosT.map((d) => ({ ...d, codigo: d.codigo ?? `${d.nivel}.${d.numero}` })),
+    dominios: dominiosT.map((d) => ({ ...d, codigo: letra.get(d.nivel) ? `${letra.get(d.nivel)}${d.numero}` : d.codigo ?? `${d.nivel}.${d.numero}` })),
   }
 }

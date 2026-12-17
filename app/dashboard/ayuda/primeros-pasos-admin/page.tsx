@@ -48,7 +48,7 @@ export default function PrimerosPasosAdminPage() {
         <section>
           <h2 className="mb-2 text-lg font-semibold text-slate-900">3. Añade programas complementarios si los necesitas</h2>
           <p>
-            Todos los alumnos trabajan con el Currículo Base, organizado en cinco bloques (habilidades previas, lenguaje básico, operantes relacionales, académico y social y emocional) y sus dominios. Al asignar
+            Todos los alumnos trabajan con el Currículo Base, organizado en cuatro módulos: Naming, Operantes Relacionales, Lectura y Escritura. Al asignar
             un programa a un alumno, el terapeuta puede adaptar sus estímulos y materiales a ese niño. Si
             tu equipo necesita trabajar algo que no está en el currículo (autonomía, conducta, habilidades
             concretas…), créalo en{' '}

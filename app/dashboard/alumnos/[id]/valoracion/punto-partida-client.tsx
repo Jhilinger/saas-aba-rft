@@ -214,7 +214,7 @@ export default function PuntoPartidaClient({
           <Panel key={nivel.numero} className="space-y-2 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold text-slate-800">
-                Bloque {nivel.numero} · {nivel.nombre}
+                {nivel.nombre}
               </p>
               <span className="flex flex-wrap items-center gap-3">
                 <Recuento programas={delNivel} />

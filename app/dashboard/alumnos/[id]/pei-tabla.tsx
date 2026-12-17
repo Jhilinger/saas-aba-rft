@@ -100,24 +100,16 @@ export default function PeiTabla({ programas, niveles }: { programas: Programa[]
         return (
           <section key={n.numero} className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Bloque {n.numero} · <span className="normal-case tracking-normal">{n.nombre}</span>
+              {n.nombre}
               {n.subtitulo && <span className="font-normal normal-case tracking-normal text-slate-400"> · {n.subtitulo}</span>}
             </h3>
+            {/* Módulos: cada dominio es el hueco de un programa, así que se listan los programas */}
             <Panel className="overflow-hidden">
-              {dominios.map((d) => (
-                <div key={d.id} className="border-b border-slate-100 last:border-0">
-                  <div className="flex items-center gap-3 bg-slate-50 px-4 py-2 text-sm sm:px-5">
-                    <span className="font-mono text-xs text-indigo-600">{d.codigo}</span>
-                    <span className="min-w-0 flex-1 font-medium text-slate-700">{d.nombre}</span>
-                    <span className="text-xs text-slate-500">{porDominio.get(d.id)!.length}</span>
-                  </div>
-                  <ul className="divide-y divide-slate-100">
-                    {porDominio.get(d.id)!.map((p) => (
-                      <FilaPrograma key={p.id} p={p} />
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <ul className="divide-y divide-slate-100">
+                {dominios.flatMap((d) => porDominio.get(d.id)!).map((p) => (
+                  <FilaPrograma key={p.id} p={p} />
+                ))}
+              </ul>
             </Panel>
           </section>
         )

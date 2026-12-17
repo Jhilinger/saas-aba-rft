@@ -4,12 +4,12 @@ import type { NivelProgreso } from '../alumnos/[id]/progreso/progreso-curriculo'
 // programa de un apartado y
 // - el bloque anterior no alcanza UMBRAL_NIVEL (media de sus apartados), o
 // - el apartado anterior del mismo bloque no alcanza UMBRAL_DOMINIO.
-// Desde el 2026-12-12 el currículo va en cinco bloques y solo los tres primeros
-// (habilidades previas, lenguaje básico y operantes relacionales) van en orden.
-// Los bloques académico y social y emocional son aplicaciones: sus apartados no
-// van uno detrás de otro ni esperan al bloque anterior, sino a los marcos que
-// piden sus programas (requisitos).
-// (En la base de datos, el bloque sigue en la columna «nivel» y el apartado es el dominio.)
+// Desde el 2026-12-17 el currículo va en módulos (en la base de datos, «nivel»; cada dominio es el
+// hueco de un programa): Naming → Operantes Relacionales, y Lectura y Escritura en paralelo según
+// el avance (avisan por fase de lo que les falta, no por módulo).
+// - Naming: sus programas van en orden.
+// - Operantes Relacionales: esperan al naming y a Coordinación (R1); los demás marcos no van uno
+//   detrás de otro (los que dependen de otros lo dicen con sus requisitos).
 // Los porcentajes son los mismos de la página de progreso. Los niveles y
 // dominios sin programas se saltan (cuenta el anterior que sí tenga).
 // Antes era un bloqueo; desde el 2026-11-26 es solo un aviso: la app es para
@@ -30,7 +30,7 @@ export function calcularAvisosSecuencia(niveles: NivelProgreso[]): Map<string, s
     const nivelPrevio = niveles.slice(0, i).reverse().find((n) => n.porcentaje !== null)
     const avisoNivel =
       nivelPrevio && nivelPrevio.porcentaje! < UMBRAL_NIVEL
-        ? `El bloque ${nivelPrevio.numero} está al ${nivelPrevio.porcentaje}%: se recomienda consolidarlo antes (${UMBRAL_NIVEL}%)`
+        ? `${nivelPrevio.nombre} está al ${nivelPrevio.porcentaje}%: se recomienda consolidarlo antes (${UMBRAL_NIVEL}%)`
         : null
 
     nivel.dominios.forEach((dominio, j) => {
@@ -38,11 +38,13 @@ export function calcularAvisosSecuencia(niveles: NivelProgreso[]): Map<string, s
         avisos.set(dominio.id, avisoNivel)
         return
       }
-      const dominioPrevio = nivel.dominios.slice(0, j).reverse().find((d) => d.porcentaje !== null)
+      // En los marcos, el que cuenta es el primero (Coordinación); en el naming, el anterior
+      const anteriores = nivel.dominios.slice(0, j)
+      const dominioPrevio = (nivel.numero === 3 ? anteriores.slice(0, 1) : anteriores.reverse()).find((d) => d.porcentaje !== null)
       if (dominioPrevio && dominioPrevio.porcentaje! < UMBRAL_DOMINIO) {
         avisos.set(
           dominio.id,
-          `El dominio ${dominioPrevio.codigo} está al ${dominioPrevio.porcentaje}%: se recomienda consolidarlo antes (${UMBRAL_DOMINIO}%)`
+          `${dominioPrevio.codigo} ${dominioPrevio.nombre} está al ${dominioPrevio.porcentaje}%: se recomienda consolidarlo antes (${UMBRAL_DOMINIO}%)`
         )
       }
     })

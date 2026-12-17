@@ -30,6 +30,7 @@ type ProgramaBase = {
 type Nivel = {
   numero: number
   nombre: string
+  subtitulo?: string | null
   dominios: { id: string; codigo: string; nombre: string }[]
 }
 
@@ -81,16 +82,15 @@ export default function AsignarProgramaForm({
   // Currículo: por nivel y dominio. Complementarios: por área.
   const grupos: Grupo[] = useMemo(() => {
     if (fuente === 'base') {
-      return niveles.flatMap((n) =>
-        n.dominios
-          .map((d) => ({
-            clave: d.id,
-            titulo: `${d.codigo} · ${d.nombre}`,
-            subtitulo: `Bloque ${n.numero} · ${n.nombre}`,
-            programas: visibles.filter((p) => p.dominio_id === d.id),
-          }))
-          .filter((g) => g.programas.length > 0)
-      )
+      // Por módulo (cada dominio es el hueco de un programa)
+      return niveles
+        .map((n) => ({
+          clave: String(n.numero),
+          titulo: n.nombre,
+          subtitulo: n.subtitulo ?? undefined,
+          programas: n.dominios.flatMap((d) => visibles.filter((p) => p.dominio_id === d.id)),
+        }))
+        .filter((g) => g.programas.length > 0)
     }
     const porArea = new Map<string, ProgramaBase[]>()
     for (const p of visibles) {
