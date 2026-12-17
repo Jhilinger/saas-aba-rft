@@ -5,7 +5,7 @@ import { logout } from '../logout-action'
 import MobileNav from './mobile-nav'
 import DesktopSidebarNav from './desktop-sidebar-nav'
 import OcultoEnRegistro from './oculto-en-registro'
-import AbacontextIcon from '../abacontext-icon'
+import LogoCirculos from '../logo-circulos'
 import { ConfirmProvider } from '../providers/confirm-provider'
 import { ToastProvider } from '../providers/toast-provider'
 import type { Enlace } from './alumno-nav-utils'
@@ -106,7 +106,7 @@ export default async function DashboardLayout({
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-5 md:flex print:hidden">
         <div className="mb-8">
           <div className="flex items-center gap-2">
-            <AbacontextIcon className="w-6 h-6" />
+            <LogoCirculos className="h-7 w-7" />
             <p className="font-bold tracking-tight text-slate-800">abacontext</p>
           </div>
           <p className="text-xs text-slate-500">{perfil?.nombre}</p>

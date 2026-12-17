@@ -5,14 +5,16 @@ import { cargarMantenimientoPendiente } from '../mantenimiento'
 import { cargarAlertas } from '../../../cargar-alertas'
 import { ALERTA } from '../../../alertas-progreso'
 import { puedeDisenar } from '../../../permisos'
-import { cargarModulos, rutaModulo } from '../modulos/cargar-modulos'
+import { cargarModulos, rutaModulo, type Modulo } from '../modulos/cargar-modulos'
 import { textoUltimoDato } from '../modulos/presentacion'
+import CirculosModulos, { type Circulo, type FilaCirculo } from '../modulos/circulos-modulos'
+import { COLOR_MODULO } from '../../../../logo-circulos'
 
-// La ficha del alumno (decidido con el usuario el 2026-12-17): sin PEI, solo los cuatro módulos
-// (Naming, Operantes Relacionales, Lectura, Escritura), cada uno con lo que toca y su progreso.
+// La ficha del alumno (decidido con el usuario el 2026-12-17): sin PEI, solo los módulos, cada uno
+// con lo que toca y su progreso. Desde el 2026-12-18, en tres círculos: Naming, AARRing (los
+// operantes relacionales) y Lectoescritura, que reúne Lectura y Escritura (dos módulos por debajo).
 // Encima, lo pendiente (sondas de mantenimiento y alertas de estancamiento); debajo, los enlaces a
 // Progreso (general, con los informes) y a las preferencias del alumno
-const COLOR_MODULO: Record<string, string> = { N: '#56a0ad', R: '#16566a', L: '#E07A5F', E: '#c2573d' }
 
 export default async function InicioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: alumnoId } = await params
@@ -38,6 +40,45 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   ]
   const base = `/dashboard/alumnos/${alumnoId}`
 
+  // Una fila del panel por módulo: el programa que toca y el botón para trabajarlo
+  const fila = (m: Modulo, titulo: string, boton: string): FilaCirculo => {
+    const total = m.programas.length
+    const posicion = m.actual ? m.programas.indexOf(m.actual) + 1 : total
+    return {
+      titulo: m.letra === 'N' ? `${titulo} · etapa ${posicion} de ${total}` : m.actual?.codigo && total > 1 ? `${titulo} · ${m.actual.codigo}` : titulo,
+      actual: m.actual?.nombre ?? null,
+      dato: textoUltimoDato(m.ultimoDato),
+      href: m.actual?.href ?? null,
+      baseId: m.actual && !m.actual.href ? m.actual.baseId : null,
+      boton: m.actual?.estado === 'dominado' ? 'Ver' : boton,
+      rutaModulo: rutaModulo(alumnoId, m.letra),
+    }
+  }
+  const pct = (ms: Modulo[]) => {
+    const total = ms.reduce((s, m) => s + m.programas.length, 0)
+    return total ? Math.round((ms.reduce((s, m) => s + m.dominados, 0) / total) * 100) : 0
+  }
+  const de = (letra: string) => modulos.find((m) => m.letra === letra)
+  const [n, r, l, e] = [de('N'), de('R'), de('L'), de('E')]
+  const circulos: Circulo[] = [
+    ...(n ? [{ k: 'n', nombre: 'Naming', color: COLOR_MODULO.naming, tinta: '#111111', pct: pct([n]), filas: [fila(n, 'Naming', 'Trabajar')] }] : []),
+    ...(r ? [{ k: 'a', nombre: 'AARRing', color: COLOR_MODULO.aarring, tinta: '#ffffff', pct: pct([r]), filas: [fila(r, 'AARRing', 'Trabajar')] }] : []),
+    ...(l || e
+      ? [{
+          k: 'le',
+          nombre: 'Lectoescritura',
+          color: COLOR_MODULO.lectoescritura,
+          tinta: '#ffffff',
+          pct: pct([l, e].filter((x): x is Modulo => !!x)),
+          filas: [...(l ? [fila(l, 'Lectura', 'Leer')] : []), ...(e ? [fila(e, 'Escritura', 'Escribir')] : [])],
+        }]
+      : []),
+  ]
+  // Al abrir la ficha se ve el módulo con el dato más reciente
+  const reciente = [{ k: 'n', f: n?.ultimoDato }, { k: 'a', f: r?.ultimoDato }, { k: 'le', f: [l?.ultimoDato, e?.ultimoDato].filter(Boolean).sort().at(-1) }]
+    .filter((x) => x.f)
+    .sort((x, y) => (y.f ?? '').localeCompare(x.f ?? ''))[0]?.k ?? 'n'
+
   return (
     <div className="space-y-6">
       {pendientes.length > 0 && (
@@ -53,46 +94,7 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
         </ul>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {modulos.map((m) => {
-          const total = m.programas.length
-          const pct = total ? Math.round((m.dominados / total) * 100) : 0
-          const color = COLOR_MODULO[m.letra] ?? 'var(--brand-primary)'
-          return (
-            <Link
-              key={m.letra}
-              href={rutaModulo(alumnoId, m.letra)}
-              className="flex flex-col gap-3 rounded-2xl border border-slate-200 border-t-4 bg-white p-5 shadow-sm hover:border-[var(--brand-primary)]"
-              style={{ borderTopColor: color }}
-            >
-              <div>
-                <p className="text-lg font-semibold text-slate-800">{m.nombre}</p>
-                {m.subtitulo && <p className="text-xs text-slate-500">{m.subtitulo}</p>}
-              </div>
-              <div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${m.dominados} de ${total} superados`}>
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                  {m.dominados} de {total} {m.letra === 'N' ? 'etapas superadas' : total === 1 ? 'superado' : 'superados'}
-                  {m.enCurso > 0 && ` · ${m.enCurso} en curso`}
-                </p>
-              </div>
-              <div className="mt-auto text-sm">
-                {m.actual ? (
-                  <p className="text-slate-700">
-                    <span className="text-slate-400">{m.actual.estado === 'adquisicion' ? 'En curso: ' : 'Siguiente: '}</span>
-                    {m.actual.nombre}
-                  </p>
-                ) : (
-                  <p className="text-emerald-700">Módulo completado</p>
-                )}
-                <p className="text-xs text-slate-400">{textoUltimoDato(m.ultimoDato)}</p>
-              </div>
-            </Link>
-          )
-        })}
-      </div>
+      <CirculosModulos alumnoId={alumnoId} circulos={circulos} inicial={reciente} disena={disena} />
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <Link href={`${base}/progreso`} className="font-medium text-indigo-600 hover:underline">

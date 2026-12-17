@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logout } from '../logout-action'
-import AbacontextIcon from '../abacontext-icon'
+import LogoCirculos from '../logo-circulos'
 import { enlaceActivo, type Enlace } from './alumno-nav-utils'
 
 const NOMBRE_GRUPO: Record<string, string> = {
@@ -29,7 +29,7 @@ export default function MobileNav({
     <>
       <div className="flex items-center justify-between border-b border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(79,70,229,0.04)] md:hidden">
         <div className="flex items-center gap-2">
-          <AbacontextIcon className="w-6 h-6" />
+          <LogoCirculos className="h-7 w-7" />
           <div>
             <p className="text-sm font-bold text-slate-800">abacontext</p>
           <p className="text-xs text-slate-500">
