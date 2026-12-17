@@ -50,6 +50,18 @@ const es = {
           'Con otros tres estímulos conocidos (A) y estímulos desconocidos (B), se enseña A–B y, además, a relacionar cada estímulo B con un segundo estímulo desconocido (C) (B–C), con sus tests de vinculación mutua (B–A y C–B). Después se realizan los tests de vinculación combinatoria (A–C y C–A), con la relación que nunca se ha enseñado, y el test de transformación de funciones sobre los estímulos C.',
       },
     },
+    // Fase final de clases fijas, por marco (2026-12-17: Matemáticas se reparte entre los marcos)
+    faseFija: {
+      coordinacion: {
+        nombre: 'Redes con estímulos reales',
+        descripcion:
+          'Tras el lenguaje, redes con estímulos que el alumno usará en su vida: números (nombre, grafía y cantidad), la hora (dicha, reloj de agujas y digital) y monedas y billetes (nombre, moneda o billete y valor escrito). En cada grupo se enseñan unas relaciones y las demás se prueban sin enseñarlas.',
+      },
+      temporal: {
+        nombre: 'Orden de los números',
+        descripcion: 'Se enseña qué número va después de otro y se prueba, sin enseñarlo, cuál va antes.',
+      },
+    } as Record<string, { nombre: string; descripcion: string }>,
     // La clave de igualdad en cinco fases (2026-12-04, en «Igualar Imágenes»; desde el
     // 2026-12-12, primera etapa de «Derivar Relaciones de Coordinación»)
     igualar: {

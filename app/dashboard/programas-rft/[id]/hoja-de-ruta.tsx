@@ -107,17 +107,20 @@ export default function HojaDeRuta({
   const redes = grupos.filter(esGrupoRed)
   const red = redes.length ? estadoRed(redes, dominio) : null
   const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoDeictico(g) && !esGrupoLenguaje(g) && !esGrupoFlex(g) && !esGrupoComprension(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
+  // Fases de clases fijas tras las generadas (Coordinación: redes con estímulos reales, tras el
+  // lenguaje; Temporales: orden de los números): se abren al terminar las generadas
+  const generadasPendientes = (!!lenguaje && lenguaje.nivelActual !== null) || (!!oposicion && oposicion.faseActual !== null)
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
     const esAbs = gruposAbstraccion.includes(g)
     // Con la clave abstraída, los sets de abstracción que faltan no hacen falta
     const completa = hechos === pasos.length || (esAbs && claveAbstraida)
-    const cerrada = !esAbs && (abstraccionSinDominar.length > 0 || (!!clave && !clave.abstraida) || (!!vinculo && !vinculo.aprendida) || (!!red && !red.derivada))
+    const cerrada = !esAbs && (abstraccionSinDominar.length > 0 || (!!clave && !clave.abstraida) || (!!vinculo && !vinculo.aprendida) || (!!red && !red.derivada) || generadasPendientes)
     return { grupo: g, estado: completa ? 'hecha' : cerrada ? 'cerrada' : 'pendiente', hechos, total: pasos.length }
   })
   // La etapa que toca: la primera pendiente
-  const iActual = (clave && !clave.abstraida) || (vinculo && !vinculo.aprendida) || (red && !red.derivada) ? -1 : base.findIndex((e) => e.estado === 'pendiente')
+  const iActual = (clave && !clave.abstraida) || (vinculo && !vinculo.aprendida) || (red && !red.derivada) || generadasPendientes ? -1 : base.findIndex((e) => e.estado === 'pendiente')
   const etapas = base.map((e, i) => (i === iActual ? { ...e, estado: 'actual' as const } : e))
   const [abiertas, setAbiertas] = useState<string[]>([])
   const [fasesAbiertas, setFasesAbiertas] = useState<string[]>([])
@@ -195,7 +198,7 @@ export default function HojaDeRuta({
   // Agrupación por fase: todos los grupos «<fase> · Grupo N» y menos fases que grupos
   const RE_FASE = /^(.+) · Grupo \d+$/
   const fases = etapas.every((e) => RE_FASE.test(e.grupo)) ? [...new Set(etapas.map((e) => RE_FASE.exec(e.grupo)![1]))] : []
-  const porFases = fases.length > 1 && fases.length < etapas.length ? fases.map((nombre) => ({ nombre, etapas: etapas.filter((e) => RE_FASE.exec(e.grupo)![1] === nombre) })) : null
+  const porFases = (fases.length > 1 || !!lenguaje || !!oposicion) && fases.length > 0 && fases.length < etapas.length ? fases.map((nombre) => ({ nombre, etapas: etapas.filter((e) => RE_FASE.exec(e.grupo)![1] === nombre) })) : null
 
   return (
     <Panel className="space-y-2 p-4">

@@ -671,6 +671,13 @@ export default async function TomarDatosRftPage({
     }
   }
 
+  // Fase final de clases fijas («<fase> · Grupo N») tras las generadas: en Coordinación, las
+  // redes con estímulos reales tras el lenguaje; en Temporales, el orden de los números. Al
+  // terminar las generadas, se registra con la pantalla general y con voz
+  const hayFaseFija = (clases ?? []).some((c) => /^.+ · Grupo \d+$/.test(c.grupo))
+  const faseFija = hayFaseFija && (!!datosLenguaje?.terminado || !!datosTemporales?.terminado)
+  if (faseFija) datosLenguaje = null
+
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
@@ -805,7 +812,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {temporales && datosTemporales && (
+      {temporales && datosTemporales && !faseFija && (
         <TemporalesTablet
           programaAlumnoId={programa.id}
           alumnoId={programa.alumno_id}
@@ -920,7 +927,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && !temporales && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && !datosComprension && (
+      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && (!temporales || faseFija) && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && !datosComprension && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}
@@ -931,7 +938,7 @@ export default async function TomarDatosRftPage({
         ayudasPosibles={programa.programas_base?.ayudas_posibles ?? null}
         videoUrl={programa.programas_base?.video_url ?? null}
         // Programas en solo texto: sin audio; el terapeuta lee la frase
-        sinAudio={programa.solo_texto}
+        sinAudio={programa.solo_texto && !faseFija}
         grupoInicial={grupo ?? null}
         dominioFases={dominioFases ?? []}
         nivelRft={programa.nivel_rft}

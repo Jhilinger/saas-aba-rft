@@ -438,6 +438,8 @@ export default async function ProgramaRftPage({
       esDeicticos && t.deicticos.fases.lugar,
       esFlex && { nombre: t.flexibilidad.titulo, descripcion: t.flexibilidad.descripcion },
       usaLenguajeGenerado(programa.secuencia_rft) && { nombre: t.lenguaje.fase, descripcion: t.lenguaje.descripcion },
+      // Fase final de clases fijas («<fase> · Grupo N») tras las generadas
+      grupos.some((g) => /^.+ · Grupo \d+$/.test(g)) && t.programaMarco.faseFija[programaBase?.tipo_relacion ?? ''],
     ].filter((e): e is { nombre: string; descripcion: string } => !!e)
     const titulo = `${alumnoNombre} · ${programaBase?.nombre ?? programa.nombre}`
     return (
