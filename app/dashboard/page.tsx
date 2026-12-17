@@ -3,8 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Panel } from '../ui'
 import type { Tables } from '@/database.types'
-import SesionHoy from './sesion-hoy'
-import { puedeDisenar } from './permisos'
+import MisAlumnosInicio from './mis-alumnos-inicio'
 
 type AlumnoConTerapeuta = Pick<Tables<'alumnos'>, 'id' | 'nombre_anonimizado'> & {
   alumno_terapeuta: Pick<Tables<'alumno_terapeuta'>, 'terapeuta_id'>[]
@@ -37,18 +36,18 @@ export default async function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">{perfil.rol === 'terapeuta' ? 'Sesión de hoy' : 'Resumen'}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-600">{perfil.rol === 'terapeuta' ? 'Mis alumnos' : 'Resumen'}</p>
         <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">Hola, {perfil.nombre}</h1>
       </div>
 
       {perfil.rol === 'terapeuta' && (
-        <SesionHoy supabase={supabase} terapeutaId={perfil.id} disena={await puedeDisenar(supabase)} />
+        <MisAlumnosInicio supabase={supabase} terapeutaId={perfil.id} />
       )}
       {perfil.rol === 'clinica_admin' && perfil.clinica_id && <InicioClinica clinicaId={perfil.clinica_id} />}
       {perfil.rol === 'clinica_admin' && perfil.tambien_terapeuta && (
         <section className="space-y-2">
           <h2 className="text-sm font-semibold text-slate-700">Mis alumnos</h2>
-          <SesionHoy supabase={supabase} terapeutaId={perfil.id} disena />
+          <MisAlumnosInicio supabase={supabase} terapeutaId={perfil.id} />
         </section>
       )}
       {perfil.rol === 'superadmin' && <InicioSuperadmin />}
@@ -145,7 +144,7 @@ async function InicioClinica({ clinicaId }: { clinicaId: string }) {
                 <ul className="mt-2 space-y-1">
                   {sinTerapeuta.slice(0, 5).map((a) => (
                     <li key={a.id}>
-                      <Link href={`/dashboard/alumnos/${a.id}/pei`} className="text-amber-700 hover:underline">
+                      <Link href={`/dashboard/alumnos/${a.id}/inicio`} className="text-amber-700 hover:underline">
                         {a.nombre_anonimizado}
                       </Link>
                     </li>

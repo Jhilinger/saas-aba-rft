@@ -1,77 +1,45 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
-import { cargarSesion } from '../../../sesion-hoy'
 import { cargarMantenimientoPendiente } from '../mantenimiento'
-import PuestaEnMarcha from '../puesta-en-marcha'
+import { cargarAlertas } from '../../../cargar-alertas'
+import { ALERTA } from '../../../alertas-progreso'
 import { puedeDisenar } from '../../../permisos'
+import { cargarModulos, rutaModulo } from '../modulos/cargar-modulos'
+import { textoUltimoDato } from '../modulos/presentacion'
 
-// «Inicio» del alumno (la ficha): lo pendiente, la sesión de hoy y los accesos a
-// PEI, punto de partida, progreso y preferencias; debajo, lo aprendido del
-// currículo de un vistazo, con la forma del logo. Entre los dos corchetes, un cuadrado por programa del currículo: el nivel 1
-// en las filas de abajo, de izquierda a derecha, y encima los niveles 2, 3 y 4.
-// Solo se rellenan los dominados, en intervención o en el punto de partida; el
-// detalle está en «Progreso»
-
-// Un tono del color del logo por nivel (más oscuro cuanto más alto)
-const TONO_NIVEL: Record<number, string> = { 1: '#8fc3cc', 2: '#56a0ad', 3: '#2a7a8a', 4: '#16566a', 5: '#0b3442' }
-const VACIO = '#e2e8f0'
+// La ficha del alumno (decidido con el usuario el 2026-12-17): sin PEI, solo los cuatro módulos
+// (Naming, Operantes Relacionales, Lectura, Escritura), cada uno con lo que toca y su progreso.
+// Encima, lo pendiente (sondas de mantenimiento y alertas de estancamiento); debajo, los enlaces a
+// Progreso (general, con los informes) y a las preferencias del alumno
+const COLOR_MODULO: Record<string, string> = { N: '#56a0ad', R: '#16566a', L: '#E07A5F', E: '#c2573d' }
 
 export default async function InicioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id: alumnoId } = await params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id, nombre_anonimizado').eq('id', alumnoId).single()
+  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
   const disena = await puedeDisenar(supabase)
-  const [{ niveles }, [sesion], { data: delPei }] = await Promise.all([
-    cargarProgresoAlumno(supabase, alumno),
-    cargarSesion(supabase, [{ id: alumno.id, nombre_anonimizado: alumno.nombre_anonimizado }], disena),
+  const [modulos, { data: copias }, alertas] = await Promise.all([
+    cargarModulos(supabase, alumno),
     supabase.from('programas_alumno').select('id, nombre, tipo, estado').eq('alumno_id', alumnoId),
+    disena ? cargarAlertas(supabase, [alumnoId]) : Promise.resolve([]),
   ])
-  const mantenimiento = await cargarMantenimientoPendiente(supabase, delPei ?? [])
-  // Lo pendiente, como mucho tres avisos: primero las sondas de mantenimiento
+  const mantenimiento = await cargarMantenimientoPendiente(supabase, copias ?? [])
   const pendientes = [
     ...mantenimiento.map((m) => ({ texto: `Sonda de mantenimiento de las ${m.semanas} semanas: ${m.nombre}`, href: `/dashboard/tomar-datos/rft/${m.id}` })),
-    ...(sesion?.avisos ?? []),
+    ...alertas.map((u) => ({
+      texto: `${u.alertas.map((a) => ALERTA[a.tipo].titulo).join(', ')}: ${u.programaNombre} (${u.unidad})`,
+      href: u.tipo === 'rft' ? `/dashboard/programas-rft/${u.programaId}` : `/dashboard/programas/${u.programaId}`,
+    })),
   ]
-  const enCurso = (sesion?.activos.length ?? 0) + (sesion?.mantenimiento.length ?? 0)
   const base = `/dashboard/alumnos/${alumnoId}`
-  const ACCESOS = [
-    { href: `${base}/pei`, titulo: 'PEI', texto: 'Programas que se trabajan', icono: '📋' },
-    { href: `${base}/valoracion`, titulo: 'Punto de partida', texto: 'Entrevista inicial y valoración', icono: '🧭' },
-    { href: `${base}/progreso`, titulo: 'Progreso', texto: 'Resumen, evolución e informes', icono: '📈' },
-    { href: `${base}/preferencias`, titulo: 'Preferencias', texto: 'Reforzadores e intereses', icono: '⭐' },
-  ]
-  const programas = niveles.flatMap((n) =>
-    n.dominios.flatMap((d) => d.programas.map((p) => ({ nivel: n.numero, codigo: p.codigo, nombre: p.nombre, aprendido: p.estado === 'dominado' })))
-  )
-  const total = programas.length
-  const aprendidos = programas.filter((p) => p.aprendido).length
-
-  // Cuadrícula casi cuadrada (156 programas → 13 × 12), llenada desde abajo
-  const columnas = Math.max(1, Math.ceil(Math.sqrt(total)))
-  const filas = Math.max(1, Math.ceil(total / columnas))
-  const celdas: ((typeof programas)[number] | null)[] = Array.from({ length: filas * columnas }, () => null)
-  programas.forEach((p, i) => {
-    const fila = filas - 1 - Math.floor(i / columnas)
-    celdas[fila * columnas + (i % columnas)] = p
-  })
-
-  const porNivel = niveles
-    .map((n) => {
-      const del = programas.filter((p) => p.nivel === n.numero)
-      return { numero: n.numero, nombre: n.nombre, total: del.length, aprendidos: del.filter((p) => p.aprendido).length }
-    })
-    .filter((n) => n.total > 0)
 
   return (
     <div className="space-y-6">
-      {disena && <PuestaEnMarcha supabase={supabase} alumnoId={alumnoId} />}
-
       {pendientes.length > 0 && (
         <ul className="space-y-1">
           {pendientes.slice(0, 3).map((a) => (
@@ -81,69 +49,58 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
               </Link>
             </li>
           ))}
-          {pendientes.length > 3 && <li className="px-3 text-xs text-slate-500">y {pendientes.length - 3} avisos más en el PEI</li>}
+          {pendientes.length > 3 && <li className="px-3 text-xs text-slate-500">y {pendientes.length - 3} avisos más</li>}
         </ul>
       )}
 
-      <div className="flex flex-col items-center gap-6 rounded-2xl border border-slate-200 bg-white px-4 py-8 sm:px-8">
-        <div className="text-center">
-          <p className="text-3xl font-bold text-[var(--brand-primary)] tabular-nums">
-            {aprendidos} <span className="text-lg font-medium text-slate-500">de {total} programas aprendidos</span>
-          </p>
-        </div>
-
-        {/* Los corchetes del logo y, dentro, el currículo */}
-        <div className="flex w-full max-w-md items-stretch gap-2 sm:gap-3" role="img" aria-label={`${aprendidos} de ${total} programas del currículo aprendidos`}>
-          <span aria-hidden className="w-[7%] shrink-0 rounded-l-lg border-y-[9px] border-l-[9px] border-[#0F4C5C] sm:border-y-[12px] sm:border-l-[12px]" />
-          <div className="grid flex-1 gap-[3px] py-[10px] sm:gap-1 sm:py-3" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
-            {celdas.map((c, i) =>
-              c ? (
-                <span
-                  key={i}
-                  title={`${c.codigo ? `${c.codigo} · ` : ''}${c.nombre}${c.aprendido ? ' · aprendido' : ''}`}
-                  className="aspect-square rounded-[3px]"
-                  style={{ background: c.aprendido ? TONO_NIVEL[c.nivel] ?? TONO_NIVEL[4] : VACIO }}
-                />
-              ) : (
-                <span key={i} className="aspect-square" />
-              )
-            )}
-          </div>
-          <span aria-hidden className="w-[7%] shrink-0 rounded-r-lg border-y-[9px] border-r-[9px] border-[#E07A5F] sm:border-y-[12px] sm:border-r-[12px]" />
-        </div>
-
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-slate-600">
-          {[...porNivel].reverse().map((n) => (
-            <li key={n.numero} className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-sm" style={{ background: TONO_NIVEL[n.numero] ?? TONO_NIVEL[4] }} />
-              Bloque {n.numero}: <span className="tabular-nums">{n.aprendidos}/{n.total}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="max-w-md text-center text-xs text-slate-500">
-          Un cuadrado por programa del currículo: el bloque 1 abajo y el 5 arriba. Están rellenos los aprendidos, en la intervención o ya en el punto de partida.
-        </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {modulos.map((m) => {
+          const total = m.programas.length
+          const pct = total ? Math.round((m.dominados / total) * 100) : 0
+          const color = COLOR_MODULO[m.letra] ?? 'var(--brand-primary)'
+          return (
+            <Link
+              key={m.letra}
+              href={rutaModulo(alumnoId, m.letra)}
+              className="flex flex-col gap-3 rounded-2xl border border-slate-200 border-t-4 bg-white p-5 shadow-sm hover:border-[var(--brand-primary)]"
+              style={{ borderTopColor: color }}
+            >
+              <div>
+                <p className="text-lg font-semibold text-slate-800">{m.nombre}</p>
+                {m.subtitulo && <p className="text-xs text-slate-500">{m.subtitulo}</p>}
+              </div>
+              <div>
+                <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${m.dominados} de ${total} superados`}>
+                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+                </div>
+                <p className="mt-1 text-xs text-slate-500 tabular-nums">
+                  {m.dominados} de {total} {m.letra === 'N' ? 'etapas superadas' : total === 1 ? 'superado' : 'superados'}
+                  {m.enCurso > 0 && ` · ${m.enCurso} en curso`}
+                </p>
+              </div>
+              <div className="mt-auto text-sm">
+                {m.actual ? (
+                  <p className="text-slate-700">
+                    <span className="text-slate-400">{m.actual.estado === 'adquisicion' ? 'En curso: ' : 'Siguiente: '}</span>
+                    {m.actual.nombre}
+                  </p>
+                ) : (
+                  <p className="text-emerald-700">Módulo completado</p>
+                )}
+                <p className="text-xs text-slate-400">{textoUltimoDato(m.ultimoDato)}</p>
+              </div>
+            </Link>
+          )
+        })}
       </div>
 
-      <Link
-        href={`${base}/sesion`}
-        className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--brand-primary)] px-5 py-4 text-white shadow-sm hover:bg-[var(--brand-primary-dark)]"
-      >
-        <span>
-          <span className="block text-lg font-semibold">▶ Tomar datos</span>
-          <span className="block text-sm text-white/80">{enCurso ? `${enCurso} programas en curso` : 'Sin programas en curso todavía'}</span>
-        </span>
-        <span aria-hidden className="text-2xl">→</span>
-      </Link>
-
-      <div className="grid grid-cols-2 gap-3">
-        {ACCESOS.map((a) => (
-          <Link key={a.href} href={a.href} className="flex flex-col gap-1 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[var(--brand-primary)] sm:p-5">
-            <span aria-hidden className="text-2xl">{a.icono}</span>
-            <span className="text-base font-semibold text-slate-800">{a.titulo}</span>
-            <span className="text-xs text-slate-500">{a.texto}</span>
-          </Link>
-        ))}
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link href={`${base}/progreso`} className="font-medium text-indigo-600 hover:underline">
+          📈 Progreso e informes
+        </Link>
+        <Link href={`${base}/preferencias`} className="font-medium text-indigo-600 hover:underline">
+          ⭐ Preferencias del alumno
+        </Link>
       </div>
     </div>
   )

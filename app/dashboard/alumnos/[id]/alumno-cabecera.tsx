@@ -12,10 +12,14 @@ import { editarAlumno } from './actions'
 // sección (sin pestañas: la ficha hace de menú)
 
 const SECCIONES: [string, string][] = [
+  ['/modulos/n', 'Naming'],
+  ['/modulos/r', 'Operantes Relacionales'],
+  ['/modulos/l', 'Lectura'],
+  ['/modulos/e', 'Escritura'],
   ['/pei', 'PEI'],
   ['/valoracion', 'Punto de partida'],
   ['/progreso', 'Progreso'],
-  ['/preferencias', 'Preferencias'],
+  ['/preferencias', 'Preferencias del alumno'],
   ['/sesion', 'Sesión de hoy'],
   ['/conducta', 'Registro de conducta'],
 ]
