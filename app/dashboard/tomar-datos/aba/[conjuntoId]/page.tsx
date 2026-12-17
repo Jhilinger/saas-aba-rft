@@ -1,3 +1,4 @@
+import { faseLecturaSuperada, LECTURA_DEL_DICTADO } from '../../../lectura-servidor'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -69,6 +70,10 @@ export default async function TomarDatosAbaPage({
     ti && aviso
       ? (deFase?.sustituye ? deFase.aviso : [deFase?.avisos?.[aviso.clave] ?? ti.programas[aviso.gen].avisos[aviso.clave], deFase?.aviso].filter(Boolean).join(' ')) || null
       : null
+  // Dictado de «Escribir»: aviso si aún no ha superado esa fase de «Leer» (avisa, no bloquea)
+  const faseLectura = paso?.gen === 'escribir' ? LECTURA_DEL_DICTADO[paso.fase] : undefined
+  const lectura = faseLectura && ti ? await faseLecturaSuperada(supabase, programa.alumno_id, faseLectura) : true
+  const avisoLectura = ti && faseLectura && lectura !== true ? (lectura === 'sinPrograma' ? ti.avisoLectura.sinPrograma : ti.avisoLectura.sinSuperar(faseLectura.replace(/^\d+ /, '').toLowerCase())) : null
   const ensayosFijos = paso?.etapa === 'sondeo' || paso?.etapa === 'papel' ? conjunto.estimulos_alumno.length : null
 
   return (
@@ -99,7 +104,7 @@ export default async function TomarDatosAbaPage({
         faseConjunto={conjunto.estado}
         actividadTablet={conjunto.actividad_tablet}
         imagenes={imagenes}
-        avisoPaso={avisoPaso}
+        avisoPaso={[avisoLectura, avisoPaso].filter(Boolean).join(' ') || null}
         ensayosFijos={ensayosFijos}
         sinAyudasPaso={aviso?.clave === 'emparejamiento'}
       />

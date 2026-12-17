@@ -1440,6 +1440,10 @@ const es = {
       },
     } as Record<string, { nombre: string; ejemplo: string; aviso?: string; sustituye?: boolean; avisos?: Partial<Record<string, string>> }>,
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar', papel: 'En papel' } as Record<string, string>,
+    avisoLectura: {
+      sinSuperar: (fase: string) => `Ojo: todavía no ha superado «${fase}» en «Leer». El dictado se apoya en leerlo; puede seguir, pero si falla, trabaje antes esa fase de lectura.`,
+      sinPrograma: 'Ojo: «Leer» no está en su PEI. El dictado se apoya en leer lo que se dicta; compruebe que lo lee.',
+    },
     niveles: { 1: 'paso 1: repasar', 2: 'paso 2: puntos', 3: 'paso 3: inicio y flecha', 4: 'paso 4: copiar', 5: 'paso 5: de memoria' } as Record<number, string>,
     papel: (ronda: number, aciertos: number, total: number) => `En papel ${ronda}: ${aciertos} de ${total}`,
     grafico: {
