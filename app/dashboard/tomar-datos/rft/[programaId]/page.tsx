@@ -55,7 +55,7 @@ import { cargarImagenes } from '../../../imagenes-estimulo'
 import { leerSinError } from '../../../sin-error'
 import ConceptosTablet from './conceptos-tablet'
 import { cargarSiguientesPasos } from '../../../siguiente-paso-datos'
-import { CATEGORIAS_ENTRENAMIENTO, CATEGORIAS_GENERALIZACION, imagenesNecesarias, leerActividadConceptos, type Concepto } from '../../../conceptos'
+import { CATEGORIAS_ENTRENAMIENTO, CATEGORIAS_GENERALIZACION, imagenesNecesarias, leerActividadConceptos, actividadTerminada, type Concepto } from '../../../conceptos'
 
 export default async function TomarDatosRftPage({
   params,
@@ -671,12 +671,20 @@ export default async function TomarDatosRftPage({
     }
   }
 
-  // Fase final de clases fijas («<fase> · Grupo N») tras las generadas: en Coordinación, las
-  // redes con estímulos reales tras el lenguaje; en Temporales, el orden de los números. Al
-  // terminar las generadas, se registra con la pantalla general y con voz
+  // Fase final de clases fijas («<fase> · Grupo N») tras lo que tiene pantalla propia: en
+  // Coordinación, las redes con estímulos reales tras el lenguaje; en Temporales, el orden de los
+  // números; en Deícticos, comprender a los demás; en Analogía y Metáforas, las metáforas tras la
+  // actividad. Al terminar lo anterior, se registra con la pantalla general
   const hayFaseFija = (clases ?? []).some((c) => /^.+ · Grupo \d+$/.test(c.grupo))
-  const faseFija = hayFaseFija && (!!datosLenguaje?.terminado || !!datosTemporales?.terminado)
+  const faseFija =
+    hayFaseFija &&
+    (!!datosLenguaje?.terminado ||
+      !!datosTemporales?.terminado ||
+      (deicticos && datosDeicticos.terminado) ||
+      (!!actividad && actividadTerminada(actividad, (dominioFases ?? []).map((d) => ({ ...d, dominado: true })))))
   if (faseFija) datosLenguaje = null
+  // Con voz en los números, la hora y el orden; en las historias y frases, el terapeuta lee
+  const sinAudioFaseFija = !!actividad || deicticos
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
@@ -693,7 +701,7 @@ export default async function TomarDatosRftPage({
         </h1>
       </div>
 
-      {actividad && (
+      {actividad && !faseFija && (
         <ConceptosTablet
           programaAlumnoId={programa.id}
           alumnoId={programa.alumno_id}
@@ -867,7 +875,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {deicticos && (
+      {deicticos && !faseFija && (
         <DeicticosTablet
           programaAlumnoId={programa.id}
           alumnoId={programa.alumno_id}
@@ -927,7 +935,7 @@ export default async function TomarDatosRftPage({
         />
       )}
 
-      {!actividad && !naming && !oposicion && !comparacion && !distincion && !espaciales && (!temporales || faseFija) && !causales && !jerarquia && !deicticos && !datosLenguaje && !flex && !datosComprension && (
+      {(!actividad || faseFija) && !naming && !oposicion && !comparacion && !distincion && !espaciales && (!temporales || faseFija) && !causales && !jerarquia && (!deicticos || faseFija) && !datosLenguaje && !flex && !datosComprension && (
       <TomarDatosRftClient
         programaAlumnoId={programa.id}
         alumnoId={programa.alumno_id}
@@ -938,7 +946,7 @@ export default async function TomarDatosRftPage({
         ayudasPosibles={programa.programas_base?.ayudas_posibles ?? null}
         videoUrl={programa.programas_base?.video_url ?? null}
         // Programas en solo texto: sin audio; el terapeuta lee la frase
-        sinAudio={programa.solo_texto && !faseFija}
+        sinAudio={faseFija ? sinAudioFaseFija : programa.solo_texto}
         grupoInicial={grupo ?? null}
         dominioFases={dominioFases ?? []}
         nivelRft={programa.nivel_rft}

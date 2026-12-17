@@ -53,7 +53,11 @@ export default function HojaDeRuta({
   lenguaje,
   filasFases,
   filasFinales,
+  previasPendientes,
 }: {
+  // Lo anterior a la fase de clases fijas aún no está terminado (actividades de la tableta, como
+  // las analogías del 3.10); undefined si el programa no tiene nada antes de sus grupos
+  previasPendientes?: boolean
   // Filas de fase que van después de los grupos (Comprensión Relacional: fases 6 y 7)
   filasFinales?: FilaFase[]
   // Filas de fase genéricas (Flexibilidad): nombre, estado y detalle de la que está en curso
@@ -109,7 +113,7 @@ export default function HojaDeRuta({
   const conPasos = grupos.filter((g) => (pasosPorGrupo[g]?.length ?? 0) > 0 && !esSetClave(g) && !esGrupoDeictico(g) && !esGrupoLenguaje(g) && !esGrupoFlex(g) && !esGrupoComprension(g) && !esGrupoVinculo(g) && !esGrupoRed(g) && !esGrupoInternoNaming(g) && !esGrupoOposicion(g) && !esGrupoComparacion(g) && !esGrupoDistincion(g) && !esGrupoEspacial(g) && !esGrupoTemporal(g) && !esGrupoCausal(g) && !esGrupoJer(g))
   // Fases de clases fijas tras las generadas (Coordinación: redes con estímulos reales, tras el
   // lenguaje; Temporales: orden de los números): se abren al terminar las generadas
-  const generadasPendientes = (!!lenguaje && lenguaje.nivelActual !== null) || (!!oposicion && oposicion.faseActual !== null)
+  const generadasPendientes = (!!lenguaje && lenguaje.nivelActual !== null) || (!!oposicion && oposicion.faseActual !== null) || (!!deicticos && deicticos.parteActual !== null) || !!previasPendientes
   const base: Etapa[] = conPasos.map((g) => {
     const pasos = pasosPorGrupo[g]
     const hechos = pasos.filter((p) => hecho(g, p)).length
@@ -198,7 +202,7 @@ export default function HojaDeRuta({
   // Agrupación por fase: todos los grupos «<fase> · Grupo N» y menos fases que grupos
   const RE_FASE = /^(.+) · Grupo \d+$/
   const fases = etapas.every((e) => RE_FASE.test(e.grupo)) ? [...new Set(etapas.map((e) => RE_FASE.exec(e.grupo)![1]))] : []
-  const porFases = (fases.length > 1 || !!lenguaje || !!oposicion) && fases.length > 0 && fases.length < etapas.length ? fases.map((nombre) => ({ nombre, etapas: etapas.filter((e) => RE_FASE.exec(e.grupo)![1] === nombre) })) : null
+  const porFases = (fases.length > 1 || !!lenguaje || !!oposicion || !!deicticos || previasPendientes !== undefined) && fases.length > 0 && fases.length < etapas.length ? fases.map((nombre) => ({ nombre, etapas: etapas.filter((e) => RE_FASE.exec(e.grupo)![1] === nombre) })) : null
 
   return (
     <Panel className="space-y-2 p-4">

@@ -1167,3 +1167,17 @@ export function generarBloque(
   if (actividad.tipo === 'distincion') return distincion(actividad.niveles[indiceNivel], conceptos, n, azar)
   return comparacion(actividad.niveles[indiceNivel], conceptos, n, azar)
 }
+
+// Todos los niveles de la actividad dominados (en entrenamiento, como oyente): se abre la fase de
+// clases fijas que va después («<fase> · Grupo N»; en «Analogía y Metáforas», las metáforas)
+export function actividadTerminada(
+  actividad: ActividadConceptos,
+  dominio: { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; forma_respuesta?: string | null }[]
+) {
+  const hechos = new Set(
+    dominio
+      .filter((d) => d.dominado && d.fase !== 'generalizacion' && d.fase !== 'mantenimiento' && d.posicion_origen === 'A' && d.posicion_destino === 'A' && (d.forma_respuesta ?? 'oyente') === 'oyente')
+      .map((d) => d.grupo)
+  )
+  return actividad.niveles.every((n) => hechos.has(n.nombre))
+}

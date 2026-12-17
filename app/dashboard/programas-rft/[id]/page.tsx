@@ -63,7 +63,7 @@ import { abstraccionPendiente, gruposDeAbstraccion } from '../../tomar-datos/rft
 import { coerceNivelRft } from '../../niveles-rft'
 import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
-import { leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
+import { actividadTerminada, leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
 import { construirRecorrido, etapaDe } from './recorrido'
 import { leerRefuerzoAlumno } from '../../refuerzo-tablet'
 import { nombreGrupo } from '../../nombres-grupos'
@@ -676,6 +676,7 @@ export default async function ProgramaRftPage({
         refuerzoAlumno={refuerzoAlumno}
         pasosRed={usaRedGenerada(programa.secuencia_rft)}
         filasFinales={filasFinalesComprension}
+        previasPendientes={actividad && grupos.some((g) => /^.+ · Grupo \d+$/.test(g)) ? !actividadTerminada(actividad, (dominioFases ?? []) as Parameters<typeof actividadTerminada>[1]) : undefined}
         grupos={grupos}
         clases={clases ?? []}
         testsPorClase={testsPorClase}

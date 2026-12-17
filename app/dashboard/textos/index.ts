@@ -61,6 +61,11 @@ const es = {
         nombre: 'Orden de los números',
         descripcion: 'Se enseña qué número va después de otro y se prueba, sin enseñarlo, cuál va antes.',
       },
+      deictica: {
+        nombre: 'Comprender a los demás',
+        descripcion:
+          'Tras lo anterior, la perspectiva aplicada en historias: cómo se siente otro por la situación y por lo que quiere, qué piensa o hará según lo que sabe (falsa creencia), el engaño, y cuándo alguien habla en serio y cuándo en broma o con ironía.',
+      },
     } as Record<string, { nombre: string; descripcion: string }>,
     // La clave de igualdad en cinco fases (2026-12-04, en «Igualar Imágenes»; desde el
     // 2026-12-12, primera etapa de «Derivar Relaciones de Coordinación»)

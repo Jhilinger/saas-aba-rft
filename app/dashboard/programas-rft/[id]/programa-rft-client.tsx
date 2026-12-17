@@ -79,6 +79,7 @@ export default function ProgramaRftClient({
   soloLectura = false,
   pasosRed = false,
   filasFinales,
+  previasPendientes,
   alumnoId = '',
   refuerzoAlumno = { fichas: true, sonido: true },
   imagenes,
@@ -111,6 +112,8 @@ export default function ProgramaRftClient({
   pasosRed?: boolean
   // Filas de fase tras los grupos (Comprensión Relacional: fases 6 y 7)
   filasFinales?: { nombre: string; estado: 'hecha' | 'actual' | 'cerrada'; detalle: string }[]
+  // Actividad de la tableta sin terminar: cierra la fase de clases fijas que va después
+  previasPendientes?: boolean
   // Refuerzo de la tableta del alumno
   alumnoId?: string
   refuerzoAlumno?: PreferenciasRefuerzo
@@ -172,6 +175,19 @@ export default function ProgramaRftClient({
           porcentajeDominio={porcentajeDominio}
           distribucionPorNivel={distribucionPorGrupo}
         />
+        {/* Fase de clases fijas tras la actividad («Analogía y Metáforas»: las metáforas) */}
+        {Object.values(pasosPorGrupo).some((p) => p.length > 0) && (
+          <HojaDeRuta
+            programaAlumnoId={programaAlumnoId}
+            grupos={gruposVisibles}
+            pasosPorGrupo={pasosPorGrupo}
+            dominio={dominioFases}
+            soloLectura={soloLectura}
+            gruposAbstraccion={gruposAbstraccion}
+            abstraccionSinDominar={abstraccionSinDominar}
+            previasPendientes={previasPendientes}
+          />
+        )}
         <AjustesRefuerzo plegable alumnoId={alumnoId} inicial={refuerzoAlumno} />
       </div>
     )
@@ -398,6 +414,7 @@ export default function ProgramaRftClient({
                 abstraccionSinDominar={abstraccionSinDominar}
                 pasosRed={pasosRed}
                 filasFinales={filasFinales}
+                previasPendientes={previasPendientes}
               />
             ) : (
               dominioDelGrupo.length > 0 && (

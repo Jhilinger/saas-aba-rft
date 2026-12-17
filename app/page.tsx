@@ -172,11 +172,9 @@ const BENEFICIOS = [
 ]
 
 const NIVELES = [
-  { numero: 1, nombre: 'Habilidades previas', texto: 'Grafomotricidad.' },
   { numero: 2, nombre: 'Lenguaje inicial', texto: 'Operantes verbales básicas: imitación generalizada, imitación vocal, oyente generalizado y aprender a nombrar.' },
-  { numero: 3, nombre: 'Operantes relacionales', texto: 'Un apartado por marco: coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad, deícticos y relacionar relaciones.' },
+  { numero: 3, nombre: 'Operantes relacionales', texto: 'Un programa por marco: coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad y deícticos (con comprender a los demás), y analogía y metáforas.' },
   { numero: 4, nombre: 'Académico', texto: 'Lectura y escritura, construidas sobre los marcos.' },
-  { numero: 5, nombre: 'Social y emocional', texto: 'Emociones y teoría de la mente, lenguaje no literal y pragmática, reglas y autorregulación.' },
 ]
 
 // Esquema del aprendizaje derivado: se enseñan dos relaciones y emergen cuatro
@@ -221,12 +219,12 @@ function MaquetaDerivacion() {
   )
 }
 
-// Los cinco bloques del currículo como una escalera
+// Los bloques del currículo como una escalera
 function EscaleraNiveles() {
-  const alturas = ['lg:mt-32', 'lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0']
+  const alturas = ['lg:mt-16', 'lg:mt-8', 'lg:mt-0']
   const ultimo = NIVELES.length - 1
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
       {NIVELES.map((n, i) => (
         <div
           key={n.numero}
@@ -432,7 +430,7 @@ export default async function Home() {
             <EscaleraNiveles />
           </div>
           <p className="mt-8 text-center text-sm text-slate-500">
-            5 bloques · 27 apartados · 138 programas: primero las operantes básicas, después los marcos relacionales y, sobre ellos, las aplicaciones académicas y sociales.
+            3 bloques · 18 programas: primero las operantes verbales básicas, después los marcos relacionales y, sobre ellos, la lectura y la escritura.
           </p>
         </div>
       </section>
