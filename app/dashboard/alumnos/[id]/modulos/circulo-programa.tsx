@@ -6,21 +6,19 @@ import { useToast } from '../../../../providers/toast-provider'
 import { empezarPrograma } from './actions'
 
 // Un programa del área como círculo del color del área (usuario, 2026-12-18), con el
-// porcentaje de fases superadas y un anillo que se cierra según avanza. Superado: anillo
-// entero y ✓. Sin empezar: gris claro con el borde del color; al tocarlo, quien supervisa lo
-// empieza (crea la copia en el alumno y abre su página) y quien no, recibe un aviso. El que
-// toca ahora va algo más grande y con una etiqueta; los avisos, con un punto naranja
+// porcentaje de fases superadas, un anillo que se cierra según avanza y solo el nombre debajo.
+// Superado: anillo entero y ✓. Sin empezar: gris claro con el borde del color y 0 %; al
+// tocarlo, quien supervisa lo empieza (crea la copia en el alumno y abre su página) y quien
+// no, recibe un aviso. Sin orden marcado: cualquiera se puede trabajar. Los avisos, con un
+// punto naranja (el texto, al pasar el ratón)
 
 export type DatosCirculoPrograma = {
   baseId: string
-  etiqueta: string
   nombre: string
   pct: number
   estado: 'dominado' | 'adquisicion' | 'sin_ensenar'
   href: string | null
-  detalle: string
   avisos: string[]
-  actual: boolean
 }
 
 const R = 76
@@ -73,13 +71,13 @@ export default function CirculoPrograma({
         )}
         <text
           x={90}
-          y={sinEmpezar ? 98 : 102}
+          y={102}
           textAnchor="middle"
-          fontSize={sinEmpezar ? 22 : 34}
-          fontWeight={sinEmpezar ? 700 : 900}
+          fontSize={34}
+          fontWeight={900}
           fill={sinEmpezar ? '#64748b' : tinta}
         >
-          {pendiente ? '…' : sinEmpezar ? (disena ? 'Empezar' : '0%') : `${pct}%`}
+          {pendiente ? '…' : `${pct}%`}
         </text>
       </svg>
       {superado && (
@@ -96,7 +94,7 @@ export default function CirculoPrograma({
     </span>
   )
 
-  const clase = `group flex w-full flex-col items-center rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-slate-300 ${p.actual ? '' : 'px-[6%]'}`
+  const clase = 'group flex w-full flex-col items-center rounded-3xl px-[6%] outline-none focus-visible:ring-4 focus-visible:ring-slate-300'
   const etiquetaAria = `${p.nombre}: ${sinEmpezar ? 'sin empezar' : superado ? 'superado' : `${pct}%`}`
 
   return (
@@ -125,23 +123,7 @@ export default function CirculoPrograma({
           {figura}
         </button>
       )}
-      <div className="min-w-0 space-y-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          {p.etiqueta}
-          {p.actual && <span className="ml-1.5 rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] text-white">toca ahora</span>}
-        </p>
-        <p className="text-sm font-extrabold leading-tight text-slate-900 sm:text-base">{p.nombre}</p>
-        <p className="text-xs leading-snug text-slate-500">{p.detalle}</p>
-        {p.avisos.length > 0 && (
-          <ul className="mt-1 space-y-0.5">
-            {p.avisos.map((a) => (
-              <li key={a} className="text-[11px] leading-snug text-orange-700">
-                {a}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="min-w-0 text-sm font-extrabold leading-tight text-slate-900 sm:text-base">{p.nombre}</p>
     </li>
   )
 }

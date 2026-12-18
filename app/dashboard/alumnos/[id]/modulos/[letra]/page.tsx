@@ -1,9 +1,8 @@
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../../permisos'
-import { cargarModulos, type ProgramaModulo } from '../cargar-modulos'
+import { cargarModulos } from '../cargar-modulos'
 import CirculoPrograma, { type DatosCirculoPrograma } from '../circulo-programa'
-import { textoUltimoDato } from '../presentacion'
 import { COLOR_MODULO } from '../../../../../logo-circulos'
 
 // Un área del alumno, a la que se entra desde su círculo de la ficha: su camino de programas,
@@ -17,8 +16,11 @@ type Tono = { color: string; tinta: string }
 const AMARILLO: Tono = { color: COLOR_MODULO.naming, tinta: '#111111' }
 const AZUL: Tono = { color: COLOR_MODULO.aarring, tinta: '#ffffff' }
 const ROJO: Tono = { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' }
+// Nombres cortos en los círculos de Naming (usuario, 2026-12-18): las etapas no van en
+// orden obligado (se puede trabajar el naming como prueba o para ver si emerge)
+const NOMBRE_CORTO: Record<string, string> = { N1: 'Imitación motora', N2: 'Imitación vocal', N3: 'Oyente', N4: 'Naming' }
 const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string; tono: Tono }> = {
-  n: { letras: ['N'], tono: AMARILLO },
+  n: { letras: ['N'], subtitulo: 'Aprender a nombrar', tono: AMARILLO },
   r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales', tono: AZUL },
   le: { letras: ['L', 'E'], titulo: 'Lectoescritura', subtitulo: 'Lectura y escritura', tono: ROJO },
   l: { letras: ['L'], tono: ROJO },
@@ -41,24 +43,16 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const titulo = area.titulo ?? deArea[0].nombre
   const subtitulo = area.subtitulo ?? deArea[0].subtitulo
 
-  // Resumen del área: en Lectoescritura, Lectura y Escritura juntas (como su círculo en la ficha)
-  const programas = deArea.flatMap((m) => m.programas)
-  const actuales = new Set(deArea.map((m) => m.actual?.baseId).filter(Boolean))
-  const dominados = deArea.reduce((s, m) => s + m.dominados, 0)
-  const enCurso = deArea.reduce((s, m) => s + m.enCurso, 0)
-  const pct = programas.length ? Math.round(programas.reduce((s, p) => s + p.pct, 0) / programas.length) : 0
-  const esNaming = deArea.length === 1 && deArea[0].letra === 'N'
+  // Cada programa, un círculo con su porcentaje; sin resumen escrito ni orden marcado (el
+  // porcentaje ya lo dice y cualquier programa se puede trabajar)
   const circulos: DatosCirculoPrograma[] = deArea.flatMap((m) =>
-    m.programas.map((p, i) => ({
+    m.programas.map((p) => ({
       baseId: p.baseId,
-      etiqueta: esNaming ? `Etapa ${i + 1}` : deArea.length > 1 ? m.nombre : (p.codigo ?? ''),
-      nombre: p.nombre,
+      nombre: (p.codigo && NOMBRE_CORTO[p.codigo]) || p.nombre,
       pct: p.pct,
       estado: p.estado,
       href: p.href,
-      detalle: detalle(p, disena),
       avisos: p.avisos,
-      actual: actuales.has(p.baseId),
     }))
   )
   // Naming (4) y Lectoescritura (2) en una fila; AARRing (12) en rejilla
@@ -74,17 +68,6 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{titulo}</h1>
         {subtitulo && <p className="text-sm text-slate-500">{subtitulo}</p>}
-        <p className="mt-2 text-sm text-slate-600">
-          <span className="font-semibold tabular-nums">{dominados}</span> de {programas.length}{' '}
-          {esNaming ? 'etapas superadas' : programas.length === 1 ? 'programa superado' : 'programas superados'}
-          {enCurso > 0 && (
-            <>
-              {' '}
-              · <span className="tabular-nums">{enCurso}</span> en curso
-            </>
-          )}{' '}
-          · <span className="font-semibold tabular-nums">{pct}%</span> del camino
-        </p>
       </div>
       <ol className={`mx-auto grid gap-x-4 gap-y-8 sm:gap-x-6 ${rejilla}`}>
         {circulos.map((c) => (
@@ -93,10 +76,4 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       </ol>
     </div>
   )
-}
-
-function detalle(p: ProgramaModulo, disena: boolean) {
-  if (!p.href) return disena ? 'Sin empezar · toca para empezar' : 'Sin empezar · lo empieza quien supervisa'
-  const fases = p.fases ? `${p.fases.hechas} de ${p.fases.total} fases` : p.estado === 'dominado' ? 'Superado' : 'En curso'
-  return `${p.estado === 'dominado' && p.fases ? 'Superado' : fases} · ${textoUltimoDato(p.ultimoDato)}`
 }
