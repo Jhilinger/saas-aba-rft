@@ -63,7 +63,8 @@ function Camino({ modulo, alumnoId, disena, conTitulo }: { modulo: Modulo; alumn
               {' '}
               · <span className="tabular-nums">{modulo.enCurso}</span> en curso
             </>
-          )}
+          )}{' '}
+          · <span className="font-semibold tabular-nums">{modulo.pct}%</span> del camino
         </p>
       </div>
       <ol className="space-y-3">
@@ -84,6 +85,11 @@ function Camino({ modulo, alumnoId, disena, conTitulo }: { modulo: Modulo; alumn
                   <p className="text-base font-semibold text-slate-800">{p.nombre}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className={`rounded-full px-2 py-0.5 font-medium ${estado.color}`}>{estado.texto}</span>
+                    {p.fases && p.estado !== 'dominado' && (
+                      <span className="font-medium text-slate-700 tabular-nums">
+                        {p.fases.hechas} de {p.fases.total} fases · {p.pct}%
+                      </span>
+                    )}
                     {p.href && <span>{textoUltimoDato(p.ultimoDato)}</span>}
                   </p>
                 </div>

@@ -40,9 +40,10 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   ]
   const base = `/dashboard/alumnos/${alumnoId}`
 
+  // Avance de un área: la media del de sus programas (Lectoescritura reúne dos módulos)
   const pct = (ms: Modulo[]) => {
-    const total = ms.reduce((s, m) => s + m.programas.length, 0)
-    return total ? Math.round((ms.reduce((s, m) => s + m.dominados, 0) / total) * 100) : 0
+    const ps = ms.flatMap((m) => m.programas)
+    return ps.length ? Math.round(ps.reduce((s, p) => s + p.pct, 0) / ps.length) : 0
   }
   const de = (letra: string) => modulos.find((m) => m.letra === letra)
   const [n, r, l, e] = [de('N'), de('R'), de('L'), de('E')]

@@ -3,6 +3,8 @@ import { cargarEstructuraCurriculo } from '../../../curriculo/estructura-servido
 import { calcularAvisosSecuencia } from '../../../curriculo/secuencia'
 import { cargarProgresoAlumno } from '../progreso/cargar-progreso'
 import type { EstadoPrograma } from '../progreso/progreso-curriculo'
+import type { ResumenFases } from '../../../fases-programa'
+import { cargarFasesAlumno } from './fases-alumno'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -21,6 +23,10 @@ export type ProgramaModulo = {
   href: string | null
   ultimoDato: string | null
   avisos: string[]
+  // Fases superadas (null si aún no se ha empezado o no tiene fases que contar)
+  fases: ResumenFases | null
+  // Avance: fases superadas sobre el total; superado = 100; sin empezar = 0
+  pct: number
 }
 
 export type Modulo = {
@@ -31,6 +37,8 @@ export type Modulo = {
   programas: ProgramaModulo[]
   dominados: number
   enCurso: number
+  // Avance del módulo: la media del de sus programas (cada programa pesa lo mismo)
+  pct: number
   ultimoDato: string | null
   // El que toca: el primero en curso; si no hay, el primero sin empezar
   actual: ProgramaModulo | null
@@ -40,7 +48,7 @@ export const rutaModulo = (alumnoId: string, letra: string) => `/dashboard/alumn
 
 export async function cargarModulos(supabase: Supabase, alumno: { id: string; clinica_id: string | null }): Promise<Modulo[]> {
   const estructura = await cargarEstructuraCurriculo(supabase)
-  const [progreso, { data: copias }, { data: requisitos }] = await Promise.all([
+  const [progreso, { data: copias }, { data: requisitos }, fases] = await Promise.all([
     cargarProgresoAlumno(supabase, alumno, estructura),
     supabase
       .from('programas_alumno')
@@ -49,6 +57,7 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
       .order('fecha', { referencedTable: 'conjuntos_estimulos_alumno.bloques_ensayo', ascending: false })
       .limit(1, { referencedTable: 'conjuntos_estimulos_alumno.bloques_ensayo' }),
     supabase.from('requisitos_programa').select('programa_base_id, requisito_id'),
+    cargarFasesAlumno(supabase, alumno.id),
   ])
 
   // Último dato de cada programa (ABA por sus conjuntos; RFT por sus bloques)
@@ -86,7 +95,9 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
     const letra = letraDe.get(n.numero)
     if (!letra) return []
     const lista: ProgramaModulo[] = n.dominios.flatMap((d) =>
-      d.programas.map((p) => ({
+      d.programas.map((p) => {
+        const f = p.href ? (fases.get(p.id) ?? null) : null
+        return {
         baseId: p.id,
         codigo: p.codigo,
         nombre: p.nombre,
@@ -97,7 +108,10 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
           ...(avisosSecuencia.has(d.id) ? [avisosSecuencia.get(d.id)!] : []),
           ...(sinProgreso ? [] : (requisitosDe.get(p.id) ?? []).filter((r) => !dominados.has(r) && nombre.has(r)).map((r) => `Requisito previo sin dominar: ${nombre.get(r)}`)),
         ],
-      }))
+        fases: f,
+        pct: p.estado === 'dominado' ? 100 : f && f.total ? Math.round((f.hechas / f.total) * 100) : 0,
+        }
+      })
     )
     if (!lista.length) return []
     return [{
@@ -108,6 +122,7 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
       programas: lista,
       dominados: lista.filter((p) => p.estado === 'dominado').length,
       enCurso: lista.filter((p) => p.estado === 'adquisicion').length,
+      pct: Math.round(lista.reduce((s, p) => s + p.pct, 0) / lista.length),
       ultimoDato: lista.map((p) => p.ultimoDato).filter((f): f is string => !!f).sort().at(-1) ?? null,
       actual: lista.find((p) => p.estado === 'adquisicion') ?? lista.find((p) => p.estado === 'sin_ensenar') ?? null,
     }]

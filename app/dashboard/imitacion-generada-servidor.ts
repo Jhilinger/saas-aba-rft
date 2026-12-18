@@ -45,7 +45,7 @@ export async function cargarFases(supabase: Supabase, programaAlumnoId: string) 
     .maybeSingle()
   const def = defPorBase(programa?.programa_base_id)
   if (!programa || !def) return null
-  const [{ data: filas }, { data: banco }] = await Promise.all([
+  const [{ data: filas, error: errorFilas }, { data: banco, error: errorBanco }] = await Promise.all([
     supabase
       .from('conjuntos_estimulos_alumno')
       .select('id, nombre, estado, orden, paso, estimulos_alumno(id, nombre, modelo_id, orden), bloques_ensayo(fecha, fase, porcentaje, aciertos, total_ensayos, ensayos_aba_detalle(estimulo_id, correcto, ayuda))')
@@ -57,6 +57,12 @@ export async function cargarFases(supabase: Supabase, programaAlumnoId: string) 
       .eq('activo', true)
       .or(`alumno_id.is.null,alumno_id.eq.${programa.alumno_id}`),
   ])
+  // Si la consulta falla (p. ej., se corta por tiempo), no hay datos: con una lista vacía el motor
+  // creería que no se ha hecho nada y volvería a crear el primer sondeo
+  if (errorFilas || errorBanco) {
+    console.error('cargarFases: no se han podido leer los conjuntos', programaAlumnoId, (errorFilas ?? errorBanco)?.message)
+    return null
+  }
   const todos = filas ?? []
   const conjuntos: ConjuntoFase[] = todos.flatMap((c) => {
     const paso = leerPaso(c.paso)
