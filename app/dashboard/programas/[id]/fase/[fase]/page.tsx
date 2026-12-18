@@ -26,7 +26,7 @@ export default async function FasePage({ params }: { params: Promise<{ id: strin
 
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, nombre, alumno_id, porcentaje_dominio, programa_base_id, alumnos(nombre_anonimizado)')
+    .select('id, nombre, alumno_id, porcentaje_dominio, ensayos_por_bloque, bloques_para_dominio, programa_base_id, alumnos(nombre_anonimizado)')
     .eq('id', id)
     .single()
   if (!programa) notFound()
@@ -91,6 +91,19 @@ export default async function FasePage({ params }: { params: Promise<{ id: strin
           {disena && <BotonSuperada programaAlumnoId={id} fase={fase} superada={estado.superada} />}
         </div>
       </div>
+
+      <Panel className="grid grid-cols-2 gap-3 p-4 text-sm sm:p-5">
+        <div>
+          <span className="font-semibold text-slate-700">Ensayos por bloque</span>
+          <p className="text-slate-700">{programa.ensayos_por_bloque}</p>
+        </div>
+        <div>
+          <span className="font-semibold text-slate-700">Criterio de dominio de cada conjunto</span>
+          <p className="text-slate-700">
+            {programa.bloques_para_dominio} bloques al {programa.porcentaje_dominio}%
+          </p>
+        </div>
+      </Panel>
 
       <ProgramaAbaTabs
         inicial={lista.length ? 'evolucion' : 'conjuntos'}

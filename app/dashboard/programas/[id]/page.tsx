@@ -135,16 +135,19 @@ export default async function ProgramaAlumnoPage({
     <div>
       <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre }]} />
       <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre}</h1>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        {programa.area && <span>{programa.area}</span>}
-        <EstadoProgramaSelector
-          programaAlumnoId={programa.id}
-          alumnoId={programa.alumno_id}
-          estadoActual={programa.estado}
-          variante={programa.formato_recogida === 'ensayo_discreto' ? 'habilidad' : 'conducta'}
-          soloLectura={!disena}
-        />
-      </div>
+      {/* Con fases de gestión manual, el avance lo dan las fases: sin área ni selector de estado */}
+      {!esManual(defPorBase(programa.programa_base_id)) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          {programa.area && <span>{programa.area}</span>}
+          <EstadoProgramaSelector
+            programaAlumnoId={programa.id}
+            alumnoId={programa.alumno_id}
+            estadoActual={programa.estado}
+            variante={programa.formato_recogida === 'ensayo_discreto' ? 'habilidad' : 'conducta'}
+            soloLectura={!disena}
+          />
+        </div>
+      )}
     </div>
   )
 
@@ -302,8 +305,9 @@ export default async function ProgramaAlumnoPage({
   // Programas con fases (Imitación Generalizada, Imitación Vocal): la app crea el conjunto que toca
   // antes de listarlos
   const defFases = defPorBase(programa.programa_base_id)
-  // Gestión manual (Imitación motora, usuario, 2026-12-18): un círculo por fase con su avance;
-  // cada fase lleva a su ficha, con sus conjuntos, su toma de datos y su gráfico
+  // Gestión manual (Imitación motora, usuario, 2026-12-18): solo un círculo por fase con su avance,
+  // sin la tarjeta general del programa; cada fase lleva a su ficha, que hace de programa propio
+  // (criterio, conjuntos, toma de datos y gráfico)
   if (defFases && esManual(defFases)) {
     const d = await cargarFases(supabase, id)
     const nombresFase = (await textosServidor()).imitacion.fases as Record<string, { nombre: string } | undefined>
@@ -325,7 +329,6 @@ export default async function ProgramaAlumnoPage({
             />
           ))}
         </RejillaCirculos>
-        {infoPanel}
       </div>
     )
   }
