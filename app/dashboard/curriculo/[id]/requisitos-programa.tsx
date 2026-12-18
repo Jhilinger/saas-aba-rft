@@ -47,7 +47,7 @@ export default function RequisitosPrograma({
       <div>
         <h2 className="font-semibold text-slate-700">Requisitos previos</h2>
         <p className="text-xs text-slate-500">
-          Al importar este programa en un PEI se avisa si el alumno todavía no los ha dominado.
+          Al empezar este programa con un alumno se avisa si el alumno todavía no los ha dominado.
         </p>
       </div>
 

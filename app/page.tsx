@@ -449,7 +449,7 @@ export default async function Home() {
             titulo="El currículo te lleva de la mano"
             texto="La app te propone el siguiente programa según lo que el alumno ya domina, con las clases y los estímulos preparados."
             items={[
-              'Evaluación inicial y PEI que se arma solo desde el currículo.',
+              'Tres áreas (Naming, AARRing y Lectoescritura) con su camino ya trazado.',
               'Clases y estímulos propuestos, con más de 1.400 imágenes.',
               'Ideal para empezar o para equipos con poca experiencia en RFT.',
             ]}

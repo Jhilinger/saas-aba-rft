@@ -31,7 +31,7 @@ const ARTICULOS_POR_ROL: Record<string, Articulo[]> = {
     {
       href: '/dashboard/ayuda/dia-a-dia-terapeuta',
       titulo: 'Tu día a día como terapeuta',
-      resumen: 'Toma de datos en el PEI, preferencias y progreso.',
+      resumen: 'Toma de datos en cada área, preferencias y progreso.',
     },
     {
       href: '/dashboard/ayuda/glosario-rft',

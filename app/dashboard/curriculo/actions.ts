@@ -545,7 +545,6 @@ export async function clonarPrograma(id: string) {
   }
 
   revalidatePath('/dashboard/curriculo')
-  revalidatePath('/dashboard/mis-programas')
   return { success: true, id: nuevo.id }
 }
 

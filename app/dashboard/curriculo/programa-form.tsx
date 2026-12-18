@@ -54,7 +54,7 @@ export default function ProgramaForm({ esGlobal, estructura }: { esGlobal: boole
       {!esGlobal && (
         <p className="-mt-2 text-sm text-slate-500">
           Los programas complementarios no forman parte del currículo: no tienen nivel ni dominio, no cuentan en
-          los porcentajes de progreso y no bloquean la secuencia del PEI.
+          los porcentajes de progreso y no bloquean el camino de cada área.
         </p>
       )}
 

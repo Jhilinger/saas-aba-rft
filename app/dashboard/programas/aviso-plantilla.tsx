@@ -50,7 +50,7 @@ export default function AvisoPlantilla({
       <div className="flex flex-col gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-sky-900">
           <strong>La plantilla de este programa ha cambiado de tipo.</strong> Su contenido nuevo no se
-          puede aplicar a esta copia; para usarlo, importa de nuevo el programa en el PEI.
+          puede aplicar a esta copia; para usarlo, vuelve a empezar el programa desde su área.
         </p>
         <Button variant="secondary" onClick={descartar} disabled={isPending} className="shrink-0">
           Entendido

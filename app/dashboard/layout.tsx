@@ -1,5 +1,4 @@
 import { createClient } from '@/utils/supabase/server'
-import { puedeDisenar } from './permisos'
 import { redirect } from 'next/navigation'
 import { logout } from '../logout-action'
 import MobileNav from './mobile-nav'
@@ -27,17 +26,13 @@ function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
       { href: '/dashboard', label: 'Inicio' },
       { href: '/dashboard/facturacion', label: 'Suscripción', grupo: 'centro' },
       { href: '/dashboard/curriculo-base', label: 'Currículo', grupo: 'centro' },
-      { href: '/dashboard/curriculo', label: 'Programas de la clínica', grupo: 'centro' },
       { href: '/dashboard/informes-lote', label: 'Informes en lote', grupo: 'centro' },
       { href: '/dashboard/equipo', label: 'Terapeutas', grupo: 'perfiles' },
       { href: '/dashboard/alumnos', label: 'Alumnos', grupo: 'perfiles' },
       { href: '/dashboard/ayuda', label: 'Ayuda' }
     ]
     if (tambienTerapeuta) {
-      enlaces.push(
-        { href: '/dashboard/mis-alumnos', label: 'Mis Alumnos', grupo: 'trabajo' },
-        { href: '/dashboard/mis-programas', label: 'Mis programas', grupo: 'trabajo' }
-      )
+      enlaces.push({ href: '/dashboard/mis-alumnos', label: 'Mis Alumnos', grupo: 'trabajo' })
     }
     return enlaces
   }
@@ -47,7 +42,6 @@ function construirEnlaces(rol: string, tambienTerapeuta: boolean): Enlace[] {
       { href: '/dashboard', label: 'Inicio' },
       { href: '/dashboard/mis-alumnos', label: 'Mis Alumnos' },
       { href: '/dashboard/curriculo-base', label: 'Currículo' },
-      { href: '/dashboard/mis-programas', label: 'Mis programas' },
       { href: '/dashboard/ayuda', label: 'Ayuda' }
     ]
   }
@@ -85,11 +79,8 @@ export default async function DashboardLayout({
     redirect('/login?error=' + encodeURIComponent('Tu cuenta ha sido desactivada. Contacta con tu clínica.'))
   }
 
-  // «Mis programas» es diseño: sin ese permiso el terapeuta no lo ve
-  const disena = await puedeDisenar(supabase)
-  const enlacesRol = construirEnlaces(perfil?.rol ?? '', perfil?.tambien_terapeuta ?? false).filter(
-    (e) => disena || e.href !== '/dashboard/mis-programas'
-  )
+  // Sin programas complementarios (retirados el 2026-12-18): solo el currículo
+  const enlacesRol = construirEnlaces(perfil?.rol ?? '', perfil?.tambien_terapeuta ?? false)
   // Revisores de traducciones (profesional del país, lo asigna el superadmin)
   if (perfil?.revisa_idioma && perfil.rol !== 'superadmin') enlacesRol.push({ href: '/dashboard/idiomas', label: textosDe(IDIOMA_BASE).idiomas.menu })
 

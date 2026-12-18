@@ -70,19 +70,12 @@ export default async function ProgramaDetallePage({
     perfil.rol === 'superadmin' ||
     (perfil.rol === 'clinica_admin' && programa.clinica_id !== null && programa.clinica_id === perfil.clinica_id) ||
     (perfil.rol === 'terapeuta' && programa.creado_por === perfil.id)
-  const puedeVer =
-    puedeEditar ||
-    programa.clinica_id === null ||
-    (programa.clinica_id === perfil.clinica_id && programa.visibilidad === 'clinica')
+  // Solo el currículo global: los programas complementarios se retiraron el 2026-12-18
+  const puedeVer = programa.clinica_id === null
 
   if (!puedeVer) redirect('/dashboard')
   const soloLectura = !puedeEditar || !(await puedeDisenar(supabase))
-  const migaCurriculo =
-    programa.clinica_id === null
-      ? { label: 'Currículo', href: perfil.rol === 'superadmin' ? '/dashboard/curriculo' : '/dashboard/curriculo-base' }
-      : programa.visibilidad === 'privado'
-        ? { label: 'Mis programas', href: '/dashboard/mis-programas' }
-        : { label: 'Programas de la clínica', href: '/dashboard/curriculo' }
+  const migaCurriculo = { label: 'Currículo', href: perfil.rol === 'superadmin' ? '/dashboard/curriculo' : '/dashboard/curriculo-base' }
 
   const { data: conjuntosOriginal } = await supabase
     .from('conjuntos_estimulos_base')
@@ -157,7 +150,7 @@ export default async function ProgramaDetallePage({
           </div>
         ) : (
           <p className="text-sm text-slate-500">
-            {programa.clinica_id === null ? 'Sin dominio asignado' : `Programa complementario · ${programa.area}`}
+            Sin dominio asignado
           </p>
         )}
       </div>

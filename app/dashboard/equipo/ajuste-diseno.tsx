@@ -13,12 +13,12 @@ const OPCIONES: { valor: Modo; titulo: string; texto: string }[] = [
     valor: 'supervisores',
     titulo: 'Los supervisores',
     texto:
-      'Tú y los terapeutas que marques como supervisores diseñáis los PEI, configuráis los programas, cambiáis estados, valoráis y generáis informes. El resto toma datos y consulta.',
+      'Tú y los terapeutas que marques como supervisores empezáis los programas de cada área, los configuráis, cambiáis estados, valoráis y generáis informes. El resto toma datos y consulta.',
   },
   {
     valor: 'terapeutas',
     titulo: 'Cada terapeuta',
-    texto: 'Cada terapeuta diseña y gestiona el PEI de los alumnos que tiene asignados.',
+    texto: 'Cada terapeuta empieza y gestiona los programas de los alumnos que tiene asignados.',
   },
 ]
 
@@ -30,7 +30,7 @@ export function AjusteDiseno({ modo }: { modo: Modo }) {
   return (
     <Panel className="space-y-3 p-4 sm:p-5">
       <div>
-        <p className="font-medium text-slate-800">¿Quién diseña los PEI?</p>
+        <p className="font-medium text-slate-800">¿Quién diseña la intervención?</p>
         <p className="text-sm text-slate-500">La toma de datos y la entrevista inicial están siempre abiertas a todo el equipo.</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">

@@ -12,12 +12,9 @@ import { crearCodificador } from '../../curriculo/estructura'
 import { cargarEstructuraCurriculo } from '../../curriculo/estructura-servidor'
 import { usaNamingGenerado } from '../../naming-generado'
 
-type TipoPrograma = 'aba_clasico' | 'rft' | 'conducta'
-
-// Importa un programa (del Currículo base, Programas de la clínica o Mis programas
-// — los 3 viven en la misma tabla programas_base): copia sus conjuntos y
+// Importa un programa del Currículo base (programas_base): copia sus conjuntos y
 // estímulos (solo aplica de verdad a ABA; en RFT solo se copian los metadatos)
-// La secuencia del currículo solo avisa en el selector del PEI: no bloquea.
+// La secuencia del currículo no bloquea: lo usa «Empezar» en cada módulo.
 export async function importarPrograma(alumnoId: string, programaBaseId: string) {
   const supabase = await createClient()
   if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
@@ -83,7 +80,7 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
 
   if (insertError) {
     if (insertError.code === '23505') {
-      return { error: `"${base.nombre}" ya está importado en el PEI de este alumno. No se puede añadir dos veces.` }
+      return { error: `"${base.nombre}" ya está empezado con este alumno. No se puede añadir dos veces.` }
     }
     return { error: insertError.message }
   }
@@ -185,33 +182,6 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
       }
     }
   }
-
-  revalidatePath(`/dashboard/alumnos/${alumnoId}`)
-  return { success: true }
-}
-
-// Crea un programa 100% personalizado, sin plantilla base
-export async function crearProgramaPersonalizado(
-  alumnoId: string,
-  nombre: string,
-  tipo: TipoPrograma,
-  area: string
-) {
-  const supabase = await createClient()
-  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'No autenticado' }
-
-  const { error } = await supabase.from('programas_alumno').insert({
-    alumno_id: alumnoId,
-    programa_base_id: null,
-    nombre,
-    tipo,
-    area: area || 'General',
-    terapeuta_id: user.id,
-  })
-
-  if (error) return { error: error.message }
 
   revalidatePath(`/dashboard/alumnos/${alumnoId}`)
   return { success: true }

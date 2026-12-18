@@ -8,7 +8,7 @@ import { CAMPOS_PLANTILLA, compararConPlantilla, type CampoPlantilla } from './p
 function revalidarPrograma(programaAlumnoId: string, alumnoId: string) {
   revalidatePath(`/dashboard/programas/${programaAlumnoId}`)
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
-  revalidatePath(`/dashboard/alumnos/${alumnoId}/pei`)
+  revalidatePath(`/dashboard/alumnos/${alumnoId}`, 'layout')
 }
 
 // Aplica a la copia del PEI los campos elegidos de su plantilla y, si se pide,

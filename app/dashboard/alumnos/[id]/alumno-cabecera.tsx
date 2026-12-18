@@ -17,11 +17,9 @@ const SECCIONES: [string, string][] = [
   ['/modulos/le', 'Lectoescritura'],
   ['/modulos/l', 'Lectura'],
   ['/modulos/e', 'Escritura'],
-  ['/pei', 'PEI'],
   ['/valoracion', 'Punto de partida'],
   ['/progreso', 'Progreso'],
   ['/preferencias', 'Preferencias del alumno'],
-  ['/sesion', 'Sesión de hoy'],
   ['/conducta', 'Registro de conducta'],
 ]
 

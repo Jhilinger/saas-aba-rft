@@ -27,8 +27,8 @@ export default function PrimerosPasosAdminPage() {
           </p>
           <p className="mt-2">
             Si tú mismo también atiendes a alumnos como terapeuta, activa el interruptor
-            "También soy terapeuta" — esto añade las secciones de trabajo diario (Mis Alumnos y
-            Mis programas) a tu propio menú, sin necesitar una segunda cuenta.
+            «También soy terapeuta» — esto añade la sección de trabajo diario (Mis Alumnos)
+            a tu propio menú, sin necesitar una segunda cuenta.
           </p>
         </section>
 
@@ -40,44 +40,25 @@ export default function PrimerosPasosAdminPage() {
             su identidad) y su fecha de nacimiento.
           </p>
           <p className="mt-2">
-            Asigna al menos un terapeuta a cada alumno — puedes marcar uno como "principal" si
+            Asigna al menos un terapeuta a cada alumno — puedes marcar uno como «principal» si
             trabajan varios terapeutas con el mismo alumno.
           </p>
         </section>
 
         <section>
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">3. Añade programas complementarios si los necesitas</h2>
+          <h2 className="mb-2 text-lg font-semibold text-slate-900">3. Empieza el camino de cada alumno</h2>
           <p>
-            Todos los alumnos trabajan con el Currículo Base, organizado en cuatro módulos: Naming, Operantes Relacionales, Lectura y Escritura. Al asignar
-            un programa a un alumno, el terapeuta puede adaptar sus estímulos y materiales a ese niño. Si
-            tu equipo necesita trabajar algo que no está en el currículo (autonomía, conducta, habilidades
-            concretas…), créalo en{' '}
-            <Link href="/dashboard/curriculo" className="text-indigo-600 hover:underline">Programas de la clínica</Link>.
-            Estos programas complementarios no cuentan en los porcentajes de progreso ni bloquean la secuencia
-            del PEI.
+            Entra en la ficha de cada alumno: verás tres círculos (<strong>Naming</strong>,{' '}
+            <strong>AARRing</strong> y <strong>Lectoescritura</strong>) con lo que lleva superado.
+            Al tocar uno se abre el camino de esa área, con las fases de cada programa.
           </p>
           <p className="mt-2">
-            No hace falta crear ninguno para empezar: puedes añadirlos sobre la marcha, a medida
-            que los necesites para algún alumno.
-          </p>
-               </section>
-
-        <section>
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">4. Haz la evaluación inicial</h2>
-          <p>
-            Entra en la ficha de cada alumno → <strong>Valoración</strong>. Ahí puedes hacer una
-            evaluación secuencial rápida (con reglas de parada configurables) tanto en Aprendizaje
-            Directo (ABA) como en Aprendizaje Relacional (RFT), para saber de dónde parte el alumno
-            antes de empezar a intervenir.
-          </p>
-          <p className="mt-2">
-            Los programas que el alumno todavía no domina se pueden importar directamente a su PEI
-            como línea base, con un solo clic.
-          </p>
+            Quien supervisa pulsa <strong>Empezar</strong> en el programa que toca y la app lo
+            prepara con su primera fase.</p>
         </section>
 
         <section>
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">5. Ya está todo listo para trabajar</h2>
+          <h2 className="mb-2 text-lg font-semibold text-slate-900">4. Ya está todo listo para trabajar</h2>
           <p>
             Con el equipo, los alumnos y el currículo configurados, tus terapeutas ya pueden entrar
             a tomar datos y hacer seguimiento del progreso. Como administrador,

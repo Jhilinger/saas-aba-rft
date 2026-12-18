@@ -1459,7 +1459,7 @@ const es = {
     etapas: { sondeo: 'Sondeo', ensenar: 'Enseñar', uno: 'Uno a uno', dos: 'Dos alternados', emparejar: 'Emparejar', papel: 'En papel' } as Record<string, string>,
     avisoLectura: {
       sinSuperar: (fase: string) => `Ojo: todavía no ha superado «${fase}» en «Leer». El dictado se apoya en leerlo; puede seguir, pero si falla, trabaje antes esa fase de lectura.`,
-      sinPrograma: 'Ojo: «Leer» no está en su PEI. El dictado se apoya en leer lo que se dicta; compruebe que lo lee.',
+      sinPrograma: 'Ojo: este alumno no ha empezado «Leer». El dictado se apoya en leer lo que se dicta; compruebe que lo lee.',
     },
     niveles: { 1: 'paso 1: repasar', 2: 'paso 2: puntos', 3: 'paso 3: inicio y flecha', 4: 'paso 4: copiar', 5: 'paso 5: de memoria' } as Record<number, string>,
     papel: (ronda: number, aciertos: number, total: number) => `En papel ${ronda}: ${aciertos} de ${total}`,
@@ -1510,7 +1510,7 @@ const es = {
       guardar: 'Guardar y empezar',
     },
     motor: {
-      sinPrograma: 'Este alumno no tiene «Imitación Generalizada» en el PEI. La imitación vocal suele ir mejor cuando ya imita movimientos de la cara y la boca.',
+      sinPrograma: 'Este alumno no ha empezado «Imitación Generalizada». La imitación vocal suele ir mejor cuando ya imita movimientos de la cara y la boca.',
       pendiente: 'Aún no ha superado la fase «Cara y boca» de Imitación Generalizada. Puede empezar igualmente, pero la imitación vocal suele ir mejor después.',
     },
     propios: 'Modelos propios',
