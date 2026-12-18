@@ -2,15 +2,15 @@ import Link from 'next/link'
 import { COLOR_MODULO } from '../logo-circulos'
 
 // Un círculo con porcentaje que lleva a una página (fases de un programa; usuario, 2026-12-18):
-// anillo que se cierra según avanza, ✓ si está superado y el nombre debajo. Mismo dibujo que los
+// anillo que se cierra según avanza, el porcentaje y el nombre debajo (superado = 100 %, sin marca aparte). Mismo dibujo que los
 // círculos de las áreas
 const R = 76
 const LARGO = 2 * Math.PI * R
 
 // Color del área a la que pertenece un programa con fases: Lectoescritura (rojo) para la escritura;
-// el resto, Naming (amarillo)
+// el resto, Naming (verde)
 export function tonoPrograma(gen: string): { color: string; tinta: string } {
-  return gen === 'escribir' || gen === 'trazos' ? { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' } : { color: COLOR_MODULO.naming, tinta: '#111111' }
+  return gen === 'escribir' || gen === 'trazos' ? { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' } : { color: COLOR_MODULO.naming, tinta: '#ffffff' }
 }
 
 export type DatosCirculoAvance = { k: string; nombre: string; pct: number; superado: boolean; href: string }
@@ -21,7 +21,7 @@ export function RejillaCirculos({ children, cuantos }: { children: React.ReactNo
   return <ol className={`mx-auto grid gap-x-4 gap-y-8 sm:gap-x-6 ${rejilla}`}>{children}</ol>
 }
 
-export default function CirculoAvance({ c, color }: { c: DatosCirculoAvance; color: string; tinta?: string }) {
+export default function CirculoAvance({ c, color, tinta }: { c: DatosCirculoAvance; color: string; tinta: string }) {
   const pct = c.superado ? 100 : c.pct
   return (
     <li className="flex min-w-0 flex-col items-center gap-2 text-center">
@@ -47,12 +47,10 @@ export default function CirculoAvance({ c, color }: { c: DatosCirculoAvance; col
               />
             )}
             <circle cx={90} cy={90} r={60} fill={color} />
+            <text x={90} y={99} textAnchor="middle" fontSize={26} fontWeight={800} fill={tinta}>
+              {pct}%
+            </text>
           </svg>
-          {c.superado && (
-            <span className="absolute right-[6%] top-[6%] flex h-[22%] w-[22%] items-center justify-center rounded-full bg-emerald-600 text-sm font-black text-white shadow ring-2 ring-white sm:text-base">
-              ✓
-            </span>
-          )}
         </span>
       </Link>
       <p className="min-w-0 text-sm font-extrabold leading-tight text-slate-900 sm:text-base">{c.nombre}</p>

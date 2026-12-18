@@ -13,7 +13,7 @@ import { COLOR_MODULO } from '../../../../../logo-circulos'
 // programa lleva a su página, con sus fases. Cada programa es un círculo del color del área
 // con su porcentaje de fases (usuario, 2026-12-18)
 type Tono = { color: string; tinta: string }
-const AMARILLO: Tono = { color: COLOR_MODULO.naming, tinta: '#111111' }
+const VERDE: Tono = { color: COLOR_MODULO.naming, tinta: '#ffffff' }
 const AZUL: Tono = { color: COLOR_MODULO.aarring, tinta: '#ffffff' }
 const ROJO: Tono = { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' }
 // Nombres cortos en los círculos de Naming (usuario, 2026-12-18): las etapas no van en
@@ -31,7 +31,7 @@ function nombreCorto(codigo: string | null, nombre: string) {
   return corto.charAt(0).toUpperCase() + corto.slice(1)
 }
 const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string; tono: Tono }> = {
-  n: { letras: ['N'], subtitulo: 'Aprender a nombrar', tono: AMARILLO },
+  n: { letras: ['N'], subtitulo: 'Aprender a nombrar', tono: VERDE },
   r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales', tono: AZUL },
   le: { letras: ['L', 'E'], titulo: 'Lectoescritura', subtitulo: 'Lectura y escritura', tono: ROJO },
   l: { letras: ['L'], tono: ROJO },

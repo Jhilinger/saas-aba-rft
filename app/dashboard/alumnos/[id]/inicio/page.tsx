@@ -48,7 +48,7 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   const de = (letra: string) => modulos.find((m) => m.letra === letra)
   const [n, r, l, e] = [de('N'), de('R'), de('L'), de('E')]
   const circulos: Circulo[] = [
-    ...(n ? [{ k: 'n', nombre: 'Naming', color: COLOR_MODULO.naming, tinta: '#111111', pct: pct([n]), href: rutaModulo(alumnoId, 'N') }] : []),
+    ...(n ? [{ k: 'n', nombre: 'Naming', color: COLOR_MODULO.naming, tinta: '#ffffff', pct: pct([n]), href: rutaModulo(alumnoId, 'N') }] : []),
     ...(r ? [{ k: 'a', nombre: 'AARRing', color: COLOR_MODULO.aarring, tinta: '#ffffff', pct: pct([r]), href: rutaModulo(alumnoId, 'R') }] : []),
     ...(l || e
       ? [{ k: 'le', nombre: 'Lectoescritura', color: COLOR_MODULO.lectoescritura, tinta: '#ffffff', pct: pct([l, e].filter((x): x is Modulo => !!x)), href: rutaModulo(alumnoId, 'LE') }]

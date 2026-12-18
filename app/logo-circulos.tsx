@@ -1,11 +1,11 @@
 import { useId } from 'react'
 
 // Logo provisional (usuario, 2026-12-18): tres círculos unidos, uno por módulo: arriba
-// Lectoescritura (rojo), abajo Naming (amarillo) y AARRing (azul). Los cruces llevan su propio
-// color (naranja, verde y morado) y el centro, donde se unen los tres, grafito (provisional).
+// Lectoescritura (rojo), abajo Naming (verde desde el 2026-12-18; antes amarillo) y AARRing (azul).
+// Los cruces llevan su propio color (naranja, turquesa y morado) y el centro, donde se unen los tres, grafito (provisional).
 // De momento solo dentro de la app; la web pública y el icono de la pestaña siguen con el anterior
-export const COLOR_MODULO = { naming: '#facc15', aarring: '#1d4ed8', lectoescritura: '#e11d2e' }
-const CRUCE = { ny: '#f97316', na: '#16a34a', ar: '#7c3aed', centro: '#3f3f46' }
+export const COLOR_MODULO = { naming: '#16a34a', aarring: '#1d4ed8', lectoescritura: '#e11d2e' }
+const CRUCE = { ny: '#f97316', na: '#0891b2', ar: '#7c3aed', centro: '#3f3f46' }
 
 export default function LogoCirculos({ className = 'h-8 w-8' }: { className?: string }) {
   const id = useId().replace(/:/g, '')
