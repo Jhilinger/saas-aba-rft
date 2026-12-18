@@ -13,7 +13,8 @@ import { editarAlumno } from './actions'
 
 const SECCIONES: [string, string][] = [
   ['/modulos/n', 'Naming'],
-  ['/modulos/r', 'Operantes Relacionales'],
+  ['/modulos/r', 'AARRing'],
+  ['/modulos/le', 'Lectoescritura'],
   ['/modulos/l', 'Lectura'],
   ['/modulos/e', 'Escritura'],
   ['/pei', 'PEI'],
