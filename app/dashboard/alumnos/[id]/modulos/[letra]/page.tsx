@@ -19,6 +19,17 @@ const ROJO: Tono = { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' }
 // Nombres cortos en los círculos de Naming (usuario, 2026-12-18): las etapas no van en
 // orden obligado (se puede trabajar el naming como prueba o para ver si emerge)
 const NOMBRE_CORTO: Record<string, string> = { N1: 'Imitación motora', N2: 'Imitación vocal', N3: 'Oyente', N4: 'Naming' }
+// En AARRing, el marco sin «Derivar Relaciones (de)» y sin paréntesis (usuario, 2026-12-18)
+const NOMBRE_CORTO_POR_NOMBRE: Record<string, string> = {
+  'Flexibilidad y Fluidez Cognitiva': 'Flexibilidad cognitiva',
+  'Comprensión Relacional': 'Comprensión relacional',
+}
+function nombreCorto(codigo: string | null, nombre: string) {
+  if (codigo && NOMBRE_CORTO[codigo]) return NOMBRE_CORTO[codigo]
+  const sin = nombre.replace(/^Derivar Relaciones (de )?/i, '').replace(/\s*\(.*\)\s*$/, '').trim()
+  const corto = NOMBRE_CORTO_POR_NOMBRE[sin] ?? sin
+  return corto.charAt(0).toUpperCase() + corto.slice(1)
+}
 const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string; tono: Tono }> = {
   n: { letras: ['N'], subtitulo: 'Aprender a nombrar', tono: AMARILLO },
   r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales', tono: AZUL },
@@ -48,7 +59,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const circulos: DatosCirculoPrograma[] = deArea.flatMap((m) =>
     m.programas.map((p) => ({
       baseId: p.baseId,
-      nombre: (p.codigo && NOMBRE_CORTO[p.codigo]) || p.nombre,
+      nombre: nombreCorto(p.codigo, p.nombre),
       pct: p.pct,
       estado: p.estado,
       href: p.href,
