@@ -12,6 +12,8 @@ import {
   bancosDe,
   defFase,
   defPorBase,
+  esManual,
+  leerFaseConjunto,
   leerPaso,
   nombreConjunto,
   recorridoFases,
@@ -40,7 +42,7 @@ const barajar = <T,>(xs: T[]) => {
 export async function cargarFases(supabase: Supabase, programaAlumnoId: string) {
   const { data: programa } = await supabase
     .from('programas_alumno')
-    .select('id, alumno_id, programa_base_id, modelos_descartados, modelos_preferentes, tipo_letra')
+    .select('id, alumno_id, programa_base_id, modelos_descartados, modelos_preferentes, tipo_letra, fases_superadas')
     .eq('id', programaAlumnoId)
     .maybeSingle()
   const def = defPorBase(programa?.programa_base_id)
@@ -85,7 +87,12 @@ export async function cargarFases(supabase: Supabase, programaAlumnoId: string) 
       nombresVistos.add(e.nombre.toLowerCase())
     }
   const maxOrden = todos.reduce((m, c) => Math.max(m, c.orden), 0)
-  return { def, programa, conjuntos, banco: (banco ?? []) as ModeloBanco[], vistos, nombresVistos, maxOrden, preferentes: new Set(programa.modelos_preferentes ?? []) }
+  // Todos los conjuntos con su fase (también los manuales, que el motor no lee)
+  const porFase = todos.flatMap((c) => {
+    const f = leerFaseConjunto(c.paso)
+    return f && f.gen === def.gen ? [{ id: c.id, nombre: c.nombre, estado: c.estado, fase: f.fase }] : []
+  })
+  return { def, programa, conjuntos, porFase, banco: (banco ?? []) as ModeloBanco[], vistos, nombresVistos, maxOrden, preferentes: new Set(programa.modelos_preferentes ?? []) }
 }
 
 type Datos = NonNullable<Awaited<ReturnType<typeof cargarFases>>>
@@ -265,8 +272,12 @@ async function crearConjunto(supabase: Supabase, d: Datos, paso: PasoFase, model
 // o 'lista' (falta la lista inicial de lo que ya hace).
 export async function asegurarFases(supabase: Supabase, programaAlumnoId: string) {
   const aviso: 'noQuedan' | 'lista' | 'letra' | null = null
+  // Gestión manual: el motor no crea nada
+  const d0 = await cargarFases(supabase, programaAlumnoId)
+  if (!d0) return null
+  if (esManual(d0.def)) return { ...recorrido(d0), datos: d0, aviso }
   for (let vuelta = 0; vuelta < 4; vuelta++) {
-    const d = await cargarFases(supabase, programaAlumnoId)
+    const d = vuelta === 0 ? d0 : await cargarFases(supabase, programaAlumnoId)
     if (!d) return null
     const rec = recorrido(d)
     if (d.def.listaInicial && d.programa.modelos_preferentes === null && d.conjuntos.length === 0) return { ...rec, datos: d, aviso: 'lista' as const }
@@ -364,6 +375,26 @@ export async function bajarPasoEscritura(supabase: Supabase, programaAlumnoId: s
 }
 
 export type { DefPrograma }
+
+// Fases de un programa de gestión manual: superada si el terapeuta la dio por superada (o, si aún
+// no ha marcado ninguna, si el motor la superó con sus sondeos antes del cambio); el avance de
+// una fase sin superar es la parte de sus conjuntos dominados
+export type FaseManual = { fase: string; superada: boolean; pct: number; conjuntos: number }
+export function superadasManual(d: Datos): Set<string> {
+  if (d.programa.fases_superadas) return new Set(d.programa.fases_superadas)
+  return new Set(recorrido(d).fases.filter((f) => f.estado === 'superada').map((f) => f.fase))
+}
+export function estadoFasesManual(d: Datos): FaseManual[] {
+  const superadas = superadasManual(d)
+  return d.def.fases
+    .filter((f) => !f.opcional)
+    .map((f) => {
+      const cs = d.porFase.filter((c) => c.fase === f.id)
+      const superada = superadas.has(f.id)
+      const dominados = cs.filter((c) => c.estado === 'dominado' || c.estado === 'mantenimiento').length
+      return { fase: f.id, superada, pct: superada ? 100 : cs.length ? Math.round((dominados / cs.length) * 100) : 0, conjuntos: cs.length }
+    })
+}
 
 // «No tengo este objeto» en la matriz: el objeto se cambia en todas sus combinaciones. Solo si
 // ningún conjunto de la matriz tiene datos; los que no tienen se borran y se vuelven a crear

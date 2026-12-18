@@ -57,6 +57,8 @@ export type DefFase = {
 export type DefPrograma = {
   gen: GenFases
   programaBaseId: string
+  // Nombre en las áreas y en su ficha, si es otro que el del currículo
+  nombreCorto?: string
   banco: string
   fases: DefFase[]
   // Fases cuyos modelos se ofrecen en la lista inicial «ya lo hace»
@@ -71,6 +73,7 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
   imitacion: {
     gen: 'imitacion',
     programaBaseId: ID_IMITACION_GENERALIZADA,
+    nombreCorto: 'Imitación motora',
     banco: 'imitacion',
     fases: [
       { id: 'objetos', numero: '1', tipo: 'banco', conjunto: 'Acciones con objetos' },
@@ -238,6 +241,22 @@ export const LADO_MATRIZ = 5
 
 export const defPorBase = (programaBaseId: string | null | undefined): DefPrograma | null =>
   Object.values(PROGRAMAS_FASES).find((d) => d.programaBaseId === programaBaseId) ?? null
+
+// Programas con fases de gestión manual (usuario, 2026-12-18; de momento, Imitación motora): cada
+// fase es una ficha con sus conjuntos, que crea el terapeuta (la app le propone modelos del banco),
+// su toma de datos y su gráfico; la fase la da por superada el terapeuta. El motor no crea nada
+export const GENS_MANUALES: GenFases[] = ['imitacion']
+export const esManual = (def: DefPrograma | null | undefined) => !!def && GENS_MANUALES.includes(def.gen)
+
+// Fase a la que pertenece un conjunto (de cualquier etapa, también los manuales, cuyo paso lleva
+// etapa 'manual' y el motor no lee)
+export function leerFaseConjunto(p: Json | null | undefined): { gen: GenFases; fase: string } | null {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null
+  const o = p as Record<string, unknown>
+  const def = PROGRAMAS_FASES[o.gen as GenFases]
+  if (!def || !def.fases.some((f) => f.id === o.fase)) return null
+  return { gen: def.gen, fase: o.fase as string }
+}
 
 export const fasesConBanco = (def: DefPrograma) => def.fases.filter((f) => f.tipo === 'banco' || f.tipo === 'escalones').map((f) => f.id)
 // Fases a las que quien diseña puede añadir modelos propios

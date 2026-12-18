@@ -1,7 +1,7 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { defPorBase } from '../../../imitacion-generada'
-import { cargarFases, recorrido } from '../../../imitacion-generada-servidor'
+import { defPorBase, esManual } from '../../../imitacion-generada'
+import { cargarFases, estadoFasesManual, recorrido } from '../../../imitacion-generada-servidor'
 import { resumenFasesRft, type ClaseGrupo, type ResumenFases } from '../../../fases-programa'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -44,6 +44,12 @@ export async function cargarFasesAlumno(supabase: Supabase, alumnoId: string): P
   for (const c of conFases) {
     const d = (await cargarFases(supabase, c.id)) ?? (await cargarFases(supabase, c.id))
     if (!d) continue
+    // Gestión manual: las fases que ha dado por superadas el terapeuta
+    if (esManual(d.def)) {
+      const fm = estadoFasesManual(d)
+      if (fm.length) resultado.set(c.programa_base_id!, { hechas: fm.filter((f) => f.superada).length, total: fm.length })
+      continue
+    }
     // Sin contar las opcionales ni el emparejamiento sin empezar (no bloquea ni cuenta para terminar)
     const opcionales = new Set(d.def.fases.filter((f) => f.opcional).map((f) => f.id))
     const fases = recorrido(d).fases.filter((f) => !opcionales.has(f.fase) && f.estado !== 'opcional')

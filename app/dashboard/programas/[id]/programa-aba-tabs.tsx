@@ -5,11 +5,14 @@ import { useState } from 'react'
 export default function ProgramaAbaTabs({
   evolucion,
   conjuntos,
+  inicial = 'evolucion',
 }: {
   evolucion: React.ReactNode
   conjuntos: React.ReactNode
+  // Pestaña al abrir (una fase sin conjuntos empieza por los conjuntos)
+  inicial?: 'evolucion' | 'conjuntos'
 }) {
-  const [tab, setTab] = useState<'evolucion' | 'conjuntos'>('evolucion')
+  const [tab, setTab] = useState<'evolucion' | 'conjuntos'>(inicial)
 
   return (
     <div className="space-y-4">

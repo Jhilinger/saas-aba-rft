@@ -30,8 +30,9 @@ import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
 import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
-import { PROGRAMAS_FASES, PORCENTAJE_SONDEO, defFase, defPorBase, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
-import { asegurarFases, cargarFases, ladosMatriz } from '../../imitacion-generada-servidor'
+import { PROGRAMAS_FASES, PORCENTAJE_SONDEO, defFase, defPorBase, esManual, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
+import { asegurarFases, cargarFases, estadoFasesManual, ladosMatriz } from '../../imitacion-generada-servidor'
+import CirculoAvance, { RejillaCirculos, tonoPrograma } from '../../circulo-avance'
 import { textosServidor } from '../../textos/servidor'
 
 export default async function ProgramaAlumnoPage({
@@ -132,8 +133,8 @@ export default async function ProgramaAlumnoPage({
 
   const cabecera = (
     <div>
-      <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: programa.nombre }]} />
-      <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
+      <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre }]} />
+      <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
         {programa.area && <span>{programa.area}</span>}
         <EstadoProgramaSelector
@@ -301,6 +302,33 @@ export default async function ProgramaAlumnoPage({
   // Programas con fases (Imitación Generalizada, Imitación Vocal): la app crea el conjunto que toca
   // antes de listarlos
   const defFases = defPorBase(programa.programa_base_id)
+  // Gestión manual (Imitación motora, usuario, 2026-12-18): un círculo por fase con su avance;
+  // cada fase lleva a su ficha, con sus conjuntos, su toma de datos y su gráfico
+  if (defFases && esManual(defFases)) {
+    const d = await cargarFases(supabase, id)
+    const nombresFase = (await textosServidor()).imitacion.fases as Record<string, { nombre: string } | undefined>
+    const fm = d ? estadoFasesManual(d) : []
+    const tono = tonoPrograma(defFases.gen)
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
+        {cabecera}
+        {aviso}
+        {alertas}
+        {!d && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">No se han podido leer las fases ahora. Recargue la página.</p>}
+        <RejillaCirculos cuantos={fm.length}>
+          {fm.map((f) => (
+            <CirculoAvance
+              key={f.fase}
+              c={{ k: f.fase, nombre: nombresFase[f.fase]?.nombre ?? defFase(defFases, f.fase).conjunto, pct: f.pct, superado: f.superada, href: `/dashboard/programas/${id}/fase/${f.fase}` }}
+              color={tono.color}
+              tinta={tono.tinta}
+            />
+          ))}
+        </RejillaCirculos>
+        {infoPanel}
+      </div>
+    )
+  }
   const imitacion = defFases ? await asegurarFases(supabase, id) : null
   // Imitación vocal: aviso si aún no ha superado «Cara y boca» de Imitación Generalizada
   let avisoMotor: string | null = null

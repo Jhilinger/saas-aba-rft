@@ -74,6 +74,7 @@ export default function TomarDatosClient({
   conjuntoId,
   nombreConjunto = '',
   programaAlumnoId,
+  volverHref,
   alumnoId,
   estimulos,
   ensayosPorBloque,
@@ -91,6 +92,8 @@ export default function TomarDatosClient({
   // Nombre del conjunto: si lleva un tiempo («Esperar 5 s»), la pantalla ofrece un cronómetro
   nombreConjunto?: string
   programaAlumnoId: string
+  // Adónde vuelve (la ficha de la fase en los programas de gestión manual)
+  volverHref?: string
   alumnoId: string
   estimulos: Estimulo[]
   ensayosPorBloque: number
@@ -359,7 +362,7 @@ export default function TomarDatosClient({
           </Button>
           <Button
             variant="secondary"
-            onClick={() => router.push(`/dashboard/programas/${programaAlumnoId}`)}
+            onClick={() => router.push(volverHref ?? `/dashboard/programas/${programaAlumnoId}`)}
             className="py-3 sm:py-2 text-base sm:text-sm"
           >
             Volver al programa
@@ -375,7 +378,7 @@ export default function TomarDatosClient({
         tipo={estadoGuardado}
         reintentando={isPending}
         onReintentar={() => intentarGuardar(ensayos, notas, tipoSonda, duracionBloque, modo)}
-        onVolver={() => router.push(`/dashboard/programas/${programaAlumnoId}`)}
+        onVolver={() => router.push(volverHref ?? `/dashboard/programas/${programaAlumnoId}`)}
       />
     )
   }

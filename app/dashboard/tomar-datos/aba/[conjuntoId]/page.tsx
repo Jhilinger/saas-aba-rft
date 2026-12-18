@@ -5,7 +5,7 @@ import Link from 'next/link'
 import TomarDatosClient from './tomar-datos-client'
 import type { Tables } from '@/database.types'
 import { cargarImagenes } from '../../../imagenes-estimulo'
-import { claveAviso, leerPaso } from '../../../imitacion-generada'
+import { GENS_MANUALES, claveAviso, leerFaseConjunto, leerPaso } from '../../../imitacion-generada'
 import { textosServidor } from '../../../textos/servidor'
 
 type ProgramaAlumnoConRelaciones = Pick<
@@ -75,15 +75,20 @@ export default async function TomarDatosAbaPage({
   const lectura = faseLectura && ti ? await faseLecturaSuperada(supabase, programa.alumno_id, faseLectura) : true
   const avisoLectura = ti && faseLectura && lectura !== true ? (lectura === 'sinPrograma' ? ti.avisoLectura.sinPrograma : ti.avisoLectura.sinSuperar(faseLectura.replace(/^\d+ /, '').toLowerCase())) : null
   const ensayosFijos = paso?.etapa === 'sondeo' || paso?.etapa === 'papel' ? conjunto.estimulos_alumno.length : null
+  // Programas de gestión manual: se vuelve a la ficha de la fase del conjunto
+  const deLaFase = leerFaseConjunto(conjunto.paso)
+  const faseManual = deLaFase && GENS_MANUALES.includes(deLaFase.gen) ? deLaFase.fase : null
+  const nombreFase = faseManual ? ((await textosServidor()).imitacion.fases as Record<string, { nombre: string } | undefined>)[faseManual]?.nombre : null
+  const volverHref = faseManual ? `/dashboard/programas/${programa.id}/fase/${faseManual}` : `/dashboard/programas/${programa.id}`
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <div>
         <Link
-          href={`/dashboard/programas/${programa.id}`}
+          href={volverHref}
           className="text-sm text-indigo-600 hover:underline"
         >
-          ← Volver a {programa.nombre}
+          ← Volver a {nombreFase ?? programa.nombre}
         </Link>
         <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-amber-600">Toma de datos ABA</p>
         <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">
@@ -95,6 +100,7 @@ export default async function TomarDatosAbaPage({
         conjuntoId={conjunto.id}
         nombreConjunto={conjunto.nombre}
         programaAlumnoId={programa.id}
+        volverHref={volverHref}
         alumnoId={programa.alumno_id}
         estimulos={conjunto.estimulos_alumno}
         ensayosPorBloque={programa.ensayos_por_bloque}
