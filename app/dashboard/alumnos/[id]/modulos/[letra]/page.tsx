@@ -1,23 +1,28 @@
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../../permisos'
-import { cargarModulos, type Modulo } from '../cargar-modulos'
-import BotonEmpezar from '../boton-empezar'
-import { ESTADO_MODULO, textoUltimoDato } from '../presentacion'
+import { cargarModulos, type ProgramaModulo } from '../cargar-modulos'
+import CirculoPrograma, { type DatosCirculoPrograma } from '../circulo-programa'
+import { textoUltimoDato } from '../presentacion'
+import { COLOR_MODULO } from '../../../../../logo-circulos'
 
 // Un área del alumno, a la que se entra desde su círculo de la ficha: su camino de programas,
 // con el que toca marcado. En Naming, los programas son las cuatro etapas hacia una sola meta
 // (imitación motora, vocal, oyente y naming); en AARRing (los operantes relacionales),
 // Coordinación va primero y los demás marcos pueden ir en paralelo; Lectoescritura reúne los
 // módulos de Lectura y de Escritura. Los avisos de secuencia y requisitos no bloquean. Cada
-// programa lleva a su página, con sus fases
-const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string }> = {
-  n: { letras: ['N'] },
-  r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales' },
-  le: { letras: ['L', 'E'], titulo: 'Lectoescritura', subtitulo: 'Lectura y escritura' },
-  l: { letras: ['L'] },
-  e: { letras: ['E'] },
+// programa lleva a su página, con sus fases. Cada programa es un círculo del color del área
+// con su porcentaje de fases (usuario, 2026-12-18)
+type Tono = { color: string; tinta: string }
+const AMARILLO: Tono = { color: COLOR_MODULO.naming, tinta: '#111111' }
+const AZUL: Tono = { color: COLOR_MODULO.aarring, tinta: '#ffffff' }
+const ROJO: Tono = { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' }
+const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string; tono: Tono }> = {
+  n: { letras: ['N'], tono: AMARILLO },
+  r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales', tono: AZUL },
+  le: { letras: ['L', 'E'], titulo: 'Lectoescritura', subtitulo: 'Lectura y escritura', tono: ROJO },
+  l: { letras: ['L'], tono: ROJO },
+  e: { letras: ['E'], tono: ROJO },
 }
 
 export default async function ModuloPage({ params }: { params: Promise<{ id: string; letra: string }> }) {
@@ -36,91 +41,62 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const titulo = area.titulo ?? deArea[0].nombre
   const subtitulo = area.subtitulo ?? deArea[0].subtitulo
 
+  // Resumen del área: en Lectoescritura, Lectura y Escritura juntas (como su círculo en la ficha)
+  const programas = deArea.flatMap((m) => m.programas)
+  const actuales = new Set(deArea.map((m) => m.actual?.baseId).filter(Boolean))
+  const dominados = deArea.reduce((s, m) => s + m.dominados, 0)
+  const enCurso = deArea.reduce((s, m) => s + m.enCurso, 0)
+  const pct = programas.length ? Math.round(programas.reduce((s, p) => s + p.pct, 0) / programas.length) : 0
+  const esNaming = deArea.length === 1 && deArea[0].letra === 'N'
+  const circulos: DatosCirculoPrograma[] = deArea.flatMap((m) =>
+    m.programas.map((p, i) => ({
+      baseId: p.baseId,
+      etiqueta: esNaming ? `Etapa ${i + 1}` : deArea.length > 1 ? m.nombre : (p.codigo ?? ''),
+      nombre: p.nombre,
+      pct: p.pct,
+      estado: p.estado,
+      href: p.href,
+      detalle: detalle(p, disena),
+      avisos: p.avisos,
+      actual: actuales.has(p.baseId),
+    }))
+  )
+  // Naming (4) y Lectoescritura (2) en una fila; AARRing (12) en rejilla
+  const rejilla =
+    circulos.length <= 2
+      ? 'grid-cols-2 max-w-md'
+      : circulos.length <= 4
+        ? 'grid-cols-2 sm:grid-cols-4 max-w-4xl'
+        : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-4xl'
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{titulo}</h1>
         {subtitulo && <p className="text-sm text-slate-500">{subtitulo}</p>}
+        <p className="mt-2 text-sm text-slate-600">
+          <span className="font-semibold tabular-nums">{dominados}</span> de {programas.length}{' '}
+          {esNaming ? 'etapas superadas' : programas.length === 1 ? 'programa superado' : 'programas superados'}
+          {enCurso > 0 && (
+            <>
+              {' '}
+              · <span className="tabular-nums">{enCurso}</span> en curso
+            </>
+          )}{' '}
+          · <span className="font-semibold tabular-nums">{pct}%</span> del camino
+        </p>
       </div>
-      {deArea.map((m) => (
-        <Camino key={m.letra} modulo={m} alumnoId={alumnoId} disena={disena} conTitulo={deArea.length > 1} />
-      ))}
+      <ol className={`mx-auto grid gap-x-4 gap-y-8 sm:gap-x-6 ${rejilla}`}>
+        {circulos.map((c) => (
+          <CirculoPrograma key={c.baseId} p={c} alumnoId={alumnoId} disena={disena} color={area.tono.color} tinta={area.tono.tinta} />
+        ))}
+      </ol>
     </div>
   )
 }
 
-function Camino({ modulo, alumnoId, disena, conTitulo }: { modulo: Modulo; alumnoId: string; disena: boolean; conTitulo: boolean }) {
-  const esNaming = modulo.letra === 'N'
-  return (
-    <section className="space-y-3">
-      <div>
-        {conTitulo && <h2 className="text-lg font-bold text-slate-800">{modulo.nombre}</h2>}
-        <p className="text-sm text-slate-600">
-          <span className="font-semibold tabular-nums">{modulo.dominados}</span> de {modulo.programas.length}{' '}
-          {esNaming ? 'etapas superadas' : modulo.programas.length === 1 ? 'programa superado' : 'programas superados'}
-          {modulo.enCurso > 0 && (
-            <>
-              {' '}
-              · <span className="tabular-nums">{modulo.enCurso}</span> en curso
-            </>
-          )}{' '}
-          · <span className="font-semibold tabular-nums">{modulo.pct}%</span> del camino
-        </p>
-      </div>
-      <ol className="space-y-3">
-        {modulo.programas.map((p, i) => {
-          const esActual = modulo.actual?.baseId === p.baseId
-          const estado = ESTADO_MODULO[p.estado]
-          return (
-            <li
-              key={p.baseId}
-              className={`rounded-2xl border bg-white p-4 shadow-sm sm:p-5 ${esActual ? 'border-[var(--brand-primary)] ring-1 ring-[var(--brand-primary)]' : 'border-slate-200'}`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    {esNaming ? `Etapa ${i + 1}` : p.codigo}
-                    {esActual && <span className="ml-2 text-[var(--brand-primary)]">· toca ahora</span>}
-                  </p>
-                  <p className="text-base font-semibold text-slate-800">{p.nombre}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className={`rounded-full px-2 py-0.5 font-medium ${estado.color}`}>{estado.texto}</span>
-                    {p.fases && p.estado !== 'dominado' && (
-                      <span className="font-medium text-slate-700 tabular-nums">
-                        {p.fases.hechas} de {p.fases.total} fases · {p.pct}%
-                      </span>
-                    )}
-                    {p.href && <span>{textoUltimoDato(p.ultimoDato)}</span>}
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  {p.href ? (
-                    <Link
-                      href={p.href}
-                      className="inline-block rounded-lg bg-[var(--brand-primary)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--brand-primary-dark)]"
-                    >
-                      {p.estado === 'dominado' ? 'Ver' : 'Trabajar'}
-                    </Link>
-                  ) : disena ? (
-                    <BotonEmpezar alumnoId={alumnoId} programaBaseId={p.baseId} />
-                  ) : (
-                    <span className="text-xs text-slate-400">Lo empieza quien supervisa</span>
-                  )}
-                </div>
-              </div>
-              {p.avisos.length > 0 && (
-                <ul className="mt-3 space-y-1">
-                  {p.avisos.map((a) => (
-                    <li key={a} className="rounded-lg bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
-                      {a}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-    </section>
-  )
+function detalle(p: ProgramaModulo, disena: boolean) {
+  if (!p.href) return disena ? 'Sin empezar · toca para empezar' : 'Sin empezar · lo empieza quien supervisa'
+  const fases = p.fases ? `${p.fases.hechas} de ${p.fases.total} fases` : p.estado === 'dominado' ? 'Superado' : 'En curso'
+  return `${p.estado === 'dominado' && p.fases ? 'Superado' : fases} · ${textoUltimoDato(p.ultimoDato)}`
 }
