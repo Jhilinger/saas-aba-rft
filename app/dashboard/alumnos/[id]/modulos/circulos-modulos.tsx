@@ -2,8 +2,8 @@ import Link from 'next/link'
 
 // La ficha del alumno en tres círculos (usuario, 2026-12-18): en fila, de izquierda a derecha,
 // Naming (amarillo), AARRing (azul) y Lectoescritura (rojo); en el móvil, uno debajo de otro.
-// Cada círculo lleva su porcentaje y un anillo que se cierra según avanza, y es el botón que
-// entra en su área
+// Cada círculo lleva un anillo que se cierra según avanza (sin el porcentaje escrito: el detalle
+// está en los gráficos y los informes; usuario, 2026-12-18), y es el botón que entra en su área
 
 export type Circulo = { k: string; nombre: string; color: string; tinta: string; pct: number; href: string }
 
@@ -40,9 +40,6 @@ export default function CirculosModulos({ circulos }: { circulos: Circulo[] }) {
               />
             )}
             <circle cx={90} cy={90} r={60} fill={c.color} />
-            <text x={90} y={102} textAnchor="middle" fontSize={34} fontWeight={900} fill={c.tinta}>
-              {c.pct}%
-            </text>
           </svg>
           <span className="text-center text-base font-extrabold text-slate-900 lg:text-lg">{c.nombre}</span>
         </Link>

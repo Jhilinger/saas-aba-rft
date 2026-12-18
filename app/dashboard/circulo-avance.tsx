@@ -21,7 +21,7 @@ export function RejillaCirculos({ children, cuantos }: { children: React.ReactNo
   return <ol className={`mx-auto grid gap-x-4 gap-y-8 sm:gap-x-6 ${rejilla}`}>{children}</ol>
 }
 
-export default function CirculoAvance({ c, color, tinta }: { c: DatosCirculoAvance; color: string; tinta: string }) {
+export default function CirculoAvance({ c, color }: { c: DatosCirculoAvance; color: string; tinta?: string }) {
   const pct = c.superado ? 100 : c.pct
   return (
     <li className="flex min-w-0 flex-col items-center gap-2 text-center">
@@ -47,9 +47,6 @@ export default function CirculoAvance({ c, color, tinta }: { c: DatosCirculoAvan
               />
             )}
             <circle cx={90} cy={90} r={60} fill={color} />
-            <text x={90} y={102} textAnchor="middle" fontSize={34} fontWeight={900} fill={tinta}>
-              {pct}%
-            </text>
           </svg>
           {c.superado && (
             <span className="absolute right-[6%] top-[6%] flex h-[22%] w-[22%] items-center justify-center rounded-full bg-emerald-600 text-sm font-black text-white shadow ring-2 ring-white sm:text-base">

@@ -5,9 +5,9 @@ import Link from 'next/link'
 import { useToast } from '../../../../providers/toast-provider'
 import { empezarPrograma } from './actions'
 
-// Un programa del área como círculo del color del área (usuario, 2026-12-18), con el
-// porcentaje de fases superadas, un anillo que se cierra según avanza y solo el nombre debajo.
-// Superado: anillo entero y ✓. Sin empezar: gris claro con el borde del color y 0 %; al
+// Un programa del área como círculo del color del área (usuario, 2026-12-18), con un anillo que
+// se cierra según supera fases (sin el porcentaje escrito) y solo el nombre debajo.
+// Superado: anillo entero y ✓. Sin empezar: gris claro con el borde del color; al
 // tocarlo, quien supervisa lo empieza (crea la copia en el alumno y abre su página) y quien
 // no, recibe un aviso. Sin orden marcado: cualquiera se puede trabajar. Los avisos, con un
 // punto naranja (el texto, al pasar el ratón)
@@ -69,16 +69,11 @@ export default function CirculoPrograma({
         ) : (
           <circle cx={90} cy={90} r={60} fill={color} />
         )}
-        <text
-          x={90}
-          y={102}
-          textAnchor="middle"
-          fontSize={34}
-          fontWeight={900}
-          fill={sinEmpezar ? '#64748b' : tinta}
-        >
-          {pendiente ? '…' : `${pct}%`}
-        </text>
+        {pendiente && (
+          <text x={90} y={102} textAnchor="middle" fontSize={34} fontWeight={900} fill={sinEmpezar ? '#64748b' : tinta}>
+            …
+          </text>
+        )}
       </svg>
       {superado && (
         <span className="absolute right-[6%] top-[6%] flex h-[22%] w-[22%] items-center justify-center rounded-full bg-emerald-600 text-sm font-black text-white shadow ring-2 ring-white sm:text-base">
