@@ -81,9 +81,16 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
     }
   }
 
+  // Un programa empezado con todas sus fases superadas cuenta como superado (usuario,
+  // 2026-12-18), aunque su estado guardado siga en curso
+  const fasesDe = (p: { id: string; href: string | null }) => (p.href ? (fases.get(p.id) ?? null) : null)
+  const estadoDe = (p: { id: string; href: string | null; estado: EstadoPrograma }): EstadoPrograma => {
+    const f = fasesDe(p)
+    return f && f.total > 0 && f.hechas >= f.total ? 'dominado' : p.estado
+  }
   const programas = progreso.niveles.flatMap((n) => n.dominios.flatMap((d) => d.programas))
   const nombre = new Map(programas.map((p) => [p.id, p.codigo ? `${p.codigo} ${p.nombre}` : p.nombre]))
-  const dominados = new Set(programas.filter((p) => p.estado === 'dominado').map((p) => p.id))
+  const dominados = new Set(programas.filter((p) => estadoDe(p) === 'dominado').map((p) => p.id))
   const requisitosDe = new Map<string, string[]>()
   for (const r of requisitos ?? []) requisitosDe.set(r.programa_base_id, [...(requisitosDe.get(r.programa_base_id) ?? []), r.requisito_id])
   const avisosSecuencia = calcularAvisosSecuencia(progreso.niveles)
@@ -96,20 +103,21 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
     if (!letra) return []
     const lista: ProgramaModulo[] = n.dominios.flatMap((d) =>
       d.programas.map((p) => {
-        const f = p.href ? (fases.get(p.id) ?? null) : null
+        const f = fasesDe(p)
+        const estado = estadoDe(p)
         return {
         baseId: p.id,
         codigo: p.codigo,
         nombre: p.nombre,
-        estado: p.estado,
+        estado,
         href: p.href,
         ultimoDato: ultimo.get(p.id) ?? null,
-        avisos: p.estado === 'dominado' ? [] : [
+        avisos: estado === 'dominado' ? [] : [
           ...(avisosSecuencia.has(d.id) ? [avisosSecuencia.get(d.id)!] : []),
           ...(sinProgreso ? [] : (requisitosDe.get(p.id) ?? []).filter((r) => !dominados.has(r) && nombre.has(r)).map((r) => `Requisito previo sin dominar: ${nombre.get(r)}`)),
         ],
         fases: f,
-        pct: p.estado === 'dominado' ? 100 : f && f.total ? Math.round((f.hechas / f.total) * 100) : 0,
+        pct: estado === 'dominado' ? 100 : f && f.total ? Math.round((f.hechas / f.total) * 100) : 0,
         }
       })
     )
