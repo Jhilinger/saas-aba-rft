@@ -28,7 +28,9 @@ import { coerceNivelRft } from './niveles-rft'
 
 type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; via_entrenamiento?: boolean | null; forma_respuesta?: string | null }
 export type ClaseGrupo = { grupo: string; posiciones: string[] }
-export type ResumenFases = { hechas: number; total: number }
+// partes: el avance de cada fase, en su orden (100 superada, 0 sin empezar), para la barra partida
+// de las tarjetas de programa (usuario, 2026-12-19)
+export type ResumenFases = { hechas: number; total: number; partes: number[] }
 
 const usa = (secuencia: Json | null, patron: RegExp) =>
   Array.isArray(secuencia) && secuencia.some((p) => !!p && typeof p === 'object' && !Array.isArray(p) && typeof (p as { grupo?: unknown }).grupo === 'string' && patron.test((p as { grupo: string }).grupo))
@@ -90,5 +92,5 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
   }
   fases.push(...porFase.values())
 
-  return { hechas: fases.filter(Boolean).length, total: fases.length }
+  return { hechas: fases.filter(Boolean).length, total: fases.length, partes: fases.map((f) => (f ? 100 : 0)) }
 }

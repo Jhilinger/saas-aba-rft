@@ -32,7 +32,9 @@ import { cargarImagenes } from '../../imagenes-estimulo'
 import ImitacionPanel from './imitacion-panel'
 import { PROGRAMAS_FASES, PORCENTAJE_SONDEO, defFase, defPorBase, esManual, fasesConBanco, fasesConPropios, recorridoFases } from '../../imitacion-generada'
 import { asegurarFases, cargarFases, estadoFasesManual, ladosMatriz } from '../../imitacion-generada-servidor'
-import CirculoAvance, { RejillaCirculos, tonoPrograma } from '../../circulo-avance'
+import FranjaArea from '../../franja-area'
+import TarjetasFase from '../../tarjetas-fase'
+import { TONO_AREA, areaDeGen } from '../../tono-area'
 import { textosServidor } from '../../textos/servidor'
 
 export default async function ProgramaAlumnoPage({
@@ -131,22 +133,31 @@ export default async function ProgramaAlumnoPage({
     </Panel>
   )
 
+  // Con fases de gestión manual, el área va en la miga de pan y el título en la franja de color
+  const defCab = defPorBase(programa.programa_base_id)
+  const manualCab = esManual(defCab)
+  const areaCab = defCab ? areaDeGen(defCab.gen) : null
+  const migaArea = manualCab && areaCab
+    ? [{ label: areaCab === 'lectoescritura' ? 'Lectoescritura' : 'Naming', href: `/dashboard/alumnos/${programa.alumno_id}/modulos/${areaCab === 'lectoescritura' ? 'le' : 'n'}` }]
+    : []
   const cabecera = (
     <div>
-      <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre }]} />
-      <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{defPorBase(programa.programa_base_id)?.nombreCorto ?? programa.nombre}</h1>
+      <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, ...migaArea, { label: defCab?.nombreCorto ?? programa.nombre }]} />
       {/* Con fases de gestión manual, el avance lo dan las fases: sin área ni selector de estado */}
-      {!esManual(defPorBase(programa.programa_base_id)) && (
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          {programa.area && <span>{programa.area}</span>}
-          <EstadoProgramaSelector
-            programaAlumnoId={programa.id}
-            alumnoId={programa.alumno_id}
-            estadoActual={programa.estado}
-            variante={programa.formato_recogida === 'ensayo_discreto' ? 'habilidad' : 'conducta'}
-            soloLectura={!disena}
-          />
-        </div>
+      {!manualCab && (
+        <>
+          <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{defCab?.nombreCorto ?? programa.nombre}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            {programa.area && <span>{programa.area}</span>}
+            <EstadoProgramaSelector
+              programaAlumnoId={programa.id}
+              alumnoId={programa.alumno_id}
+              estadoActual={programa.estado}
+              variante={programa.formato_recogida === 'ensayo_discreto' ? 'habilidad' : 'conducta'}
+              soloLectura={!disena}
+            />
+          </div>
+        </>
       )}
     </div>
   )
@@ -305,30 +316,34 @@ export default async function ProgramaAlumnoPage({
   // Programas con fases (Imitación Generalizada, Imitación Vocal): la app crea el conjunto que toca
   // antes de listarlos
   const defFases = defPorBase(programa.programa_base_id)
-  // Gestión manual (Imitación motora, usuario, 2026-12-18): solo un círculo por fase con su avance,
+  // Gestión manual (Imitación motora, usuario, 2026-12-18): la franja del área y una tarjeta por fase,
   // sin la tarjeta general del programa; cada fase lleva a su ficha, que hace de programa propio
   // (criterio, conjuntos, toma de datos y gráfico)
   if (defFases && esManual(defFases)) {
     const d = await cargarFases(supabase, id)
     const nombresFase = (await textosServidor()).imitacion.fases as Record<string, { nombre: string } | undefined>
     const fm = d ? estadoFasesManual(d) : []
-    const tono = tonoPrograma(defFases.gen)
+    const tono = TONO_AREA[areaDeGen(defFases.gen)]
+    const hechas = fm.filter((f) => f.superada).length
+    const pct = fm.length ? Math.round((hechas / fm.length) * 100) : 0
     return (
-      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
+      <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-8">
         {cabecera}
+        <FranjaArea tono={tono} titulo={defFases.nombreCorto ?? programa.nombre} subtitulo={fm.length ? `${hechas} de ${fm.length} fases superadas` : null} pct={pct} />
         {aviso}
         {alertas}
         {!d && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">No se han podido leer las fases ahora. Recargue la página.</p>}
-        <RejillaCirculos cuantos={fm.length}>
-          {fm.map((f) => (
-            <CirculoAvance
-              key={f.fase}
-              c={{ k: f.fase, nombre: nombresFase[f.fase]?.nombre ?? defFase(defFases, f.fase).conjunto, pct: f.pct, superado: f.superada, href: `/dashboard/programas/${id}/fase/${f.fase}` }}
-              color={tono.color}
-              tinta={tono.tinta}
-            />
-          ))}
-        </RejillaCirculos>
+        <TarjetasFase
+          tono={tono}
+          fases={fm.map((f) => ({
+            k: f.fase,
+            numero: defFase(defFases, f.fase).numero,
+            nombre: nombresFase[f.fase]?.nombre ?? defFase(defFases, f.fase).conjunto,
+            pct: f.pct,
+            superada: f.superada,
+            href: `/dashboard/programas/${id}/fase/${f.fase}`,
+          }))}
+        />
       </div>
     )
   }

@@ -47,13 +47,19 @@ export async function cargarFasesAlumno(supabase: Supabase, alumnoId: string): P
     // Gestión manual: las fases que ha dado por superadas el terapeuta
     if (esManual(d.def)) {
       const fm = estadoFasesManual(d)
-      if (fm.length) resultado.set(c.programa_base_id!, { hechas: fm.filter((f) => f.superada).length, total: fm.length })
+      if (fm.length) resultado.set(c.programa_base_id!, { hechas: fm.filter((f) => f.superada).length, total: fm.length, partes: fm.map((f) => f.pct) })
       continue
     }
     // Sin contar las opcionales ni el emparejamiento sin empezar (no bloquea ni cuenta para terminar)
     const opcionales = new Set(d.def.fases.filter((f) => f.opcional).map((f) => f.id))
     const fases = recorrido(d).fases.filter((f) => !opcionales.has(f.fase) && f.estado !== 'opcional')
-    if (fases.length) resultado.set(c.programa_base_id!, { hechas: fases.filter((f) => f.estado === 'superada').length, total: fases.length })
+    // En la barra: superada entera; en curso, a medias; pendiente o bloqueada, vacía
+    if (fases.length)
+      resultado.set(c.programa_base_id!, {
+        hechas: fases.filter((f) => f.estado === 'superada').length,
+        total: fases.length,
+        partes: fases.map((f) => (f.estado === 'superada' ? 100 : f.estado === 'en_curso' ? 50 : 0)),
+      })
   }
   return resultado
 }

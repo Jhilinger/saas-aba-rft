@@ -2,23 +2,25 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../../permisos'
 import { cargarModulos } from '../cargar-modulos'
-import CirculoPrograma, { type DatosCirculoPrograma } from '../circulo-programa'
-import { COLOR_MODULO } from '../../../../../logo-circulos'
+import TarjetaPrograma, { type DatosTarjetaPrograma, type IconoPrograma } from '../tarjeta-programa'
+import FranjaArea from '../../../../franja-area'
+import { TONO_AREA, type Tono } from '../../../../tono-area'
 
-// Un área del alumno, a la que se entra desde su círculo de la ficha: su camino de programas,
-// con el que toca marcado. En Naming, los programas son las cuatro etapas hacia una sola meta
-// (imitación motora, vocal, oyente y naming); en AARRing (los operantes relacionales),
-// Coordinación va primero y los demás marcos pueden ir en paralelo; Lectoescritura reúne los
-// módulos de Lectura y de Escritura. Los avisos de secuencia y requisitos no bloquean. Cada
-// programa lleva a su página, con sus fases. Cada programa es un círculo del color del área
-// con su porcentaje de fases (usuario, 2026-12-18)
-type Tono = { color: string; tinta: string }
-const VERDE: Tono = { color: COLOR_MODULO.naming, tinta: '#ffffff' }
-const AZUL: Tono = { color: COLOR_MODULO.aarring, tinta: '#ffffff' }
-const ROJO: Tono = { color: COLOR_MODULO.lectoescritura, tinta: '#ffffff' }
-// Nombres cortos en los círculos de Naming (usuario, 2026-12-18): las etapas no van en
+// Un área del alumno, a la que se entra desde su círculo de la ficha: sus programas. En Naming,
+// las cuatro etapas hacia una sola meta (imitación motora, vocal, oyente y naming); en AARRing
+// (los operantes relacionales), los marcos; Lectoescritura reúne los módulos de Lectura y de
+// Escritura. Los avisos de secuencia y requisitos no bloquean. Arriba, la franja del color del
+// área; cada programa, una tarjeta con su icono y la barra partida por fases, que lleva a su
+// página (usuario, 2026-12-19: «mezcla» de las maquetas, en lugar de un círculo por programa)
+const VERDE = TONO_AREA.naming
+const AZUL = TONO_AREA.aarring
+const ROJO = TONO_AREA.lectoescritura
+// Nombres cortos de los programas de Naming (usuario, 2026-12-18): las etapas no van en
 // orden obligado (se puede trabajar el naming como prueba o para ver si emerge)
 const NOMBRE_CORTO: Record<string, string> = { N1: 'Imitación motora', N2: 'Imitación vocal', N3: 'Oyente', N4: 'Naming' }
+// Icono de cada programa: los de Naming, uno a uno; en las demás áreas, el del módulo
+const ICONO_CODIGO: Record<string, IconoPrograma> = { N1: 'mano', N2: 'voz', N3: 'oido', N4: 'nombre' }
+const ICONO_LETRA: Record<string, IconoPrograma> = { N: 'nombre', R: 'relacion', L: 'libro', E: 'lapiz' }
 // En AARRing, el marco sin «Derivar Relaciones (de)» y sin paréntesis (usuario, 2026-12-18)
 const NOMBRE_CORTO_POR_NOMBRE: Record<string, string> = {
   'Flexibilidad y Fluidez Cognitiva': 'Flexibilidad cognitiva',
@@ -54,9 +56,8 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const titulo = area.titulo ?? deArea[0].nombre
   const subtitulo = area.subtitulo ?? deArea[0].subtitulo
 
-  // Cada programa, un círculo con su porcentaje; sin resumen escrito ni orden marcado (el
-  // porcentaje ya lo dice y cualquier programa se puede trabajar)
-  const circulos: DatosCirculoPrograma[] = deArea.flatMap((m) =>
+  // Cada programa, una tarjeta; sin orden marcado (cualquier programa se puede trabajar)
+  const tarjetas: DatosTarjetaPrograma[] = deArea.flatMap((m) =>
     m.programas.map((p) => ({
       baseId: p.baseId,
       nombre: nombreCorto(p.codigo, p.nombre),
@@ -64,25 +65,19 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       estado: p.estado,
       href: p.href,
       avisos: p.avisos,
+      icono: (p.codigo && ICONO_CODIGO[p.codigo]) || ICONO_LETRA[m.letra] || 'nombre',
+      partes: p.fases?.partes ?? null,
     }))
   )
-  // Naming (4) y Lectoescritura (2) en una fila; AARRing (12) en rejilla
-  const rejilla =
-    circulos.length <= 2
-      ? 'grid-cols-2 max-w-md'
-      : circulos.length <= 4
-        ? 'grid-cols-2 sm:grid-cols-4 max-w-4xl'
-        : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 max-w-4xl'
+  // Avance del área: la media del de sus programas (como en la ficha)
+  const pct = tarjetas.length ? Math.round(tarjetas.reduce((s, t) => s + (t.estado === 'dominado' ? 100 : t.pct), 0) / tarjetas.length) : 0
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{titulo}</h1>
-        {subtitulo && <p className="text-sm text-slate-500">{subtitulo}</p>}
-      </div>
-      <ol className={`mx-auto grid gap-x-4 gap-y-8 sm:gap-x-6 ${rejilla}`}>
-        {circulos.map((c) => (
-          <CirculoPrograma key={c.baseId} p={c} alumnoId={alumnoId} disena={disena} color={area.tono.color} tinta={area.tono.tinta} />
+    <div className="mx-auto max-w-4xl space-y-5">
+      <FranjaArea tono={area.tono} titulo={titulo} subtitulo={subtitulo} pct={pct} />
+      <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+        {tarjetas.map((t) => (
+          <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
         ))}
       </ol>
     </div>
