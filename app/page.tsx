@@ -172,7 +172,8 @@ const BENEFICIOS = [
 ]
 
 const NIVELES = [
-  { numero: 'N', nombre: 'Naming', texto: 'Imitación motora y vocal generalizada, oyente generalizado y aprender a nombrar: la base para todo lo verbal.' },
+  { numero: 'H', nombre: 'Habilidades básicas', texto: 'Atención conjunta, tolerar y esperar, pedir, igualar, imitación motora y vocal, y seguir instrucciones: los repertorios de partida.' },
+  { numero: 'N', nombre: 'Naming', texto: 'Aprender a nombrar: el alumno aprende nombres nuevos como oyente y como hablante con una sola presentación. La base para todo lo verbal.' },
   { numero: 'R', nombre: 'Operantes relacionales', texto: 'Cognición: un programa por marco (coordinación, oposición, comparación, distinción, espacio, tiempo, jerarquía, causalidad, deícticos), analogía y metáforas, flexibilidad y comprensión.' },
   { numero: 'L', nombre: 'Lectura', texto: 'De las letras a las oraciones, por equivalencia: lo que se enseña a elegir se acaba leyendo y comprendiendo sin enseñarlo.' },
   { numero: 'E', nombre: 'Escritura', texto: 'Trazos, copia y dictado en la tableta, con sonda en papel en cada fase.' },
@@ -220,13 +221,13 @@ function MaquetaDerivacion() {
   )
 }
 
-// Los módulos del currículo como una escalera: primero el naming, después los marcos; la
-// lectura y la escritura se trabajan en paralelo según el avance
+// Los módulos del currículo como una escalera: primero las habilidades básicas y el naming,
+// después los marcos; la lectura y la escritura se trabajan en paralelo según el avance
 function EscaleraNiveles() {
-  const alturas = ['lg:mt-16', 'lg:mt-8', 'lg:mt-0', 'lg:mt-0']
+  const alturas = ['lg:mt-24', 'lg:mt-16', 'lg:mt-8', 'lg:mt-0', 'lg:mt-0']
   const ultimo = NIVELES.length - 1
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-start">
       {NIVELES.map((n, i) => (
         <div
           key={n.numero}
@@ -235,7 +236,7 @@ function EscaleraNiveles() {
         >
           <span
             className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white"
-            style={{ backgroundColor: i === ultimo ? 'var(--brand-accent)' : 'var(--brand-primary)', opacity: 0.55 + i * 0.11 }}
+            style={{ backgroundColor: i === ultimo ? 'var(--brand-accent)' : 'var(--brand-primary)', opacity: 0.55 + i * 0.09 }}
           >
             {n.numero}
           </span>

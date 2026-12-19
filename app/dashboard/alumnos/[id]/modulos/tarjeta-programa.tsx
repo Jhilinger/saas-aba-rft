@@ -13,7 +13,7 @@ import { colorParte, type Tono } from '../../../tono-area'
 // copia en el alumno y abre su página) y quien no, recibe un aviso. Sin orden marcado: cualquiera
 // se puede trabajar. Los avisos, con un punto naranja (el texto, al pasar el ratón)
 
-export type IconoPrograma = 'mano' | 'voz' | 'oido' | 'nombre' | 'relacion' | 'libro' | 'lapiz'
+export type IconoPrograma = 'mano' | 'voz' | 'oido' | 'nombre' | 'relacion' | 'libro' | 'lapiz' | 'ojo' | 'senalar' | 'reloj' | 'pedir' | 'igual'
 
 export type DatosTarjetaPrograma = {
   baseId: string
@@ -36,6 +36,11 @@ const TRAZOS: Record<IconoPrograma, string> = {
   relacion: 'M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M9.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M8.5 6h7M7.12 8.24l3.76 7.52M16.88 8.24l-3.76 7.52',
   libro: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z',
   lapiz: 'M4 20l1-4L16 5a2 2 0 0 1 3 3L8 19zM14 7l3 3',
+  ojo: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',
+  senalar: 'M5 19L18 6M10 6h8v8',
+  reloj: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3.5 2',
+  pedir: 'M4 5h16v11H9l-5 4zM10 9.2a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6 1.1M12 13.8v.01',
+  igual: 'M3.5 5h6v6h-6zM14.5 5h6v6h-6zM7 16h10M7 19.5h10',
 }
 
 export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: DatosTarjetaPrograma; alumnoId: string; disena: boolean; tono: Tono }) {

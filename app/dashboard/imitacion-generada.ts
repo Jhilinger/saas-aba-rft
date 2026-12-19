@@ -88,6 +88,7 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
   vocal: {
     gen: 'vocal',
     programaBaseId: ID_IMITACION_VOCAL,
+    nombreCorto: 'Imitación vocal',
     banco: 'vocal',
     listaInicial: ['vocales', 'onomatopeyas', 'silabas'],
     fases: [
@@ -108,6 +109,7 @@ export const PROGRAMAS_FASES: Record<GenFases, DefPrograma> = {
   oyente: {
     gen: 'oyente',
     programaBaseId: ID_OYENTE_GENERALIZADO,
+    nombreCorto: 'Seguir instrucciones',
     banco: 'oyente',
     fases: [
       { id: 'acciones', numero: '1', tipo: 'banco', conjunto: 'Acciones con el cuerpo' },

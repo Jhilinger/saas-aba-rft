@@ -5,34 +5,56 @@ import { cargarModulos } from '../cargar-modulos'
 import TarjetaPrograma, { type DatosTarjetaPrograma, type IconoPrograma } from '../tarjeta-programa'
 import FranjaArea from '../../../../franja-area'
 import { TONO_AREA, type Tono } from '../../../../tono-area'
+import {
+  ID_IGUALAR,
+  ID_IMITACION_GENERALIZADA,
+  ID_IMITACION_VOCAL,
+  ID_INICIAR_AC,
+  ID_OYENTE_GENERALIZADO,
+  ID_PEDIR,
+  ID_RESPONDER_AC,
+  ID_TOLERAR,
+} from '../../../../imitacion-generada'
+import { ID_APRENDER_A_NOMBRAR } from '../../../../naming-generado'
 
-// Un área del alumno, a la que se entra desde su círculo de la ficha: sus programas. En Naming,
-// las cuatro etapas hacia una sola meta (imitación motora, vocal, oyente y naming); en AARRing
+// Un área del alumno, a la que se entra desde su círculo de la ficha: sus programas. En Habilidades
+// básicas, los repertorios previos (atención conjunta, tolerar, pedir, igualar, imitación y seguir
+// instrucciones); en Naming, aprender a nombrar; en AARRing
 // (los operantes relacionales), los marcos; Lectoescritura reúne los módulos de Lectura y de
 // Escritura. Los avisos de secuencia y requisitos no bloquean. Arriba, la franja del color del
 // área; cada programa, una tarjeta con su icono y la barra partida por fases, que lleva a su
 // página (usuario, 2026-12-19: «mezcla» de las maquetas, en lugar de un círculo por programa)
+const NARANJA = TONO_AREA.basicas
 const VERDE = TONO_AREA.naming
 const AZUL = TONO_AREA.aarring
 const ROJO = TONO_AREA.lectoescritura
-// Nombres cortos de los programas de Naming (usuario, 2026-12-18): las etapas no van en
-// orden obligado (se puede trabajar el naming como prueba o para ver si emerge)
-const NOMBRE_CORTO: Record<string, string> = { N1: 'Imitación motora', N2: 'Imitación vocal', N3: 'Oyente', N4: 'Naming' }
-// Icono de cada programa: los de Naming, uno a uno; en las demás áreas, el del módulo
-const ICONO_CODIGO: Record<string, IconoPrograma> = { N1: 'mano', N2: 'voz', N3: 'oido', N4: 'nombre' }
-const ICONO_LETRA: Record<string, IconoPrograma> = { N: 'nombre', R: 'relacion', L: 'libro', E: 'lapiz' }
+// Nombre corto e icono de cada programa de Habilidades básicas y de Naming, por su programa base
+// (usuario, 2026-12-18 y 2026-12-19); en las demás áreas, el icono del módulo
+const POR_BASE: Record<string, { nombre: string; icono: IconoPrograma }> = {
+  [ID_RESPONDER_AC]: { nombre: 'Responder a la atención conjunta', icono: 'ojo' },
+  [ID_INICIAR_AC]: { nombre: 'Iniciar la atención conjunta', icono: 'senalar' },
+  [ID_TOLERAR]: { nombre: 'Tolerar y esperar', icono: 'reloj' },
+  [ID_PEDIR]: { nombre: 'Pedir', icono: 'pedir' },
+  [ID_IGUALAR]: { nombre: 'Igualar', icono: 'igual' },
+  [ID_IMITACION_GENERALIZADA]: { nombre: 'Imitación motora', icono: 'mano' },
+  [ID_IMITACION_VOCAL]: { nombre: 'Imitación vocal', icono: 'voz' },
+  [ID_OYENTE_GENERALIZADO]: { nombre: 'Seguir instrucciones', icono: 'oido' },
+  [ID_APRENDER_A_NOMBRAR]: { nombre: 'Naming', icono: 'nombre' },
+}
+const ICONO_LETRA: Record<string, IconoPrograma> = { H: 'mano', N: 'nombre', R: 'relacion', L: 'libro', E: 'lapiz' }
 // En AARRing, el marco sin «Derivar Relaciones (de)» y sin paréntesis (usuario, 2026-12-18)
 const NOMBRE_CORTO_POR_NOMBRE: Record<string, string> = {
   'Flexibilidad y Fluidez Cognitiva': 'Flexibilidad cognitiva',
   'Comprensión Relacional': 'Comprensión relacional',
 }
-function nombreCorto(codigo: string | null, nombre: string) {
-  if (codigo && NOMBRE_CORTO[codigo]) return NOMBRE_CORTO[codigo]
+function nombreCorto(baseId: string, nombre: string) {
+  if (POR_BASE[baseId]) return POR_BASE[baseId].nombre
   const sin = nombre.replace(/^Derivar Relaciones (de )?/i, '').replace(/\s*\(.*\)\s*$/, '').trim()
   const corto = NOMBRE_CORTO_POR_NOMBRE[sin] ?? sin
   return corto.charAt(0).toUpperCase() + corto.slice(1)
 }
 const AREAS: Record<string, { letras: string[]; titulo?: string; subtitulo?: string; tono: Tono }> = {
+  h: { letras: ['H'], titulo: 'Habilidades básicas', tono: NARANJA },
   n: { letras: ['N'], subtitulo: 'Aprender a nombrar', tono: VERDE },
   r: { letras: ['R'], titulo: 'AARRing', subtitulo: 'Operantes relacionales', tono: AZUL },
   le: { letras: ['L', 'E'], titulo: 'Lectoescritura', subtitulo: 'Lectura y escritura', tono: ROJO },
@@ -60,12 +82,12 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const tarjetas: DatosTarjetaPrograma[] = deArea.flatMap((m) =>
     m.programas.map((p) => ({
       baseId: p.baseId,
-      nombre: nombreCorto(p.codigo, p.nombre),
+      nombre: nombreCorto(p.baseId, p.nombre),
       pct: p.pct,
       estado: p.estado,
       href: p.href,
       avisos: p.avisos,
-      icono: (p.codigo && ICONO_CODIGO[p.codigo]) || ICONO_LETRA[m.letra] || 'nombre',
+      icono: POR_BASE[p.baseId]?.icono ?? ICONO_LETRA[m.letra] ?? 'nombre',
       partes: p.fases?.partes ?? null,
     }))
   )

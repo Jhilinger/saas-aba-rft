@@ -21,8 +21,10 @@ export async function cargarEstructuraCurriculo(supabase: Supabase): Promise<Est
   ])
   // En los módulos (niveles con letra), el código del dominio es la letra y el número (R3)
   const letra = new Map(nivelesT.map((n) => [n.numero, n.letra]))
+  // Habilidades básicas (nivel 6, añadido el 2026-12-19) va delante de las demás áreas
+  const orden = (n: { numero: number; letra: string | null }) => (n.letra === 'H' ? 1.5 : n.numero)
   return {
-    niveles: nivelesT,
+    niveles: [...nivelesT].sort((a, b) => orden(a) - orden(b)),
     dominios: dominiosT.map((d) => ({ ...d, codigo: letra.get(d.nivel) ? `${letra.get(d.nivel)}${d.numero}` : d.codigo ?? `${d.nivel}.${d.numero}` })),
   }
 }

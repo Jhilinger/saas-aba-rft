@@ -34,7 +34,7 @@ import { PROGRAMAS_FASES, PORCENTAJE_SONDEO, defFase, defPorBase, esManual, fase
 import { asegurarFases, cargarFases, estadoFasesManual, ladosMatriz } from '../../imitacion-generada-servidor'
 import FranjaArea from '../../franja-area'
 import TarjetasFase from '../../tarjetas-fase'
-import { TONO_AREA, areaDeGen } from '../../tono-area'
+import { AREA_RUTA, TONO_AREA, areaDeGen } from '../../tono-area'
 import { textosServidor } from '../../textos/servidor'
 
 export default async function ProgramaAlumnoPage({
@@ -138,7 +138,7 @@ export default async function ProgramaAlumnoPage({
   const manualCab = esManual(defCab)
   const areaCab = defCab ? areaDeGen(defCab.gen) : null
   const migaArea = manualCab && areaCab
-    ? [{ label: areaCab === 'lectoescritura' ? 'Lectoescritura' : 'Naming', href: `/dashboard/alumnos/${programa.alumno_id}/modulos/${areaCab === 'lectoescritura' ? 'le' : 'n'}` }]
+    ? [{ label: AREA_RUTA[areaCab].nombre, href: `/dashboard/alumnos/${programa.alumno_id}/modulos/${AREA_RUTA[areaCab].letra}` }]
     : []
   const cabecera = (
     <div>

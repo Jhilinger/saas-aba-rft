@@ -10,8 +10,9 @@ import CirculosModulos, { type Circulo } from '../modulos/circulos-modulos'
 import { COLOR_MODULO } from '../../../../logo-circulos'
 
 // La ficha del alumno (decidido con el usuario el 2026-12-17): sin PEI, solo los módulos, cada uno
-// con lo que toca y su progreso. Desde el 2026-12-18, en tres círculos: Naming, AARRing (los
-// operantes relacionales) y Lectoescritura, que reúne Lectura y Escritura (dos módulos por debajo).
+// con lo que toca y su progreso. Desde el 2026-12-18, en círculos: Naming, AARRing (los
+// operantes relacionales) y Lectoescritura, que reúne Lectura y Escritura (dos módulos por debajo);
+// desde el 2026-12-19, delante, Habilidades básicas (naranja).
 // Cada círculo entra en su área.
 // Encima, lo pendiente (sondas de mantenimiento y alertas de estancamiento); debajo, los enlaces a
 // Progreso (general, con los informes) y a las preferencias del alumno
@@ -46,8 +47,9 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
     return ps.length ? Math.round(ps.reduce((s, p) => s + p.pct, 0) / ps.length) : 0
   }
   const de = (letra: string) => modulos.find((m) => m.letra === letra)
-  const [n, r, l, e] = [de('N'), de('R'), de('L'), de('E')]
+  const [h, n, r, l, e] = [de('H'), de('N'), de('R'), de('L'), de('E')]
   const circulos: Circulo[] = [
+    ...(h ? [{ k: 'h', nombre: 'Habilidades básicas', color: COLOR_MODULO.basicas, tinta: '#ffffff', pct: pct([h]), href: rutaModulo(alumnoId, 'H') }] : []),
     ...(n ? [{ k: 'n', nombre: 'Naming', color: COLOR_MODULO.naming, tinta: '#ffffff', pct: pct([n]), href: rutaModulo(alumnoId, 'N') }] : []),
     ...(r ? [{ k: 'a', nombre: 'AARRing', color: COLOR_MODULO.aarring, tinta: '#ffffff', pct: pct([r]), href: rutaModulo(alumnoId, 'R') }] : []),
     ...(l || e

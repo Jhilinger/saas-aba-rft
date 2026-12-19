@@ -12,6 +12,7 @@ import { editarAlumno } from './actions'
 // sección (sin pestañas: la ficha hace de menú)
 
 const SECCIONES: [string, string][] = [
+  ['/modulos/h', 'Habilidades básicas'],
   ['/modulos/n', 'Naming'],
   ['/modulos/r', 'AARRing'],
   ['/modulos/le', 'Lectoescritura'],
