@@ -32,7 +32,8 @@ const TRAZOS: Record<IconoPrograma, string> = {
   voz: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8',
   oido: 'M6 9a6 6 0 1 1 12 0c0 3-2 4-3 5.5S13.5 18 12.5 19.5A2.5 2.5 0 0 1 8 18M9.5 9a2.5 2.5 0 1 1 5 0c0 1.5-1.5 2-1.5 3.5',
   nombre: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
-  relacion: 'M6 7a2.5 2.5 0 1 0 0-.01M18 7a2.5 2.5 0 1 0 0-.01M12 19a2.5 2.5 0 1 0 0-.01M8.3 8.2l2.4 8.6M15.7 8.2l-2.4 8.6M8.5 7h7',
+  // Tres puntos en triángulo unidos por líneas que empiezan y acaban en el borde de cada punto
+  relacion: 'M3.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M15.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M9.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M8.5 6h7M7.12 8.24l3.76 7.52M16.88 8.24l-3.76 7.52',
   libro: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z',
   lapiz: 'M4 20l1-4L16 5a2 2 0 0 1 3 3L8 19zM14 7l3 3',
 }
