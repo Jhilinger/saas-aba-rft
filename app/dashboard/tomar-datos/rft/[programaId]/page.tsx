@@ -12,7 +12,7 @@ import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../../lenguaje-generado'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
 import { textosServidor } from '../../../textos/servidor'
-import { conCategorias } from '../../../naming-programas'
+import { conCategorias, fasesDe } from '../../../naming-programas'
 import { esPrueba, estadoDemoras, estadoNaming, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import type { CategoriaVocabulario } from './ampliar-vocabulario'
@@ -226,7 +226,7 @@ export default async function TomarDatosRftPage({
       .from('dominio_rft_fases')
       .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
       .eq('programa_alumno_id', programaId)
-    const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
+    const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominioTodo ?? [], fasesDe(programa.programa_base_id, clases ?? []))
     const grupoActual = estado.actual ?? null
     const objetos: ObjetoTablet[] = (clases ?? [])
       .filter((c) => c.grupo === grupoActual)

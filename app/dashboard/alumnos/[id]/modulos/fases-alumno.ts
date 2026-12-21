@@ -2,6 +2,7 @@ import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
 import { defPorBase, esManual } from '../../../imitacion-generada'
 import { cargarFases, estadoFasesManual, recorrido } from '../../../imitacion-generada-servidor'
+import { fasesDe } from '../../../naming-programas'
 import { resumenFasesRft, type ClaseGrupo, type ResumenFases } from '../../../fases-programa'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
@@ -22,7 +23,7 @@ export async function cargarFasesAlumno(supabase: Supabase, alumnoId: string): P
   const ids = rft.map((c) => c.id)
   const [{ data: clases }, { data: dominio }] = ids.length
     ? await Promise.all([
-        supabase.from('clases_rft').select('programa_alumno_id, grupo, estimulos_rft(posicion)').in('programa_alumno_id', ids),
+        supabase.from('clases_rft').select('programa_alumno_id, grupo, estimulos_rft(posicion, concepto_imagen, pantalla)').in('programa_alumno_id', ids),
         supabase
           .from('dominio_rft_fases')
           .select('programa_alumno_id, grupo, fase, posicion_origen, posicion_destino, forma_respuesta, dominado, via_entrenamiento')
@@ -34,7 +35,8 @@ export async function cargarFasesAlumno(supabase: Supabase, alumnoId: string): P
       .filter((x) => x.programa_alumno_id === c.id)
       .map((x) => ({ grupo: x.grupo, posiciones: x.estimulos_rft.map((e) => e.posicion).filter((p): p is string => !!p) }))
     const dom = (dominio ?? []).filter((d) => d.programa_alumno_id === c.id)
-    const r = resumenFasesRft({ secuencia_rft: c.secuencia_rft as Json, nivel_rft: c.nivel_rft }, deEste, dom)
+    const fasesNaming = fasesDe(c.programa_base_id, (clases ?? []).filter((x) => x.programa_alumno_id === c.id))
+    const r = resumenFasesRft({ secuencia_rft: c.secuencia_rft as Json, nivel_rft: c.nivel_rft }, deEste, dom, fasesNaming)
     if (r.total) resultado.set(c.programa_base_id!, r)
   }
 

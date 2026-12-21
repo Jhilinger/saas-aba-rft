@@ -1,5 +1,5 @@
 import type { Json } from '@/database.types'
-import { ID_APRENDER_A_NOMBRAR } from './naming-generado'
+import { ID_APRENDER_A_NOMBRAR, esGrupoNaming, type FasesNaming } from './naming-generado'
 
 // Los programas de naming de Naming (usuario, 2026-12-21): Aprender a Nombrar y tres más con el
 // mismo formato y banco propio, por su importancia para otras habilidades. Aquí, sus bancos y sus
@@ -45,4 +45,27 @@ export function tipoConsigna(baseId: string | null | undefined, b: { concepto_im
     return 'estado'
   }
   return 'objeto'
+}
+
+// Fases por tipo (usuario, 2026-12-21): en Características, colores, formas y estados, cada uno con
+// su recorrido de oyente y naming; los sets de cada fase salen de su categoría
+export const FASES_NAMING: Record<string, { tipo: TipoConsigna; categoria: string; nombre: string }[]> = {
+  [ID_NAMING_CARACTERISTICAS]: [
+    { tipo: 'color', categoria: CAT_COLORES, nombre: 'Colores' },
+    { tipo: 'forma', categoria: CAT_FIGURAS, nombre: 'Formas' },
+    { tipo: 'estado', categoria: ID_NAMING_CARACTERISTICAS, nombre: 'Estados' },
+  ],
+}
+type ClaseConEstimulos = { grupo: string; estimulos_rft: { posicion: string | null; concepto_imagen?: string | null; pantalla?: Json | null }[] }
+// Tipo de cada set por el estímulo B de su primera clase (todas las de un set son del mismo tipo)
+export function fasesDe(baseId: string | null | undefined, clases: ClaseConEstimulos[]): FasesNaming | undefined {
+  const fases = baseId ? FASES_NAMING[baseId] : undefined
+  if (!fases) return undefined
+  const tipoDe = new Map<string, string>()
+  for (const c of clases) {
+    if (tipoDe.has(c.grupo) || !esGrupoNaming(c.grupo)) continue
+    const b = c.estimulos_rft.find((e) => e.posicion === 'B')
+    if (b) tipoDe.set(c.grupo, tipoConsigna(baseId, b))
+  }
+  return { tipos: fases.map((f) => f.tipo), tipoDe }
 }

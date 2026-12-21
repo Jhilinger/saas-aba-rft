@@ -1,6 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { CATEGORIAS_EN_ORDEN, CATEGORIAS_PROGRAMA, conCategorias, FUERA_DE_APRENDER } from './naming-programas'
+import { CATEGORIAS_EN_ORDEN, CATEGORIAS_PROGRAMA, conCategorias, FASES_NAMING, fasesDe, FUERA_DE_APRENDER } from './naming-programas'
 import { CATEGORIA_PROPIOS, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, ID_APRENDER_A_NOMBRAR, leerAmpliacion, leerNaming, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
 import { idiomaClinica } from './textos/servidor'
 import { traducirClasesRft } from './traducciones-servidor'
@@ -160,7 +160,7 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
     supabase.from('clases_rft').select('id, grupo, nombre, estimulos_rft(posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
     supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
   ])
-  const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [])
+  const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [], fasesDe(programa.programa_base_id, clases ?? []))
   const opciones = leerAmpliacion(programa.naming_ampliacion)
   const crear = estado.crear ?? (ampliar && estado.puedeAmpliar ? { rol: opciones.soloOyente ? ('probar ampliación oyente' as const) : ('probar ampliación' as const) } : null)
   if (!crear) return false
@@ -183,7 +183,11 @@ export async function asegurarNaming(supabase: Supabase, programaAlumnoId: strin
   } else {
     // Objetos nuevos: ni usados en el programa ni conocidos por el alumno
     const usadas = palabrasUsadas((clases ?? []) as ClaseCopia[], programa.naming_conocidos ?? [])
-    const nuevos = (await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter((o) => !usadas.has(o.palabra))
+    // Con fases por tipo (Características), solo de la categoría de la fase en curso
+    const categoriaFase = estado.faseActual ? FASES_NAMING[programa.programa_base_id ?? '']?.find((f) => f.tipo === estado.faseActual)?.categoria : undefined
+    const nuevos = (await objetosCategoria(supabase, programa.programa_base_id, programaAlumnoId)).filter(
+      (o) => !usadas.has(o.palabra) && (!categoriaFase || o.categoria === categoriaFase)
+    )
     objetos = ampliacion ? elegirLote(nuevos, opciones) : elegirTres(nuevos, CATEGORIAS_EN_ORDEN.has(programa.programa_base_id ?? ''))
   }
   // Los tests, con tres por lo menos; la enseñanza de la ampliación, con los que falló
@@ -238,7 +242,7 @@ export async function vocabularioNaming(supabase: Supabase, programaAlumnoId: st
     supabase.from('clases_rft').select('id, grupo, nombre, estimulos_rft(posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
     supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
   ])
-  const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [])
+  const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominio ?? [], fasesDe(programa.programa_base_id, clases ?? []))
   const palabraClase = (c: ClaseCopia) => palabraDe(c.estimulos_rft.find((e) => e.posicion === 'A')?.nombre ?? '')
   const aprendidas = new Set<string>()
   for (const set of estado.sets) {

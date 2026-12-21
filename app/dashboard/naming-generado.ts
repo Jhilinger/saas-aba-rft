@@ -84,7 +84,34 @@ export type SetNaming = { grupo: string; n: number; rol: RolNaming; resultado: '
 
 // Estado: sets en orden, etapas hechas, el set que toca y lo que hay que crear.
 // «dominio» tiene que traer también las filas no dominadas (un fallo solo se ve así).
-export function estadoNaming(grupos: string[], dominio: Dominio[]) {
+// Programas con fases por tipo (Naming de Características: colores, formas y estados; usuario,
+// 2026-12-21): cada tipo tiene su recorrido de oyente y naming, en orden; el programa está
+// superado cuando lo están todos, y solo entonces se puede ampliar. «tipoDe»: el tipo de cada
+// set (lo sabe quien tiene sus estímulos: naming-programas.ts)
+export type FasesNaming = { tipos: string[]; tipoDe: Map<string, string> }
+export type EstadoFaseNaming = { tipo: string; oyente: boolean; naming: boolean }
+export function estadoNaming(grupos: string[], dominio: Dominio[], fases?: FasesNaming) {
+  const todos = estadoNamingSimple(grupos, dominio)
+  if (!fases) return { ...todos, fases: null as EstadoFaseNaming[] | null, faseActual: null as string | null }
+  const porFase = fases.tipos.map((tipo) => ({ tipo, e: estadoNamingSimple(grupos.filter((g) => fases.tipoDe.get(g) === tipo), dominio) }))
+  const resumen = porFase.map((f) => ({ tipo: f.tipo, oyente: f.e.oyente, naming: f.e.naming }))
+  const pendiente = porFase.find((f) => !f.e.naming)
+  if (!pendiente) return { ...todos, fases: resumen, faseActual: null as string | null }
+  // La fase en curso manda: sus sets, lo que hay que crear y su oyente; el programa aún no está
+  // superado ni se puede ampliar. Los sets se numeran sobre todos los del programa
+  return {
+    ...pendiente.e,
+    sets: todos.sets,
+    naming: false,
+    puedeAmpliar: false,
+    ampliaciones: todos.ampliaciones,
+    siguienteN: todos.siguienteN,
+    fases: resumen,
+    faseActual: pendiente.tipo as string | null,
+  }
+}
+
+function estadoNamingSimple(grupos: string[], dominio: Dominio[]) {
   const sets: SetNaming[] = [...new Set(grupos)]
     .flatMap((g) => {
       const s = leerNaming(g)
