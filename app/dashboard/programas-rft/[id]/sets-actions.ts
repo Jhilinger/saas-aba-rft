@@ -5,7 +5,7 @@ import { createClient } from '@/utils/supabase/server'
 import { subirImagenPropia } from '../../imagen-estimulo-actions'
 import { GRUPO_PROPIOS } from '../../naming-generado'
 import { insertarClaseNaming } from '../../naming-generado-servidor'
-import { MAX_SET, MIN_SET, nombreSet, siguienteSet, VERSIONES } from '../../naming-sets'
+import { MAX_SET, MIN_SET, nombreSet, OPCIONES_MIN, siguienteSet, VERSIONES } from '../../naming-sets'
 import { bancoSet, type ItemBanco, type SetNaming } from '../../naming-sets-servidor'
 import { textosServidor } from '../../textos/servidor'
 
@@ -43,6 +43,19 @@ export async function crearSet(programaAlumnoId: string, claves: string[]): Prom
   }
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
   return { grupo }
+}
+
+// Fotos en pantalla en «Toca…» para un set (de 3 al número de ítems del set)
+export async function cambiarOpcionesSet(programaAlumnoId: string, grupo: string, opciones: number): Promise<{ success?: boolean; error?: string }> {
+  const T = (await textosServidor()).setsNaming
+  const supabase = await createClient()
+  const { data: clases } = await supabase.from('clases_rft').select('id').eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo)
+  if (!clases?.length || !Number.isInteger(opciones) || opciones < OPCIONES_MIN || opciones > clases.length) return { error: T.noSePudo }
+  const { data, error } = await supabase.from('clases_rft').update({ generado: { opciones } }).eq('programa_alumno_id', programaAlumnoId).eq('grupo', grupo).select('id')
+  if (error) return { error: error.message }
+  if (!data?.length) return { error: T.noSePudo }
+  revalidatePath(`/dashboard/tomar-datos/rft/${programaAlumnoId}`)
+  return { success: true }
 }
 
 // Borra un set que aún no tiene datos (p. ej. creado por error)

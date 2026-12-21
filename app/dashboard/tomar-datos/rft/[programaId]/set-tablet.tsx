@@ -8,13 +8,14 @@ import { useToast } from '../../../../providers/toast-provider'
 import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { tipoConsigna } from '../../../naming-programas'
-import { FASES_SET, PASOS_SET, VERSION_PRUEBA, VERSIONES_ENSENAR, type FaseSet, type Forma } from '../../../naming-sets'
+import { FASES_SET, OPCIONES_MIN, PASOS_SET, VERSION_PRUEBA, VERSIONES_ENSENAR, type FaseSet, type Forma } from '../../../naming-sets'
 import type { ItemSet } from '../../../naming-sets-servidor'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
 import { useTextos } from '../../../textos/cliente'
 import type { Json } from '@/database.types'
 import type { ImagenesBanco } from './pantalla-tablet'
 import { guardarBloqueRft } from './actions'
+import { cambiarOpcionesSet } from '../../../programas-rft/[id]/sets-actions'
 
 // Un set de Naming en la tableta (naming-sets.ts): hace la fase en curso del set.
 //   Receptivo: cada ítem se presenta («Mira, esto es…») antes de pedirlo por primera vez en el
@@ -52,14 +53,14 @@ function rondas(m: number, versiones: number[]): { o: number; version: number }[
   return lista
 }
 
-// Opciones: la correcta y dos ítems más del set, cada uno con una versión al azar (en la prueba, la 4)
-function opciones(o: number, m: number, version: number, prueba: boolean) {
-  const otros = barajar(indices(m).filter((x) => x !== o)).slice(0, 2)
+// Opciones: la correcta y otros ítems del set (n en total), cada uno con una versión al azar (en la prueba, la 4)
+function opciones(o: number, m: number, version: number, prueba: boolean, n: number) {
+  const otros = barajar(indices(m).filter((x) => x !== o)).slice(0, n - 1)
   const v = () => (prueba ? VERSION_PRUEBA : VERSIONES_ENSENAR[Math.floor(Math.random() * VERSIONES_ENSENAR.length)])
   return barajar([{ o, version }, ...otros.map((x) => ({ o: x, version: v() }))])
 }
 
-function secuencia(fase: FaseSet, m: number): Evento[] {
+function secuencia(fase: FaseSet, m: number, n: number): Evento[] {
   if (fase === 'receptivo') {
     const presentados = new Set<number>()
     return rondas(m, VERSIONES_ENSENAR).flatMap(({ o, version }) => {
@@ -68,14 +69,14 @@ function secuencia(fase: FaseSet, m: number): Evento[] {
         presentados.add(o)
         ev.push({ t: 'presentar', o })
       }
-      ev.push({ t: 'pedir', o, version, opciones: opciones(o, m, version, false) })
+      ev.push({ t: 'pedir', o, version, opciones: opciones(o, m, version, false, n) })
       return ev
     })
   }
   if (fase === 'expresivo') return rondas(m, VERSIONES_ENSENAR).map(({ o, version }) => ({ t: 'preguntar', o, version }))
   return [
     ...barajar(indices(m)).map((o): Evento => ({ t: 'preguntar', o, version: VERSION_PRUEBA })),
-    ...barajar(indices(m)).map((o): Evento => ({ t: 'pedir', o, version: VERSION_PRUEBA, opciones: opciones(o, m, VERSION_PRUEBA, true) })),
+    ...barajar(indices(m)).map((o): Evento => ({ t: 'pedir', o, version: VERSION_PRUEBA, opciones: opciones(o, m, VERSION_PRUEBA, true, n) })),
   ]
 }
 
@@ -102,6 +103,7 @@ export default function SetTablet({
   imagenes,
   refuerzo,
   avisoImitar,
+  opciones: nOpciones,
 }: {
   programaAlumnoId: string
   programaBaseId: string | null
@@ -116,6 +118,8 @@ export default function SetTablet({
   imagenes: ImagenesBanco
   refuerzo: PreferenciasRefuerzo
   avisoImitar: boolean
+  // Fotos en pantalla en «Toca…»
+  opciones: number
 }) {
   const t = useTextos()
   const T = t.setsNaming
@@ -166,7 +170,7 @@ export default function SetTablet({
     setEstrellas(0)
     setResultado(null)
     setI(0)
-    setEventos(secuencia(fase, validos.length))
+    setEventos(secuencia(fase, validos.length, nOpciones))
   }
 
   // Un bloque por función (la generalización guarda dos: expresivo y receptivo)
@@ -183,7 +187,7 @@ export default function SetTablet({
           paso.fase,
           paso.origen,
           paso.destino,
-          paso.forma === 'oyente' ? 3 : 0,
+          paso.forma === 'oyente' ? nOpciones : 0,
           deForma.map((r) => ({ claseId: r.claseId, estimuloOrigenId: r.origen, estimuloDestinoId: r.destino, correcto: r.correcto, ayuda: r.ayuda, latenciaMs: r.latenciaMs, respuesta: r.respuesta, generado: r.generado })),
           undefined,
           Math.round((ahora() - inicioBloque.current) / 1000),
@@ -284,6 +288,8 @@ export default function SetTablet({
     const peticiones = eventos.filter((x) => x.t !== 'presentar').length
     const hechasN = eventos.slice(0, i).filter((x) => x.t !== 'presentar').length + (ev.t === 'presentar' ? 0 : 1)
     const ops = ev.t === 'pedir' ? (correccion ? ev.opciones.filter((x) => x.o === ev.o) : ev.opciones) : []
+    // Con más fotos, más pequeñas
+    const tam = ops.length <= 3 ? { caja: 'h-48 w-48', lado: '10rem' } : ops.length <= 5 ? { caja: 'h-40 w-40', lado: '8.5rem' } : { caja: 'h-32 w-32', lado: '6.5rem' }
     let barra: React.ReactNode
     if (ev.t === 'presentar') barra = <>{C.presentar} <b className="text-indigo-700">{item.palabra}</b></>
     else if (ev.t === 'pedir')
@@ -331,11 +337,11 @@ export default function SetTablet({
                     key={`${op.o}-${op.version}-${k}`}
                     aria-label={validos[op.o].palabra}
                     onClick={() => elegir(k)}
-                    className={`flex h-48 w-48 items-center justify-center rounded-3xl border-2 bg-white p-3 transition ${
+                    className={`flex ${tam.caja} items-center justify-center rounded-3xl border-2 bg-white p-3 transition ${
                       marcada?.k === k ? (marcada.bien ? 'border-emerald-500 ring-4 ring-emerald-200' : 'border-rose-500 ring-4 ring-rose-200') : 'border-slate-200'
                     }`}
                   >
-                    <Imagen item={validos[op.o]} version={op.version} imagenes={imagenes} lado="10rem" />
+                    <Imagen item={validos[op.o]} version={op.version} imagenes={imagenes} lado={tam.lado} />
                   </button>
                 )
               })}
@@ -396,6 +402,32 @@ export default function SetTablet({
             <p className="mt-3 text-lg font-semibold text-slate-800">{T.fases[fase]}</p>
             <p className="text-sm text-slate-600">{T.faseAyuda[fase]}</p>
           </div>
+          {fase !== 'expresivo' && validos.length > OPCIONES_MIN && (
+            <div>
+              <p className="text-sm font-medium text-slate-700">{T.fotosPantalla}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Array.from({ length: validos.length - OPCIONES_MIN + 1 }, (_, k) => k + OPCIONES_MIN).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-pressed={n === nOpciones}
+                    disabled={pendiente || n === nOpciones}
+                    className={`h-9 w-9 rounded-full border text-sm ${n === nOpciones ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+                    onClick={() =>
+                      startTransition(async () => {
+                        const r = await cambiarOpcionesSet(programaAlumnoId, grupo, n)
+                        if (r.error) toast(r.error, 'error')
+                        router.refresh()
+                      })
+                    }
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-slate-500">{T.fotosAyuda}</p>
+            </div>
+          )}
           {fase !== 'receptivo' && avisoImitar && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{N.avisoImitar}</p>}
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {validos.map((x) => (

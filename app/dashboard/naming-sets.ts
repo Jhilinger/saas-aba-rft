@@ -14,6 +14,14 @@ export const VERSIONES = 4
 // Versiones que se enseñan; la última se reserva para la prueba
 export const VERSIONES_ENSENAR = [1, 2, 3]
 export const VERSION_PRUEBA = 4
+// Fotos en pantalla en «Toca…» (receptivo y prueba): 3 por defecto; el terapeuta puede subir hasta
+// el tamaño del set para aumentar la dificultad (usuario, 2026-12-21). Se guarda en las clases del
+// set (clases_rft.generado.opciones)
+export const OPCIONES_MIN = 3
+export function leerOpciones(generado: unknown, items: number) {
+  const n = generado && typeof generado === 'object' ? (generado as { opciones?: unknown }).opciones : null
+  return typeof n === 'number' && Number.isInteger(n) ? Math.max(OPCIONES_MIN, Math.min(n, items)) : Math.min(OPCIONES_MIN, items)
+}
 
 export const nombreSet = (n: number) => `Set ${String(n).padStart(2, '0')}`
 export function leerSet(grupo: string): number | null {

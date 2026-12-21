@@ -673,6 +673,7 @@ export default async function TomarDatosRftPage({
             imagenes={datosNaming.imagenes}
             refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
             avisoImitar={datosNaming.avisoImitar}
+            opciones={datosNaming.set.opciones}
           />
         ) : (
           <Panel className="space-y-3 p-5 text-sm text-slate-600">

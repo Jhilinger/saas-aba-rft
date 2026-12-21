@@ -4,7 +4,7 @@ import { cargarImagenes } from './imagenes-estimulo'
 import type { ImagenesBanco } from './tomar-datos/rft/[programaId]/pantalla-tablet'
 import { GRUPO_PROPIOS } from './naming-generado'
 import { clasesOcultas, objetosApp, objetosCentro, palabraDe, type ObjetoNaming } from './naming-generado-servidor'
-import { estadoSet, leerSet, versionesDe, type FaseSet } from './naming-sets'
+import { estadoSet, leerOpciones, leerSet, versionesDe, type FaseSet } from './naming-sets'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -37,6 +37,8 @@ export type SetNaming = {
   // % del último bloque de la fase en curso (null si aún no hay)
   ultimo: number | null
   creado: string | null
+  // Fotos en pantalla en «Toca…»
+  opciones: number
 }
 
 type ClaseCopia = {
@@ -44,6 +46,7 @@ type ClaseCopia = {
   grupo: string
   nombre: string
   created_at?: string | null
+  generado?: Json | null
   estimulos_rft: { id: string; posicion: string | null; nombre: string; concepto_imagen: string | null; pantalla: Json | null }[]
 }
 type DominioFila = { grupo: string; fase: string; posicion_origen: string; posicion_destino: string; dominado: boolean; forma_respuesta: string | null }
@@ -56,7 +59,7 @@ const itemDeClase = (c: ClaseCopia): ItemSet | null => {
 
 async function clasesYDominio(supabase: Supabase, programaAlumnoId: string) {
   const [{ data: clases }, { data: dominio }] = await Promise.all([
-    supabase.from('clases_rft').select('id, grupo, nombre, created_at, estimulos_rft(id, posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
+    supabase.from('clases_rft').select('id, grupo, nombre, created_at, generado, estimulos_rft(id, posicion, nombre, concepto_imagen, pantalla)').eq('programa_alumno_id', programaAlumnoId),
     supabase.from('dominio_rft_fases').select('grupo, fase, posicion_origen, posicion_destino, dominado, forma_respuesta').eq('programa_alumno_id', programaAlumnoId),
   ])
   return { clases: (clases ?? []) as ClaseCopia[], dominio: (dominio ?? []) as DominioFila[] }
@@ -92,7 +95,7 @@ async function armarSets(supabase: Supabase, programaAlumnoId: string, clases: C
           )
         : null
       const creado = delSet.map((c) => c.created_at ?? '').sort()[0] || null
-      return { grupo, n: leerSet(grupo)!, items, ...e, ultimo: ultimo ? Math.round(Number(ultimo.porcentaje ?? 0)) : null, creado }
+      return { grupo, n: leerSet(grupo)!, items, ...e, ultimo: ultimo ? Math.round(Number(ultimo.porcentaje ?? 0)) : null, creado, opciones: leerOpciones(delSet[0]?.generado, items.length) }
     })
     .sort((a, b) => b.n - a.n)
 }

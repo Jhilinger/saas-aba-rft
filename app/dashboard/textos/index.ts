@@ -1098,7 +1098,7 @@ const es = {
     borrarAviso: '¿Borrar este set? Aún no tiene datos.',
     fases: { receptivo: 'Receptivo', expresivo: 'Expresivo', generalizacion: 'Generalización' } as Record<string, string>,
     faseAyuda: {
-      receptivo: '«Toca el…» entre tres fotos; se alternan las versiones 1, 2 y 3.',
+      receptivo: '«Toca el…» entre tres fotos o más; se alternan las versiones 1, 2 y 3.',
       expresivo: '«¿Qué es?» con las versiones 1, 2 y 3; el terapeuta marca si lo dice.',
       generalizacion: 'Prueba sin refuerzo con la versión 4, que nunca se enseñó: primero «¿Qué es?» y después «Toca el…».',
     } as Record<string, string>,
@@ -1165,6 +1165,8 @@ const es = {
     sigueFase: 'Bloque guardado. La fase sigue hasta llegar al criterio.',
     volverSets: 'Volver a los sets',
     otroBloque: 'Otro bloque',
+    fotosPantalla: 'Fotos en pantalla en «Toca…»',
+    fotosAyuda: 'Más fotos, más difícil. Se guarda para este set.',
   },
   // Recorte cuadrado de las fotos que se suben (2026-12-21)
   recorte: {
