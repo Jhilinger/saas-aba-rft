@@ -1,6 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { CATEGORIA_PROPIOS, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, leerAmpliacion, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
+import { CATEGORIA_CENTRO, CATEGORIA_PROPIOS, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, leerAmpliacion, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
 import { idiomaClinica } from './textos/servidor'
 import { traducirClasesRft } from './traducciones-servidor'
 
@@ -8,8 +8,9 @@ type Supabase = Awaited<ReturnType<typeof createClient>>
 
 // Un objeto de la categoría: la palabra (A) y su imagen (B), sacados de las clases del
 // programa base, que son el banco de objetos de la categoría
-// «categoria»: programa base del que sale el objeto, o «propios» (los del alumno)
-export type ObjetoNaming = { palabra: string; nombreA: string; nombreB: string; concepto_imagen: string | null; pantalla: Json | null; categoria?: string }
+// «categoria»: programa base del que sale el objeto, «centro» (banco del centro) o «propios» (los
+// del alumno). «claseBaseId»: la clase del banco de la app (para ocultarla en el centro)
+export type ObjetoNaming = { palabra: string; nombreA: string; nombreB: string; concepto_imagen: string | null; pantalla: Json | null; categoria?: string; claseBaseId?: string }
 
 export const palabraDe = (nombreA: string) => nombreA.replace(/^["«“]+|["»”]+$/g, '').trim()
 
@@ -44,12 +45,31 @@ export async function objetosCategoria(supabase: Supabase, programaBaseId: strin
 
 // ¿El banco de la categoría tiene fotos? (Personas conocidas no: las sube el terapeuta)
 export async function bancoConFotos(supabase: Supabase, programaBaseId: string | null) {
-  return (await objetosBase(supabase, programaBaseId)).some(conImagen)
+  return (await objetosApp(supabase, programaBaseId)).some(conImagen)
 }
 
 // Las palabras, en el idioma de la clínica (banco por idioma: las imágenes son las mismas).
 // Cada programa usa su banco: las clases de su programa base
+// El banco de la categoría para el centro: los estímulos que ha añadido el centro y los de la app
+// que no ha ocultado (usuario, 2026-12-21). Las políticas de las tablas dejan ver solo los del centro
 async function objetosBase(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
+  if (!programaBaseId) return []
+  const [app, centro, ocultos] = await Promise.all([objetosApp(supabase, programaBaseId), objetosCentro(supabase, programaBaseId), clasesOcultas(supabase, programaBaseId)])
+  return [...centro, ...app.filter((o) => !o.claseBaseId || !ocultos.has(o.claseBaseId))]
+}
+
+export async function objetosCentro(supabase: Supabase, programaBaseId: string): Promise<(ObjetoNaming & { id: string })[]> {
+  const { data } = await supabase.from('naming_banco_centro').select('id, nombre, concepto_imagen').eq('programa_base_id', programaBaseId).order('created_at')
+  return (data ?? []).map((f) => ({ id: f.id, palabra: f.nombre, nombreA: `"${f.nombre}"`, nombreB: f.nombre, concepto_imagen: f.concepto_imagen, pantalla: null, categoria: CATEGORIA_CENTRO }))
+}
+
+export async function clasesOcultas(supabase: Supabase, programaBaseId: string): Promise<Set<string>> {
+  const { data } = await supabase.from('naming_ocultos_centro').select('clase_base_id, clases_rft_base!inner(programa_base_id)').eq('clases_rft_base.programa_base_id', programaBaseId)
+  return new Set((data ?? []).map((f) => f.clase_base_id))
+}
+
+// El banco de la app: las clases del programa base
+export async function objetosApp(supabase: Supabase, programaBaseId: string | null): Promise<ObjetoNaming[]> {
   if (!programaBaseId) return []
   const { data } = await supabase
     .from('clases_rft_base')
@@ -60,7 +80,7 @@ async function objetosBase(supabase: Supabase, programaBaseId: string | null): P
     const a = c.estimulos_rft_base.find((e) => e.posicion === 'A')
     const b = c.estimulos_rft_base.find((e) => e.posicion === 'B')
     if (!a || !b) return []
-    return [{ palabra: palabraDe(a.nombre), nombreA: a.nombre, nombreB: b.nombre, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla as Json, categoria: c.programa_base_id }]
+    return [{ palabra: palabraDe(a.nombre), nombreA: a.nombre, nombreB: b.nombre, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla as Json, categoria: c.programa_base_id, claseBaseId: c.id }]
   })
 }
 

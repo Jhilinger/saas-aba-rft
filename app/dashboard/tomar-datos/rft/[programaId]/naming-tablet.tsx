@@ -169,6 +169,7 @@ export default function NamingTablet({
   programaAlumnoId,
   programaBaseId = null,
   pregunta = null,
+  disena = false,
   alumnoId,
   grupo,
   rol,
@@ -204,6 +205,8 @@ export default function NamingTablet({
   programaBaseId?: string | null
   // Pregunta propia de la categoría para el hablante («¿Qué deporte es?»); si no, la del tipo
   pregunta?: string | null
+  // Puede añadir al banco del centro desde el selector del set
+  disena?: boolean
   alumnoId: string
   grupo: string | null
   rol: RolNaming | null
@@ -621,7 +624,7 @@ export default function NamingTablet({
                 {t.elegirSet.elegirTres}
               </button>
             )}
-            {cambiando && <ElegirObjeto programaAlumnoId={programaAlumnoId} claseIds={cambiando.claseIds} palabra={cambiando.palabra} onCerrar={() => setCambiando(null)} />}
+            {cambiando && <ElegirObjeto programaAlumnoId={programaAlumnoId} programaBaseId={programaBaseId} disena={disena} claseIds={cambiando.claseIds} palabra={cambiando.palabra} onCerrar={() => setCambiando(null)} />}
           </div>
           {prueba && (
             <div>

@@ -1,4 +1,5 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
+import { puedeDisenar } from '../../../permisos'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { esGrupoRed, estadoRed } from '../../../red-generada'
@@ -729,6 +730,7 @@ export default async function TomarDatosRftPage({
           programaAlumnoId={programa.id}
           programaBaseId={programa.programa_base_id}
           pregunta={preguntaNaming(programa.consignas)}
+          disena={await puedeDisenar(supabase)}
           alumnoId={programa.alumno_id}
           grupo={datosNaming.grupo}
           rol={datosNaming.rol}

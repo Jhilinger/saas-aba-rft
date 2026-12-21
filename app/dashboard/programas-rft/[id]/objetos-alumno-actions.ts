@@ -2,20 +2,27 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { puedeDisenar, SIN_PERMISO_DISENO } from '../../permisos'
 import { subirImagenPropia } from '../../imagen-estimulo-actions'
 import { GRUPO_PROPIOS, insertarClaseNaming, palabraDe } from '../../naming-generado-servidor'
 import { textosServidor } from '../../textos/servidor'
 
 const MAX_NOMBRE = 40
 
+// El programa se ve solo si el usuario tiene acceso al alumno (políticas de programas_alumno)
+async function conAcceso(supabase: Awaited<ReturnType<typeof createClient>>, programaAlumnoId: string) {
+  if (!programaAlumnoId) return false
+  const { data } = await supabase.from('programas_alumno').select('id').eq('id', programaAlumnoId).maybeSingle()
+  return !!data
+}
+
 // Naming: el terapeuta añade una persona u objeto propio del alumno (nombre y foto). Se
-// guarda en el grupo «Objetos del alumno» del PEI y se suma al banco de la categoría.
+// guarda en el grupo «Objetos del alumno» del PEI y se suma al banco de la categoría. Desde el
+// 2026-12-21, cualquier terapeuta con acceso al alumno (no solo quien diseña).
 export async function anadirObjetoAlumno(formData: FormData) {
   const t = await textosServidor()
   const supabase = await createClient()
-  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   const programaAlumnoId = String(formData.get('programa_alumno_id') ?? '')
+  if (!(await conAcceso(supabase, programaAlumnoId))) return { error: t.objetosAlumno.noSePudo }
   const nombre = String(formData.get('nombre') ?? '').trim().slice(0, MAX_NOMBRE)
   const archivo = formData.get('archivo')
   if (!programaAlumnoId || !nombre) return { error: t.objetosAlumno.faltaNombre }
@@ -53,7 +60,7 @@ export async function anadirObjetoAlumno(formData: FormData) {
 export async function quitarObjetoAlumno(programaAlumnoId: string, claseId: string) {
   const t = await textosServidor()
   const supabase = await createClient()
-  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
+  if (!(await conAcceso(supabase, programaAlumnoId))) return { error: t.objetosAlumno.noSePudo }
   const { data: clase } = await supabase.from('clases_rft').select('id, grupo').eq('id', claseId).eq('programa_alumno_id', programaAlumnoId).maybeSingle()
   if (!clase || clase.grupo !== GRUPO_PROPIOS) return { error: t.objetosAlumno.noSePudo }
   const { error: e1 } = await supabase.from('estimulos_rft').delete().eq('clase_id', claseId)

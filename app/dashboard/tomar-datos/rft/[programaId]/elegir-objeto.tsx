@@ -3,113 +3,102 @@
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '../../../../providers/toast-provider'
-import ContenidoEstimulo from '../../../contenido-estimulo'
-import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
-import RecorteCuadrado, { archivoDeRecorte } from '../../../recorte-cuadrado'
+import { archivoDeRecorte } from '../../../recorte-cuadrado'
+import { BuscadorBiblioteca, claseTarjeta, Miniatura, SubirFoto } from '../../../naming-imagenes'
 import { anadirObjetoAlumno } from '../../../programas-rft/[id]/objetos-alumno-actions'
-import { buscarBibliotecaNaming, elegirObjetoNaming, opcionesSetNaming, type Eleccion, type ImagenBiblioteca, type OpcionSet } from './elegir-objeto-actions'
+import { anadirBancoCentro } from '../../../programas-rft/[id]/banco-centro-actions'
+import { elegirObjetoNaming, opcionesSetNaming, type Eleccion, type OpcionSet } from './elegir-objeto-actions'
 import { useTextos } from '../../../textos/cliente'
-import type { Json } from '@/database.types'
 
 // Selector para cambiar un objeto de una prueba de Naming por otro que elige el terapeuta
 // (usuario, 2026-12-21; maqueta «Naming: elegir el set y banco del centro»): del banco de la
-// categoría, de la biblioteca de la app o con una foto suya, recortada en cuadrado.
+// categoría (app, centro y alumno), de la biblioteca de la app o con una foto suya, recortada en
+// cuadrado. Lo nuevo va a los objetos del alumno o, si diseña, al banco del centro.
 type Pestana = 'banco' | 'biblioteca' | 'subir'
-type Filtro = 'todos' | 'app' | 'alumno'
-
-function Miniatura({ url, pantalla, lado = '5rem' }: { url: string | null; pantalla?: Json | null; lado?: string }) {
-  const p = parsearEstimuloPantalla(pantalla ?? null)
-  if (p) return <ContenidoEstimulo estimulo={p} lado={lado} urlImagen={() => url} />
-  // eslint-disable-next-line @next/next/no-img-element
-  if (url) return <img src={url} alt="" className="h-full w-full object-contain" />
-  return <span className="text-xs text-slate-400">—</span>
-}
+type Filtro = 'todos' | OpcionSet['origen']
+type Destino = 'alumno' | 'centro'
 
 export default function ElegirObjeto({
   programaAlumnoId,
+  programaBaseId,
+  disena,
   claseIds,
   palabra,
   onCerrar,
 }: {
   programaAlumnoId: string
+  programaBaseId: string | null
+  // Puede añadir al banco del centro
+  disena: boolean
   // Clases que se cambian: una («Cambiar…») o las tres del set («Elegir los tres»), por orden
   claseIds: string[]
   // Objeto que se cambia (solo con una clase)
   palabra: string | null
   onCerrar: () => void
 }) {
-  const T = useTextos().elegirSet
+  const t = useTextos()
+  const T = t.elegirSet
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
   const [pestana, setPestana] = useState<Pestana>('banco')
   const [filtro, setFiltro] = useState<Filtro>('todos')
   const [opciones, setOpciones] = useState<OpcionSet[] | null>(null)
-  const [texto, setTexto] = useState('')
-  const [resultados, setResultados] = useState<ImagenBiblioteca[] | null>(null)
-  const [deBiblioteca, setDeBiblioteca] = useState<ImagenBiblioteca | null>(null)
-  const [nombre, setNombre] = useState('')
-  const [foto, setFoto] = useState<File | null>(null)
+  const [destino, setDestino] = useState<Destino>('alumno')
+  const [alCentro, setAlCentro] = useState(false)
   // Elegidos hasta ahora (al elegir los tres)
   const [elegidos, setElegidos] = useState<{ eleccion: Eleccion; palabra: string }[]>([])
   const varios = claseIds.length > 1
+  const puedeCentro = disena && !!programaBaseId
 
   useEffect(() => {
     opcionesSetNaming(programaAlumnoId).then((r) => (r.error ? toast(r.error, 'error') : setOpciones(r.opciones ?? [])))
   }, [programaAlumnoId, toast])
 
-  // Búsqueda en la biblioteca, con una pausa al escribir
-  useEffect(() => {
-    if (pestana !== 'biblioteca') return
-    const q = texto.trim()
-    const id = setTimeout(() => {
-      if (q.length < 2) setResultados(null)
-      else buscarBibliotecaNaming(q).then(setResultados)
-    }, 300)
-    return () => clearTimeout(id)
-  }, [texto, pestana])
-
   // Aplica las elecciones a las clases, en orden
-  const aplicar = (lista: { eleccion: Eleccion; palabra: string }[]) =>
-    startTransition(async () => {
-      for (const [i, e] of lista.entries()) {
-        const r = await elegirObjetoNaming(programaAlumnoId, claseIds[i], e.eleccion)
-        if (r.error) {
-          toast(r.error, 'error')
-          router.refresh()
-          return
-        }
+  const aplicar = async (lista: { eleccion: Eleccion; palabra: string }[]) => {
+    for (const [i, e] of lista.entries()) {
+      const r = await elegirObjetoNaming(programaAlumnoId, claseIds[i], e.eleccion)
+      if (r.error) {
+        toast(r.error, 'error')
+        router.refresh()
+        return
       }
-      router.refresh()
-      onCerrar()
-    })
+    }
+    router.refresh()
+    onCerrar()
+  }
 
-  const elegir = (eleccion: Eleccion, p: string) => {
+  const elegir = async (eleccion: Eleccion, p: string) => {
     if (elegidos.some((e) => e.palabra.toLowerCase() === p.toLowerCase())) return toast(T.yaElegido, 'error')
     const lista = [...elegidos, { eleccion, palabra: p }]
-    if (lista.length >= claseIds.length) aplicar(lista)
+    if (lista.length >= claseIds.length) await aplicar(lista)
     else setElegidos(lista)
   }
 
-  // Foto subida: entra en los objetos del alumno y se elige desde ahí
-  const subirYElegir = (recorte: Blob) =>
+  // Lo nuevo se guarda primero (en el alumno o en el centro) y se elige desde el banco
+  const guardarYElegir = (nombre: string, datos: { archivo?: Blob; concepto?: string }, aCentro: boolean) =>
     startTransition(async () => {
-      const n = nombre.trim()
       const fd = new FormData()
-      fd.set('programa_alumno_id', programaAlumnoId)
-      fd.set('nombre', n)
-      fd.set('archivo', archivoDeRecorte(recorte))
-      const r = await anadirObjetoAlumno(fd)
+      fd.set('nombre', nombre)
+      if (datos.archivo) fd.set('archivo', archivoDeRecorte(datos.archivo))
+      if (datos.concepto) fd.set('concepto', datos.concepto)
+      let r: { error?: string }
+      if (aCentro) {
+        fd.set('programa_base_id', programaBaseId ?? '')
+        r = await anadirBancoCentro(fd)
+      } else {
+        fd.set('programa_alumno_id', programaAlumnoId)
+        r = await anadirObjetoAlumno(fd)
+      }
       if (r.error) return toast(r.error, 'error')
-      setFoto(null)
-      setNombre('')
-      elegir({ tipo: 'banco', palabra: n }, n)
+      await elegir({ tipo: 'banco', palabra: nombre }, nombre)
     })
 
   const visibles = (opciones ?? []).filter((o) => filtro === 'todos' || o.origen === filtro)
+  const filtros: Filtro[] = ['todos', 'app', ...(opciones?.some((o) => o.origen === 'centro') ? (['centro'] as const) : []), 'alumno']
   const chip = (activo: boolean) =>
     `rounded-full border px-3 py-1 text-sm ${activo ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`
-  const tarjeta = 'flex flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white p-2 text-center hover:border-indigo-400 disabled:opacity-40'
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-3" role="dialog" aria-modal="true" aria-label={T.titulo}>
@@ -143,7 +132,7 @@ export default function ElegirObjeto({
           {pestana === 'banco' && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
-                {(['todos', 'app', 'alumno'] as Filtro[]).map((f) => (
+                {filtros.map((f) => (
                   <button key={f} type="button" aria-pressed={filtro === f} className={chip(filtro === f)} onClick={() => setFiltro(f)}>
                     {T.filtros[f]}
                   </button>
@@ -157,12 +146,17 @@ export default function ElegirObjeto({
                 <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {visibles.map((o) => (
                     <li key={o.palabra}>
-                      <button type="button" disabled={pendiente} className={`${tarjeta} w-full ${o.usado ? 'opacity-40' : ''}`} onClick={() => elegir({ tipo: 'banco', palabra: o.palabra }, o.palabra)}>
+                      <button
+                        type="button"
+                        disabled={pendiente}
+                        className={`${claseTarjeta} ${o.usado ? 'opacity-40' : ''}`}
+                        onClick={() => startTransition(() => elegir({ tipo: 'banco', palabra: o.palabra }, o.palabra))}
+                      >
                         <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-slate-50">
                           <Miniatura url={o.url} pantalla={o.pantalla} />
                         </span>
                         <span className="text-sm font-medium text-slate-700">{o.palabra}</span>
-                        <span className="text-[11px] text-slate-500">{o.origen === 'alumno' ? T.filtros.alumno : T.filtros.app}</span>
+                        <span className="text-[11px] text-slate-500">{T.filtros[o.origen]}</span>
                       </button>
                     </li>
                   ))}
@@ -173,87 +167,41 @@ export default function ElegirObjeto({
           )}
 
           {pestana === 'biblioteca' && (
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-slate-700">
-                {T.buscar}
-                <input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" />
-              </label>
-              {deBiblioteca ? (
-                <div className="flex flex-wrap items-end gap-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
-                  <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-white">
-                    <Miniatura url={deBiblioteca.url} />
-                  </span>
-                  <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-medium text-slate-700">
-                    {T.nombreEnsena}
-                    <input value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 font-normal" />
+            <BuscadorBiblioteca
+              pendiente={pendiente}
+              onElegir={(img, nombre) =>
+                alCentro ? guardarYElegir(nombre, { concepto: img.concepto }, true) : startTransition(() => elegir({ tipo: 'biblioteca', concepto: img.concepto, nombre }, nombre))
+              }
+              extra={
+                puedeCentro && (
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" checked={alCentro} onChange={(e) => setAlCentro(e.target.checked)} />
+                    {T.tambienAlCentro}
                   </label>
-                  <button
-                    type="button"
-                    disabled={pendiente || !nombre.trim()}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-                    onClick={() => {
-                      elegir({ tipo: 'biblioteca', concepto: deBiblioteca.concepto, nombre: nombre.trim() }, nombre.trim())
-                      setDeBiblioteca(null)
-                    }}
-                  >
-                    {T.usar}
-                  </button>
-                  <button type="button" className="text-sm text-slate-600 hover:underline" onClick={() => setDeBiblioteca(null)}>
-                    {T.volver}
-                  </button>
-                </div>
-              ) : resultados === null ? (
-                <p className="text-sm text-slate-500">{T.buscarAyuda}</p>
-              ) : !resultados.length ? (
-                <p className="text-sm text-slate-500">{T.sinResultados}</p>
-              ) : (
-                <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-                  {resultados.map((r) => (
-                    <li key={r.concepto}>
-                      <button
-                        type="button"
-                        className={`${tarjeta} w-full`}
-                        onClick={() => {
-                          setDeBiblioteca(r)
-                          setNombre(r.nombre)
-                        }}
-                      >
-                        <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-lg bg-slate-50">
-                          <Miniatura url={r.url} />
-                        </span>
-                        <span className="text-sm font-medium text-slate-700">{r.nombre}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                )
+              }
+            />
           )}
 
           {pestana === 'subir' && (
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-slate-700">
-                {T.nombreEnsena}
-                <input value={nombre} maxLength={40} onChange={(e) => setNombre(e.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal" />
-              </label>
-              {foto ? (
-                <RecorteCuadrado
-                  key={`${foto.name}-${foto.lastModified}-${foto.size}`}
-                  archivo={foto}
-                  onListo={(r) => {
-                    if (!r) return setFoto(null)
-                    if (!nombre.trim()) return toast(T.faltaNombre, 'error')
-                    subirYElegir(r)
-                  }}
-                />
-              ) : (
-                <label className="block text-sm font-medium text-slate-700">
-                  {T.foto}
-                  <input type="file" accept="image/*" className="mt-1 block text-sm" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
-                </label>
-              )}
-              <p className="text-xs text-slate-500">{T.subirAyuda}</p>
-            </div>
+            <SubirFoto
+              onFaltaNombre={() => toast(T.faltaNombre, 'error')}
+              onListo={(nombre, recorte) => guardarYElegir(nombre, { archivo: recorte }, puedeCentro && destino === 'centro')}
+              ayuda={puedeCentro && destino === 'centro' ? T.subirAyudaCentro : T.subirAyuda}
+              extra={
+                puedeCentro && (
+                  <fieldset className="flex flex-wrap gap-2">
+                    <legend className="mb-1 text-sm font-medium text-slate-700">{T.destino}</legend>
+                    {(['alumno', 'centro'] as Destino[]).map((d) => (
+                      <label key={d} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${destino === d ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-700'}`}>
+                        <input type="radio" name="destino" checked={destino === d} onChange={() => setDestino(d)} />
+                        {T.destinos[d]}
+                      </label>
+                    ))}
+                  </fieldset>
+                )
+              }
+            />
           )}
         </div>
       </div>

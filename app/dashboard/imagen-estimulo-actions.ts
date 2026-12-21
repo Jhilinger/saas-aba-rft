@@ -74,10 +74,10 @@ export async function subirImagenEstimulo(formData: FormData) {
 
 // Sube una imagen propia del centro (ya comprimida en el navegador) sin asignarla a un
 // estímulo: devuelve su concepto para crear el estímulo con ella (en estimulos_rft no se
-// pueden editar estímulos, solo crearlos)
+// pueden editar estímulos, solo crearlos). Desde el 2026-12-21 puede subirla cualquiera del centro
+// (fotos para un alumno en Naming); quien la usa comprueba sus propios permisos
 export async function subirImagenPropia(archivo: File, nombre: string): Promise<{ concepto?: string; error?: string }> {
   const supabase = await createClient()
-  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   if (!EXTENSION[archivo.type]) return { error: 'Formato de imagen no admitido' }
   if (archivo.size > MAX_BYTES) return { error: 'La imagen es demasiado grande' }
   const { data: { user } } = await supabase.auth.getUser()

@@ -1734,6 +1734,86 @@ export type Database = {
           },
         ]
       }
+      naming_banco_centro: {
+        Row: {
+          clinica_id: string
+          concepto_imagen: string
+          created_at: string
+          created_by: string | null
+          id: string
+          nombre: string
+          programa_base_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clinica_id: string
+          concepto_imagen: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nombre: string
+          programa_base_id: string
+        }
+        Update: {
+          clinica_id?: string
+          concepto_imagen?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          nombre?: string
+          programa_base_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naming_banco_centro_clinica_id_fkey"
+            columns: ["clinica_id"]
+            isOneToOne: false
+            referencedRelation: "clinicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naming_banco_centro_programa_base_id_fkey"
+            columns: ["programa_base_id"]
+            isOneToOne: false
+            referencedRelation: "programas_base"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      naming_ocultos_centro: {
+        Row: {
+          clase_base_id: string
+          clinica_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          clase_base_id: string
+          clinica_id: string
+          created_at?: string
+        }
+        Update: {
+          clase_base_id?: string
+          clinica_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "naming_ocultos_centro_clase_base_id_fkey"
+            columns: ["clase_base_id"]
+            isOneToOne: false
+            referencedRelation: "clases_rft_base"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "naming_ocultos_centro_clinica_id_fkey"
+            columns: ["clinica_id"]
+            isOneToOne: false
+            referencedRelation: "clinicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       niveles_curriculo: {
         Row: {
           nombre: string

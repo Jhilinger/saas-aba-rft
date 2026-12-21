@@ -1,4 +1,5 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
+import BancoCentro from './banco-centro'
 import { etapasClave } from '../../clave-generada'
 import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
 import { asegurarNaming, bancoConFotos, GRUPO_PROPIOS, palabraDe } from '../../naming-generado-servidor'
@@ -390,7 +391,7 @@ export default async function ProgramaRftPage({
       return a ? [{ claseId: c.id, nombre: palabraDe(a.nombre), url: b?.concepto_imagen ? imagenes[b.concepto_imagen]?.['1'] ?? null : null }] : []
     })
     .sort((x, y) => x.nombre.localeCompare(y.nombre))
-  const panelObjetos = esNaming ? <ObjetosAlumno programaAlumnoId={id} personas={personasNaming} objetos={objetosAlumno} editable={disena} /> : null
+  const panelObjetos = esNaming ? <ObjetosAlumno programaAlumnoId={id} personas={personasNaming} objetos={objetosAlumno} editable /> : null
 
   // Comprensión Relacional: filas de las fases 6 y 7 en la hoja de ruta
   const filasFinalesComprension = usaComprensionGenerada(programa.secuencia_rft)
@@ -613,6 +614,7 @@ export default async function ProgramaRftPage({
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
         {!personasNaming && panelObjetos}
+        {esNaming && disena && !personasNaming && programa.programa_base_id && <BancoCentro programaBaseId={programa.programa_base_id} />}
         {/* Deícticos: sin estímulos (material real y ficha de personas) */}
         {!esDeicticos && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
           <summary className="cursor-pointer text-sm font-medium text-slate-600">

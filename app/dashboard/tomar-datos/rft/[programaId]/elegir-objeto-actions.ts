@@ -3,13 +3,13 @@
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Json } from '@/database.types'
-import { CATEGORIA_PROPIOS, esPrueba, leerNaming } from '../../../naming-generado'
+import { CATEGORIA_CENTRO, CATEGORIA_PROPIOS, esPrueba, leerNaming } from '../../../naming-generado'
 import { insertarClaseNaming, objetosCategoria, palabraDe, palabrasUsadas, type ObjetoNaming } from '../../../naming-generado-servidor'
 import { cargarImagenes } from '../../../imagenes-estimulo'
 import { textosServidor } from '../../../textos/servidor'
 
 // Elegir el set de Naming (usuario, 2026-12-21): el terapeuta cambia un objeto de una prueba por
-// otro que elige él, del banco de la categoría (la app y los objetos del alumno), de la biblioteca
+// otro que elige él, del banco de la categoría (la app, el centro y los del alumno), de la biblioteca
 // de imágenes de la app o subido en el momento (se suma a los objetos del alumno). Como «Ya lo
 // conoce», solo antes de empezar la prueba.
 
@@ -17,7 +17,7 @@ export type OpcionSet = {
   palabra: string
   url: string | null
   pantalla: Json | null
-  origen: 'app' | 'alumno'
+  origen: 'app' | 'centro' | 'alumno'
   // Ya salió en el programa o el alumno ya lo conoce: no conviene en una prueba
   usado: boolean
 }
@@ -56,7 +56,7 @@ export async function opcionesSetNaming(programaAlumnoId: string): Promise<{ opc
       palabra: o.palabra,
       url: o.concepto_imagen ? (imagenes[o.concepto_imagen]?.['1'] ?? Object.values(imagenes[o.concepto_imagen] ?? {})[0] ?? null) : null,
       pantalla: o.pantalla,
-      origen: o.categoria === CATEGORIA_PROPIOS ? 'alumno' : 'app',
+      origen: o.categoria === CATEGORIA_PROPIOS ? 'alumno' : o.categoria === CATEGORIA_CENTRO ? 'centro' : 'app',
       usado: usadas.has(o.palabra),
     })),
   }

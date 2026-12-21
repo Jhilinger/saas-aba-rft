@@ -169,6 +169,8 @@ export function estadoDemoras(rol: RolNaming, bloques: BloqueDemora[], demoras: 
 // ----- Opciones de la ampliación de vocabulario (usuario, 2026-12-14) -----
 // categorias: ids de programa base (categorías del banco) o CATEGORIA_PROPIOS; vacío = variado
 export const CATEGORIA_PROPIOS = 'propios'
+// Estímulos del banco del centro (2026-12-21)
+export const CATEGORIA_CENTRO = 'centro'
 export const TAMANOS_LOTE = [3, 5, 10]
 export type OpcionesAmpliacion = { categorias: string[]; tamano: number; soloOyente: boolean }
 export function leerAmpliacion(valor: unknown): OpcionesAmpliacion {
