@@ -1,5 +1,4 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
-import { FASES_NAMING, fasesDe } from '../../naming-programas'
 import { etapasClave } from '../../clave-generada'
 import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
 import { asegurarNaming, bancoConFotos, GRUPO_PROPIOS, palabraDe } from '../../naming-generado-servidor'
@@ -475,11 +474,8 @@ export default async function ProgramaRftPage({
           naming={
             esNaming
               ? (() => {
-                  const e = estadoNaming(grupos, dominioFases ?? [], fasesDe(programa.programa_base_id, clases ?? []))
-                  // Con fases por tipo (Características): una fila por tipo
-                  const nombresFase = FASES_NAMING[programa.programa_base_id ?? ''] ?? []
-                  const fases = e.fases?.map((f) => ({ nombre: nombresFase.find((x) => x.tipo === f.tipo)?.nombre ?? f.tipo, naming: f.naming, actual: f.tipo === e.faseActual }))
-                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos, fases }
+                  const e = estadoNaming(grupos, dominioFases ?? [])
+                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
                 })()
               : undefined
           }

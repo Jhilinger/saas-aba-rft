@@ -15,12 +15,11 @@ import {
   ID_RESPONDER_AC,
   ID_TOLERAR,
 } from '../../../../imitacion-generada'
-import { ID_APRENDER_A_NOMBRAR } from '../../../../naming-generado'
-import { ID_NAMING_ACCIONES, ID_NAMING_CARACTERISTICAS, ID_NAMING_FUNCIONES } from '../../../../naming-programas'
+import { ID_NAMING_ACCIONES, ID_NAMING_COLORES, ID_NAMING_ESTADOS, ID_NAMING_FORMAS, ID_NAMING_FUNCIONES } from '../../../../naming-programas'
 
 // Un área del alumno, a la que se entra desde su círculo de la ficha: sus programas. En Habilidades
 // básicas, los repertorios previos (atención conjunta, tolerar, pedir, igualar, imitación y seguir
-// instrucciones); en Naming, aprender a nombrar; en AARRing
+// instrucciones); en Naming, un programa por categoría, agrupados con subtítulos; en AARRing
 // (los operantes relacionales), los marcos; Lectoescritura reúne los módulos de Lectura y de
 // Escritura. Los avisos de secuencia y requisitos no bloquean. Arriba, la franja del color del
 // área; cada programa, una tarjeta con su icono y la barra partida por fases, que lleva a su
@@ -29,8 +28,8 @@ const NARANJA = TONO_AREA.basicas
 const VERDE = TONO_AREA.naming
 const AZUL = TONO_AREA.aarring
 const ROJO = TONO_AREA.lectoescritura
-// Nombre corto e icono de cada programa de Habilidades básicas y de Naming, por su programa base
-// (usuario, 2026-12-18 y 2026-12-19); en las demás áreas, el icono del módulo
+// Nombre corto e icono de cada programa de Habilidades básicas y de algunos de Naming, por su
+// programa base (usuario, 2026-12-18 y 2026-12-19); en las demás áreas, el icono del módulo
 const POR_BASE: Record<string, { nombre: string; icono: IconoPrograma }> = {
   [ID_RESPONDER_AC]: { nombre: 'Responder a la atención conjunta', icono: 'ojo' },
   [ID_INICIAR_AC]: { nombre: 'Iniciar la atención conjunta', icono: 'senalar' },
@@ -40,9 +39,10 @@ const POR_BASE: Record<string, { nombre: string; icono: IconoPrograma }> = {
   [ID_IMITACION_GENERALIZADA]: { nombre: 'Imitación motora', icono: 'mano' },
   [ID_IMITACION_VOCAL]: { nombre: 'Imitación vocal', icono: 'voz' },
   [ID_OYENTE_GENERALIZADO]: { nombre: 'Seguir instrucciones', icono: 'oido' },
-  [ID_APRENDER_A_NOMBRAR]: { nombre: 'Naming', icono: 'nombre' },
   [ID_NAMING_ACCIONES]: { nombre: 'Acciones', icono: 'accion' },
-  [ID_NAMING_CARACTERISTICAS]: { nombre: 'Características', icono: 'paleta' },
+  [ID_NAMING_COLORES]: { nombre: 'Colores', icono: 'paleta' },
+  [ID_NAMING_FORMAS]: { nombre: 'Formas', icono: 'paleta' },
+  [ID_NAMING_ESTADOS]: { nombre: 'Estados', icono: 'paleta' },
   [ID_NAMING_FUNCIONES]: { nombre: 'Funciones', icono: 'tijeras' },
 }
 const ICONO_LETRA: Record<string, IconoPrograma> = { H: 'mano', N: 'nombre', R: 'relacion', L: 'libro', E: 'lapiz' }
@@ -53,7 +53,8 @@ const NOMBRE_CORTO_POR_NOMBRE: Record<string, string> = {
 }
 function nombreCorto(baseId: string, nombre: string) {
   if (POR_BASE[baseId]) return POR_BASE[baseId].nombre
-  const sin = nombre.replace(/^Derivar Relaciones (de )?/i, '').replace(/\s*\(.*\)\s*$/, '').trim()
+  // En Naming, la categoría sin «Naming:»
+  const sin = nombre.replace(/^Naming:\s*/i, '').replace(/^Derivar Relaciones (de )?/i, '').replace(/\s*\(.*\)\s*$/, '').trim()
   const corto = NOMBRE_CORTO_POR_NOMBRE[sin] ?? sin
   return corto.charAt(0).toUpperCase() + corto.slice(1)
 }
@@ -83,8 +84,9 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const subtitulo = area.subtitulo ?? deArea[0].subtitulo
 
   // Cada programa, una tarjeta; sin orden marcado (cualquier programa se puede trabajar)
-  const tarjetas: DatosTarjetaPrograma[] = deArea.flatMap((m) =>
+  const tarjetas: (DatosTarjetaPrograma & { grupo: string })[] = deArea.flatMap((m) =>
     m.programas.map((p) => ({
+      grupo: p.grupo,
       baseId: p.baseId,
       nombre: nombreCorto(p.baseId, p.nombre),
       pct: p.pct,
@@ -95,17 +97,34 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       partes: p.fases?.partes ?? null,
     }))
   )
+  // Con varios programas en algún dominio (Naming: categorías), agrupados por dominio con subtítulo
+  const porGrupo = new Map<string, typeof tarjetas>()
+  for (const t of tarjetas) porGrupo.set(t.grupo, [...(porGrupo.get(t.grupo) ?? []), t])
+  const grupos = porGrupo.size < tarjetas.length ? [...porGrupo] : null
   // Avance del área: la media del de sus programas (como en la ficha)
   const pct = tarjetas.length ? Math.round(tarjetas.reduce((s, t) => s + (t.estado === 'dominado' ? 100 : t.pct), 0) / tarjetas.length) : 0
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <FranjaArea tono={area.tono} titulo={titulo} subtitulo={subtitulo} pct={pct} />
-      <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-        {tarjetas.map((t) => (
-          <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
-        ))}
-      </ol>
+      {grupos ? (
+        grupos.map(([grupo, lista]) => (
+          <section key={grupo} className="space-y-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{grupo}</h2>
+            <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {lista.map((t) => (
+                <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
+              ))}
+            </ol>
+          </section>
+        ))
+      ) : (
+        <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          {tarjetas.map((t) => (
+            <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
+          ))}
+        </ol>
+      )}
     </div>
   )
 }

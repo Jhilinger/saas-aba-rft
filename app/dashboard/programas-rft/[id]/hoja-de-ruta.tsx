@@ -29,17 +29,6 @@ import { useTextos } from '../../textos/cliente'
 
 type Etapa = { grupo: string; estado: 'hecha' | 'actual' | 'cerrada' | 'pendiente'; hechos: number; total: number }
 
-// Naming: etapas (oyente y naming) de la fase en curso; «fases», en los programas con fases por tipo
-type DatosNaming = {
-  oyente: boolean
-  naming: boolean
-  etapaActual: EtapaNaming | null
-  rolActual: RolNaming | null
-  puedeAmpliar: boolean
-  ampliaciones: number
-  sinSet: string
-  fases?: { nombre: string; naming: boolean; actual: boolean }[] | null
-}
 type FilaFase = { nombre: string; estado: 'hecha' | 'actual' | 'cerrada'; detalle: string }
 
 export default function HojaDeRuta({
@@ -78,7 +67,7 @@ export default function HojaDeRuta({
   // «Derivar Relaciones Deícticas»: partes de la fase 1 hechas y la que toca
   deicticos?: { hechas: ParteDeictica[]; parteActual: ParteDeictica | null }
   // Programas de Naming: etapas hechas y lo que toca
-  naming?: DatosNaming
+  naming?: { oyente: boolean; naming: boolean; etapaActual: EtapaNaming | null; rolActual: RolNaming | null; puedeAmpliar: boolean; ampliaciones: number; sinSet: string }
   // «Derivar Relaciones de Oposición»: fases hechas, la que toca y en qué paso va
   oposicion?: { clave: boolean; vinculo: boolean; redes: boolean; faseActual: FaseOposicion | null; estadoActual: string | null }
   // «Derivar Relaciones de Comparación»: lo mismo con sus nombres de fase
@@ -141,42 +130,6 @@ export default function HojaDeRuta({
   const [fasesAbiertas, setFasesAbiertas] = useState<string[]>([])
   const abierta = (e: Etapa) => e.estado === 'actual' || abiertas.includes(e.grupo)
   const alternar = (g: string) => setAbiertas((a) => (a.includes(g) ? a.filter((x) => x !== g) : [...a, g]))
-  // Las dos etapas del naming (oyente y naming); «prefijo»: el tipo, en los programas con fases
-  const filasNaming = (naming: DatosNaming, prefijo: string) =>
-    (['oyente', 'naming'] as const).map((e) => {
-            const hecha = naming[e]
-            const actual = naming.etapaActual === e
-            const cerrada = !hecha && !actual
-            return (
-              <li
-                key={`${prefijo}${e}`}
-                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
-                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
-                }`}
-              >
-                <span className={actual ? 'font-medium text-indigo-800' : ''}>
-                  {cerrada && '🔒 '}
-                  {prefijo}
-                  {t.programaMarco.etapasNaming[e].nombre}
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  {(hecha || cerrada || naming.rolActual) && (
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
-                    {hecha ? `✓ ${t.naming.superado}` : cerrada ? H.seAbreAlTerminar : naming.rolActual ? t.naming.roles[naming.rolActual] : H.estados.ensenando}
-                  </span>
-                  )}
-                  {/* Sin set preparado (faltan personas u objetos): no se puede empezar */}
-                  {actual && !naming.rolActual && <span className="text-xs text-amber-700">{naming.sinSet}</span>}
-                  {actual && naming.rolActual && !soloLectura && (
-                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
-                      {H.empezar}
-                    </Link>
-                  )}
-                </span>
-              </li>
-            )
-          })
-
   if (etapas.length === 0 && !clave && !naming && !oposicion && !deicticos && !filasFases) return null
   const todas =
     etapas.every((e) => e.estado === 'hecha') && (!clave || clave.abstraida) && (!vinculo || vinculo.aprendida) && (!red || red.derivada) && (!naming || (naming.naming && naming.etapaActual !== 'ampliacion')) && (!oposicion || oposicion.faseActual === null) && (!deicticos || deicticos.parteActual === null) && (!lenguaje || lenguaje.nivelActual === null) && (!filasFases || filasFases.every((f) => f.estado === 'hecha')) && (!filasFinales || filasFinales.every((f) => f.estado === 'hecha'))
@@ -321,30 +274,40 @@ export default function HojaDeRuta({
               </li>
             )
           })}
-        {/* Naming: oyente generalizado y naming, cada una requisito de la siguiente. Con fases por
-            tipo (Características: colores, formas y estados), una fila por tipo y, en la fase en
-            curso, sus dos etapas */}
+        {/* Naming: oyente generalizado y naming, cada una requisito de la siguiente */}
         {naming &&
-          (naming.fases
-            ? naming.fases.map((f) =>
-                f.actual ? (
-                  filasNaming(naming, `${f.nombre} · `)
-                ) : (
-                  <li
-                    key={f.nombre}
-                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${f.naming ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : 'border-slate-100 bg-slate-50 text-slate-500'}`}
-                  >
-                    <span>
-                      {!f.naming && '🔒 '}
-                      {f.nombre}
-                    </span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${f.naming ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
-                      {f.naming ? `✓ ${t.naming.superado}` : H.seAbreAlTerminar}
-                    </span>
-                  </li>
-                )
-              )
-            : filasNaming(naming, ''))}
+          (['oyente', 'naming'] as const).map((e) => {
+            const hecha = naming[e]
+            const actual = naming.etapaActual === e
+            const cerrada = !hecha && !actual
+            return (
+              <li
+                key={e}
+                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
+                  hecha ? 'border-emerald-100 bg-emerald-50/50 text-slate-600' : cerrada ? 'border-slate-100 bg-slate-50 text-slate-500' : 'border-indigo-300 bg-indigo-50/60'
+                }`}
+              >
+                <span className={actual ? 'font-medium text-indigo-800' : ''}>
+                  {cerrada && '🔒 '}
+                  {t.programaMarco.etapasNaming[e].nombre}
+                </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  {(hecha || cerrada || naming.rolActual) && (
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : 'bg-white text-indigo-700'}`}>
+                    {hecha ? `✓ ${t.naming.superado}` : cerrada ? H.seAbreAlTerminar : naming.rolActual ? t.naming.roles[naming.rolActual] : H.estados.ensenando}
+                  </span>
+                  )}
+                  {/* Sin set preparado (faltan personas u objetos): no se puede empezar */}
+                  {actual && !naming.rolActual && <span className="text-xs text-amber-700">{naming.sinSet}</span>}
+                  {actual && naming.rolActual && !soloLectura && (
+                    <Link href={`/dashboard/tomar-datos/rft/${programaAlumnoId}`} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+                      {H.empezar}
+                    </Link>
+                  )}
+                </span>
+              </li>
+            )
+          })}
         {/* Naming superado: ampliar a un nuevo conjunto de estímulos (opcional) */}
         {naming?.naming && (
           <li

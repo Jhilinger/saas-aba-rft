@@ -167,6 +167,7 @@ function Imagen({ o, imagenes, lado }: { o: ObjetoTablet; imagenes: ImagenesBanc
 export default function NamingTablet({
   programaAlumnoId,
   programaBaseId = null,
+  pregunta = null,
   alumnoId,
   grupo,
   rol,
@@ -186,7 +187,7 @@ export default function NamingTablet({
   vocabulario = null,
 }: {
   // Ampliar vocabulario: categorías con su registro y opciones del último lote
-  vocabulario?: { categorias: CategoriaVocabulario[]; opciones: OpcionesAmpliacion; conCategorias: boolean } | null
+  vocabulario?: { categorias: CategoriaVocabulario[]; opciones: OpcionesAmpliacion } | null
   // Demoras de las pruebas de este alumno y estado del test en curso
   demoras?: number[]
   prueba?: EstadoDemoras | null
@@ -200,6 +201,8 @@ export default function NamingTablet({
   programaAlumnoId: string
   // Para las consignas de Naming de Acciones, Características y Funciones
   programaBaseId?: string | null
+  // Pregunta propia de la categoría para el hablante («¿Qué deporte es?»); si no, la del tipo
+  pregunta?: string | null
   alumnoId: string
   grupo: string | null
   rol: RolNaming | null
@@ -259,7 +262,7 @@ export default function NamingTablet({
         {agotado && <p className="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">{T.sinMasEstimulos}</p>}
         {puedeAmpliar && vocabulario && (
           <div className="border-t border-slate-100 pt-4">
-            <AmpliarVocabulario programaAlumnoId={programaAlumnoId} categorias={vocabulario.categorias} opciones={vocabulario.opciones} conCategorias={vocabulario.conCategorias} />
+            <AmpliarVocabulario programaAlumnoId={programaAlumnoId} categorias={vocabulario.categorias} opciones={vocabulario.opciones} />
           </div>
         )}
       </Panel>
@@ -417,8 +420,10 @@ export default function NamingTablet({
     const peticiones = eventos.filter((x) => x.t !== 'presentar').length
     const hechas = eventos.slice(0, i).filter((x) => x.t !== 'presentar').length + (ev.t === 'presentar' ? 0 : 1)
     const opciones = ev.t === 'pedir' ? (correccion ? [objeto] : ev.opciones) : []
-    // Consignas del programa (acciones, características, funciones) o las de objetos
-    const C = T.consignas[tipoConsigna(programaBaseId, objeto)] ?? T
+    // Consignas del programa (acciones, colores, formas, estados, funciones) o las de objetos;
+    // la pregunta del hablante, la de la categoría si la tiene
+    const tipo = T.consignas[tipoConsigna(programaBaseId)] ?? T
+    const C = pregunta && tipo === T ? { ...tipo, preguntar: T.preguntarCon(pregunta) } : tipo
     let barra: React.ReactNode
     if (ev.t === 'presentar') barra = esperando ? T.esperando : <>{C.presentar} <b className="text-indigo-700">{objeto.palabra}</b></>
     else if (ev.t === 'pedir')

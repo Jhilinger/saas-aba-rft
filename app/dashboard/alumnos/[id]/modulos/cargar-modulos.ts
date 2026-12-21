@@ -18,6 +18,8 @@ export type ProgramaModulo = {
   baseId: string
   codigo: string | null
   nombre: string
+  // Dominio del programa: en Naming, el grupo de categorías (subtítulo en la página del área)
+  grupo: string
   estado: EstadoPrograma
   // Copia del programa en el alumno (si ya se empezó) y su página
   href: string | null
@@ -109,6 +111,7 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
         baseId: p.id,
         codigo: p.codigo,
         nombre: p.nombre,
+        grupo: d.nombre,
         estado,
         href: p.href,
         ultimoDato: ultimo.get(p.id) ?? null,

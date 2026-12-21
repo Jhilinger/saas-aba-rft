@@ -85,12 +85,12 @@ const es = {
       naming: {
         nombre: 'Naming',
         descripcion:
-          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?», también en pruebas demoradas (por defecto, a los 5 y a los 15 min). Superado el test, el naming está superado en este programa. En «Aprender a Nombrar» cada set sale de una categoría del banco; en los demás programas de naming (emociones, números…), de la suya. Superado, se puede ampliar vocabulario.',
+          'Hablante: «¿Qué es esto?» con objetos que ya reconoce, con ayuda ecoica que se retira. Después, test con tres objetos nuevos, presentados una sola vez, preguntando más tarde «¿Qué es esto?», también en pruebas demoradas (por defecto, a los 5 y a los 15 min). Superado el test, el naming está superado en esta categoría y se puede ampliar vocabulario. Los objetos salen del banco de la categoría y de los que añada del alumno.',
       },
       ampliacion: {
         nombre: 'Ampliar vocabulario',
         descripcion:
-          'Opcional, con el naming superado: el terapeuta elige las categorías, cuántos nombres a la vez (3, 5 o 10) y si se prueba también el hablante. Cada nombre se presenta una sola vez; más tarde se pide («Toca…») y se pregunta «¿Qué es esto?»; después, pruebas demoradas (por defecto, a los 5 y a los 15 min). Los que acierta quedan aprendidos; los que falla se enseñan con refuerzo. No cambia el estado del programa.',
+          'Opcional, con el naming superado: el terapeuta elige cuántos nombres nuevos de la categoría a la vez (3, 5 o 10) y si se prueba también el hablante. Cada nombre se presenta una sola vez; más tarde se pide («Toca…») y se pregunta «¿Qué es esto?»; después, pruebas demoradas (por defecto, a los 5 y a los 15 min). Los que acierta quedan aprendidos; los que falla se enseñan con refuerzo. No cambia el estado del programa.',
       },
     } as Record<string, { nombre: string; descripcion: string }>,
     fasesIgualar: {
@@ -198,13 +198,14 @@ const es = {
     esperando: 'Espera: el objeto ya no se ve. La tableta sigue sola.',
     pedir: 'Diga «Toca…» o «Señala…» con su nombre:',
     preguntar: 'Pregunte «¿Qué es esto?». Respuesta:',
+    preguntarCon: (pregunta: string) => `Pregunte «${pregunta}». Respuesta:`,
     ayudaEcoica: 'Si no responde, diga el nombre para que lo repita y marque «Con ayuda».',
     loDice: '✓ Lo dice',
     conAyuda: 'Con ayuda',
     noLoDice: '✗ No lo dice',
     correccion: 'Vuelva a pedirlo («Toca…» o «Señala…» con su nombre) y ayúdele a tocarlo:',
-    // Consignas de Naming de Acciones, Características y Funciones (2026-12-21), en lugar de las
-    // de objetos de arriba
+    // Consignas de los Naming de acciones, colores, formas, estados (también emociones) y
+    // funciones (2026-12-21), en lugar de las de objetos de arriba
     consignas: {
       accion: {
         presentar: 'Señale la imagen y diga «Mira: …» con la acción:',
@@ -261,9 +262,6 @@ const es = {
     vocabulario: {
       titulo: 'Ampliar vocabulario',
       ayuda: 'Opcional. El alumno ya aprende nombres a la primera: úselo para enseñar vocabulario por lotes. Los que acierte en el test quedan aprendidos; los que falle se enseñan.',
-      que: 'Qué enseñar',
-      queAyuda: 'Elija una o varias categorías, o «Variado». El número es cuántos nombres quedan sin usar. Enseñar la categoría como tal («la vaca es un animal») es otro programa: Derivar Relaciones Jerárquicas.',
-      variado: 'Variado',
       propios: 'Objetos del alumno',
       estaCategoria: 'Esta categoría',
       cuantos: 'Cuántos a la vez',

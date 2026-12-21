@@ -2,7 +2,7 @@ import type { Json } from '@/database.types'
 import { esSetClave, estadoClave, etapasClave } from './clave-generada'
 import { esGrupoVinculo, estadoVinculo } from './vinculo-generado'
 import { esGrupoRed, estadoRed } from './red-generada'
-import { esGrupoInternoNaming, estadoNaming, usaNamingGenerado, type FasesNaming } from './naming-generado'
+import { esGrupoInternoNaming, estadoNaming, usaNamingGenerado } from './naming-generado'
 import { esGrupoOposicion, estadoOposicion, usaOposicionGenerada } from './oposicion-generada'
 import { esGrupoComparacion, estadoComparacion, usaComparacionGenerada } from './comparacion-generada'
 import { esGrupoDistincion, estadoDistincion, usaDistincionGenerada } from './distincion-generada'
@@ -35,7 +35,7 @@ export type ResumenFases = { hechas: number; total: number; partes: number[] }
 const usa = (secuencia: Json | null, patron: RegExp) =>
   Array.isArray(secuencia) && secuencia.some((p) => !!p && typeof p === 'object' && !Array.isArray(p) && typeof (p as { grupo?: unknown }).grupo === 'string' && patron.test((p as { grupo: string }).grupo))
 
-export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rft: string | null }, clases: ClaseGrupo[], dominio: Dominio[], fasesNaming?: FasesNaming): ResumenFases {
+export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rft: string | null }, clases: ClaseGrupo[], dominio: Dominio[]): ResumenFases {
   const sec = programa.secuencia_rft
   const grupos = [...new Set(clases.map((c) => c.grupo))]
   const fases: boolean[] = []
@@ -48,10 +48,8 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
   const redes = grupos.filter(esGrupoRed)
   if (redes.length || usa(sec, /^Red \*/)) fases.push(redes.length ? estadoRed(redes, dominio).derivada : false)
   if (usaNamingGenerado(sec)) {
-    const e = estadoNaming(grupos, dominio, fasesNaming)
-    // Con fases por tipo (Características), una por tipo: superada con su naming
-    if (e.fases) fases.push(...e.fases.map((f) => f.naming))
-    else fases.push(e.oyente, e.naming)
+    const e = estadoNaming(grupos, dominio)
+    fases.push(e.oyente, e.naming)
   }
   if (usaOposicionGenerada(sec)) marco(estadoOposicion(grupos, dominio))
   if (usaComparacionGenerada(sec)) marco(estadoComparacion(grupos, dominio))

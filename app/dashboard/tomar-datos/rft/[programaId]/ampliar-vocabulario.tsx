@@ -8,41 +8,36 @@ import { ampliarNaming } from './actions'
 import { CATEGORIA_PROPIOS, TAMANOS_LOTE, type OpcionesAmpliacion } from '../../../naming-generado'
 import { useTextos } from '../../../textos/cliente'
 
-// Ampliar vocabulario (usuario, 2026-12-14): superado el naming, el terapeuta elige qué
-// categorías, cuántos nombres a la vez y la prueba; debajo, el vocabulario por categoría.
+// Ampliar vocabulario (usuario, 2026-12-14): superado el naming, el terapeuta elige cuántos
+// nombres nuevos de la categoría a la vez y la prueba; debajo, el vocabulario aprendido. Desde el
+// 2026-12-21, cada programa es una categoría (antes se elegían categorías aquí).
 export type CategoriaVocabulario = { id: string; nombre: string; aprendidas: number; conocidas: number; total: number; sinUsar: number }
 
 export default function AmpliarVocabulario({
   programaAlumnoId,
   categorias,
   opciones,
-  conCategorias,
 }: {
   programaAlumnoId: string
   categorias: CategoriaVocabulario[]
   opciones: OpcionesAmpliacion
-  // «Aprender a Nombrar»: banco con categorías; los demás programas, una sola
-  conCategorias: boolean
 }) {
   const t = useTextos()
   const V = t.naming.vocabulario
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
-  const validas = new Set(categorias.map((c) => c.id))
-  const [elegidas, setElegidas] = useState<string[]>(opciones.categorias.filter((c) => validas.has(c)))
   const [tamano, setTamano] = useState(opciones.tamano)
   const [soloOyente, setSoloOyente] = useState(opciones.soloOyente)
 
   const nombre = (c: CategoriaVocabulario) => (c.id === CATEGORIA_PROPIOS ? V.propios : c.nombre || V.estaCategoria)
-  const quedan = categorias.filter((c) => !elegidas.length || elegidas.includes(c.id)).reduce((n, c) => n + c.sinUsar, 0)
-  const alternar = (id: string) => setElegidas((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))
+  const quedan = categorias.reduce((n, c) => n + c.sinUsar, 0)
   const chip = (activa: boolean) =>
     `rounded-full border px-3 py-1 text-sm ${activa ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'} disabled:opacity-40`
 
   const preparar = () =>
     startTransition(async () => {
-      const r = await ampliarNaming(programaAlumnoId, { categorias: elegidas, tamano, soloOyente })
+      const r = await ampliarNaming(programaAlumnoId, { categorias: [], tamano, soloOyente })
       if (r.error) toast(r.error, 'error')
       else router.refresh()
     })
@@ -55,23 +50,6 @@ export default function AmpliarVocabulario({
         <p className="text-lg font-semibold text-slate-800">{V.titulo}</p>
         <p className="text-sm text-slate-600">{V.ayuda}</p>
       </div>
-
-      {conCategorias && (
-        <fieldset>
-          <legend className="text-sm font-medium text-slate-700">{V.que}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" aria-pressed={!elegidas.length} className={chip(!elegidas.length)} onClick={() => setElegidas([])}>
-              {V.variado}
-            </button>
-            {categorias.map((c) => (
-              <button key={c.id} type="button" aria-pressed={elegidas.includes(c.id)} disabled={!c.sinUsar} className={chip(elegidas.includes(c.id))} onClick={() => alternar(c.id)}>
-                {nombre(c)} <span className="text-xs font-normal text-slate-500">{c.sinUsar}</span>
-              </button>
-            ))}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">{V.queAyuda}</p>
-        </fieldset>
-      )}
 
       <div className="flex flex-wrap gap-6">
         <fieldset>
