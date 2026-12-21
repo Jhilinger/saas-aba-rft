@@ -12,7 +12,8 @@ import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../../lenguaje-generado'
 import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
 import { textosServidor } from '../../../textos/servidor'
-import { esPrueba, estadoDemoras, estadoNaming, ID_APRENDER_A_NOMBRAR, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
+import { conCategorias } from '../../../naming-programas'
+import { esPrueba, estadoDemoras, estadoNaming, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
 import NamingTablet, { type ObjetoTablet } from './naming-tablet'
 import type { CategoriaVocabulario } from './ampliar-vocabulario'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
@@ -267,7 +268,7 @@ export default async function TomarDatosRftPage({
         ? {
             categorias: (await vocabularioNaming(supabase, programaId)).map((c) => ({ ...c, aprendidas: c.aprendidas.length })),
             opciones: leerAmpliacion(ajustesNaming?.naming_ampliacion),
-            conCategorias: programa.programa_base_id === ID_APRENDER_A_NOMBRAR,
+            conCategorias: conCategorias(programa.programa_base_id),
           }
         : null,
       relleno,
@@ -727,6 +728,7 @@ export default async function TomarDatosRftPage({
       {naming && datosNaming && (
         <NamingTablet
           programaAlumnoId={programa.id}
+          programaBaseId={programa.programa_base_id}
           alumnoId={programa.alumno_id}
           grupo={datosNaming.grupo}
           rol={datosNaming.rol}

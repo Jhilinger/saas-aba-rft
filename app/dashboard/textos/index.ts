@@ -203,6 +203,40 @@ const es = {
     conAyuda: 'Con ayuda',
     noLoDice: '✗ No lo dice',
     correccion: 'Vuelva a pedirlo («Toca…» o «Señala…» con su nombre) y ayúdele a tocarlo:',
+    // Consignas de Naming de Acciones, Características y Funciones (2026-12-21), en lugar de las
+    // de objetos de arriba
+    consignas: {
+      accion: {
+        presentar: 'Señale la imagen y diga «Mira: …» con la acción:',
+        pedir: 'Diga «Toca…» con la acción:',
+        preguntar: 'Pregunte «¿Qué hace?». Vale «salta» o «saltando». Respuesta:',
+        correccion: 'Vuelva a pedirlo («Toca…» con la acción) y ayúdele a tocarlo:',
+      },
+      color: {
+        presentar: 'Señale el color y diga «Mira, esto es…» con su nombre:',
+        pedir: 'Diga «Toca el…» con el color:',
+        preguntar: 'Pregunte «¿De qué color es?». Respuesta:',
+        correccion: 'Vuelva a pedirlo («Toca el…» con el color) y ayúdele a tocarlo:',
+      },
+      forma: {
+        presentar: 'Señale la forma y diga «Mira, esto es un…» con su nombre:',
+        pedir: 'Diga «Toca el…» con la forma:',
+        preguntar: 'Pregunte «¿Qué forma es?». Respuesta:',
+        correccion: 'Vuelva a pedirlo («Toca el…» con la forma) y ayúdele a tocarlo:',
+      },
+      estado: {
+        presentar: 'Señale la imagen y diga «Mira, está…» con el estado:',
+        pedir: 'Diga «¿Cuál está…?» con el estado:',
+        preguntar: 'Pregunte «¿Cómo está?». Respuesta:',
+        correccion: 'Vuelva a pedirlo («¿Cuál está…?» con el estado) y ayúdele a tocarlo:',
+      },
+      funcion: {
+        presentar: 'Señale el objeto y diga «Mira, esto es…» con su función:',
+        pedir: 'Diga «¿Cuál es…?» con su función:',
+        preguntar: 'Pregunte «¿Para qué sirve esto?». Vale «cortar» o «para cortar». Respuesta:',
+        correccion: 'Vuelva a pedirlo («¿Cuál es…?» con su función) y ayúdele a tocarlo:',
+      },
+    } as Record<string, { presentar: string; pedir: string; preguntar: string; correccion: string }>,
     guardandoBloque: 'Guardando…',
     superado: 'Superado',
     noSuperado: 'No superado',

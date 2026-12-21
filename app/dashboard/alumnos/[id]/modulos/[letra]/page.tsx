@@ -16,6 +16,7 @@ import {
   ID_TOLERAR,
 } from '../../../../imitacion-generada'
 import { ID_APRENDER_A_NOMBRAR } from '../../../../naming-generado'
+import { ID_NAMING_ACCIONES, ID_NAMING_CARACTERISTICAS, ID_NAMING_FUNCIONES } from '../../../../naming-programas'
 
 // Un área del alumno, a la que se entra desde su círculo de la ficha: sus programas. En Habilidades
 // básicas, los repertorios previos (atención conjunta, tolerar, pedir, igualar, imitación y seguir
@@ -40,6 +41,9 @@ const POR_BASE: Record<string, { nombre: string; icono: IconoPrograma }> = {
   [ID_IMITACION_VOCAL]: { nombre: 'Imitación vocal', icono: 'voz' },
   [ID_OYENTE_GENERALIZADO]: { nombre: 'Seguir instrucciones', icono: 'oido' },
   [ID_APRENDER_A_NOMBRAR]: { nombre: 'Naming', icono: 'nombre' },
+  [ID_NAMING_ACCIONES]: { nombre: 'Acciones', icono: 'accion' },
+  [ID_NAMING_CARACTERISTICAS]: { nombre: 'Características', icono: 'paleta' },
+  [ID_NAMING_FUNCIONES]: { nombre: 'Funciones', icono: 'tijeras' },
 }
 const ICONO_LETRA: Record<string, IconoPrograma> = { H: 'mano', N: 'nombre', R: 'relacion', L: 'libro', E: 'lapiz' }
 // En AARRing, el marco sin «Derivar Relaciones (de)» y sin paréntesis (usuario, 2026-12-18)

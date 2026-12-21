@@ -1,5 +1,6 @@
 'use client'
 
+import { tipoConsigna } from '../../../naming-programas'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Panel } from '../../../../ui'
@@ -165,6 +166,7 @@ function Imagen({ o, imagenes, lado }: { o: ObjetoTablet; imagenes: ImagenesBanc
 
 export default function NamingTablet({
   programaAlumnoId,
+  programaBaseId = null,
   alumnoId,
   grupo,
   rol,
@@ -196,6 +198,8 @@ export default function NamingTablet({
   // Mensaje si no hay set preparado (en Personas conocidas: faltan las personas)
   sinObjetos?: string
   programaAlumnoId: string
+  // Para las consignas de Naming de Acciones, Características y Funciones
+  programaBaseId?: string | null
   alumnoId: string
   grupo: string | null
   rol: RolNaming | null
@@ -413,11 +417,13 @@ export default function NamingTablet({
     const peticiones = eventos.filter((x) => x.t !== 'presentar').length
     const hechas = eventos.slice(0, i).filter((x) => x.t !== 'presentar').length + (ev.t === 'presentar' ? 0 : 1)
     const opciones = ev.t === 'pedir' ? (correccion ? [objeto] : ev.opciones) : []
+    // Consignas del programa (acciones, características, funciones) o las de objetos
+    const C = T.consignas[tipoConsigna(programaBaseId, objeto)] ?? T
     let barra: React.ReactNode
-    if (ev.t === 'presentar') barra = esperando ? T.esperando : <>{T.presentar} <b className="text-indigo-700">{objeto.palabra}</b></>
+    if (ev.t === 'presentar') barra = esperando ? T.esperando : <>{C.presentar} <b className="text-indigo-700">{objeto.palabra}</b></>
     else if (ev.t === 'pedir')
-      barra = correccion ? <>{T.correccion} <b className="text-indigo-700">{objeto.palabra}</b></> : <>{T.pedir} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : t.tomaDatos.refuerce}</>
-    else barra = <>{T.preguntar} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : `${T.ayudaEcoica} ${t.tomaDatos.refuerce}`}</>
+      barra = correccion ? <>{C.correccion} <b className="text-indigo-700">{objeto.palabra}</b></> : <>{C.pedir} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : t.tomaDatos.refuerce}</>
+    else barra = <>{C.preguntar} <b className="text-indigo-700">{objeto.palabra}</b>. {prueba ? t.tomaDatos.sinRefuerzo : `${T.ayudaEcoica} ${t.tomaDatos.refuerce}`}</>
 
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-white">
