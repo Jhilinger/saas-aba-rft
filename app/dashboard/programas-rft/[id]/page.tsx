@@ -438,20 +438,38 @@ export default async function ProgramaRftPage({
     return (
       <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         {cabecera}
+        {esNaming && (
+          <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm">
+            <summary className="cursor-pointer font-semibold text-slate-700">{t.setsNaming.objetivo}</summary>
+            {(() => {
+              const [intro, ...puntos] = t.setsNaming.objetivoTexto(programa.porcentaje_dominio)
+              return (
+                <div className="space-y-2 pt-2 text-slate-700">
+                  <p>{intro}</p>
+                  <ol className="list-decimal space-y-1 pl-5">
+                    {puntos.map((p) => <li key={p}>{p}</li>)}
+                  </ol>
+                </div>
+              )
+            })()}
+          </details>
+        )}
         {disena && diferenciasPlantilla && <AvisoPlantilla programaAlumnoId={id} diferencias={diferenciasPlantilla} />}
         {disena && <PanelAlertas unidades={await cargarAlertas(supabase, [programa.alumno_id], id)} sinSugerencia />}
-        <Panel className="space-y-3 p-4 text-sm sm:p-5">
-          <p className="font-semibold text-slate-700">{t.programaMarco.queSeTrabaja}</p>
-          <ol className="space-y-2">
-            {etapas.map((e) => (
-              <li key={e.nombre}>
-                <span className="font-medium text-slate-800">{e.nombre}.</span> <span className="text-slate-600">{e.descripcion}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="text-slate-600">{t.programaMarco.criterio(programa.porcentaje_dominio)}</p>
-          <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
-        </Panel>
+        {!esNaming && (
+          <Panel className="space-y-3 p-4 text-sm sm:p-5">
+            <p className="font-semibold text-slate-700">{t.programaMarco.queSeTrabaja}</p>
+            <ol className="space-y-2">
+              {etapas.map((e) => (
+                <li key={e.nombre}>
+                  <span className="font-medium text-slate-800">{e.nombre}.</span> <span className="text-slate-600">{e.descripcion}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="text-slate-600">{t.programaMarco.criterio(programa.porcentaje_dominio)}</p>
+            <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
+          </Panel>
+        )}
         {esNaming && <SetsNaming programaAlumnoId={id} categoria={(programaBase?.nombre ?? programa.nombre).replace(/^Naming:\s*/, '')} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         {!esNaming && <HojaDeRuta
