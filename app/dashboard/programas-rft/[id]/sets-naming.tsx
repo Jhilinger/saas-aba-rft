@@ -1,0 +1,126 @@
+'use client'
+
+import Link from 'next/link'
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { useToast } from '../../../providers/toast-provider'
+import { useTextos } from '../../textos/cliente'
+import { Miniatura } from '../../naming-imagenes'
+import { FASES_SET } from '../../naming-sets'
+import type { SetNaming } from '../../naming-sets-servidor'
+import type { ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
+import { borrarSet } from './sets-actions'
+
+// Página de un Naming: la lista de sets del terapeuta (naming-sets.ts). Cada set enseña sus
+// ítems, sus tres fases y un solo botón para seguir; la app pasa sola de fase
+export default function SetsNaming({ programaAlumnoId, categoria, sets, imagenes }: { programaAlumnoId: string; categoria: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
+  const T = useTextos().setsNaming
+  const router = useRouter()
+  const toast = useToast()
+  const [pendiente, startTransition] = useTransition()
+  const [borrando, setBorrando] = useState<string | null>(null)
+  const aprendidos = sets.filter((s) => s.fase === null).reduce((a, s) => a + s.items.length, 0)
+  const enCurso = sets.filter((s) => s.fase !== null).length
+  const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '')
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-5 py-4 text-white">
+        <div>
+          <p className="text-xl font-bold">{categoria}</p>
+          <p className="text-sm opacity-90">{T.resumen(aprendidos, enCurso)}</p>
+        </div>
+        <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
+          {T.nuevoSet}
+        </Link>
+      </div>
+      <p className="text-xs text-slate-500">{T.comoFunciona}</p>
+
+      {!sets.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">{T.sinSets}</p>}
+
+      {sets.map((s) => {
+        const conDatos = s.hechas.length > 0 || s.ultimo !== null
+        return (
+          <article key={s.grupo} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-bold text-slate-800">{T.set(s.n)}</p>
+                <p className="text-xs text-slate-500">
+                  {T.items(s.items.length)}
+                  {s.creado ? ` · ${T.creado(fecha(s.creado))}` : ''}
+                </p>
+              </div>
+              {s.fase ? (
+                <div className="flex items-center gap-2">
+                  {!conDatos &&
+                    (borrando === s.grupo ? (
+                      <span className="flex items-center gap-2 text-xs text-slate-600">
+                        {T.borrarAviso}
+                        <button
+                          disabled={pendiente}
+                          className="rounded-lg bg-rose-600 px-2 py-1 font-semibold text-white"
+                          onClick={() =>
+                            startTransition(async () => {
+                              const r = await borrarSet(programaAlumnoId, s.grupo)
+                              if (r.error) toast(r.error, 'error')
+                              setBorrando(null)
+                              router.refresh()
+                            })
+                          }
+                        >
+                          {T.borrar}
+                        </button>
+                        <button className="rounded-lg border px-2 py-1" onClick={() => setBorrando(null)}>
+                          ✕
+                        </button>
+                      </span>
+                    ) : (
+                      <button className="text-xs text-slate-500 hover:text-rose-700" onClick={() => setBorrando(s.grupo)}>
+                        {T.borrar}
+                      </button>
+                    ))}
+                  <Link
+                    href={`/dashboard/tomar-datos/rft/${programaAlumnoId}?grupo=${encodeURIComponent(s.grupo)}`}
+                    className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+                  >
+                    {s.generalizacionFallada ? T.repetirPrueba : conDatos ? T.seguir : T.empezar}
+                  </Link>
+                </div>
+              ) : (
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">✓ {T.aprendidoEl}</span>
+              )}
+            </div>
+            <ul className="flex flex-wrap gap-2">
+              {s.items.map((i) => (
+                <li key={i.claseId} className="flex w-[4.5rem] flex-col items-center gap-1 text-center">
+                  <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-slate-50">
+                    <Miniatura url={i.concepto_imagen ? (imagenes[i.concepto_imagen]?.['1'] ?? null) : null} pantalla={i.pantalla} lado="3.25rem" />
+                  </span>
+                  <span className="text-xs font-medium text-slate-700">{i.palabra}</span>
+                </li>
+              ))}
+            </ul>
+            <ol className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+              {FASES_SET.map((f, k) => {
+                const hecha = s.hechas.includes(f)
+                const actual = s.fase === f
+                return (
+                  <li
+                    key={f}
+                    title={T.faseAyuda[f]}
+                    className={`rounded-lg px-3 py-2 text-xs font-semibold ${hecha ? 'bg-emerald-50 text-emerald-700' : actual ? (s.generalizacionFallada ? 'bg-amber-50 text-amber-800' : 'bg-indigo-50 text-indigo-800') : 'bg-slate-50 text-slate-500'}`}
+                  >
+                    {hecha ? '✓ ' : actual ? '● ' : ''}
+                    {k + 1} · {T.fases[f]}
+                    {actual && s.ultimo !== null ? ` · ${s.ultimo} %` : ''}
+                  </li>
+                )
+              })}
+            </ol>
+            {s.generalizacionFallada && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{T.noGeneraliza}</p>}
+          </article>
+        )
+      })}
+    </section>
+  )
+}

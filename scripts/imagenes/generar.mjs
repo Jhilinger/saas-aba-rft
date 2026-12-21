@@ -94,6 +94,12 @@ Object.assign(PLANTILLA, {
       : `A realistic photograph of ${d}, upper body facing the camera, the gesture obvious at a glance, on a pure white background. Friendly look. No text or logos. Square composition.`,
 })
 
+// Con imágenes de referencia (p. ej. la 4.ª versión de un ítem): las versiones
+// que ya existen, para que la nueva se distinga de todas
+const REFERENCIAS =
+  'The attached images are the versions of this item that already exist. Create ONE new image of the same thing that a child would still name the same way, ' +
+  'but that looks clearly different from every attached image (another model, color, breed, variety, shape or setting), in the same photographic style. Do not copy any of them.'
+
 function prompt(categoria, descripcion) {
   if (PLANTILLA[categoria]) return PLANTILLA[categoria](descripcion)
   return `A realistic studio product photograph of ${descripcion}. ${ESTILO_CATEGORIA[categoria] ?? ''} ${ESTILO_COMUN}`
@@ -132,7 +138,12 @@ async function generar(tarea) {
       headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: MODELO,
-        input: tarea.prompt,
+        input: tarea.referencias?.length
+          ? [
+              { type: 'text', text: tarea.prompt },
+              ...(await Promise.all(tarea.referencias.map(async (r) => ({ type: 'image', mime_type: 'image/jpeg', data: (await readFile(r)).toString('base64') })))),
+            ]
+          : tarea.prompt,
         store: false,
         response_format: { type: 'image', mime_type: 'image/jpeg', aspect_ratio: '1:1', image_size: '1K' },
       }),
@@ -160,7 +171,7 @@ async function main() {
   for (const p of datos.programas) {
     p.grupos.forEach((grupo, g) => {
       for (const c of grupo) {
-        const variantes = c.ejemplares.map((descripcion, i) => ({ sufijo: String(i + 1), descripcion, uso: 'intervencion' }))
+        const variantes = c.ejemplares.map((descripcion, i) => ({ sufijo: String(i + (c.desde ?? 1)), descripcion, uso: 'intervencion' }))
         if (c.evaluacion) variantes.push({ sufijo: 'eval', descripcion: c.evaluacion, uso: 'evaluacion' })
         for (const v of variantes) {
           tareas.push({
@@ -171,7 +182,8 @@ async function main() {
             ejemplar: v.sufijo,
             uso: v.uso,
             descripcion: v.descripcion,
-            prompt: prompt(p.categoria, v.descripcion),
+            prompt: c.referencias ? `${REFERENCIAS} ${prompt(p.categoria, v.descripcion)}` : prompt(p.categoria, v.descripcion),
+            referencias: c.referencias?.map((r) => path.join(salida, r)),
             fichero: path.join(salida, slug(p.categoria), `${slug(c.concepto)}-${v.sufijo}.jpg`),
           })
         }

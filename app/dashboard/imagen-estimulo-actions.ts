@@ -76,7 +76,9 @@ export async function subirImagenEstimulo(formData: FormData) {
 // estímulo: devuelve su concepto para crear el estímulo con ella (en estimulos_rft no se
 // pueden editar estímulos, solo crearlos). Desde el 2026-12-21 puede subirla cualquiera del centro
 // (fotos para un alumno en Naming); quien la usa comprueba sus propios permisos
-export async function subirImagenPropia(archivo: File, nombre: string): Promise<{ concepto?: string; error?: string }> {
+// «version»: otra foto (ejemplar 2–4) de un concepto propio que ya existe en el centro (las 4
+// versiones de un ítem de Naming; usuario, 2026-12-21)
+export async function subirImagenPropia(archivo: File, nombre: string, version?: { concepto: string; ejemplar: number }): Promise<{ concepto?: string; error?: string }> {
   const supabase = await createClient()
   if (!EXTENSION[archivo.type]) return { error: 'Formato de imagen no admitido' }
   if (archivo.size > MAX_BYTES) return { error: 'La imagen es demasiado grande' }
@@ -87,14 +89,20 @@ export async function subirImagenPropia(archivo: File, nombre: string): Promise<
   if (!clinicaId) return { error: 'Las imágenes propias pertenecen a un centro' }
   const { count } = await supabase.from('biblioteca_imagenes').select('id', { count: 'exact', head: true }).eq('clinica_id', clinicaId)
   if ((count ?? 0) >= MAX_IMAGENES_CENTRO) return { error: `Tu centro ha llegado al máximo de ${MAX_IMAGENES_CENTRO} imágenes propias` }
+  if (version) {
+    if (!Number.isInteger(version.ejemplar) || version.ejemplar < 1 || version.ejemplar > 4) return { error: 'Versión no válida' }
+    const { data: propio } = await supabase.from('biblioteca_imagenes').select('id').eq('concepto', version.concepto).eq('clinica_id', clinicaId).limit(1).maybeSingle()
+    if (!propio) return { error: 'Imagen no encontrada' }
+  }
   const id = crypto.randomUUID()
   const ruta = `${clinicaId}/${id}.${EXTENSION[archivo.type]}`
-  const concepto = `propias/${id}`
+  const concepto = version?.concepto ?? `propias/${id}`
+  const ejemplar = String(version?.ejemplar ?? 1)
   const { error: errorSubida } = await supabase.storage.from('imagenes-clinica').upload(ruta, archivo, { contentType: archivo.type })
   if (errorSubida) return { error: errorSubida.message }
   const { error: errorRegistro } = await supabase
     .from('biblioteca_imagenes')
-    .insert({ clinica_id: clinicaId, concepto, categoria: 'propias', nombre, ejemplar: '1', uso: 'entrenamiento', ruta })
+    .insert({ clinica_id: clinicaId, concepto, categoria: 'propias', nombre, ejemplar, uso: ejemplar === '4' ? 'generalizacion' : 'entrenamiento', ruta })
   if (errorRegistro) {
     await supabase.storage.from('imagenes-clinica').remove([ruta])
     return { error: errorRegistro.message }

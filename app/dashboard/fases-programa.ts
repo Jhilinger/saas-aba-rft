@@ -2,7 +2,8 @@ import type { Json } from '@/database.types'
 import { esSetClave, estadoClave, etapasClave } from './clave-generada'
 import { esGrupoVinculo, estadoVinculo } from './vinculo-generado'
 import { esGrupoRed, estadoRed } from './red-generada'
-import { esGrupoInternoNaming, estadoNaming, usaNamingGenerado } from './naming-generado'
+import { esGrupoInternoNaming, usaNamingGenerado } from './naming-generado'
+import { esGrupoSet, estadoSet, FASES_SET, leerSet } from './naming-sets'
 import { esGrupoOposicion, estadoOposicion, usaOposicionGenerada } from './oposicion-generada'
 import { esGrupoComparacion, estadoComparacion, usaComparacionGenerada } from './comparacion-generada'
 import { esGrupoDistincion, estadoDistincion, usaDistincionGenerada } from './distincion-generada'
@@ -20,7 +21,7 @@ import { coerceNivelRft } from './niveles-rft'
 // Fases superadas de un programa RFT, para el progreso de la ficha (usuario, 2026-12-18: los
 // círculos cuentan fases, no programas enteros). Usa las mismas funciones de estado que la hoja
 // de ruta de cada programa, así que lo que se cuenta aquí es lo que ve el terapeuta allí:
-// - cada generador aporta sus fases (clave, vincular, redes; oyente y naming; las tres de cada
+// - cada generador aporta sus fases (clave, vincular, redes; las tres de cada set de Naming; las tres de cada
 //   marco; las dos de deícticos; los niveles del lenguaje; las de flexibilidad y comprensión);
 // - los grupos de clases fijas cuentan por fase: «<fase> · Grupo N» es una fase (Leer, las finales
 //   de Coordinación o Temporales) y cualquier otro grupo, la suya; está hecha cuando todos sus
@@ -47,9 +48,12 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
   if (vinculos.length || usa(sec, /^Vínculo \*/)) fases.push(vinculos.length ? estadoVinculo(vinculos, dominio).aprendida : false)
   const redes = grupos.filter(esGrupoRed)
   if (redes.length || usa(sec, /^Red \*/)) fases.push(redes.length ? estadoRed(redes, dominio).derivada : false)
+  // Naming: las tres fases del set en curso (o del último, si están todos aprendidos)
   if (usaNamingGenerado(sec)) {
-    const e = estadoNaming(grupos, dominio)
-    fases.push(e.oyente, e.naming)
+    const setsN = grupos.filter(esGrupoSet).sort((a, b) => leerSet(a)! - leerSet(b)!)
+    const actual = setsN.find((g) => !estadoSet(g, dominio).aprendido) ?? setsN.at(-1)
+    const hechas = actual ? estadoSet(actual, dominio).hechas : []
+    for (const f of FASES_SET) fases.push(hechas.includes(f))
   }
   if (usaOposicionGenerada(sec)) marco(estadoOposicion(grupos, dominio))
   if (usaComparacionGenerada(sec)) marco(estadoComparacion(grupos, dominio))
@@ -77,7 +81,7 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
 
   // Grupos de clases fijas, agrupados por fase
   const generado = (g: string) =>
-    esSetClave(g) || esGrupoVinculo(g) || esGrupoRed(g) || esGrupoInternoNaming(g) || esGrupoOposicion(g) || esGrupoComparacion(g) || esGrupoDistincion(g) ||
+    esSetClave(g) || esGrupoVinculo(g) || esGrupoRed(g) || esGrupoInternoNaming(g) || esGrupoSet(g) || esGrupoOposicion(g) || esGrupoComparacion(g) || esGrupoDistincion(g) ||
     esGrupoEspacial(g) || esGrupoTemporal(g) || esGrupoCausal(g) || esGrupoJer(g) || esGrupoDeictico(g) || esGrupoLenguaje(g) || esGrupoFlex(g) || esGrupoComprension(g)
   const nivel = coerceNivelRft(programa.nivel_rft)
   const porFase = new Map<string, boolean>()

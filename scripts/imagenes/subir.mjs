@@ -5,7 +5,8 @@
 //
 // --solo limita la subida a esos conceptos (categoría/concepto, en slug).
 //
-// Ejemplares 1 y 2 → entrenamiento; 3 → generalización; eval → evaluación.
+// Ejemplares 1 y 2 → entrenamiento; 3 y 4 → generalización; eval → evaluación.
+// En los sets de Naming, 1–3 se enseñan y la 4 solo se usa en la prueba.
 
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -17,8 +18,11 @@ const web = path.join(aqui, 'web')
 
 const indiceSolo = process.argv.indexOf('--solo')
 const solo = indiceSolo > -1 ? new Set(process.argv[indiceSolo + 1].split(',')) : null
+// --ejemplar 4 sube solo ese ejemplar (p. ej. la 4.ª versión de los Naming)
+const indiceEjemplar = process.argv.indexOf('--ejemplar')
+const soloEjemplar = indiceEjemplar > -1 ? process.argv[indiceEjemplar + 1] : null
 
-const USO = { 1: 'entrenamiento', 2: 'entrenamiento', 3: 'generalizacion', eval: 'evaluacion' }
+const USO = { 1: 'entrenamiento', 2: 'entrenamiento', 3: 'generalizacion', 4: 'generalizacion', eval: 'evaluacion' }
 
 function slug(texto) {
   return texto
@@ -44,6 +48,7 @@ async function main() {
     if (!uso) throw new Error(`Ejemplar desconocido: ${p.relativo}`)
     const concepto = `${slug(p.categoria)}/${slug(p.concepto)}`
     if (solo && !solo.has(concepto)) continue
+    if (soloEjemplar && p.ejemplar !== soloEjemplar) continue
     const ruta = `${concepto}-${p.ejemplar}.webp`
     const { error: errorSubida } = await supabase.storage
       .from('biblioteca')

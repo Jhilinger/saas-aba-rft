@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  // Un ítem de Naming se sube con sus 4 fotos recortadas (hasta 512 kB cada una)
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '3mb',
+    },
+  },
 };
 
 export default withSentryConfig(nextConfig, {

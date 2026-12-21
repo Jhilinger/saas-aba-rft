@@ -1,5 +1,4 @@
 import { asegurarSetClave } from '../../../clave-generada-servidor'
-import { puedeDisenar } from '../../../permisos'
 import { asegurarGrupoVinculo } from '../../../vinculo-generado-servidor'
 import { asegurarRed } from '../../../red-generada-servidor'
 import { esGrupoRed, estadoRed } from '../../../red-generada'
@@ -11,12 +10,11 @@ import { asegurarFlex } from '../../../flexibilidad-generada-servidor'
 import { estadoFlex, FASES_FLEX, usaFlexGenerada } from '../../../flexibilidad-generada'
 import { asegurarLenguaje } from '../../../lenguaje-generado-servidor'
 import { estadoLenguaje, usaLenguajeGenerado } from '../../../lenguaje-generado'
-import { asegurarNaming, bancoConFotos, objetosSinUsar, palabraDe, vocabularioNaming } from '../../../naming-generado-servidor'
+import { imagenesSets, setsDelPrograma, type SetNaming } from '../../../naming-sets-servidor'
 import { textosServidor } from '../../../textos/servidor'
 import { preguntaNaming } from '../../../naming-programas'
-import { esPrueba, estadoDemoras, estadoNaming, ID_IMITAR_PALABRAS, leerAmpliacion, leerDemoras, leerNaming, usaNamingGenerado, type EstadoDemoras, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
-import NamingTablet, { type ObjetoTablet } from './naming-tablet'
-import type { CategoriaVocabulario } from './ampliar-vocabulario'
+import { ID_IMITAR_PALABRAS, usaNamingGenerado } from '../../../naming-generado'
+import SetTablet from './set-tablet'
 import OposicionTablet, { type ClaseOpo, type EstimuloOpo } from './oposicion-tablet'
 import ComparacionTablet, { type ObjetoComp } from './comparacion-tablet'
 import { asegurarComparacion } from '../../../comparacion-generada-servidor'
@@ -50,6 +48,7 @@ import { leerRefuerzoAlumno } from '../../../refuerzo-tablet'
 import { createClient } from '@/utils/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
+import { Panel } from '../../../../ui'
 import TomarDatosRftClient from './tomar-datos-rft-client'
 import type { Json } from '@/database.types'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../../estimulo-pantalla'
@@ -105,7 +104,6 @@ export default async function TomarDatosRftPage({
   await asegurarSetClave(supabase, programaId)
   await asegurarGrupoVinculo(supabase, programaId)
   await asegurarRed(supabase, programaId)
-  await asegurarNaming(supabase, programaId)
   await asegurarOposicion(supabase, programaId)
   await asegurarComparacion(supabase, programaId)
   await asegurarDistincion(supabase, programaId)
@@ -203,88 +201,22 @@ export default async function TomarDatosRftPage({
     imagenesActividad = await cargarImagenes(supabase, imagenesNecesarias(actividad, (banco ?? []).map((b) => b.concepto)))
   }
 
-  // Naming (formato de Feder): el set que toca, objetos de relleno para la caja y el aviso
-  // de «Imitar Palabras» para el hablante
+  // Naming con sets del terapeuta (naming-sets.ts): el set elegido en la página del programa
+  // («?grupo=Set 03») o, si no, el primero en curso
   const naming = usaNamingGenerado(programa.secuencia_rft)
-  let datosNaming: {
-    grupo: string | null
-    rol: RolNaming | null
-    objetos: ObjetoTablet[]
-    relleno: ObjetoTablet[]
-    imagenes: Awaited<ReturnType<typeof cargarImagenes>>
-    avisoImitar: boolean
-    terminado: boolean
-    sinObjetos: string
-    puedeAmpliar: boolean
-    ampliaciones: number
-    agotado: boolean
-    demoras: number[]
-    prueba: EstadoDemoras | null
-    vocabulario: { categorias: CategoriaVocabulario[]; opciones: OpcionesAmpliacion } | null
-  } | null = null
+  let datosNaming: { set: SetNaming | null; imagenes: Awaited<ReturnType<typeof cargarImagenes>>; avisoImitar: boolean } | null = null
   if (naming) {
-    const { data: dominioTodo } = await supabase
-      .from('dominio_rft_fases')
-      .select('grupo, fase, posicion_origen, posicion_destino, dominado, via_entrenamiento, forma_respuesta')
-      .eq('programa_alumno_id', programaId)
-    const estado = estadoNaming((clases ?? []).map((c) => c.grupo), dominioTodo ?? [])
-    const grupoActual = estado.actual ?? null
-    const objetos: ObjetoTablet[] = (clases ?? [])
-      .filter((c) => c.grupo === grupoActual)
-      .sort((x, y) => x.nombre.localeCompare(y.nombre))
-      .flatMap((c) => {
-        const a = c.estimulos_rft.find((e) => e.posicion === 'A')
-        const b = c.estimulos_rft.find((e) => e.posicion === 'B')
-        return a && b ? [{ claseId: c.id, palabra: palabraDe(a.nombre), idA: a.id, idB: b.id, concepto_imagen: b.concepto_imagen, pantalla: b.pantalla }] : []
-      })
-    const sinUsar = (await objetosSinUsar(supabase, programaId)).slice(0, 8)
-    const relleno: ObjetoTablet[] = sinUsar.map((o) => ({ claseId: null, palabra: o.palabra, idA: null, idB: null, concepto_imagen: o.concepto_imagen, pantalla: o.pantalla }))
+    const sets = await setsDelPrograma(supabase, programaId)
+    const set = sets.find((x) => x.grupo === grupo) ?? [...sets].reverse().find((x) => x.fase !== null) ?? null
     const { data: imitar } = await supabase
       .from('programas_alumno')
       .select('estado')
       .eq('alumno_id', programa.alumno_id)
       .eq('programa_base_id', ID_IMITAR_PALABRAS)
-    // Test en curso: si ya se hizo la presentación, la prueba demorada que toca
-    const rolActual = grupoActual ? leerNaming(grupoActual)?.rol ?? null : null
-    const { data: ajustesNaming } = await supabase.from('programas_alumno').select('porcentaje_dominio, naming_demoras, naming_ampliacion').eq('id', programaId).single()
-    const demoras = leerDemoras(ajustesNaming?.naming_demoras)
-    let prueba: EstadoDemoras | null = null
-    if (grupoActual && rolActual && esPrueba(rolActual)) {
-      const { data: bloquesGrupo } = await supabase
-        .from('bloques_ensayo_rft')
-        .select('fecha, porcentaje, forma_respuesta, demora_minutos')
-        .eq('programa_alumno_id', programaId)
-        .eq('grupo', grupoActual)
-        .eq('fase', 'generalizacion')
-      prueba = estadoDemoras(rolActual, bloquesGrupo ?? [], demoras, Number(ajustesNaming?.porcentaje_dominio ?? 80))
-    }
     datosNaming = {
-      grupo: grupoActual,
-      rol: rolActual,
-      objetos,
-      demoras,
-      prueba,
-      // Naming superado: panel para ampliar vocabulario, con el registro por categoría
-      vocabulario: estado.puedeAmpliar
-        ? {
-            categorias: (await vocabularioNaming(supabase, programaId)).map((c) => ({ ...c, aprendidas: c.aprendidas.length })),
-            opciones: leerAmpliacion(ajustesNaming?.naming_ampliacion),
-          }
-        : null,
-      relleno,
-      imagenes: await cargarImagenes(supabase, [
-        ...objetos.map((o) => o.concepto_imagen),
-        ...relleno.map((o) => o.concepto_imagen),
-        ...[...objetos, ...relleno].flatMap((o) => conceptosDePantalla(parsearEstimuloPantalla(o.pantalla))),
-      ]),
+      set,
+      imagenes: set ? await imagenesSets(supabase, [set]) : {},
       avisoImitar: !(imitar ?? []).some((p) => p.estado === 'dominado'),
-      // Superada la categoría y sin ampliación en curso
-      terminado: estado.naming && !estado.actual,
-      puedeAmpliar: estado.puedeAmpliar,
-      ampliaciones: estado.ampliaciones,
-      // Ampliación en curso sin set preparado: no quedan estímulos nuevos en la categoría
-      agotado: estado.etapaActual === 'ampliacion' && !estado.actual,
-      sinObjetos: (await bancoConFotos(supabase, programa.programa_base_id)) ? (await textosServidor()).naming.sinObjetos : (await textosServidor()).objetosAlumno.sinPersonas,
     }
   }
 
@@ -726,29 +658,30 @@ export default async function TomarDatosRftPage({
       {/* Abstracción de claves con ensayos generados: solo la tableta (registrar
           con material ensayo a ensayo no compensa y sus opciones no aplican) */}
       {naming && datosNaming && (
-        <NamingTablet
-          programaAlumnoId={programa.id}
-          programaBaseId={programa.programa_base_id}
-          pregunta={preguntaNaming(programa.consignas)}
-          disena={await puedeDisenar(supabase)}
-          alumnoId={programa.alumno_id}
-          grupo={datosNaming.grupo}
-          rol={datosNaming.rol}
-          titulo={programa.nombre}
-          objetos={datosNaming.objetos}
-          relleno={datosNaming.relleno}
-          imagenes={datosNaming.imagenes}
-          refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
-          avisoImitar={datosNaming.avisoImitar}
-          terminado={datosNaming.terminado}
-          sinObjetos={datosNaming.sinObjetos}
-          puedeAmpliar={datosNaming.puedeAmpliar}
-          ampliaciones={datosNaming.ampliaciones}
-          agotado={datosNaming.agotado}
-          demoras={datosNaming.demoras}
-          prueba={datosNaming.prueba}
-          vocabulario={datosNaming.vocabulario}
-        />
+        datosNaming.set ? (
+          <SetTablet
+            key={datosNaming.set.grupo}
+            programaAlumnoId={programa.id}
+            programaBaseId={programa.programa_base_id}
+            alumnoId={programa.alumno_id}
+            pregunta={preguntaNaming(programa.consignas)}
+            grupo={datosNaming.set.grupo}
+            numero={datosNaming.set.n}
+            fase={datosNaming.set.fase}
+            hechas={datosNaming.set.hechas}
+            items={datosNaming.set.items}
+            imagenes={datosNaming.imagenes}
+            refuerzo={leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)}
+            avisoImitar={datosNaming.avisoImitar}
+          />
+        ) : (
+          <Panel className="space-y-3 p-5 text-sm text-slate-600">
+            <p>{(await textosServidor()).setsNaming.elegirSet}</p>
+            <Link href={`/dashboard/programas-rft/${programa.id}`} className="font-semibold text-indigo-700 hover:underline">
+              {(await textosServidor()).setsNaming.irAlPrograma}
+            </Link>
+          </Panel>
+        )
       )}
 
       {oposicion && datosOposicion && (

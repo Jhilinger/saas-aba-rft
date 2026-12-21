@@ -2,37 +2,22 @@
 
 import { useState, useTransition } from 'react'
 import { useToast } from '../../../providers/toast-provider'
-import { archivoDeRecorte } from '../../recorte-cuadrado'
-import { BuscadorBiblioteca, Miniatura, SubirFoto } from '../../naming-imagenes'
-import { anadirBancoCentro, cargarBancoCentro, ocultarImagenApp, quitarBancoCentro, type BancoCentro as Datos } from './banco-centro-actions'
+import { Miniatura } from '../../naming-imagenes'
+import { cargarBancoCentro, ocultarImagenApp, quitarBancoCentro, type BancoCentro as Datos } from './banco-centro-actions'
 import { useTextos } from '../../textos/cliente'
 
 // Banco de la categoría para el centro (usuario, 2026-12-21; maqueta «Naming: elegir el set y
 // banco del centro»): arriba, lo que ha añadido el centro, con «Quitar»; abajo, las imágenes de
-// la app, con «Ocultar». Solo para quien diseña; se carga al abrirlo.
-type Anadir = 'subir' | 'biblioteca' | null
+// la app, con «Ocultar». Solo para quien diseña; se carga al abrirlo. Los ítems nuevos se suben
+// desde «Nuevo set», con sus 4 fotos (naming-sets.ts)
 
 export default function BancoCentro({ programaBaseId }: { programaBaseId: string }) {
   const T = useTextos().bancoCentro
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
   const [datos, setDatos] = useState<Datos | null>(null)
-  const [anadir, setAnadir] = useState<Anadir>(null)
 
   const recargar = () => cargarBancoCentro(programaBaseId).then(setDatos)
-  const guardar = (nombre: string, extra: { archivo?: Blob; concepto?: string }) =>
-    startTransition(async () => {
-      const fd = new FormData()
-      fd.set('programa_base_id', programaBaseId)
-      fd.set('nombre', nombre)
-      if (extra.archivo) fd.set('archivo', archivoDeRecorte(extra.archivo))
-      if (extra.concepto) fd.set('concepto', extra.concepto)
-      const r = await anadirBancoCentro(fd)
-      if (r.error) return toast(r.error, 'error')
-      toast(T.anadida, 'exito')
-      setAnadir(null)
-      await recargar()
-    })
   const accion = (fn: () => Promise<{ error?: string }>) =>
     startTransition(async () => {
       const r = await fn()
@@ -41,36 +26,13 @@ export default function BancoCentro({ programaBaseId }: { programaBaseId: string
     })
 
   const ocultas = datos?.app.filter((o) => o.oculto).length ?? 0
-  const boton = (activo: boolean) =>
-    `rounded-lg px-3 py-1.5 text-sm font-semibold ${activo ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'border border-slate-300 text-slate-700 hover:bg-slate-50'}`
   const titulo = 'text-xs font-semibold uppercase tracking-wider text-slate-500'
 
   return (
     <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3" onToggle={(e) => e.currentTarget.open && !datos && recargar()}>
       <summary className="cursor-pointer text-sm font-medium text-slate-600">{T.titulo}</summary>
       <div className="space-y-4 pt-3 text-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="max-w-xl text-slate-600">{T.ayuda}</p>
-          <div className="flex gap-2">
-            <button type="button" className={boton(anadir === 'subir')} onClick={() => setAnadir(anadir === 'subir' ? null : 'subir')}>
-              {T.subir}
-            </button>
-            <button type="button" className={boton(anadir === 'biblioteca')} onClick={() => setAnadir(anadir === 'biblioteca' ? null : 'biblioteca')}>
-              {T.biblioteca}
-            </button>
-          </div>
-        </div>
-
-        {anadir && (
-          <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-3">
-            {anadir === 'subir' ? (
-              <SubirFoto onFaltaNombre={() => toast(T.faltaNombre, 'error')} onListo={(nombre, recorte) => guardar(nombre, { archivo: recorte })} ayuda={T.subirAyuda} />
-            ) : (
-              <BuscadorBiblioteca pendiente={pendiente} onElegir={(img, nombre) => guardar(nombre, { concepto: img.concepto })} />
-            )}
-          </div>
-        )}
-
+        <p className="max-w-xl text-slate-600">{T.ayuda}</p>
         {!datos ? (
           <p className="text-slate-500">{T.cargando}</p>
         ) : (

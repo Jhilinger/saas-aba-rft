@@ -1,8 +1,11 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
 import BancoCentro from './banco-centro'
 import { etapasClave } from '../../clave-generada'
-import { estadoNaming, leerNaming, usaNamingGenerado } from '../../naming-generado'
-import { asegurarNaming, bancoConFotos, GRUPO_PROPIOS, palabraDe } from '../../naming-generado-servidor'
+import { usaNamingGenerado } from '../../naming-generado'
+import { FASES_SET } from '../../naming-sets'
+import { imagenesSets, setsDelPrograma } from '../../naming-sets-servidor'
+import SetsNaming from './sets-naming'
+import { bancoConFotos } from '../../naming-generado-servidor'
 import { asegurarOposicion } from '../../oposicion-generada-servidor'
 import { estadoOposicion, usaOposicionGenerada } from '../../oposicion-generada'
 import { asegurarComparacion } from '../../comparacion-generada-servidor'
@@ -27,7 +30,6 @@ import { estadoLenguaje, usaLenguajeGenerado } from '../../lenguaje-generado'
 import { asegurarLenguaje } from '../../lenguaje-generado-servidor'
 import { esGrupoRed as esRedLenguaje, estadoRed as estadoRedLenguaje } from '../../red-generada'
 import { estadoJerarquia, usaJerarquiaGenerada } from '../../jerarquia-generada'
-import ObjetosAlumno from './objetos-alumno'
 import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado-servidor'
 import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
@@ -225,7 +227,6 @@ export default async function ProgramaRftPage({
   await asegurarSetClave(supabase, id)
   await asegurarGrupoVinculo(supabase, id)
   await asegurarRed(supabase, id)
-  await asegurarNaming(supabase, id)
   await asegurarOposicion(supabase, id)
   await asegurarComparacion(supabase, id)
   await asegurarDistincion(supabase, id)
@@ -381,17 +382,10 @@ export default async function ProgramaRftPage({
   // Siguiente paso según los datos (ver siguiente-paso.ts)
   const siguientesPasos = await cargarSiguientesPasos(supabase, id)
 
-  // Naming: personas u objetos propios del alumno (en Personas conocidas, son todo el banco)
+  // Naming: sets del terapeuta (naming-sets.ts). En Personas conocidas el banco no tiene fotos:
+  // las personas las sube el terapeuta con sus 4 fotos al crear un set
   const personasNaming = esNaming && !(await bancoConFotos(supabase, programa.programa_base_id))
-  const objetosAlumno = (clases ?? [])
-    .filter((c) => c.grupo === GRUPO_PROPIOS)
-    .flatMap((c) => {
-      const a = c.estimulos_rft.find((e) => e.posicion === 'A')
-      const b = c.estimulos_rft.find((e) => e.posicion === 'B')
-      return a ? [{ claseId: c.id, nombre: palabraDe(a.nombre), url: b?.concepto_imagen ? imagenes[b.concepto_imagen]?.['1'] ?? null : null }] : []
-    })
-    .sort((x, y) => x.nombre.localeCompare(y.nombre))
-  const panelObjetos = esNaming ? <ObjetosAlumno programaAlumnoId={id} personas={personasNaming} objetos={objetosAlumno} editable /> : null
+  const setsNaming = esNaming ? await setsDelPrograma(supabase, id) : []
 
   // Comprensión Relacional: filas de las fases 6 y 7 en la hoja de ruta
   const filasFinalesComprension = usaComprensionGenerada(programa.secuencia_rft)
@@ -411,9 +405,7 @@ export default async function ProgramaRftPage({
       usaClaveGenerada(programa.secuencia_rft) && (etapasClave(programa.secuencia_rft).length > 1 ? t.programaMarco.igualar : t.programaMarco.etapas.clave),
       usaVinculoGenerado(programa.secuencia_rft) && t.programaMarco.etapas.vinculo,
       usaRedGenerada(programa.secuencia_rft) && t.programaMarco.etapas.red,
-      esNaming && t.programaMarco.etapasNaming.oyente,
-      esNaming && t.programaMarco.etapasNaming.naming,
-      esNaming && t.programaMarco.etapasNaming.ampliacion,
+      ...FASES_SET.map((f) => esNaming && { nombre: t.setsNaming.fases[f], descripcion: t.setsNaming.faseAyuda[f] }),
       esOposicion && t.oposicion.fases.clave,
       esOposicion && t.oposicion.fases.vinculo,
       esOposicion && t.oposicion.fases.redes,
@@ -460,9 +452,9 @@ export default async function ProgramaRftPage({
           <p className="text-slate-600">{t.programaMarco.criterio(programa.porcentaje_dominio)}</p>
           <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
         </Panel>
-        {personasNaming && panelObjetos}
+        {esNaming && <SetsNaming programaAlumnoId={id} categoria={(programaBase?.nombre ?? programa.nombre).replace(/^Naming:\s*/, '')} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
-        <HojaDeRuta
+        {!esNaming && <HojaDeRuta
           programaAlumnoId={id}
           grupos={grupos}
           pasosPorGrupo={pasosPorGrupo}
@@ -472,14 +464,6 @@ export default async function ProgramaRftPage({
           abstraccionSinDominar={abstraccionSinDominar}
           pasosRed={usaRedGenerada(programa.secuencia_rft)}
           etapasClave={etapasClave(programa.secuencia_rft)}
-          naming={
-            esNaming
-              ? (() => {
-                  const e = estadoNaming(grupos, dominioFases ?? [])
-                  return { oyente: e.oyente, naming: e.naming, etapaActual: e.etapaActual, rolActual: e.actual ? leerNaming(e.actual)?.rol ?? null : null, puedeAmpliar: e.puedeAmpliar, ampliaciones: e.ampliaciones, sinSet: personasNaming ? t.naming.faltanPersonas : t.naming.sinObjetos }
-                })()
-              : undefined
-          }
           filasFases={
             esFlex
               ? (() => {
@@ -606,14 +590,13 @@ export default async function ProgramaRftPage({
                 })()
               : undefined
           }
-        />
+        />}
         <GraficoRecorrido
           bloques={recorrido}
           criterio={programa.porcentaje_dominio}
           titulo={titulo}
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
-        {!personasNaming && panelObjetos}
         {esNaming && disena && !personasNaming && programa.programa_base_id && <BancoCentro programaBaseId={programa.programa_base_id} />}
         {/* Deícticos: sin estímulos (material real y ficha de personas) */}
         {!esDeicticos && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">

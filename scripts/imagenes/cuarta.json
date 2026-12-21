@@ -1,0 +1,4713 @@
+{
+ "descripcion": "Naming: 4.ª versión de cada ítem, para la prueba de generalización (2026-12)",
+ "programas": [
+  {
+   "programa": "Naming · acciones",
+   "categoria": "acciones",
+   "grupos": [
+    [
+     {
+      "concepto": "Abrazar",
+      "desde": 4,
+      "referencias": [
+       "acciones/abrazar-1.jpg",
+       "acciones/abrazar-2.jpg",
+       "acciones/abrazar-3.jpg"
+      ],
+      "ejemplares": [
+       "two children hugging (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Aplaudir",
+      "desde": 4,
+      "referencias": [
+       "acciones/aplaudir-1.jpg",
+       "acciones/aplaudir-2.jpg",
+       "acciones/aplaudir-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair clapping hands"
+      ]
+     },
+     {
+      "concepto": "Bailar",
+      "desde": 4,
+      "referencias": [
+       "acciones/bailar-1.jpg",
+       "acciones/bailar-2.jpg",
+       "acciones/bailar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair dancing"
+      ]
+     },
+     {
+      "concepto": "Barrer",
+      "desde": 4,
+      "referencias": [
+       "acciones/barrer-1.jpg",
+       "acciones/barrer-2.jpg",
+       "acciones/barrer-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair sweeping with a broom"
+      ]
+     },
+     {
+      "concepto": "Beber",
+      "desde": 4,
+      "referencias": [
+       "acciones/beber-1.jpg",
+       "acciones/beber-2.jpg",
+       "acciones/beber-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair drinking from a glass"
+      ]
+     },
+     {
+      "concepto": "Cantar",
+      "desde": 4,
+      "referencias": [
+       "acciones/cantar-1.jpg",
+       "acciones/cantar-2.jpg",
+       "acciones/cantar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair singing"
+      ]
+     },
+     {
+      "concepto": "Cocinar",
+      "desde": 4,
+      "referencias": [
+       "acciones/cocinar-1.jpg",
+       "acciones/cocinar-2.jpg",
+       "acciones/cocinar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair cooking at the stove"
+      ]
+     },
+     {
+      "concepto": "Comer",
+      "desde": 4,
+      "referencias": [
+       "acciones/comer-1.jpg",
+       "acciones/comer-2.jpg",
+       "acciones/comer-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair eating"
+      ]
+     },
+     {
+      "concepto": "Correr",
+      "desde": 4,
+      "referencias": [
+       "acciones/correr-1.jpg",
+       "acciones/correr-2.jpg",
+       "acciones/correr-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair running"
+      ]
+     },
+     {
+      "concepto": "Dormir",
+      "desde": 4,
+      "referencias": [
+       "acciones/dormir-1.jpg",
+       "acciones/dormir-2.jpg",
+       "acciones/dormir-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair sleeping in bed"
+      ]
+     },
+     {
+      "concepto": "Ducharse",
+      "desde": 4,
+      "referencias": [
+       "acciones/ducharse-1.jpg",
+       "acciones/ducharse-2.jpg",
+       "acciones/ducharse-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair taking a shower"
+      ]
+     },
+     {
+      "concepto": "Escribir",
+      "desde": 4,
+      "referencias": [
+       "acciones/escribir-1.jpg",
+       "acciones/escribir-2.jpg",
+       "acciones/escribir-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair writing in a notebook"
+      ]
+     },
+     {
+      "concepto": "Jugar",
+      "desde": 4,
+      "referencias": [
+       "acciones/jugar-1.jpg",
+       "acciones/jugar-2.jpg",
+       "acciones/jugar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair playing with toys"
+      ]
+     },
+     {
+      "concepto": "Lavarse las manos",
+      "desde": 4,
+      "referencias": [
+       "acciones/lavarse-las-manos-1.jpg",
+       "acciones/lavarse-las-manos-2.jpg",
+       "acciones/lavarse-las-manos-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair washing hands at a sink"
+      ]
+     },
+     {
+      "concepto": "Leer",
+      "desde": 4,
+      "referencias": [
+       "acciones/leer-1.jpg",
+       "acciones/leer-2.jpg",
+       "acciones/leer-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair reading a book"
+      ]
+     },
+     {
+      "concepto": "Llorar",
+      "desde": 4,
+      "referencias": [
+       "acciones/llorar-1.jpg",
+       "acciones/llorar-2.jpg",
+       "acciones/llorar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair crying"
+      ]
+     },
+     {
+      "concepto": "Montar en bici",
+      "desde": 4,
+      "referencias": [
+       "acciones/montar-en-bici-1.jpg",
+       "acciones/montar-en-bici-2.jpg",
+       "acciones/montar-en-bici-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair riding a bicycle"
+      ]
+     },
+     {
+      "concepto": "Nadar",
+      "desde": 4,
+      "referencias": [
+       "acciones/nadar-1.jpg",
+       "acciones/nadar-2.jpg",
+       "acciones/nadar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair swimming"
+      ]
+     },
+     {
+      "concepto": "Peinarse",
+      "desde": 4,
+      "referencias": [
+       "acciones/peinarse-1.jpg",
+       "acciones/peinarse-2.jpg",
+       "acciones/peinarse-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair combing their hair"
+      ]
+     },
+     {
+      "concepto": "Pintar",
+      "desde": 4,
+      "referencias": [
+       "acciones/pintar-1.jpg",
+       "acciones/pintar-2.jpg",
+       "acciones/pintar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair painting a picture"
+      ]
+     },
+     {
+      "concepto": "Saltar",
+      "desde": 4,
+      "referencias": [
+       "acciones/saltar-1.jpg",
+       "acciones/saltar-2.jpg",
+       "acciones/saltar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair jumping"
+      ]
+     },
+     {
+      "concepto": "Subir escaleras",
+      "desde": 4,
+      "referencias": [
+       "acciones/subir-escaleras-1.jpg",
+       "acciones/subir-escaleras-2.jpg",
+       "acciones/subir-escaleras-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair climbing stairs"
+      ]
+     },
+     {
+      "concepto": "Cortar",
+      "desde": 4,
+      "referencias": [
+       "acciones/cortar-1.jpg",
+       "acciones/cortar-2.jpg",
+       "acciones/cortar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair cutting paper with scissors"
+      ]
+     },
+     {
+      "concepto": "Soplar",
+      "desde": 4,
+      "referencias": [
+       "acciones/soplar-1.jpg",
+       "acciones/soplar-2.jpg",
+       "acciones/soplar-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair blowing out a candle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · dependencias de la casa",
+   "categoria": "dependencias de la casa",
+   "grupos": [
+    [
+     {
+      "concepto": "Baño",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/bano-1.jpg",
+       "dependencias-de-la-casa/bano-2.jpg",
+       "dependencias-de-la-casa/bano-3.jpg"
+      ],
+      "ejemplares": [
+       "a home bathroom, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Cocina",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/cocina-1.jpg",
+       "dependencias-de-la-casa/cocina-2.jpg",
+       "dependencias-de-la-casa/cocina-3.jpg"
+      ],
+      "ejemplares": [
+       "a home kitchen, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Comedor",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/comedor-1.jpg",
+       "dependencias-de-la-casa/comedor-2.jpg",
+       "dependencias-de-la-casa/comedor-3.jpg"
+      ],
+      "ejemplares": [
+       "a dining room with a table and chairs, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Dormitorio",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/dormitorio-1.jpg",
+       "dependencias-de-la-casa/dormitorio-2.jpg",
+       "dependencias-de-la-casa/dormitorio-3.jpg"
+      ],
+      "ejemplares": [
+       "a bedroom with a bed, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Garaje",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/garaje-1.jpg",
+       "dependencias-de-la-casa/garaje-2.jpg",
+       "dependencias-de-la-casa/garaje-3.jpg"
+      ],
+      "ejemplares": [
+       "a home garage with a car, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Jardín",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/jardin-1.jpg",
+       "dependencias-de-la-casa/jardin-2.jpg",
+       "dependencias-de-la-casa/jardin-3.jpg"
+      ],
+      "ejemplares": [
+       "a garden of a house, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Lavadero",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/lavadero-1.jpg",
+       "dependencias-de-la-casa/lavadero-2.jpg",
+       "dependencias-de-la-casa/lavadero-3.jpg"
+      ],
+      "ejemplares": [
+       "a laundry room with a washing machine, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Salón",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/salon-1.jpg",
+       "dependencias-de-la-casa/salon-2.jpg",
+       "dependencias-de-la-casa/salon-3.jpg"
+      ],
+      "ejemplares": [
+       "a living room with a sofa, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Terraza",
+      "desde": 4,
+      "referencias": [
+       "dependencias-de-la-casa/terraza-1.jpg",
+       "dependencias-de-la-casa/terraza-2.jpg",
+       "dependencias-de-la-casa/terraza-3.jpg"
+      ],
+      "ejemplares": [
+       "a balcony terrace with plants, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · deportes",
+   "categoria": "deportes",
+   "grupos": [
+    [
+     {
+      "concepto": "Atletismo",
+      "desde": 4,
+      "referencias": [
+       "deportes/atletismo-1.jpg",
+       "deportes/atletismo-2.jpg",
+       "deportes/atletismo-3.jpg"
+      ],
+      "ejemplares": [
+       "a runner on an athletics track (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Baloncesto",
+      "desde": 4,
+      "referencias": [
+       "deportes/baloncesto-1.jpg",
+       "deportes/baloncesto-2.jpg",
+       "deportes/baloncesto-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair shooting a basketball into a hoop"
+      ]
+     },
+     {
+      "concepto": "Balonmano",
+      "desde": 4,
+      "referencias": [
+       "deportes/balonmano-1.jpg",
+       "deportes/balonmano-2.jpg",
+       "deportes/balonmano-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair throwing a handball"
+      ]
+     },
+     {
+      "concepto": "Ciclismo",
+      "desde": 4,
+      "referencias": [
+       "deportes/ciclismo-1.jpg",
+       "deportes/ciclismo-2.jpg",
+       "deportes/ciclismo-3.jpg"
+      ],
+      "ejemplares": [
+       "a cyclist racing on a road bike (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Escalada",
+      "desde": 4,
+      "referencias": [
+       "deportes/escalada-1.jpg",
+       "deportes/escalada-2.jpg",
+       "deportes/escalada-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair rock climbing"
+      ]
+     },
+     {
+      "concepto": "Esquí",
+      "desde": 4,
+      "referencias": [
+       "deportes/esqui-1.jpg",
+       "deportes/esqui-2.jpg",
+       "deportes/esqui-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair skiing on snow"
+      ]
+     },
+     {
+      "concepto": "Fútbol",
+      "desde": 4,
+      "referencias": [
+       "deportes/futbol-1.jpg",
+       "deportes/futbol-2.jpg",
+       "deportes/futbol-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair playing football (soccer)"
+      ]
+     },
+     {
+      "concepto": "Gimnasia",
+      "desde": 4,
+      "referencias": [
+       "deportes/gimnasia-1.jpg",
+       "deportes/gimnasia-2.jpg",
+       "deportes/gimnasia-3.jpg"
+      ],
+      "ejemplares": [
+       "a gymnast doing a cartwheel (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Golf",
+      "desde": 4,
+      "referencias": [
+       "deportes/golf-1.jpg",
+       "deportes/golf-2.jpg",
+       "deportes/golf-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair playing golf"
+      ]
+     },
+     {
+      "concepto": "Judo",
+      "desde": 4,
+      "referencias": [
+       "deportes/judo-1.jpg",
+       "deportes/judo-2.jpg",
+       "deportes/judo-3.jpg"
+      ],
+      "ejemplares": [
+       "two children practising judo (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Natación",
+      "desde": 4,
+      "referencias": [
+       "deportes/natacion-1.jpg",
+       "deportes/natacion-2.jpg",
+       "deportes/natacion-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair swimming in a pool"
+      ]
+     },
+     {
+      "concepto": "Patinaje",
+      "desde": 4,
+      "referencias": [
+       "deportes/patinaje-1.jpg",
+       "deportes/patinaje-2.jpg",
+       "deportes/patinaje-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair roller skating"
+      ]
+     },
+     {
+      "concepto": "Tenis",
+      "desde": 4,
+      "referencias": [
+       "deportes/tenis-1.jpg",
+       "deportes/tenis-2.jpg",
+       "deportes/tenis-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair playing tennis"
+      ]
+     },
+     {
+      "concepto": "Vela",
+      "desde": 4,
+      "referencias": [
+       "deportes/vela-1.jpg",
+       "deportes/vela-2.jpg",
+       "deportes/vela-3.jpg"
+      ],
+      "ejemplares": [
+       "a small sailing boat on the sea (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Voleibol",
+      "desde": 4,
+      "referencias": [
+       "deportes/voleibol-1.jpg",
+       "deportes/voleibol-2.jpg",
+       "deportes/voleibol-3.jpg"
+      ],
+      "ejemplares": [
+       "people playing volleyball (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · electrodomésticos",
+   "categoria": "electrodomésticos",
+   "grupos": [
+    [
+     {
+      "concepto": "Frigorífico",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/frigorifico-1.jpg",
+       "electrodomesticos/frigorifico-2.jpg",
+       "electrodomesticos/frigorifico-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a refrigerator», clearly different-looking from «a refrigerator»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Aspiradora",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/aspiradora-1.jpg",
+       "electrodomesticos/aspiradora-2.jpg",
+       "electrodomesticos/aspiradora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a vacuum cleaner», clearly different-looking from «a vacuum cleaner»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Batidora",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/batidora-1.jpg",
+       "electrodomesticos/batidora-2.jpg",
+       "electrodomesticos/batidora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a hand blender», clearly different-looking from «a hand blender»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cafetera",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/cafetera-1.jpg",
+       "electrodomesticos/cafetera-2.jpg",
+       "electrodomesticos/cafetera-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a coffee maker», clearly different-looking from «a coffee maker»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Exprimidor",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/exprimidor-1.jpg",
+       "electrodomesticos/exprimidor-2.jpg",
+       "electrodomesticos/exprimidor-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an electric citrus juicer», clearly different-looking from «an electric citrus juicer»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Horno",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/horno-1.jpg",
+       "electrodomesticos/horno-2.jpg",
+       "electrodomesticos/horno-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a kitchen oven», clearly different-looking from «a kitchen oven»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Lavadora",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/lavadora-1.jpg",
+       "electrodomesticos/lavadora-2.jpg",
+       "electrodomesticos/lavadora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a washing machine», clearly different-looking from «a washing machine»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Lavavajillas",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/lavavajillas-1.jpg",
+       "electrodomesticos/lavavajillas-2.jpg",
+       "electrodomesticos/lavavajillas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a dishwasher», clearly different-looking from «a dishwasher»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Microondas",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/microondas-1.jpg",
+       "electrodomesticos/microondas-2.jpg",
+       "electrodomesticos/microondas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a microwave oven», clearly different-looking from «a microwave oven»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Plancha",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/plancha-1.jpg",
+       "electrodomesticos/plancha-2.jpg",
+       "electrodomesticos/plancha-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a clothes iron», clearly different-looking from «a clothes iron»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Radio",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/radio-1.jpg",
+       "electrodomesticos/radio-2.jpg",
+       "electrodomesticos/radio-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a radio», clearly different-looking from «a radio»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Secador",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/secador-1.jpg",
+       "electrodomesticos/secador-2.jpg",
+       "electrodomesticos/secador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a hair dryer», clearly different-looking from «a hair dryer»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Televisión",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/television-1.jpg",
+       "electrodomesticos/television-2.jpg",
+       "electrodomesticos/television-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a television», clearly different-looking from «a television»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tostadora",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/tostadora-1.jpg",
+       "electrodomesticos/tostadora-2.jpg",
+       "electrodomesticos/tostadora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a toaster», clearly different-looking from «a toaster»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Ventilador",
+      "desde": 4,
+      "referencias": [
+       "electrodomesticos/ventilador-1.jpg",
+       "electrodomesticos/ventilador-2.jpg",
+       "electrodomesticos/ventilador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an electric fan», clearly different-looking from «an electric fan»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · emociones",
+   "categoria": "emociones",
+   "grupos": [
+    [
+     {
+      "concepto": "Aburrido",
+      "desde": 4,
+      "referencias": [
+       "emociones/aburrido-1.jpg",
+       "emociones/aburrido-2.jpg",
+       "emociones/aburrido-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly bored"
+      ]
+     },
+     {
+      "concepto": "Asco",
+      "desde": 4,
+      "referencias": [
+       "emociones/asco-1.jpg",
+       "emociones/asco-2.jpg",
+       "emociones/asco-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair showing clear disgust"
+      ]
+     },
+     {
+      "concepto": "Asustado",
+      "desde": 4,
+      "referencias": [
+       "emociones/asustado-1.jpg",
+       "emociones/asustado-2.jpg",
+       "emociones/asustado-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly scared"
+      ]
+     },
+     {
+      "concepto": "Contento",
+      "desde": 4,
+      "referencias": [
+       "emociones/contento-1.jpg",
+       "emociones/contento-2.jpg",
+       "emociones/contento-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly happy"
+      ]
+     },
+     {
+      "concepto": "Enfadado",
+      "desde": 4,
+      "referencias": [
+       "emociones/enfadado-1.jpg",
+       "emociones/enfadado-2.jpg",
+       "emociones/enfadado-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly angry"
+      ]
+     },
+     {
+      "concepto": "Nervioso",
+      "desde": 4,
+      "referencias": [
+       "emociones/nervioso-1.jpg",
+       "emociones/nervioso-2.jpg",
+       "emociones/nervioso-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly nervous"
+      ]
+     },
+     {
+      "concepto": "Sorprendido",
+      "desde": 4,
+      "referencias": [
+       "emociones/sorprendido-1.jpg",
+       "emociones/sorprendido-2.jpg",
+       "emociones/sorprendido-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly surprised"
+      ]
+     },
+     {
+      "concepto": "Tranquilo",
+      "desde": 4,
+      "referencias": [
+       "emociones/tranquilo-1.jpg",
+       "emociones/tranquilo-2.jpg",
+       "emociones/tranquilo-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is calm and relaxed"
+      ]
+     },
+     {
+      "concepto": "Triste",
+      "desde": 4,
+      "referencias": [
+       "emociones/triste-1.jpg",
+       "emociones/triste-2.jpg",
+       "emociones/triste-3.jpg"
+      ],
+      "ejemplares": [
+       "the face of a teenage girl about 13 years old with a different skin tone and curly hair who is clearly sad"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · herramientas",
+   "categoria": "herramientas",
+   "grupos": [
+    [
+     {
+      "concepto": "Martillo",
+      "desde": 4,
+      "referencias": [
+       "herramientas/martillo-1.jpg",
+       "herramientas/martillo-2.jpg",
+       "herramientas/martillo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a hammer», clearly different-looking from «a hammer»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Alicates",
+      "desde": 4,
+      "referencias": [
+       "herramientas/alicates-1.jpg",
+       "herramientas/alicates-2.jpg",
+       "herramientas/alicates-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «pliers», clearly different-looking from «pliers»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Brocha",
+      "desde": 4,
+      "referencias": [
+       "herramientas/brocha-1.jpg",
+       "herramientas/brocha-2.jpg",
+       "herramientas/brocha-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a paint brush for walls», clearly different-looking from «a paint brush for walls»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Carretilla",
+      "desde": 4,
+      "referencias": [
+       "herramientas/carretilla-1.jpg",
+       "herramientas/carretilla-2.jpg",
+       "herramientas/carretilla-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wheelbarrow», clearly different-looking from «a wheelbarrow»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Destornillador",
+      "desde": 4,
+      "referencias": [
+       "herramientas/destornillador-1.jpg",
+       "herramientas/destornillador-2.jpg",
+       "herramientas/destornillador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a screwdriver», clearly different-looking from «a screwdriver»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Escalera",
+      "desde": 4,
+      "referencias": [
+       "herramientas/escalera-1.jpg",
+       "herramientas/escalera-2.jpg",
+       "herramientas/escalera-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a step ladder», clearly different-looking from «a step ladder»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Llave inglesa",
+      "desde": 4,
+      "referencias": [
+       "herramientas/llave-inglesa-1.jpg",
+       "herramientas/llave-inglesa-2.jpg",
+       "herramientas/llave-inglesa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an adjustable wrench», clearly different-looking from «an adjustable wrench»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Metro",
+      "desde": 4,
+      "referencias": [
+       "herramientas/metro-1.jpg",
+       "herramientas/metro-2.jpg",
+       "herramientas/metro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a tape measure», clearly different-looking from «a tape measure»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pala",
+      "desde": 4,
+      "referencias": [
+       "herramientas/pala-1.jpg",
+       "herramientas/pala-2.jpg",
+       "herramientas/pala-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a shovel», clearly different-looking from «a shovel»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rastrillo",
+      "desde": 4,
+      "referencias": [
+       "herramientas/rastrillo-1.jpg",
+       "herramientas/rastrillo-2.jpg",
+       "herramientas/rastrillo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a garden rake», clearly different-looking from «a garden rake»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sierra",
+      "desde": 4,
+      "referencias": [
+       "herramientas/sierra-1.jpg",
+       "herramientas/sierra-2.jpg",
+       "herramientas/sierra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a hand saw», clearly different-looking from «a hand saw»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Taladro",
+      "desde": 4,
+      "referencias": [
+       "herramientas/taladro-1.jpg",
+       "herramientas/taladro-2.jpg",
+       "herramientas/taladro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an electric drill», clearly different-looking from «an electric drill»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · material escolar",
+   "categoria": "material escolar",
+   "grupos": [
+    [
+     {
+      "concepto": "Lápiz",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/lapiz-1.jpg",
+       "material-escolar/lapiz-2.jpg",
+       "material-escolar/lapiz-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pencil», clearly different-looking from «a pencil»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Libro",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/libro-1.jpg",
+       "material-escolar/libro-2.jpg",
+       "material-escolar/libro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a closed book», clearly different-looking from «a closed book»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tijeras",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/tijeras-1.jpg",
+       "material-escolar/tijeras-2.jpg",
+       "material-escolar/tijeras-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of children's scissors», clearly different-looking from «a pair of children's scissors»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Plastilina",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/plastilina-1.jpg",
+       "material-escolar/plastilina-2.jpg",
+       "material-escolar/plastilina-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «colored modelling clay», clearly different-looking from «colored modelling clay»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Goma",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/goma-1.jpg",
+       "material-escolar/goma-2.jpg",
+       "material-escolar/goma-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an eraser», clearly different-looking from «an eraser»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Carpeta",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/carpeta-1.jpg",
+       "material-escolar/carpeta-2.jpg",
+       "material-escolar/carpeta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a folder», clearly different-looking from «a folder»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Ceras",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/ceras-1.jpg",
+       "material-escolar/ceras-2.jpg",
+       "material-escolar/ceras-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a box of wax crayons», clearly different-looking from «a box of wax crayons»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Compás",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/compas-1.jpg",
+       "material-escolar/compas-2.jpg",
+       "material-escolar/compas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a drawing compass», clearly different-looking from «a drawing compass»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cuaderno",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/cuaderno-1.jpg",
+       "material-escolar/cuaderno-2.jpg",
+       "material-escolar/cuaderno-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a notebook», clearly different-looking from «a notebook»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Estuche",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/estuche-1.jpg",
+       "material-escolar/estuche-2.jpg",
+       "material-escolar/estuche-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pencil case», clearly different-looking from «a pencil case»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Grapadora",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/grapadora-1.jpg",
+       "material-escolar/grapadora-2.jpg",
+       "material-escolar/grapadora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a stapler», clearly different-looking from «a stapler»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Mochila",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/mochila-1.jpg",
+       "material-escolar/mochila-2.jpg",
+       "material-escolar/mochila-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a school backpack», clearly different-looking from «a school backpack»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pegamento",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/pegamento-1.jpg",
+       "material-escolar/pegamento-2.jpg",
+       "material-escolar/pegamento-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a glue stick», clearly different-looking from «a glue stick»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pincel",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/pincel-1.jpg",
+       "material-escolar/pincel-2.jpg",
+       "material-escolar/pincel-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a paintbrush», clearly different-looking from «a paintbrush»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pizarra",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/pizarra-1.jpg",
+       "material-escolar/pizarra-2.jpg",
+       "material-escolar/pizarra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a small chalkboard», clearly different-looking from «a small chalkboard»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Regla",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/regla-1.jpg",
+       "material-escolar/regla-2.jpg",
+       "material-escolar/regla-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a ruler», clearly different-looking from «a ruler»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rotulador",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/rotulador-1.jpg",
+       "material-escolar/rotulador-2.jpg",
+       "material-escolar/rotulador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a felt-tip marker», clearly different-looking from «a felt-tip marker»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sacapuntas",
+      "desde": 4,
+      "referencias": [
+       "material-escolar/sacapuntas-1.jpg",
+       "material-escolar/sacapuntas-2.jpg",
+       "material-escolar/sacapuntas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pencil sharpener», clearly different-looking from «a pencil sharpener»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · muebles",
+   "categoria": "muebles",
+   "grupos": [
+    [
+     {
+      "concepto": "Cama",
+      "desde": 4,
+      "referencias": [
+       "muebles/cama-1.jpg",
+       "muebles/cama-2.jpg",
+       "muebles/cama-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bed», clearly different-looking from «a bed»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Silla",
+      "desde": 4,
+      "referencias": [
+       "muebles/silla-1.jpg",
+       "muebles/silla-2.jpg",
+       "muebles/silla-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a simple dining chair with four legs and a backrest, no armrests», clearly different-looking from «a simple dining chair with four legs and a backrest, no armrests»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Armario",
+      "desde": 4,
+      "referencias": [
+       "muebles/armario-1.jpg",
+       "muebles/armario-2.jpg",
+       "muebles/armario-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wardrobe», clearly different-looking from «a wardrobe»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Banco",
+      "desde": 4,
+      "referencias": [
+       "muebles/banco-1.jpg",
+       "muebles/banco-2.jpg",
+       "muebles/banco-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wooden park bench with a backrest», clearly different-looking from «a wooden park bench with a backrest»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Baúl",
+      "desde": 4,
+      "referencias": [
+       "muebles/baul-1.jpg",
+       "muebles/baul-2.jpg",
+       "muebles/baul-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wooden chest», clearly different-looking from «a wooden chest»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cómoda",
+      "desde": 4,
+      "referencias": [
+       "muebles/comoda-1.jpg",
+       "muebles/comoda-2.jpg",
+       "muebles/comoda-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a chest of drawers», clearly different-looking from «a chest of drawers»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cuna",
+      "desde": 4,
+      "referencias": [
+       "muebles/cuna-1.jpg",
+       "muebles/cuna-2.jpg",
+       "muebles/cuna-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a baby crib», clearly different-looking from «a baby crib»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Escritorio",
+      "desde": 4,
+      "referencias": [
+       "muebles/escritorio-1.jpg",
+       "muebles/escritorio-2.jpg",
+       "muebles/escritorio-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a desk», clearly different-looking from «a desk»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Espejo",
+      "desde": 4,
+      "referencias": [
+       "muebles/espejo-1.jpg",
+       "muebles/espejo-2.jpg",
+       "muebles/espejo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wall mirror», clearly different-looking from «a wall mirror»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Estantería",
+      "desde": 4,
+      "referencias": [
+       "muebles/estanteria-1.jpg",
+       "muebles/estanteria-2.jpg",
+       "muebles/estanteria-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bookshelf», clearly different-looking from «a bookshelf»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Lámpara",
+      "desde": 4,
+      "referencias": [
+       "muebles/lampara-1.jpg",
+       "muebles/lampara-2.jpg",
+       "muebles/lampara-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a floor lamp», clearly different-looking from «a floor lamp»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Mecedora",
+      "desde": 4,
+      "referencias": [
+       "muebles/mecedora-1.jpg",
+       "muebles/mecedora-2.jpg",
+       "muebles/mecedora-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a rocking chair», clearly different-looking from «a rocking chair»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Mesa",
+      "desde": 4,
+      "referencias": [
+       "muebles/mesa-1.jpg",
+       "muebles/mesa-2.jpg",
+       "muebles/mesa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a table», clearly different-looking from «a table»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Mesita de noche",
+      "desde": 4,
+      "referencias": [
+       "muebles/mesita-de-noche-1.jpg",
+       "muebles/mesita-de-noche-2.jpg",
+       "muebles/mesita-de-noche-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bedside table», clearly different-looking from «a bedside table»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Perchero",
+      "desde": 4,
+      "referencias": [
+       "muebles/perchero-1.jpg",
+       "muebles/perchero-2.jpg",
+       "muebles/perchero-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a coat stand», clearly different-looking from «a coat stand»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sillón",
+      "desde": 4,
+      "referencias": [
+       "muebles/sillon-1.jpg",
+       "muebles/sillon-2.jpg",
+       "muebles/sillon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an armchair», clearly different-looking from «an armchair»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sofá",
+      "desde": 4,
+      "referencias": [
+       "muebles/sofa-1.jpg",
+       "muebles/sofa-2.jpg",
+       "muebles/sofa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a sofa», clearly different-looking from «a sofa»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Taburete",
+      "desde": 4,
+      "referencias": [
+       "muebles/taburete-1.jpg",
+       "muebles/taburete-2.jpg",
+       "muebles/taburete-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a stool», clearly different-looking from «a stool»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · objetos",
+   "categoria": "objetos",
+   "grupos": [
+    [
+     {
+      "concepto": "Abrigo",
+      "desde": 4,
+      "referencias": [
+       "objetos/abrigo-1.jpg",
+       "objetos/abrigo-2.jpg",
+       "objetos/abrigo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a winter coat», clearly different-looking from «a winter coat»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Bicicleta",
+      "desde": 4,
+      "referencias": [
+       "objetos/bicicleta-1.jpg",
+       "objetos/bicicleta-2.jpg",
+       "objetos/bicicleta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a blue city bicycle with a front basket, side view», clearly different-looking from «a blue city bicycle with a front basket, side view»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cepillo de dientes",
+      "desde": 4,
+      "referencias": [
+       "objetos/cepillo-de-dientes-1.jpg",
+       "objetos/cepillo-de-dientes-2.jpg",
+       "objetos/cepillo-de-dientes-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a toothbrush», clearly different-looking from «a toothbrush»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Escoba",
+      "desde": 4,
+      "referencias": [
+       "objetos/escoba-1.jpg",
+       "objetos/escoba-2.jpg",
+       "objetos/escoba-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a broom», clearly different-looking from «a broom»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Gafas",
+      "desde": 4,
+      "referencias": [
+       "objetos/gafas-1.jpg",
+       "objetos/gafas-2.jpg",
+       "objetos/gafas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of glasses», clearly different-looking from «a pair of glasses»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Grifo",
+      "desde": 4,
+      "referencias": [
+       "objetos/grifo-1.jpg",
+       "objetos/grifo-2.jpg",
+       "objetos/grifo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a water tap», clearly different-looking from «a water tap»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Jabón",
+      "desde": 4,
+      "referencias": [
+       "objetos/jabon-1.jpg",
+       "objetos/jabon-2.jpg",
+       "objetos/jabon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bar of soap», clearly different-looking from «a bar of soap»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Linterna",
+      "desde": 4,
+      "referencias": [
+       "objetos/linterna-1.jpg",
+       "objetos/linterna-2.jpg",
+       "objetos/linterna-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a flashlight», clearly different-looking from «a flashlight»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Llave",
+      "desde": 4,
+      "referencias": [
+       "objetos/llave-1.jpg",
+       "objetos/llave-2.jpg",
+       "objetos/llave-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a house key», clearly different-looking from «a house key»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Paraguas",
+      "desde": 4,
+      "referencias": [
+       "objetos/paraguas-1.jpg",
+       "objetos/paraguas-2.jpg",
+       "objetos/paraguas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an umbrella», clearly different-looking from «an umbrella»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Peine",
+      "desde": 4,
+      "referencias": [
+       "objetos/peine-1.jpg",
+       "objetos/peine-2.jpg",
+       "objetos/peine-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a comb», clearly different-looking from «a comb»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pelota",
+      "desde": 4,
+      "referencias": [
+       "objetos/pelota-1.jpg",
+       "objetos/pelota-2.jpg",
+       "objetos/pelota-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a ball», clearly different-looking from «a ball»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Reloj",
+      "desde": 4,
+      "referencias": [
+       "objetos/reloj-1.jpg",
+       "objetos/reloj-2.jpg",
+       "objetos/reloj-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wall clock», clearly different-looking from «a wall clock»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Teléfono",
+      "desde": 4,
+      "referencias": [
+       "objetos/telefono-1.jpg",
+       "objetos/telefono-2.jpg",
+       "objetos/telefono-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a mobile phone», clearly different-looking from «a mobile phone»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Toalla",
+      "desde": 4,
+      "referencias": [
+       "objetos/toalla-1.jpg",
+       "objetos/toalla-2.jpg",
+       "objetos/toalla-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a towel», clearly different-looking from «a towel»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Coche de juguete",
+      "desde": 4,
+      "referencias": [
+       "objetos/coche-de-juguete-1.jpg",
+       "objetos/coche-de-juguete-2.jpg",
+       "objetos/coche-de-juguete-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a toy car», clearly different-looking from «a toy car»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Globo",
+      "desde": 4,
+      "referencias": [
+       "objetos/globo-1.jpg",
+       "objetos/globo-2.jpg",
+       "objetos/globo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a balloon», clearly different-looking from «a balloon»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Muñeca",
+      "desde": 4,
+      "referencias": [
+       "objetos/muneca-1.jpg",
+       "objetos/muneca-2.jpg",
+       "objetos/muneca-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a doll», clearly different-looking from «a doll»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Peluche",
+      "desde": 4,
+      "referencias": [
+       "objetos/peluche-1.jpg",
+       "objetos/peluche-2.jpg",
+       "objetos/peluche-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a teddy bear», clearly different-looking from «a teddy bear»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pompas de jabón",
+      "desde": 4,
+      "referencias": [
+       "objetos/pompas-de-jabon-1.jpg",
+       "objetos/pompas-de-jabon-2.jpg",
+       "objetos/pompas-de-jabon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «soap bubbles and a bubble wand», clearly different-looking from «soap bubbles and a bubble wand»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Puzle",
+      "desde": 4,
+      "referencias": [
+       "objetos/puzle-1.jpg",
+       "objetos/puzle-2.jpg",
+       "objetos/puzle-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a children's jigsaw puzzle», clearly different-looking from «a children's jigsaw puzzle»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · plantas",
+   "categoria": "plantas",
+   "grupos": [
+    [
+     {
+      "concepto": "Bambú",
+      "desde": 4,
+      "referencias": [
+       "plantas/bambu-1.jpg",
+       "plantas/bambu-2.jpg",
+       "plantas/bambu-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «bamboo stalks», clearly different-looking from «bamboo stalks»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cactus",
+      "desde": 4,
+      "referencias": [
+       "plantas/cactus-1.jpg",
+       "plantas/cactus-2.jpg",
+       "plantas/cactus-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cactus in a pot», clearly different-looking from «a cactus in a pot»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Girasol",
+      "desde": 4,
+      "referencias": [
+       "plantas/girasol-1.jpg",
+       "plantas/girasol-2.jpg",
+       "plantas/girasol-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a sunflower», clearly different-looking from «a sunflower»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Helecho",
+      "desde": 4,
+      "referencias": [
+       "plantas/helecho-1.jpg",
+       "plantas/helecho-2.jpg",
+       "plantas/helecho-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a fern», clearly different-looking from «a fern»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Lavanda",
+      "desde": 4,
+      "referencias": [
+       "plantas/lavanda-1.jpg",
+       "plantas/lavanda-2.jpg",
+       "plantas/lavanda-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a lavender plant», clearly different-looking from «a lavender plant»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Maíz",
+      "desde": 4,
+      "referencias": [
+       "plantas/maiz-1.jpg",
+       "plantas/maiz-2.jpg",
+       "plantas/maiz-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a corn plant with a cob», clearly different-looking from «a corn plant with a cob»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Margarita",
+      "desde": 4,
+      "referencias": [
+       "plantas/margarita-1.jpg",
+       "plantas/margarita-2.jpg",
+       "plantas/margarita-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a daisy», clearly different-looking from «a daisy»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Olivo",
+      "desde": 4,
+      "referencias": [
+       "plantas/olivo-1.jpg",
+       "plantas/olivo-2.jpg",
+       "plantas/olivo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an olive tree, a full-size tree», clearly different-looking from «an olive tree, a full-size tree»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Palmera",
+      "desde": 4,
+      "referencias": [
+       "plantas/palmera-1.jpg",
+       "plantas/palmera-2.jpg",
+       "plantas/palmera-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a tall palm tree with a long trunk, a full-size tree», clearly different-looking from «a tall palm tree with a long trunk, a full-size tree»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pino",
+      "desde": 4,
+      "referencias": [
+       "plantas/pino-1.jpg",
+       "plantas/pino-2.jpg",
+       "plantas/pino-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pine tree, a full-size tree», clearly different-looking from «a pine tree, a full-size tree»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Roble",
+      "desde": 4,
+      "referencias": [
+       "plantas/roble-1.jpg",
+       "plantas/roble-2.jpg",
+       "plantas/roble-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an oak tree, a full-size tree», clearly different-looking from «an oak tree, a full-size tree»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rosa",
+      "desde": 4,
+      "referencias": [
+       "plantas/rosa-1.jpg",
+       "plantas/rosa-2.jpg",
+       "plantas/rosa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red rose», clearly different-looking from «a red rose»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sauce",
+      "desde": 4,
+      "referencias": [
+       "plantas/sauce-1.jpg",
+       "plantas/sauce-2.jpg",
+       "plantas/sauce-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a weeping willow tree, a full-size tree», clearly different-looking from «a weeping willow tree, a full-size tree»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Trébol",
+      "desde": 4,
+      "referencias": [
+       "plantas/trebol-1.jpg",
+       "plantas/trebol-2.jpg",
+       "plantas/trebol-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a clover plant», clearly different-looking from «a clover plant»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tulipán",
+      "desde": 4,
+      "referencias": [
+       "plantas/tulipan-1.jpg",
+       "plantas/tulipan-2.jpg",
+       "plantas/tulipan-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a tulip», clearly different-looking from «a tulip»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · universo",
+   "categoria": "universo",
+   "grupos": [
+    [
+     {
+      "concepto": "Cohete",
+      "desde": 4,
+      "referencias": [
+       "universo/cohete-1.jpg",
+       "universo/cohete-2.jpg",
+       "universo/cohete-3.jpg"
+      ],
+      "ejemplares": [
+       "a space rocket, a fourth example that looks clearly different from the usual one, another composition"
+      ]
+     },
+     {
+      "concepto": "Estrella",
+      "desde": 4,
+      "referencias": [
+       "universo/estrella-1.jpg",
+       "universo/estrella-2.jpg",
+       "universo/estrella-3.jpg"
+      ],
+      "ejemplares": [
+       "a white five-pointed star, the classic star shape, sparkling above a dark mountain silhouette at night"
+      ]
+     },
+     {
+      "concepto": "Luna",
+      "desde": 4,
+      "referencias": [
+       "universo/luna-1.jpg",
+       "universo/luna-2.jpg",
+       "universo/luna-3.jpg"
+      ],
+      "ejemplares": [
+       "the full moon in the night sky, a fourth example that looks clearly different from the usual one, another composition"
+      ]
+     },
+     {
+      "concepto": "Saturno",
+      "desde": 4,
+      "referencias": [
+       "universo/saturno-1.jpg",
+       "universo/saturno-2.jpg",
+       "universo/saturno-3.jpg"
+      ],
+      "ejemplares": [
+       "the planet Saturn with its rings, a fourth example that looks clearly different from the usual one, another composition"
+      ]
+     },
+     {
+      "concepto": "Sol",
+      "desde": 4,
+      "referencias": [
+       "universo/sol-1.jpg",
+       "universo/sol-2.jpg",
+       "universo/sol-3.jpg"
+      ],
+      "ejemplares": [
+       "the sun, a fourth example that looks clearly different from the usual one, another composition"
+      ]
+     },
+     {
+      "concepto": "Tierra",
+      "desde": 4,
+      "referencias": [
+       "universo/tierra-1.jpg",
+       "universo/tierra-2.jpg",
+       "universo/tierra-3.jpg"
+      ],
+      "ejemplares": [
+       "planet Earth seen from space, a fourth example that looks clearly different from the usual one, another composition"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · utensilios de cocina",
+   "categoria": "utensilios de cocina",
+   "grupos": [
+    [
+     {
+      "concepto": "Cuchara",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/cuchara-1.jpg",
+       "utensilios-de-cocina/cuchara-2.jpg",
+       "utensilios-de-cocina/cuchara-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a spoon», clearly different-looking from «a spoon»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Vaso",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/vaso-1.jpg",
+       "utensilios-de-cocina/vaso-2.jpg",
+       "utensilios-de-cocina/vaso-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a drinking glass», clearly different-looking from «a drinking glass»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Bol",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/bol-1.jpg",
+       "utensilios-de-cocina/bol-2.jpg",
+       "utensilios-de-cocina/bol-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bowl», clearly different-looking from «a bowl»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cazo",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/cazo-1.jpg",
+       "utensilios-de-cocina/cazo-2.jpg",
+       "utensilios-de-cocina/cazo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a small saucepan», clearly different-looking from «a small saucepan»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Colador",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/colador-1.jpg",
+       "utensilios-de-cocina/colador-2.jpg",
+       "utensilios-de-cocina/colador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a kitchen strainer», clearly different-looking from «a kitchen strainer»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cuchillo",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/cuchillo-1.jpg",
+       "utensilios-de-cocina/cuchillo-2.jpg",
+       "utensilios-de-cocina/cuchillo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a kitchen knife», clearly different-looking from «a kitchen knife»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Embudo",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/embudo-1.jpg",
+       "utensilios-de-cocina/embudo-2.jpg",
+       "utensilios-de-cocina/embudo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a funnel», clearly different-looking from «a funnel»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Espátula",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/espatula-1.jpg",
+       "utensilios-de-cocina/espatula-2.jpg",
+       "utensilios-de-cocina/espatula-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a kitchen spatula», clearly different-looking from «a kitchen spatula»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Jarra",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/jarra-1.jpg",
+       "utensilios-de-cocina/jarra-2.jpg",
+       "utensilios-de-cocina/jarra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a water jug», clearly different-looking from «a water jug»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Olla",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/olla-1.jpg",
+       "utensilios-de-cocina/olla-2.jpg",
+       "utensilios-de-cocina/olla-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cooking pot», clearly different-looking from «a cooking pot»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Plato",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/plato-1.jpg",
+       "utensilios-de-cocina/plato-2.jpg",
+       "utensilios-de-cocina/plato-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a plate», clearly different-looking from «a plate»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rallador",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/rallador-1.jpg",
+       "utensilios-de-cocina/rallador-2.jpg",
+       "utensilios-de-cocina/rallador-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cheese grater», clearly different-looking from «a cheese grater»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rodillo",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/rodillo-1.jpg",
+       "utensilios-de-cocina/rodillo-2.jpg",
+       "utensilios-de-cocina/rodillo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a rolling pin», clearly different-looking from «a rolling pin»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Sartén",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/sarten-1.jpg",
+       "utensilios-de-cocina/sarten-2.jpg",
+       "utensilios-de-cocina/sarten-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a frying pan», clearly different-looking from «a frying pan»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Servilleta",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/servilleta-1.jpg",
+       "utensilios-de-cocina/servilleta-2.jpg",
+       "utensilios-de-cocina/servilleta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a folded napkin», clearly different-looking from «a folded napkin»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Taza",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/taza-1.jpg",
+       "utensilios-de-cocina/taza-2.jpg",
+       "utensilios-de-cocina/taza-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cup», clearly different-looking from «a cup»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tenedor",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/tenedor-1.jpg",
+       "utensilios-de-cocina/tenedor-2.jpg",
+       "utensilios-de-cocina/tenedor-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a fork», clearly different-looking from «a fork»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tetera",
+      "desde": 4,
+      "referencias": [
+       "utensilios-de-cocina/tetera-1.jpg",
+       "utensilios-de-cocina/tetera-2.jpg",
+       "utensilios-de-cocina/tetera-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a teapot», clearly different-looking from «a teapot»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · alimentos",
+   "categoria": "alimentos",
+   "grupos": [
+    [
+     {
+      "concepto": "agua",
+      "desde": 4,
+      "referencias": [
+       "alimentos/agua-1.jpg",
+       "alimentos/agua-2.jpg",
+       "alimentos/agua-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a clear glass of water», clearly different-looking from «a clear glass of water», «a plastic water bottle with no label», «a glass jug of water»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Chocolate",
+      "desde": 4,
+      "referencias": [
+       "alimentos/chocolate-1.jpg",
+       "alimentos/chocolate-2.jpg",
+       "alimentos/chocolate-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bar of chocolate», clearly different-looking from «a bar of chocolate»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "fresa",
+      "desde": 4,
+      "referencias": [
+       "alimentos/fresa-1.jpg",
+       "alimentos/fresa-2.jpg",
+       "alimentos/fresa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a single red strawberry», clearly different-looking from «a single red strawberry», «a strawberry cut in half», «a single strawberry with large green leaves»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "galleta",
+      "desde": 4,
+      "referencias": [
+       "alimentos/galleta-1.jpg",
+       "alimentos/galleta-2.jpg",
+       "alimentos/galleta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a plain round golden biscuit», clearly different-looking from «a plain round golden biscuit», «a chocolate chip cookie», «a rectangular plain biscuit»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Gominolas",
+      "desde": 4,
+      "referencias": [
+       "alimentos/gominolas-1.jpg",
+       "alimentos/gominolas-2.jpg",
+       "alimentos/gominolas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «gummy candies», clearly different-looking from «gummy candies»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Helado",
+      "desde": 4,
+      "referencias": [
+       "alimentos/helado-1.jpg",
+       "alimentos/helado-2.jpg",
+       "alimentos/helado-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an ice cream cone», clearly different-looking from «an ice cream cone»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "huevo",
+      "desde": 4,
+      "referencias": [
+       "alimentos/huevo-1.jpg",
+       "alimentos/huevo-2.jpg",
+       "alimentos/huevo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white chicken egg», clearly different-looking from «a white chicken egg», «a brown chicken egg», «a fried egg with a yellow yolk»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "leche",
+      "desde": 4,
+      "referencias": [
+       "alimentos/leche-1.jpg",
+       "alimentos/leche-2.jpg",
+       "alimentos/leche-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a glass of milk», clearly different-looking from «a glass of milk», «a plain white milk carton with no brand or text», «a glass bottle of milk»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "macarrones",
+      "desde": 4,
+      "referencias": [
+       "alimentos/macarrones-1.jpg",
+       "alimentos/macarrones-2.jpg",
+       "alimentos/macarrones-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bowl of macaroni pasta with tomato sauce», clearly different-looking from «a bowl of macaroni pasta with tomato sauce», «uncooked dry macaroni pasta», «a plate of cooked plain macaroni pasta»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "manzana",
+      "desde": 4,
+      "referencias": [
+       "alimentos/manzana-1.jpg",
+       "alimentos/manzana-2.jpg",
+       "alimentos/manzana-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red apple», clearly different-looking from «a red apple», «a green apple», «a yellow apple»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "naranja",
+      "desde": 4,
+      "referencias": [
+       "alimentos/naranja-1.jpg",
+       "alimentos/naranja-2.jpg",
+       "alimentos/naranja-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a whole orange», clearly different-looking from «a whole orange», «an orange with green leaves on the stem», «half an orange cut open»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pan",
+      "desde": 4,
+      "referencias": [
+       "alimentos/pan-1.jpg",
+       "alimentos/pan-2.jpg",
+       "alimentos/pan-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a Spanish baguette loaf of bread», clearly different-looking from «a Spanish baguette loaf of bread», «a single slice of white sandwich bread», «a small round bread roll»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Patatas fritas",
+      "desde": 4,
+      "referencias": [
+       "alimentos/patatas-fritas-1.jpg",
+       "alimentos/patatas-fritas-2.jpg",
+       "alimentos/patatas-fritas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a bag of potato chips», clearly different-looking from «a bag of potato chips»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "plátano",
+      "desde": 4,
+      "referencias": [
+       "alimentos/platano-1.jpg",
+       "alimentos/platano-2.jpg",
+       "alimentos/platano-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a whole ripe yellow banana», clearly different-looking from «a whole ripe yellow banana», «a half-peeled yellow banana», «a very ripe banana with brown spots»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "queso",
+      "desde": 4,
+      "referencias": [
+       "alimentos/queso-1.jpg",
+       "alimentos/queso-2.jpg",
+       "alimentos/queso-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wedge of cured cheese», clearly different-looking from «a wedge of cured cheese», «a single slice of yellow cheese», «a small round fresh white cheese»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "yogur",
+      "desde": 4,
+      "referencias": [
+       "alimentos/yogur-1.jpg",
+       "alimentos/yogur-2.jpg",
+       "alimentos/yogur-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a plain white yogurt cup with no label», clearly different-looking from «a plain white yogurt cup with no label», «plain yogurt in a small glass jar», «a pink strawberry yogurt cup with no label»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Zumo",
+      "desde": 4,
+      "referencias": [
+       "alimentos/zumo-1.jpg",
+       "alimentos/zumo-2.jpg",
+       "alimentos/zumo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a glass of orange juice», clearly different-looking from «a glass of orange juice»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · animales salvajes",
+   "categoria": "animales salvajes",
+   "grupos": [
+    [
+     {
+      "concepto": "Búho",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/buho-1.jpg",
+       "animales-salvajes/buho-2.jpg",
+       "animales-salvajes/buho-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an owl», clearly different-looking from «an owl»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Camello",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/camello-1.jpg",
+       "animales-salvajes/camello-2.jpg",
+       "animales-salvajes/camello-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a camel», clearly different-looking from «a camel»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Canguro",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/canguro-1.jpg",
+       "animales-salvajes/canguro-2.jpg",
+       "animales-salvajes/canguro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a kangaroo», clearly different-looking from «a kangaroo»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cocodrilo",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/cocodrilo-1.jpg",
+       "animales-salvajes/cocodrilo-2.jpg",
+       "animales-salvajes/cocodrilo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a crocodile», clearly different-looking from «a crocodile»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Hipopótamo",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/hipopotamo-1.jpg",
+       "animales-salvajes/hipopotamo-2.jpg",
+       "animales-salvajes/hipopotamo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a hippopotamus», clearly different-looking from «a hippopotamus»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Koala",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/koala-1.jpg",
+       "animales-salvajes/koala-2.jpg",
+       "animales-salvajes/koala-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a koala», clearly different-looking from «a koala»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Lobo",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/lobo-1.jpg",
+       "animales-salvajes/lobo-2.jpg",
+       "animales-salvajes/lobo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wolf», clearly different-looking from «a wolf»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Rinoceronte",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/rinoceronte-1.jpg",
+       "animales-salvajes/rinoceronte-2.jpg",
+       "animales-salvajes/rinoceronte-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a rhinoceros», clearly different-looking from «a rhinoceros»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Águila",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/aguila-1.jpg",
+       "animales-salvajes/aguila-2.jpg",
+       "animales-salvajes/aguila-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an eagle», clearly different-looking from «an eagle»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Avestruz",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/avestruz-1.jpg",
+       "animales-salvajes/avestruz-2.jpg",
+       "animales-salvajes/avestruz-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an ostrich», clearly different-looking from «an ostrich»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cebra",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/cebra-1.jpg",
+       "animales-salvajes/cebra-2.jpg",
+       "animales-salvajes/cebra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a zebra», clearly different-looking from «a zebra»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Ciervo",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/ciervo-1.jpg",
+       "animales-salvajes/ciervo-2.jpg",
+       "animales-salvajes/ciervo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a deer with antlers», clearly different-looking from «a deer with antlers»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Elefante",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/elefante-1.jpg",
+       "animales-salvajes/elefante-2.jpg",
+       "animales-salvajes/elefante-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an elephant», clearly different-looking from «an elephant»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Gorila",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/gorila-1.jpg",
+       "animales-salvajes/gorila-2.jpg",
+       "animales-salvajes/gorila-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a gorilla», clearly different-looking from «a gorilla»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Jirafa",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/jirafa-1.jpg",
+       "animales-salvajes/jirafa-2.jpg",
+       "animales-salvajes/jirafa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a giraffe», clearly different-looking from «a giraffe»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "León",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/leon-1.jpg",
+       "animales-salvajes/leon-2.jpg",
+       "animales-salvajes/leon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a lion», clearly different-looking from «a lion»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Leopardo",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/leopardo-1.jpg",
+       "animales-salvajes/leopardo-2.jpg",
+       "animales-salvajes/leopardo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a leopard», clearly different-looking from «a leopard»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Mono",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/mono-1.jpg",
+       "animales-salvajes/mono-2.jpg",
+       "animales-salvajes/mono-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a monkey», clearly different-looking from «a monkey»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Oso",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/oso-1.jpg",
+       "animales-salvajes/oso-2.jpg",
+       "animales-salvajes/oso-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a brown bear», clearly different-looking from «a brown bear»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Panda",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/panda-1.jpg",
+       "animales-salvajes/panda-2.jpg",
+       "animales-salvajes/panda-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a giant panda», clearly different-looking from «a giant panda»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Serpiente",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/serpiente-1.jpg",
+       "animales-salvajes/serpiente-2.jpg",
+       "animales-salvajes/serpiente-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a snake», clearly different-looking from «a snake»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tigre",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/tigre-1.jpg",
+       "animales-salvajes/tigre-2.jpg",
+       "animales-salvajes/tigre-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a tiger», clearly different-looking from «a tiger»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tortuga",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/tortuga-1.jpg",
+       "animales-salvajes/tortuga-2.jpg",
+       "animales-salvajes/tortuga-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a land tortoise», clearly different-looking from «a land tortoise»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Zorro",
+      "desde": 4,
+      "referencias": [
+       "animales-salvajes/zorro-1.jpg",
+       "animales-salvajes/zorro-2.jpg",
+       "animales-salvajes/zorro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red fox», clearly different-looking from «a red fox»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · prendas de vestir",
+   "categoria": "prendas de vestir",
+   "grupos": [
+    [
+     {
+      "concepto": "botas",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/botas-1.jpg",
+       "prendas-de-vestir/botas-2.jpg",
+       "prendas-de-vestir/botas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of rain boots», clearly different-looking from «a pair of rain boots», «a pair of hiking boots», «a pair of fur-lined snow boots»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "bufanda",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/bufanda-1.jpg",
+       "prendas-de-vestir/bufanda-2.jpg",
+       "prendas-de-vestir/bufanda-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red wool scarf», clearly different-looking from «a red wool scarf», «a striped scarf», «a grey scarf»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "calcetines",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/calcetines-1.jpg",
+       "prendas-de-vestir/calcetines-2.jpg",
+       "prendas-de-vestir/calcetines-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of white socks», clearly different-looking from «a pair of white socks», «a pair of striped socks», «a pair of colorful socks»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "camiseta",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/camiseta-1.jpg",
+       "prendas-de-vestir/camiseta-2.jpg",
+       "prendas-de-vestir/camiseta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a blue T-shirt», clearly different-looking from «a blue T-shirt», «a red T-shirt», «a striped T-shirt»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "chaqueta",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/chaqueta-1.jpg",
+       "prendas-de-vestir/chaqueta-2.jpg",
+       "prendas-de-vestir/chaqueta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a denim jacket», clearly different-looking from «a denim jacket», «a hooded sweatshirt», «a knitted cardigan»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "falda",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/falda-1.jpg",
+       "prendas-de-vestir/falda-2.jpg",
+       "prendas-de-vestir/falda-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a denim skirt», clearly different-looking from «a denim skirt», «a plaid skirt», «a red skirt»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "gorro",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/gorro-1.jpg",
+       "prendas-de-vestir/gorro-2.jpg",
+       "prendas-de-vestir/gorro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a wool beanie hat», clearly different-looking from «a wool beanie hat», «a baseball cap with no logo», «a knitted hat with a pompom»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "guantes",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/guantes-1.jpg",
+       "prendas-de-vestir/guantes-2.jpg",
+       "prendas-de-vestir/guantes-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of wool gloves», clearly different-looking from «a pair of wool gloves», «a pair of mittens», «a pair of colorful gloves»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pantalón",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/pantalon-1.jpg",
+       "prendas-de-vestir/pantalon-2.jpg",
+       "prendas-de-vestir/pantalon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «blue jeans», clearly different-looking from «blue jeans», «grey jogging trousers», «a pair of shorts»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pijama",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/pijama-1.jpg",
+       "prendas-de-vestir/pijama-2.jpg",
+       "prendas-de-vestir/pijama-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a two-piece pajama set», clearly different-looking from «a two-piece pajama set», «a pajama set with a star pattern», «a striped pajama set»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "vestido",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/vestido-1.jpg",
+       "prendas-de-vestir/vestido-2.jpg",
+       "prendas-de-vestir/vestido-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a floral dress», clearly different-looking from «a floral dress», «a blue dress», «a striped dress»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "zapatos",
+      "desde": 4,
+      "referencias": [
+       "prendas-de-vestir/zapatos-1.jpg",
+       "prendas-de-vestir/zapatos-2.jpg",
+       "prendas-de-vestir/zapatos-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of sneakers», clearly different-looking from «a pair of sneakers», «a pair of leather dress shoes», «a pair of children's shoes with velcro straps»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · profesiones",
+   "categoria": "profesiones",
+   "grupos": [
+    [
+     {
+      "concepto": "Agricultor",
+      "desde": 4,
+      "referencias": [
+       "profesiones/agricultor-1.jpg",
+       "profesiones/agricultor-2.jpg",
+       "profesiones/agricultor-3.jpg"
+      ],
+      "ejemplares": [
+       "a farmer in a field (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Albañil",
+      "desde": 4,
+      "referencias": [
+       "profesiones/albanil-1.jpg",
+       "profesiones/albanil-2.jpg",
+       "profesiones/albanil-3.jpg"
+      ],
+      "ejemplares": [
+       "a construction worker laying bricks (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Bombero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/bombero-1.jpg",
+       "profesiones/bombero-2.jpg",
+       "profesiones/bombero-3.jpg"
+      ],
+      "ejemplares": [
+       "a firefighter in uniform (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Carpintero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/carpintero-1.jpg",
+       "profesiones/carpintero-2.jpg",
+       "profesiones/carpintero-3.jpg"
+      ],
+      "ejemplares": [
+       "a carpenter working wood (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Cartero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/cartero-1.jpg",
+       "profesiones/cartero-2.jpg",
+       "profesiones/cartero-3.jpg"
+      ],
+      "ejemplares": [
+       "a postman with a bag of letters (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Cocinero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/cocinero-1.jpg",
+       "profesiones/cocinero-2.jpg",
+       "profesiones/cocinero-3.jpg"
+      ],
+      "ejemplares": [
+       "a chef in a white hat (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Conductor de autobús",
+      "desde": 4,
+      "referencias": [
+       "profesiones/conductor-de-autobus-1.jpg",
+       "profesiones/conductor-de-autobus-2.jpg",
+       "profesiones/conductor-de-autobus-3.jpg"
+      ],
+      "ejemplares": [
+       "a bus driver at the wheel (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Dentista",
+      "desde": 4,
+      "referencias": [
+       "profesiones/dentista-1.jpg",
+       "profesiones/dentista-2.jpg",
+       "profesiones/dentista-3.jpg"
+      ],
+      "ejemplares": [
+       "a dentist with dental tools (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Enfermera",
+      "desde": 4,
+      "referencias": [
+       "profesiones/enfermera-1.jpg",
+       "profesiones/enfermera-2.jpg",
+       "profesiones/enfermera-3.jpg"
+      ],
+      "ejemplares": [
+       "a nurse (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Fontanero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/fontanero-1.jpg",
+       "profesiones/fontanero-2.jpg",
+       "profesiones/fontanero-3.jpg"
+      ],
+      "ejemplares": [
+       "a plumber fixing a pipe (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Jardinero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/jardinero-1.jpg",
+       "profesiones/jardinero-2.jpg",
+       "profesiones/jardinero-3.jpg"
+      ],
+      "ejemplares": [
+       "a gardener watering plants (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Maestra",
+      "desde": 4,
+      "referencias": [
+       "profesiones/maestra-1.jpg",
+       "profesiones/maestra-2.jpg",
+       "profesiones/maestra-3.jpg"
+      ],
+      "ejemplares": [
+       "a teacher in front of a blackboard (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Mecánico",
+      "desde": 4,
+      "referencias": [
+       "profesiones/mecanico-1.jpg",
+       "profesiones/mecanico-2.jpg",
+       "profesiones/mecanico-3.jpg"
+      ],
+      "ejemplares": [
+       "a car mechanic (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Médico",
+      "desde": 4,
+      "referencias": [
+       "profesiones/medico-1.jpg",
+       "profesiones/medico-2.jpg",
+       "profesiones/medico-3.jpg"
+      ],
+      "ejemplares": [
+       "a doctor in a white coat with a stethoscope (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Panadero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/panadero-1.jpg",
+       "profesiones/panadero-2.jpg",
+       "profesiones/panadero-3.jpg"
+      ],
+      "ejemplares": [
+       "a baker with bread (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Peluquero",
+      "desde": 4,
+      "referencias": [
+       "profesiones/peluquero-1.jpg",
+       "profesiones/peluquero-2.jpg",
+       "profesiones/peluquero-3.jpg"
+      ],
+      "ejemplares": [
+       "a hairdresser cutting hair (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Piloto",
+      "desde": 4,
+      "referencias": [
+       "profesiones/piloto-1.jpg",
+       "profesiones/piloto-2.jpg",
+       "profesiones/piloto-3.jpg"
+      ],
+      "ejemplares": [
+       "an airline pilot in uniform (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Pintor",
+      "desde": 4,
+      "referencias": [
+       "profesiones/pintor-1.jpg",
+       "profesiones/pintor-2.jpg",
+       "profesiones/pintor-3.jpg"
+      ],
+      "ejemplares": [
+       "a house painter with a roller (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Policía",
+      "desde": 4,
+      "referencias": [
+       "profesiones/policia-1.jpg",
+       "profesiones/policia-2.jpg",
+       "profesiones/policia-3.jpg"
+      ],
+      "ejemplares": [
+       "a police officer (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Veterinario",
+      "desde": 4,
+      "referencias": [
+       "profesiones/veterinario-1.jpg",
+       "profesiones/veterinario-2.jpg",
+       "profesiones/veterinario-3.jpg"
+      ],
+      "ejemplares": [
+       "a vet examining a dog (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Astronauta",
+      "desde": 4,
+      "referencias": [
+       "profesiones/astronauta-1.jpg",
+       "profesiones/astronauta-2.jpg",
+       "profesiones/astronauta-3.jpg"
+      ],
+      "ejemplares": [
+       "an astronaut in a space suit (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Músico",
+      "desde": 4,
+      "referencias": [
+       "profesiones/musico-1.jpg",
+       "profesiones/musico-2.jpg",
+       "profesiones/musico-3.jpg"
+      ],
+      "ejemplares": [
+       "a musician playing (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Pescador",
+      "desde": 4,
+      "referencias": [
+       "profesiones/pescador-1.jpg",
+       "profesiones/pescador-2.jpg",
+       "profesiones/pescador-3.jpg"
+      ],
+      "ejemplares": [
+       "a fisherman with a fishing rod (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     },
+     {
+      "concepto": "Socorrista",
+      "desde": 4,
+      "referencias": [
+       "profesiones/socorrista-1.jpg",
+       "profesiones/socorrista-2.jpg",
+       "profesiones/socorrista-3.jpg"
+      ],
+      "ejemplares": [
+       "a lifeguard on a beach (the person shown is a woman about 50 years old with a different skin tone)"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · sensaciones",
+   "categoria": "sensaciones",
+   "grupos": [
+    [
+     {
+      "concepto": "Calor",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/calor-1.jpg",
+       "sensaciones/calor-2.jpg",
+       "sensaciones/calor-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair sweating and hot, fanning themselves"
+      ]
+     },
+     {
+      "concepto": "Cansancio",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/cansancio-1.jpg",
+       "sensaciones/cansancio-2.jpg",
+       "sensaciones/cansancio-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair exhausted after running, sitting down out of breath"
+      ]
+     },
+     {
+      "concepto": "Dolor",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/dolor-1.jpg",
+       "sensaciones/dolor-2.jpg",
+       "sensaciones/dolor-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair with a tummy ache holding the belly"
+      ]
+     },
+     {
+      "concepto": "Frío",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/frio-1.jpg",
+       "sensaciones/frio-2.jpg",
+       "sensaciones/frio-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair shivering with cold, wrapped in a scarf"
+      ]
+     },
+     {
+      "concepto": "Hambre",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/hambre-1.jpg",
+       "sensaciones/hambre-2.jpg",
+       "sensaciones/hambre-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair hungry, holding the tummy and looking at food"
+      ]
+     },
+     {
+      "concepto": "Mareo",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/mareo-1.jpg",
+       "sensaciones/mareo-2.jpg",
+       "sensaciones/mareo-3.jpg"
+      ],
+      "ejemplares": [
+       "a dizzy child holding the head (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Picor",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/picor-1.jpg",
+       "sensaciones/picor-2.jpg",
+       "sensaciones/picor-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair scratching an itchy arm"
+      ]
+     },
+     {
+      "concepto": "Sed",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/sed-1.jpg",
+       "sensaciones/sed-2.jpg",
+       "sensaciones/sed-3.jpg"
+      ],
+      "ejemplares": [
+       "a thirsty child drinking a big glass of water (the person shown is a teenage girl about 13 years old with a different skin tone and curly hair)"
+      ]
+     },
+     {
+      "concepto": "Sueño",
+      "desde": 4,
+      "referencias": [
+       "sensaciones/sueno-1.jpg",
+       "sensaciones/sueno-2.jpg",
+       "sensaciones/sueno-3.jpg"
+      ],
+      "ejemplares": [
+       "a teenage girl about 13 years old with a different skin tone and curly hair yawning, very sleepy"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · cuentos",
+   "categoria": "cuentos",
+   "grupos": [
+    [
+     {
+      "concepto": "Blancanieves",
+      "desde": 4,
+      "referencias": [
+       "cuentos/blancanieves-1.jpg",
+       "cuentos/blancanieves-2.jpg",
+       "cuentos/blancanieves-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of a fairy-tale princess with black hair and a red apple in the forest, with seven little bearded miners, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Caperucita Roja",
+      "desde": 4,
+      "referencias": [
+       "cuentos/caperucita-roja-1.jpg",
+       "cuentos/caperucita-roja-2.jpg",
+       "cuentos/caperucita-roja-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of Little Red Riding Hood with the wolf in the forest, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Cenicienta",
+      "desde": 4,
+      "referencias": [
+       "cuentos/cenicienta-1.jpg",
+       "cuentos/cenicienta-2.jpg",
+       "cuentos/cenicienta-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of a fairy-tale girl in a ball gown running down palace stairs at midnight, losing one glass shoe, a pumpkin-shaped carriage behind, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "El gato con botas",
+      "desde": 4,
+      "referencias": [
+       "cuentos/el-gato-con-botas-1.jpg",
+       "cuentos/el-gato-con-botas-2.jpg",
+       "cuentos/el-gato-con-botas-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of a clever cat wearing tall boots and a feathered hat, standing on two legs, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "El patito feo",
+      "desde": 4,
+      "referencias": [
+       "cuentos/el-patito-feo-1.jpg",
+       "cuentos/el-patito-feo-2.jpg",
+       "cuentos/el-patito-feo-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of the ugly duckling, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Hansel y Gretel",
+      "desde": 4,
+      "referencias": [
+       "cuentos/hansel-y-gretel-1.jpg",
+       "cuentos/hansel-y-gretel-2.jpg",
+       "cuentos/hansel-y-gretel-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of Hansel and Gretel at the gingerbread house, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Los tres cerditos",
+      "desde": 4,
+      "referencias": [
+       "cuentos/los-tres-cerditos-1.jpg",
+       "cuentos/los-tres-cerditos-2.jpg",
+       "cuentos/los-tres-cerditos-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of the three little pigs and their houses, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Pinocho",
+      "desde": 4,
+      "referencias": [
+       "cuentos/pinocho-1.jpg",
+       "cuentos/pinocho-2.jpg",
+       "cuentos/pinocho-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of Pinocchio, a wooden puppet boy with a long nose, original style, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     },
+     {
+      "concepto": "Ricitos de Oro",
+      "desde": 4,
+      "referencias": [
+       "cuentos/ricitos-de-oro-1.jpg",
+       "cuentos/ricitos-de-oro-2.jpg",
+       "cuentos/ricitos-de-oro-3.jpg"
+      ],
+      "ejemplares": [
+       "a children's illustration of Goldilocks with the three bears' bowls, no text, a fourth key scene from the same tale, different from the usual one"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · instrumentos musicales",
+   "categoria": "instrumentos musicales",
+   "grupos": [
+    [
+     {
+      "concepto": "Acordeón",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/acordeon-1.jpg",
+       "instrumentos-musicales/acordeon-2.jpg",
+       "instrumentos-musicales/acordeon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an accordion», clearly different-looking from «an accordion»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Arpa",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/arpa-1.jpg",
+       "instrumentos-musicales/arpa-2.jpg",
+       "instrumentos-musicales/arpa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a harp», clearly different-looking from «a harp»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Batería",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/bateria-1.jpg",
+       "instrumentos-musicales/bateria-2.jpg",
+       "instrumentos-musicales/bateria-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a drum kit», clearly different-looking from «a drum kit»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Flauta",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/flauta-1.jpg",
+       "instrumentos-musicales/flauta-2.jpg",
+       "instrumentos-musicales/flauta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a recorder flute», clearly different-looking from «a recorder flute»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Guitarra",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/guitarra-1.jpg",
+       "instrumentos-musicales/guitarra-2.jpg",
+       "instrumentos-musicales/guitarra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a guitar», clearly different-looking from «a guitar»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Maracas",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/maracas-1.jpg",
+       "instrumentos-musicales/maracas-2.jpg",
+       "instrumentos-musicales/maracas-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pair of maracas», clearly different-looking from «a pair of maracas»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pandereta",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/pandereta-1.jpg",
+       "instrumentos-musicales/pandereta-2.jpg",
+       "instrumentos-musicales/pandereta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a tambourine», clearly different-looking from «a tambourine»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Piano",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/piano-1.jpg",
+       "instrumentos-musicales/piano-2.jpg",
+       "instrumentos-musicales/piano-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a piano», clearly different-looking from «a piano»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Saxofón",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/saxofon-1.jpg",
+       "instrumentos-musicales/saxofon-2.jpg",
+       "instrumentos-musicales/saxofon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a saxophone», clearly different-looking from «a saxophone»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tambor",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/tambor-1.jpg",
+       "instrumentos-musicales/tambor-2.jpg",
+       "instrumentos-musicales/tambor-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a drum», clearly different-looking from «a drum»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Triángulo",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/triangulo-1.jpg",
+       "instrumentos-musicales/triangulo-2.jpg",
+       "instrumentos-musicales/triangulo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a musical triangle», clearly different-looking from «a musical triangle»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Trompeta",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/trompeta-1.jpg",
+       "instrumentos-musicales/trompeta-2.jpg",
+       "instrumentos-musicales/trompeta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a trumpet», clearly different-looking from «a trumpet»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Violín",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/violin-1.jpg",
+       "instrumentos-musicales/violin-2.jpg",
+       "instrumentos-musicales/violin-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a violin», clearly different-looking from «a violin»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Violonchelo",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/violonchelo-1.jpg",
+       "instrumentos-musicales/violonchelo-2.jpg",
+       "instrumentos-musicales/violonchelo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cello», clearly different-looking from «a cello»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Xilófono",
+      "desde": 4,
+      "referencias": [
+       "instrumentos-musicales/xilofono-1.jpg",
+       "instrumentos-musicales/xilofono-2.jpg",
+       "instrumentos-musicales/xilofono-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a xylophone», clearly different-looking from «a xylophone»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · partes del cuerpo",
+   "categoria": "partes del cuerpo",
+   "grupos": [
+    [
+     {
+      "concepto": "Barriga",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/barriga-1.jpg",
+       "partes-del-cuerpo/barriga-2.jpg",
+       "partes-del-cuerpo/barriga-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's belly"
+      ]
+     },
+     {
+      "concepto": "Boca",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/boca-1.jpg",
+       "partes-del-cuerpo/boca-2.jpg",
+       "partes-del-cuerpo/boca-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's smiling mouth"
+      ]
+     },
+     {
+      "concepto": "Brazo",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/brazo-1.jpg",
+       "partes-del-cuerpo/brazo-2.jpg",
+       "partes-del-cuerpo/brazo-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's arm"
+      ]
+     },
+     {
+      "concepto": "Codo",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/codo-1.jpg",
+       "partes-del-cuerpo/codo-2.jpg",
+       "partes-del-cuerpo/codo-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's elbow"
+      ]
+     },
+     {
+      "concepto": "Cuello",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/cuello-1.jpg",
+       "partes-del-cuerpo/cuello-2.jpg",
+       "partes-del-cuerpo/cuello-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's neck"
+      ]
+     },
+     {
+      "concepto": "Dedo",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/dedo-1.jpg",
+       "partes-del-cuerpo/dedo-2.jpg",
+       "partes-del-cuerpo/dedo-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's hand pointing with the index finger"
+      ]
+     },
+     {
+      "concepto": "Diente",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/diente-1.jpg",
+       "partes-del-cuerpo/diente-2.jpg",
+       "partes-del-cuerpo/diente-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's teeth"
+      ]
+     },
+     {
+      "concepto": "Espalda",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/espalda-1.jpg",
+       "partes-del-cuerpo/espalda-2.jpg",
+       "partes-del-cuerpo/espalda-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's back"
+      ]
+     },
+     {
+      "concepto": "Lengua",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/lengua-1.jpg",
+       "partes-del-cuerpo/lengua-2.jpg",
+       "partes-del-cuerpo/lengua-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person sticking out the tongue, close-up of the mouth"
+      ]
+     },
+     {
+      "concepto": "Mano",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/mano-1.jpg",
+       "partes-del-cuerpo/mano-2.jpg",
+       "partes-del-cuerpo/mano-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's hand"
+      ]
+     },
+     {
+      "concepto": "Nariz",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/nariz-1.jpg",
+       "partes-del-cuerpo/nariz-2.jpg",
+       "partes-del-cuerpo/nariz-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's nose"
+      ]
+     },
+     {
+      "concepto": "Ojo",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/ojo-1.jpg",
+       "partes-del-cuerpo/ojo-2.jpg",
+       "partes-del-cuerpo/ojo-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's eye"
+      ]
+     },
+     {
+      "concepto": "Oreja",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/oreja-1.jpg",
+       "partes-del-cuerpo/oreja-2.jpg",
+       "partes-del-cuerpo/oreja-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's ear"
+      ]
+     },
+     {
+      "concepto": "Pelo",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/pelo-1.jpg",
+       "partes-del-cuerpo/pelo-2.jpg",
+       "partes-del-cuerpo/pelo-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's hair seen from behind"
+      ]
+     },
+     {
+      "concepto": "Pie",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/pie-1.jpg",
+       "partes-del-cuerpo/pie-2.jpg",
+       "partes-del-cuerpo/pie-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's bare foot"
+      ]
+     },
+     {
+      "concepto": "Pierna",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/pierna-1.jpg",
+       "partes-del-cuerpo/pierna-2.jpg",
+       "partes-del-cuerpo/pierna-3.jpg"
+      ],
+      "ejemplares": [
+       "an elderly person's leg"
+      ]
+     },
+     {
+      "concepto": "Rodilla",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/rodilla-1.jpg",
+       "partes-del-cuerpo/rodilla-2.jpg",
+       "partes-del-cuerpo/rodilla-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's knee"
+      ]
+     },
+     {
+      "concepto": "Uña",
+      "desde": 4,
+      "referencias": [
+       "partes-del-cuerpo/una-1.jpg",
+       "partes-del-cuerpo/una-2.jpg",
+       "partes-del-cuerpo/una-3.jpg"
+      ],
+      "ejemplares": [
+       "a close-up of an elderly person's fingernails"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · tiempo atmosférico",
+   "categoria": "tiempo atmosférico",
+   "grupos": [
+    [
+     {
+      "concepto": "Arcoíris",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/arcoiris-1.jpg",
+       "tiempo-atmosferico/arcoiris-2.jpg",
+       "tiempo-atmosferico/arcoiris-3.jpg"
+      ],
+      "ejemplares": [
+       "a rainbow in the sky, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Granizo",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/granizo-1.jpg",
+       "tiempo-atmosferico/granizo-2.jpg",
+       "tiempo-atmosferico/granizo-3.jpg"
+      ],
+      "ejemplares": [
+       "close-up of many white hailstones, round balls of ice, piled on a green lawn, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Lluvioso",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/lluvioso-1.jpg",
+       "tiempo-atmosferico/lluvioso-2.jpg",
+       "tiempo-atmosferico/lluvioso-3.jpg"
+      ],
+      "ejemplares": [
+       "heavy rain falling on a city street, rain streaks clearly visible, big puddles with splashes, wet shiny pavement, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Nevado",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/nevado-1.jpg",
+       "tiempo-atmosferico/nevado-2.jpg",
+       "tiempo-atmosferico/nevado-3.jpg"
+      ],
+      "ejemplares": [
+       "a snowy day landscape, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Niebla",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/niebla-1.jpg",
+       "tiempo-atmosferico/niebla-2.jpg",
+       "tiempo-atmosferico/niebla-3.jpg"
+      ],
+      "ejemplares": [
+       "a foggy day landscape, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Nublado",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/nublado-1.jpg",
+       "tiempo-atmosferico/nublado-2.jpg",
+       "tiempo-atmosferico/nublado-3.jpg"
+      ],
+      "ejemplares": [
+       "a dry green meadow under a completely overcast sky of thick grey clouds, no rain, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Soleado",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/soleado-1.jpg",
+       "tiempo-atmosferico/soleado-2.jpg",
+       "tiempo-atmosferico/soleado-3.jpg"
+      ],
+      "ejemplares": [
+       "a sunny day landscape, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Tormenta",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/tormenta-1.jpg",
+       "tiempo-atmosferico/tormenta-2.jpg",
+       "tiempo-atmosferico/tormenta-3.jpg"
+      ],
+      "ejemplares": [
+       "a thunderstorm with lightning, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Ventoso",
+      "desde": 4,
+      "referencias": [
+       "tiempo-atmosferico/ventoso-1.jpg",
+       "tiempo-atmosferico/ventoso-2.jpg",
+       "tiempo-atmosferico/ventoso-3.jpg"
+      ],
+      "ejemplares": [
+       "a windy day with trees bending, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · vehículos",
+   "categoria": "vehículos",
+   "grupos": [
+    [
+     {
+      "concepto": "ambulancia",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/ambulancia-1.jpg",
+       "vehiculos/ambulancia-2.jpg",
+       "vehiculos/ambulancia-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white ambulance with no text», clearly different-looking from «a white ambulance with no text», «a yellow ambulance with no text», «an ambulance van with no text»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "autobús",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/autobus-1.jpg",
+       "vehiculos/autobus-2.jpg",
+       "vehiculos/autobus-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a city bus», clearly different-looking from «a city bus», «a yellow school bus», «a double-decker bus»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "avión",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/avion-1.jpg",
+       "vehiculos/avion-2.jpg",
+       "vehiculos/avion-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white passenger airplane», clearly different-looking from «a white passenger airplane», «a small propeller airplane», «a passenger airplane taking off»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "barco",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/barco-1.jpg",
+       "vehiculos/barco-2.jpg",
+       "vehiculos/barco-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a sailboat», clearly different-looking from «a sailboat», «a small blue fishing boat floating, without trailer», «a large passenger ship»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "bicicleta",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/bicicleta-1.jpg",
+       "vehiculos/bicicleta-2.jpg",
+       "vehiculos/bicicleta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a blue bicycle», clearly different-looking from «a blue bicycle», «a small children's bicycle», «a city bicycle with a front basket»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "camión",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/camion-1.jpg",
+       "vehiculos/camion-2.jpg",
+       "vehiculos/camion-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a cargo truck», clearly different-looking from «a cargo truck», «a dump truck», «a delivery truck with no text»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "camión de bomberos",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/camion-de-bomberos-1.jpg",
+       "vehiculos/camion-de-bomberos-2.jpg",
+       "vehiculos/camion-de-bomberos-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red fire truck with no text», clearly different-looking from «a red fire truck with no text», «a fire truck with a ladder and no text», «a small red fire engine with no text»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "coche",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/coche-1.jpg",
+       "vehiculos/coche-2.jpg",
+       "vehiculos/coche-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red car», clearly different-looking from «a red car», «a blue car», «a white car»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "helicóptero",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/helicoptero-1.jpg",
+       "vehiculos/helicoptero-2.jpg",
+       "vehiculos/helicoptero-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red helicopter», clearly different-looking from «a red helicopter», «a rescue helicopter with no text», «a white helicopter»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "moto",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/moto-1.jpg",
+       "vehiculos/moto-2.jpg",
+       "vehiculos/moto-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a red motorcycle», clearly different-looking from «a red motorcycle», «a scooter», «a dirt bike»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "tractor",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/tractor-1.jpg",
+       "vehiculos/tractor-2.jpg",
+       "vehiculos/tractor-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a green tractor», clearly different-looking from «a green tractor», «a red tractor», «a tractor with a trailer»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "tren",
+      "desde": 4,
+      "referencias": [
+       "vehiculos/tren-1.jpg",
+       "vehiculos/tren-2.jpg",
+       "vehiculos/tren-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a modern passenger train», clearly different-looking from «a modern passenger train», «an old steam train», «a commuter train»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · animales de granja",
+   "categoria": "animales de granja",
+   "grupos": [
+    [
+     {
+      "concepto": "burro",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/burro-1.jpg",
+       "animales-de-granja/burro-2.jpg",
+       "animales-de-granja/burro-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a grey donkey», clearly different-looking from «a grey donkey», «a brown donkey», «a small young donkey»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "caballo",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/caballo-1.jpg",
+       "animales-de-granja/caballo-2.jpg",
+       "animales-de-granja/caballo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a brown horse», clearly different-looking from «a brown horse», «a white horse», «a black horse»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "cabra",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/cabra-1.jpg",
+       "animales-de-granja/cabra-2.jpg",
+       "animales-de-granja/cabra-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white goat», clearly different-looking from «a white goat», «a brown goat with horns», «a young goat kid»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "cerdo",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/cerdo-1.jpg",
+       "animales-de-granja/cerdo-2.jpg",
+       "animales-de-granja/cerdo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a pink pig», clearly different-looking from «a pink pig», «a pig with black spots», «a small piglet»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "conejo",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/conejo-1.jpg",
+       "animales-de-granja/conejo-2.jpg",
+       "animales-de-granja/conejo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a brown rabbit», clearly different-looking from «a brown rabbit», «a white rabbit», «a grey rabbit»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "gallina",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/gallina-1.jpg",
+       "animales-de-granja/gallina-2.jpg",
+       "animales-de-granja/gallina-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a brown hen», clearly different-looking from «a brown hen», «a white hen», «a black hen»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "gallo",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/gallo-1.jpg",
+       "animales-de-granja/gallo-2.jpg",
+       "animales-de-granja/gallo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a colorful rooster», clearly different-looking from «a colorful rooster», «a white rooster», «a black and white speckled rooster»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "oveja",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/oveja-1.jpg",
+       "animales-de-granja/oveja-2.jpg",
+       "animales-de-granja/oveja-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white woolly sheep», clearly different-looking from «a white woolly sheep», «a freshly sheared sheep», «a young lamb»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pato",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/pato-1.jpg",
+       "animales-de-granja/pato-2.jpg",
+       "animales-de-granja/pato-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a white duck», clearly different-looking from «a white duck», «a mallard duck with a green head», «a yellow duckling»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pavo",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/pavo-1.jpg",
+       "animales-de-granja/pavo-2.jpg",
+       "animales-de-granja/pavo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a turkey with its tail feathers fanned out», clearly different-looking from «a turkey with its tail feathers fanned out», «a brown turkey», «a white turkey»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "pollito",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/pollito-1.jpg",
+       "animales-de-granja/pollito-2.jpg",
+       "animales-de-granja/pollito-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a yellow baby chick seen from the side», clearly different-looking from «a yellow baby chick seen from the side», «a yellow baby chick seen from the front», «a brown baby chick»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "vaca",
+      "desde": 4,
+      "referencias": [
+       "animales-de-granja/vaca-1.jpg",
+       "animales-de-granja/vaca-2.jpg",
+       "animales-de-granja/vaca-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a black and white dairy cow», clearly different-looking from «a black and white dairy cow», «a brown cow», «a cow grazing with its head down»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · animales marinos",
+   "categoria": "animales marinos",
+   "grupos": [
+    [
+     {
+      "concepto": "Ballena",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/ballena-1.jpg",
+       "animales-marinos/ballena-2.jpg",
+       "animales-marinos/ballena-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a whale», clearly different-looking from «a whale»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Caballito de mar",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/caballito-de-mar-1.jpg",
+       "animales-marinos/caballito-de-mar-2.jpg",
+       "animales-marinos/caballito-de-mar-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a seahorse», clearly different-looking from «a seahorse»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Calamar",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/calamar-1.jpg",
+       "animales-marinos/calamar-2.jpg",
+       "animales-marinos/calamar-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a squid», clearly different-looking from «a squid»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Cangrejo",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/cangrejo-1.jpg",
+       "animales-marinos/cangrejo-2.jpg",
+       "animales-marinos/cangrejo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a crab», clearly different-looking from «a crab»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Delfín",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/delfin-1.jpg",
+       "animales-marinos/delfin-2.jpg",
+       "animales-marinos/delfin-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a dolphin», clearly different-looking from «a dolphin»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Erizo de mar",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/erizo-de-mar-1.jpg",
+       "animales-marinos/erizo-de-mar-2.jpg",
+       "animales-marinos/erizo-de-mar-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a sea urchin», clearly different-looking from «a sea urchin»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Estrella de mar",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/estrella-de-mar-1.jpg",
+       "animales-marinos/estrella-de-mar-2.jpg",
+       "animales-marinos/estrella-de-mar-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a starfish», clearly different-looking from «a starfish»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Foca",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/foca-1.jpg",
+       "animales-marinos/foca-2.jpg",
+       "animales-marinos/foca-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a seal», clearly different-looking from «a seal»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Gamba",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/gamba-1.jpg",
+       "animales-marinos/gamba-2.jpg",
+       "animales-marinos/gamba-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a shrimp», clearly different-looking from «a shrimp»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Langosta",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/langosta-1.jpg",
+       "animales-marinos/langosta-2.jpg",
+       "animales-marinos/langosta-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a lobster», clearly different-looking from «a lobster»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Medusa",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/medusa-1.jpg",
+       "animales-marinos/medusa-2.jpg",
+       "animales-marinos/medusa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a jellyfish», clearly different-looking from «a jellyfish»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Morsa",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/morsa-1.jpg",
+       "animales-marinos/morsa-2.jpg",
+       "animales-marinos/morsa-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a walrus», clearly different-looking from «a walrus»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pez espada",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/pez-espada-1.jpg",
+       "animales-marinos/pez-espada-2.jpg",
+       "animales-marinos/pez-espada-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a swordfish», clearly different-looking from «a swordfish»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pez payaso",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/pez-payaso-1.jpg",
+       "animales-marinos/pez-payaso-2.jpg",
+       "animales-marinos/pez-payaso-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a clownfish», clearly different-looking from «a clownfish»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Pulpo",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/pulpo-1.jpg",
+       "animales-marinos/pulpo-2.jpg",
+       "animales-marinos/pulpo-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «an octopus», clearly different-looking from «an octopus»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Raya",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/raya-1.jpg",
+       "animales-marinos/raya-2.jpg",
+       "animales-marinos/raya-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a stingray», clearly different-looking from «a stingray»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tiburón",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/tiburon-1.jpg",
+       "animales-marinos/tiburon-2.jpg",
+       "animales-marinos/tiburon-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a shark», clearly different-looking from «a shark»: a different model, color, breed or variety, seen from another angle"
+      ]
+     },
+     {
+      "concepto": "Tortuga marina",
+      "desde": 4,
+      "referencias": [
+       "animales-marinos/tortuga-marina-1.jpg",
+       "animales-marinos/tortuga-marina-2.jpg",
+       "animales-marinos/tortuga-marina-3.jpg"
+      ],
+      "ejemplares": [
+       "another example of the same thing as «a sea turtle», clearly different-looking from «a sea turtle»: a different model, color, breed or variety, seen from another angle"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · características",
+   "categoria": "características",
+   "grupos": [
+    [
+     {
+      "concepto": "Abierto",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/abierto-1.jpg",
+       "caracteristicas/abierto-2.jpg",
+       "caracteristicas/abierto-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not an open door, an open box, an open book, clearly open"
+      ]
+     },
+     {
+      "concepto": "Apagado",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/apagado-1.jpg",
+       "caracteristicas/apagado-2.jpg",
+       "caracteristicas/apagado-3.jpg"
+      ],
+      "ejemplares": [
+       "a computer monitor that is switched off, black screen, clearly off"
+      ]
+     },
+     {
+      "concepto": "Arrugado",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/arrugado-1.jpg",
+       "caracteristicas/arrugado-2.jpg",
+       "caracteristicas/arrugado-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a crumpled sheet of paper, a creased shirt, a crumpled sheet of paper, clearly wrinkled"
+      ]
+     },
+     {
+      "concepto": "Cerrado",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/cerrado-1.jpg",
+       "caracteristicas/cerrado-2.jpg",
+       "caracteristicas/cerrado-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a closed door, a closed box, a closed door, clearly closed"
+      ]
+     },
+     {
+      "concepto": "Encendido",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/encendido-1.jpg",
+       "caracteristicas/encendido-2.jpg",
+       "caracteristicas/encendido-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a lit lamp, a lit candle, a TV that is on, clearly switched on"
+      ]
+     },
+     {
+      "concepto": "Limpio",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/limpio-1.jpg",
+       "caracteristicas/limpio-2.jpg",
+       "caracteristicas/limpio-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a clean plate, clean white shoes, a clean plate, clearly clean and shiny"
+      ]
+     },
+     {
+      "concepto": "Lleno",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/lleno-1.jpg",
+       "caracteristicas/lleno-2.jpg",
+       "caracteristicas/lleno-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a glass filled to the brim with orange juice, a basket full to the top with apples, a glass filled to the brim with milk, clearly full"
+      ]
+     },
+     {
+      "concepto": "Mojado",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/mojado-1.jpg",
+       "caracteristicas/mojado-2.jpg",
+       "caracteristicas/mojado-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a wet T-shirt, a wet dog, a wet umbrella, clearly wet, dripping with water"
+      ]
+     },
+     {
+      "concepto": "Roto",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/roto-1.jpg",
+       "caracteristicas/roto-2.jpg",
+       "caracteristicas/roto-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not a broken toy, a broken cup, a torn book, clearly broken"
+      ]
+     },
+     {
+      "concepto": "Seco",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/seco-1.jpg",
+       "caracteristicas/seco-2.jpg",
+       "caracteristicas/seco-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not dry leaves, a dry towel, dry leaves, clearly dry"
+      ]
+     },
+     {
+      "concepto": "Sucio",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/sucio-1.jpg",
+       "caracteristicas/sucio-2.jpg",
+       "caracteristicas/sucio-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not muddy shoes, a dirty plate, a stained T-shirt, clearly dirty"
+      ]
+     },
+     {
+      "concepto": "Vacío",
+      "desde": 4,
+      "referencias": [
+       "caracteristicas/vacio-1.jpg",
+       "caracteristicas/vacio-2.jpg",
+       "caracteristicas/vacio-3.jpg"
+      ],
+      "ejemplares": [
+       "an everyday object that is not an empty glass, an empty box, an empty glass, clearly empty"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "programa": "Naming · estaciones",
+   "categoria": "estaciones",
+   "grupos": [
+    [
+     {
+      "concepto": "Invierno",
+      "desde": 4,
+      "referencias": [
+       "estaciones/invierno-1.jpg",
+       "estaciones/invierno-2.jpg",
+       "estaciones/invierno-3.jpg"
+      ],
+      "ejemplares": [
+       "a winter scene: bare trees and warm clothes, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Otoño",
+      "desde": 4,
+      "referencias": [
+       "estaciones/otono-1.jpg",
+       "estaciones/otono-2.jpg",
+       "estaciones/otono-3.jpg"
+      ],
+      "ejemplares": [
+       "an autumn scene: fallen dry leaves, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Primavera",
+      "desde": 4,
+      "referencias": [
+       "estaciones/primavera-1.jpg",
+       "estaciones/primavera-2.jpg",
+       "estaciones/primavera-3.jpg"
+      ],
+      "ejemplares": [
+       "a spring scene: blooming flowers, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     },
+     {
+      "concepto": "Verano",
+      "desde": 4,
+      "referencias": [
+       "estaciones/verano-1.jpg",
+       "estaciones/verano-2.jpg",
+       "estaciones/verano-3.jpg"
+      ],
+      "ejemplares": [
+       "a summer scene: beach and sun, a fourth example clearly different from the others: another place, light and composition"
+      ]
+     }
+    ]
+   ]
+  }
+ ]
+}
