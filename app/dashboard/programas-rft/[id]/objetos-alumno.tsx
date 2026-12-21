@@ -4,13 +4,13 @@ import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button, Panel } from '../../../ui'
 import { useToast } from '../../../providers/toast-provider'
-import { comprimir } from '../../imagen-estimulo'
+import RecorteCuadrado, { archivoDeRecorte, useUrlObjeto } from '../../recorte-cuadrado'
 import { anadirObjetoAlumno, quitarObjetoAlumno } from './objetos-alumno-actions'
 import { useTextos } from '../../textos/cliente'
 
 
 // Naming: personas (Personas conocidas) u objetos propios del alumno, con su nombre y una
-// foto que sube el terapeuta
+// foto que sube el terapeuta, recortada en cuadrado
 export default function ObjetosAlumno({
   programaAlumnoId,
   personas,
@@ -30,26 +30,29 @@ export default function ObjetosAlumno({
   const [pendiente, startTransition] = useTransition()
   const [nombre, setNombre] = useState('')
   const archivo = useRef<HTMLInputElement>(null)
+  // Foto elegida (se está recortando) y su recorte, ya listo para subir
+  const [elegida, setElegida] = useState<File | null>(null)
+  const [recorte, setRecorte] = useState<Blob | null>(null)
+  const vistaPrevia = useUrlObjeto(recorte)
+  const limpiarFoto = () => {
+    setElegida(null)
+    setRecorte(null)
+    if (archivo.current) archivo.current.value = ''
+  }
 
   const anadir = () => {
-    const f = archivo.current?.files?.[0]
     if (!nombre.trim()) return toast(T.faltaNombre, 'error')
-    if (!f) return toast(T.faltaFoto, 'error')
+    if (!recorte) return toast(T.faltaFoto, 'error')
     startTransition(async () => {
-      try {
-        const blob = await comprimir(f)
-        const fd = new FormData()
-        fd.set('programa_alumno_id', programaAlumnoId)
-        fd.set('nombre', nombre.trim())
-        fd.set('archivo', new File([blob], blob.type === 'image/webp' ? 'foto.webp' : 'foto.jpg', { type: blob.type }))
-        const res = await anadirObjetoAlumno(fd)
-        if (res.error) return toast(res.error, 'error')
-        setNombre('')
-        if (archivo.current) archivo.current.value = ''
-        router.refresh()
-      } catch {
-        toast(T.noSePudo, 'error')
-      }
+      const fd = new FormData()
+      fd.set('programa_alumno_id', programaAlumnoId)
+      fd.set('nombre', nombre.trim())
+      fd.set('archivo', archivoDeRecorte(recorte))
+      const res = await anadirObjetoAlumno(fd)
+      if (res.error) return toast(res.error, 'error')
+      setNombre('')
+      limpiarFoto()
+      router.refresh()
     })
   }
 
@@ -100,14 +103,43 @@ export default function ObjetosAlumno({
               className="rounded-lg border border-slate-300 px-3 py-2"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className={`flex flex-col gap-1 ${recorte ? 'hidden' : ''}`}>
             <span className="text-xs font-medium text-slate-500">{T.foto}</span>
-            <input id="objeto-alumno-foto" ref={archivo} type="file" accept="image/*" className="text-xs" />
+            <input
+              id="objeto-alumno-foto"
+              ref={archivo}
+              type="file"
+              accept="image/*"
+              className="text-xs"
+              onChange={(e) => {
+                setRecorte(null)
+                setElegida(e.target.files?.[0] ?? null)
+              }}
+            />
           </label>
-          <Button onClick={anadir} disabled={pendiente}>
+          {vistaPrevia && (
+            <span className="flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={vistaPrevia} alt="" className="h-12 w-12 rounded-lg border border-slate-200" />
+              <button type="button" className="text-xs text-indigo-700 hover:underline" onClick={limpiarFoto}>
+                {T.cambiarFoto}
+              </button>
+            </span>
+          )}
+          <Button onClick={anadir} disabled={pendiente || !!(elegida && !recorte)}>
             {pendiente ? T.anadiendo : T.anadir}
           </Button>
         </div>
+      )}
+      {editable && elegida && !recorte && (
+        <RecorteCuadrado
+          key={`${elegida.name}-${elegida.lastModified}-${elegida.size}`}
+          archivo={elegida}
+          onListo={(r) => {
+            if (r) setRecorte(r)
+            else limpiarFoto()
+          }}
+        />
       )}
     </div>
   )

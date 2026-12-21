@@ -9,6 +9,7 @@ import ContenidoEstimulo from '../../../contenido-estimulo'
 import { parsearEstimuloPantalla } from '../../../estimulo-pantalla'
 import { urlImagen, type ImagenesBanco } from './pantalla-tablet'
 import AmpliarVocabulario, { type CategoriaVocabulario } from './ampliar-vocabulario'
+import ElegirObjeto from './elegir-objeto'
 import { cambiarDemorasNaming, cambiarObjetoNaming, guardarBloqueRft } from './actions'
 import { esPrueba, etapaRol, formasRol, OPCIONES_DEMORAS, pasoForma, type EstadoDemoras, type Forma, type OpcionesAmpliacion, type RolNaming } from '../../../naming-generado'
 import { sonarAcierto, type PreferenciasRefuerzo } from '../../../refuerzo-tablet'
@@ -219,6 +220,8 @@ export default function NamingTablet({
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
+  // Selector para elegir el set: las clases que se cambian y, con una, su objeto
+  const [cambiando, setCambiando] = useState<{ claseIds: string[]; palabra: string | null } | null>(null)
   const [eventos, setEventos] = useState<Evento[] | null>(null)
   const [i, setI] = useState(0)
   // Pantalla de espera tras presentar (la barra se vacía en ESPERA_MS)
@@ -583,23 +586,42 @@ export default function NamingTablet({
                   </span>
                   <span className="text-sm font-medium text-slate-700">{o.palabra}</span>
                   {prueba && (
-                    <button
-                      disabled={pendiente}
-                      className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
-                      onClick={() =>
-                        startTransition(async () => {
-                          const res = await cambiarObjetoNaming(programaAlumnoId, o.claseId!)
-                          if (res.error) toast(res.error, 'error')
-                          router.refresh()
-                        })
-                      }
-                    >
-                      {T.yaLoConoce}
-                    </button>
+                    <span className="flex flex-wrap justify-center gap-1.5">
+                      <button
+                        disabled={pendiente}
+                        className="rounded-lg bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                        onClick={() => setCambiando({ claseIds: [o.claseId!], palabra: o.palabra })}
+                      >
+                        {t.elegirSet.cambiar}
+                      </button>
+                      <button
+                        disabled={pendiente}
+                        className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                        onClick={() =>
+                          startTransition(async () => {
+                            const res = await cambiarObjetoNaming(programaAlumnoId, o.claseId!)
+                            if (res.error) toast(res.error, 'error')
+                            router.refresh()
+                          })
+                        }
+                      >
+                        {T.yaLoConoce}
+                      </button>
+                    </span>
                   )}
                 </li>
               ))}
             </ul>
+            {prueba && objetosValidos.length > 1 && (
+              <button
+                type="button"
+                className="mt-2 text-sm font-semibold text-indigo-700 hover:underline"
+                onClick={() => setCambiando({ claseIds: objetosValidos.map((o) => o.claseId!), palabra: null })}
+              >
+                {t.elegirSet.elegirTres}
+              </button>
+            )}
+            {cambiando && <ElegirObjeto programaAlumnoId={programaAlumnoId} claseIds={cambiando.claseIds} palabra={cambiando.palabra} onCerrar={() => setCambiando(null)} />}
           </div>
           {prueba && (
             <div>
