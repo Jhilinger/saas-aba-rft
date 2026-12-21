@@ -1,6 +1,6 @@
 import type { createClient } from '@/utils/supabase/server'
 import type { Json } from '@/database.types'
-import { CATEGORIA_CENTRO, CATEGORIA_PROPIOS, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, leerAmpliacion, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
+import { CATEGORIA_CENTRO, CATEGORIA_PROPIOS, esGrupoNaming, esPrueba, estadoNaming, etapaRol, GRUPO_PROPIOS, leerAmpliacion, nombreNaming, usaNamingGenerado, type OpcionesAmpliacion } from './naming-generado'
 import { idiomaClinica } from './textos/servidor'
 import { traducirClasesRft } from './traducciones-servidor'
 
@@ -101,11 +101,13 @@ function barajar<T>(lista: T[]): T[] {
 
 type ClaseCopia = { id: string; grupo: string; nombre: string; estimulos_rft: { posicion: string | null; nombre: string; concepto_imagen: string | null; pantalla: Json | null }[] }
 
-// Palabras ya usadas en el programa (en algún set) o que el alumno ya conoce
+// Palabras ya usadas en el programa (en algún set de Naming) o que el alumno ya conoce. Los
+// grupos de copias antiguas (antes del formato generado, con el banco entero en «Grupo 1…») no
+// cuentan: si no, al reactivar la categoría no quedaría ningún objeto (2026-12-21)
 export function palabrasUsadas(clases: ClaseCopia[], conocidos: string[]) {
   const usadas = new Set(conocidos)
   for (const c of clases) {
-    if (c.grupo === GRUPO_PROPIOS) continue
+    if (!esGrupoNaming(c.grupo)) continue
     const a = c.estimulos_rft.find((e) => e.posicion === 'A')
     if (a) usadas.add(palabraDe(a.nombre))
   }
