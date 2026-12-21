@@ -9,12 +9,15 @@ export default function FranjaArea({
   subtitulo,
   pct,
   volver,
+  objetivo,
 }: {
   tono: Tono
   titulo: string
   subtitulo?: string | null
   pct: number
   volver?: { href: string; label: string }
+  // Objetivo del área en un desplegable (Naming: uno para todas las categorías)
+  objetivo?: { titulo: string; lineas: string[] }
 }) {
   return (
     <header className="rounded-3xl px-5 py-5 text-white sm:px-7 sm:py-6" style={{ background: tono.color }}>
@@ -33,6 +36,19 @@ export default function FranjaArea({
       <div className="mt-3 h-2 rounded-full bg-white/35" aria-hidden>
         <div className="h-2 rounded-full bg-white" style={{ width: `${pct}%` }} />
       </div>
+      {objetivo && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-white/95">{objetivo.titulo}</summary>
+          <div className="mt-2 space-y-1.5 rounded-2xl bg-white/15 px-4 py-3 leading-relaxed">
+            <p>{objetivo.lineas[0]}</p>
+            <ol className="list-decimal space-y-1 pl-5">
+              {objetivo.lineas.slice(1).map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      )}
     </header>
   )
 }

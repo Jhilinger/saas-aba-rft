@@ -438,22 +438,6 @@ export default async function ProgramaRftPage({
     return (
       <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
         {cabecera}
-        {esNaming && (
-          <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm">
-            <summary className="cursor-pointer font-semibold text-slate-700">{t.setsNaming.objetivo}</summary>
-            {(() => {
-              const [intro, ...puntos] = t.setsNaming.objetivoTexto(programa.porcentaje_dominio)
-              return (
-                <div className="space-y-2 pt-2 text-slate-700">
-                  <p>{intro}</p>
-                  <ol className="list-decimal space-y-1 pl-5">
-                    {puntos.map((p) => <li key={p}>{p}</li>)}
-                  </ol>
-                </div>
-              )
-            })()}
-          </details>
-        )}
         {disena && diferenciasPlantilla && <AvisoPlantilla programaAlumnoId={id} diferencias={diferenciasPlantilla} />}
         {disena && <PanelAlertas unidades={await cargarAlertas(supabase, [programa.alumno_id], id)} sinSugerencia />}
         {!esNaming && (

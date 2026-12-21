@@ -1103,13 +1103,13 @@ const es = {
       generalizacion: 'Prueba sin refuerzo con la versión 4, que nunca se enseñó: primero «¿Qué es?» y después «Toca el…».',
     } as Record<string, string>,
     comoFunciona: 'Cada set pasa solo por tres fases: receptivo, expresivo y generalización. Cada fase termina al llegar al criterio y la app pasa a la siguiente.',
-    // Objetivo operativo, común a todos los Naming (usuario, 2026-12-21): la habilidad, no lo que hace la app
+    // Objetivo operativo, uno para todo el Naming, en la franja del área (usuario, 2026-12-21): la habilidad, no lo que hace la app
     objetivo: 'Objetivo',
-    objetivoTexto: (pct: number) => [
-      'Ante los ítems de la categoría que se le enseñan (sets de 3 a 10), el alumno:',
-      `Receptivo: cuando el adulto dice «Toca el/la [nombre]», señala o toca el ítem correcto entre tres, de forma independiente, en al menos el ${pct} % de los ensayos en dos sesiones seguidas.`,
-      `Expresivo: cuando el adulto pregunta «¿Qué es?» ante el ítem, dice su nombre sin ayuda en al menos el ${pct} % de los ensayos en dos sesiones seguidas.`,
-      `Generalización: responde igual (receptivo y expresivo), sin ayudas ni refuerzo, ante un ejemplar del ítem que nunca se le ha enseñado, en al menos el ${pct} % de los ensayos.`,
+    objetivoTexto: [
+      'Ante los ítems de cada categoría que se le enseñan (sets de 3 a 10), el alumno:',
+      'Receptivo: cuando el adulto dice «Toca el/la [nombre]», señala o toca el ítem correcto entre tres, de forma independiente, hasta el criterio de dominio en dos sesiones seguidas.',
+      'Expresivo: cuando el adulto pregunta «¿Qué es?» ante el ítem, dice su nombre sin ayuda, hasta el criterio de dominio en dos sesiones seguidas.',
+      'Generalización: responde igual (receptivo y expresivo), sin ayudas ni refuerzo, ante un ejemplar del ítem que nunca se le ha enseñado, con el criterio de dominio en una sesión.',
     ],
     noGeneraliza: 'No generalizó a la versión 4. Repita la prueba otro día; si sigue sin generalizar, pruebe un set con otras fotos.',
     // Crear set

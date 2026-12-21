@@ -1,3 +1,4 @@
+import { textosServidor } from '../../../../textos/servidor'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../../permisos'
@@ -78,6 +79,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   if (!alumno) notFound()
 
   const [modulos, disena] = await Promise.all([cargarModulos(supabase, alumno), puedeDisenar(supabase)])
+  const T = (await textosServidor()).setsNaming
   const deArea = area.letras.flatMap((l) => modulos.filter((m) => m.letra === l))
   if (!deArea.length) notFound()
   const titulo = area.titulo ?? deArea[0].nombre
@@ -106,7 +108,13 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <FranjaArea tono={area.tono} titulo={titulo} subtitulo={subtitulo} pct={pct} />
+      <FranjaArea
+        tono={area.tono}
+        titulo={titulo}
+        subtitulo={subtitulo}
+        pct={pct}
+        objetivo={letra.toLowerCase() === 'n' ? { titulo: T.objetivo, lineas: T.objetivoTexto } : undefined}
+      />
       {grupos ? (
         grupos.map(([grupo, lista]) => (
           <section key={grupo} className="space-y-2">
