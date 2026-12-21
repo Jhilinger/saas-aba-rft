@@ -1107,7 +1107,7 @@ const es = {
     objetivo: 'Objetivo',
     objetivoTexto: [
       'Ante los ítems de cada categoría que se le enseñan (sets de 3 a 10), el alumno:',
-      'Receptivo: cuando el adulto dice «Toca el/la [nombre]», señala o toca el ítem correcto entre tres, de forma independiente, hasta el criterio de dominio en dos sesiones seguidas.',
+      'Receptivo: cuando el adulto dice «Toca el/la [nombre]», señala o toca el ítem correcto entre tres o más, de forma independiente, hasta el criterio de dominio en dos sesiones seguidas.',
       'Expresivo: cuando el adulto pregunta «¿Qué es?» ante el ítem, dice su nombre sin ayuda, hasta el criterio de dominio en dos sesiones seguidas.',
       'Generalización: responde igual (receptivo y expresivo), sin ayudas ni refuerzo, ante un ejemplar del ítem que nunca se le ha enseñado, con el criterio de dominio en una sesión.',
     ],

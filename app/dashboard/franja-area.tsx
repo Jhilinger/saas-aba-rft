@@ -26,13 +26,13 @@ export default function FranjaArea({
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{titulo}</h1>
-            <span className="flex items-center gap-2 text-sm font-semibold text-white/95">
-              {objetivo.titulo}
+            <span className="flex items-center" aria-label={objetivo.titulo}>
               <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xl leading-none group-open:hidden">+</span>
               <span aria-hidden className="hidden h-8 w-8 items-center justify-center rounded-full bg-white/20 text-xl leading-none group-open:flex">−</span>
             </span>
           </summary>
           <div className="mt-3 space-y-1.5 rounded-2xl bg-white/15 px-4 py-3 text-sm leading-relaxed">
+            <p className="font-semibold">{objetivo.titulo}</p>
             <p>{objetivo.lineas[0]}</p>
             <ol className="list-decimal space-y-1 pl-5">
               {objetivo.lineas.slice(1).map((l) => (
