@@ -51,6 +51,7 @@ import AvisoPlantilla from '../../programas/aviso-plantilla'
 import { avisoPlantilla } from '../../programas/plantilla'
 import { usaRespuestasSinSeleccion } from '../../respuestas-rft'
 import { Breadcrumb, Panel } from '../../../ui'
+import { AREA_RUTA } from '../../tono-area'
 import type { Enums, Tables } from '@/database.types'
 import PanelAlertas from '../../panel-alertas'
 import { cargarAlertas } from '../../cargar-alertas'
@@ -161,20 +162,31 @@ export default async function ProgramaRftPage({
   const tieneInfo =
     programa.objetivo || programa.materiales || programa.instrucciones_terapeuta || programa.ayudas_posibles
 
+  const selectorEstado = (
+    <EstadoProgramaSelector programaAlumnoId={programa.id} alumnoId={programa.alumno_id} estadoActual={programa.estado} soloLectura={!disena} />
+  )
   const cabecera = (
     <div>
-      <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: programa.nombre }]} />
-      <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        {/* Naming: el nombre ya está en el título */}
-        {esNaming ? null : nombreMarco ? <span>{nombreMarco}</span> : programa.area && <span>{programa.area}</span>}
-        <EstadoProgramaSelector
-          programaAlumnoId={programa.id}
-          alumnoId={programa.alumno_id}
-          estadoActual={programa.estado}
-          soloLectura={!disena}
-        />
-      </div>
+      <Breadcrumb
+        items={[
+          perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' },
+          { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` },
+          // Naming: la miga pasa por la página del área (lista de categorías) y acaba en la categoría
+          ...(esNaming
+            ? [{ label: AREA_RUTA.naming.nombre, href: `/dashboard/alumnos/${programa.alumno_id}/modulos/${AREA_RUTA.naming.letra}` }, { label: programa.nombre.replace(/^Naming:\s*/, '') }]
+            : [{ label: programa.nombre }]),
+        ]}
+      />
+      {/* Naming: título y estado van en la tarjeta verde de los sets */}
+      {!esNaming && (
+        <>
+          <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            {nombreMarco ? <span>{nombreMarco}</span> : programa.area && <span>{programa.area}</span>}
+            {selectorEstado}
+          </div>
+        </>
+      )}
     </div>
   )
 
@@ -455,7 +467,7 @@ export default async function ProgramaRftPage({
             <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
           </Panel>
         )}
-        {esNaming && <SetsNaming programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
+        {esNaming && <SetsNaming titulo={programa.nombre} estado={selectorEstado} programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         {!esNaming && <HojaDeRuta
           programaAlumnoId={id}

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useState, useTransition, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '../../../providers/toast-provider'
 import { useTextos } from '../../textos/cliente'
@@ -13,7 +13,7 @@ import { borrarSet } from './sets-actions'
 
 // Página de un Naming: la lista de sets del terapeuta (naming-sets.ts). Cada set enseña sus
 // ítems, sus tres fases y un solo botón para seguir; la app pasa sola de fase
-export default function SetsNaming({ programaAlumnoId, sets, imagenes }: { programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
+export default function SetsNaming({ titulo, estado, programaAlumnoId, sets, imagenes }: { titulo: string; estado: ReactNode; programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
   const T = useTextos().setsNaming
   const router = useRouter()
   const toast = useToast()
@@ -29,7 +29,13 @@ export default function SetsNaming({ programaAlumnoId, sets, imagenes }: { progr
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-5 py-4 text-white">
-        <p className="font-semibold">{T.resumen(aprendidos, enCurso)}</p>
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{titulo}</h1>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-emerald-50">{T.resumen(aprendidos, enCurso)}</span>
+            {estado}
+          </div>
+        </div>
         <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
           {T.nuevoSet}
         </Link>
