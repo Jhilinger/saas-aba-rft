@@ -122,7 +122,7 @@ export default async function ProgramaRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
+      'id, nombre, tipo, estado, fecha_dominio, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
     )
     .eq('id', id)
     .single()
@@ -177,7 +177,7 @@ export default async function ProgramaRftPage({
             : [{ label: programa.nombre }]),
         ]}
       />
-      {/* Naming: título y estado van en la tarjeta verde de los sets */}
+      {/* Naming: el título va en la tarjeta verde; sin selector de estado (lo deciden los sets) */}
       {!esNaming && (
         <>
           <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
@@ -467,7 +467,7 @@ export default async function ProgramaRftPage({
             <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
           </Panel>
         )}
-        {esNaming && <SetsNaming titulo={programa.nombre} estado={selectorEstado} programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
+        {esNaming && <SetsNaming titulo={programa.nombre} aprendida={programa.estado === 'dominado' || programa.estado === 'mantenimiento'} fechaAprendida={programa.fecha_dominio} programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         {!esNaming && <HojaDeRuta
           programaAlumnoId={id}

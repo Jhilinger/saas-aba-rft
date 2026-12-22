@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition, type ReactNode } from 'react'
+import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '../../../providers/toast-provider'
 import { useTextos } from '../../textos/cliente'
@@ -9,16 +9,24 @@ import { Miniatura } from '../../naming-imagenes'
 import { FASES_SET } from '../../naming-sets'
 import type { SetNaming } from '../../naming-sets-servidor'
 import type { ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
-import { borrarSet } from './sets-actions'
+import { borrarSet, marcarCategoriaAprendida } from './sets-actions'
 
 // Página de un Naming: la lista de sets del terapeuta (naming-sets.ts). Cada set enseña sus
 // ítems, sus tres fases y un solo botón para seguir; la app pasa sola de fase
-export default function SetsNaming({ titulo, estado, programaAlumnoId, sets, imagenes }: { titulo: string; estado: ReactNode; programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
+export default function SetsNaming({ titulo, aprendida, fechaAprendida, programaAlumnoId, sets, imagenes }: { titulo: string; aprendida: boolean; fechaAprendida: string | null; programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
   const T = useTextos().setsNaming
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
   const [borrando, setBorrando] = useState<string | null>(null)
+  const [confirmando, setConfirmando] = useState(false)
+  const marcar = () =>
+    startTransition(async () => {
+      const r = await marcarCategoriaAprendida(programaAlumnoId, !aprendida)
+      if (r.error) toast(r.error, 'error')
+      setConfirmando(false)
+      router.refresh()
+    })
   const aprendidos = sets.filter((s) => s.fase === null).reduce((a, s) => a + s.items.length, 0)
   const enCurso = sets.filter((s) => s.fase !== null).length
   // En la página, solo los sets que se trabajan; los aprendidos, plegados al final
@@ -31,14 +39,39 @@ export default function SetsNaming({ titulo, estado, programaAlumnoId, sets, ima
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-5 py-4 text-white">
         <div className="space-y-1">
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{titulo}</h1>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-emerald-50">{T.resumen(aprendidos, enCurso)}</span>
-            {estado}
-          </div>
+          <p className="text-sm text-emerald-50">
+            {aprendida && <span className="font-semibold text-white">{T.categoriaAprendida(fechaAprendida ? fecha(fechaAprendida) : null)} · </span>}
+            {T.resumen(aprendidos, enCurso)}
+          </p>
         </div>
-        <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
-          {T.nuevoSet}
-        </Link>
+        <div className="flex items-center gap-2">
+          {/* Dar por aprendida la categoría (criterio del terapeuta), o volver a abrirla: un ✓ sin texto */}
+          <button
+            type="button"
+            onClick={() => setConfirmando(true)}
+            disabled={pendiente}
+            aria-label={aprendida ? T.reabrir : T.darAprendida}
+            title={aprendida ? T.reabrir : T.darAprendida}
+            aria-pressed={aprendida}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-lg font-bold transition disabled:opacity-50 ${aprendida ? 'bg-white text-emerald-700 hover:bg-emerald-50' : 'text-white hover:bg-white/15'}`}
+          >
+            ✓
+          </button>
+          <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
+            {T.nuevoSet}
+          </Link>
+        </div>
+        {confirmando && (
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 text-sm">
+            <span>{aprendida ? T.reabrirAviso : T.darAprendidaAviso}</span>
+            <button type="button" disabled={pendiente} onClick={marcar} className="rounded-lg bg-white px-3 py-1 font-semibold text-emerald-700 disabled:opacity-50">
+              {pendiente ? '…' : T.si}
+            </button>
+            <button type="button" onClick={() => setConfirmando(false)} className="rounded-lg border border-white/70 px-2 py-1" aria-label="Cancelar">
+              ✕
+            </button>
+          </div>
+        )}
       </div>
 
       {!activos.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">{T.sinSets}</p>}

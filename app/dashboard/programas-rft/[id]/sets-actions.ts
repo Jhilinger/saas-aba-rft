@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/utils/supabase/server'
 import { subirImagenPropia } from '../../imagen-estimulo-actions'
-import { GRUPO_PROPIOS } from '../../naming-generado'
+import { GRUPO_PROPIOS, usaNamingGenerado } from '../../naming-generado'
 import { insertarClaseNaming } from '../../naming-generado-servidor'
 import { MAX_SET, MIN_SET, nombreSet, OPCIONES_MIN, siguienteSet, VERSIONES } from '../../naming-sets'
 import { bancoSet, type ItemBanco, type SetNaming } from '../../naming-sets-servidor'
@@ -137,4 +137,21 @@ export async function subirItemNaming(formData: FormData): Promise<{ clave?: str
   }
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
   return { clave }
+}
+
+// El terapeuta da la categoría por aprendida, o la vuelve a abrir (usuario, 2026-12-22). Solo los
+// Naming; las políticas de programas_alumno exigen acceso al alumno. fecha_dominio la pone un trigger
+export async function marcarCategoriaAprendida(programaAlumnoId: string, aprendida: boolean): Promise<{ error?: string }> {
+  const supabase = await createClient()
+  const { data: programa } = await supabase.from('programas_alumno').select('id, alumno_id, secuencia_rft').eq('id', programaAlumnoId).single()
+  if (!programa || !usaNamingGenerado(programa.secuencia_rft)) return { error: (await textosServidor()).setsNaming.noSePudo }
+  const { data, error } = await supabase
+    .from('programas_alumno')
+    .update({ estado: aprendida ? 'dominado' : 'adquisicion' })
+    .eq('id', programaAlumnoId)
+    .select('id')
+  if (error || !data?.length) return { error: (await textosServidor()).setsNaming.noSePudo }
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
+  revalidatePath(`/dashboard/alumnos/${programa.alumno_id}`, 'layout')
+  return {}
 }

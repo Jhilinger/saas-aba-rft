@@ -1086,6 +1086,17 @@ const es = {
     resumen: (aprendidos: number, enCurso: number) =>
       `${aprendidos === 1 ? '1 ítem aprendido' : `${aprendidos} ítems aprendidos`} · ${enCurso === 1 ? '1 set en curso' : `${enCurso} sets en curso`}`,
     nuevoSet: '+ Nuevo set',
+    // La categoría la da por aprendida el terapeuta (usuario, 2026-12-22): botón ✓ sin texto
+    darAprendida: 'Dar por aprendida la categoría',
+    darAprendidaAviso: '¿Dar por aprendida la categoría? Contará como superada en la ficha y en Progreso.',
+    reabrir: 'Volver a abrir la categoría',
+    reabrirAviso: '¿Volver a abrir la categoría? Dejará de contar como superada.',
+    si: 'Sí',
+    categoriaAprendida: (fecha: string | null) => (fecha ? `✓ Categoría aprendida el ${fecha}` : '✓ Categoría aprendida'),
+    tarjeta: (aprendida: boolean, items: number, set: number | null, fase: string | null) =>
+      [aprendida ? '✓ Aprendida' : null, items === 1 ? '1 ítem aprendido' : `${items} ítems aprendidos`, aprendida ? null : set !== null && fase ? `Set ${String(set).padStart(2, '0')} en ${fase}` : 'Sin set en curso']
+        .filter(Boolean)
+        .join(' · '),
     sinSets: 'No hay ningún set en curso. Cree uno eligiendo de 3 a 10 ítems de la categoría.',
     set: (n: number) => `Set ${n}`,
     items: (n: number) => (n === 1 ? '1 ítem' : `${n} ítems`),

@@ -2,7 +2,7 @@ import { textosServidor } from '../../../../textos/servidor'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { puedeDisenar } from '../../../../permisos'
-import { cargarModulos } from '../cargar-modulos'
+import { cargarModulos, pctModulo } from '../cargar-modulos'
 import TarjetaPrograma, { type DatosTarjetaPrograma, type IconoPrograma } from '../tarjeta-programa'
 import FranjaArea from '../../../../franja-area'
 import { TONO_AREA, type Tono } from '../../../../tono-area'
@@ -97,6 +97,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       avisos: p.avisos,
       icono: POR_BASE[p.baseId]?.icono ?? ICONO_LETRA[m.letra] ?? 'nombre',
       partes: p.fases?.partes ?? null,
+      ...(p.fases?.naming ? { detalle: T.tarjeta(p.estado === 'dominado', p.fases.naming.aprendidos, p.fases.naming.set, p.fases.naming.fase ? T.fases[p.fases.naming.fase] : null) } : {}),
     }))
   )
   // Con varios programas en algún dominio (Naming: categorías), agrupados por dominio con subtítulo
@@ -104,7 +105,7 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   for (const t of tarjetas) porGrupo.set(t.grupo, [...(porGrupo.get(t.grupo) ?? []), t])
   const grupos = porGrupo.size < tarjetas.length ? [...porGrupo] : null
   // Avance del área: la media del de sus programas (como en la ficha)
-  const pct = tarjetas.length ? Math.round(tarjetas.reduce((s, t) => s + (t.estado === 'dominado' ? 100 : t.pct), 0) / tarjetas.length) : 0
+  const pct = pctModulo(deArea.length === 1 ? deArea[0].letra : '', deArea.flatMap((m) => m.programas))
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">

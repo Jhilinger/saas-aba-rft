@@ -46,6 +46,16 @@ export type Modulo = {
   actual: ProgramaModulo | null
 }
 
+// Avance del módulo: la media del de sus programas. En el Naming, las categorías dadas por aprendidas
+// entre las empezadas (usuario, 2026-12-22): una categoría no termina sola, siempre caben más sets
+export function pctModulo(letra: string, lista: ProgramaModulo[]) {
+  if (letra === 'N') {
+    const empezadas = lista.filter((p) => p.href)
+    return empezadas.length ? Math.round((empezadas.filter((p) => p.estado === 'dominado').length / empezadas.length) * 100) : 0
+  }
+  return lista.length ? Math.round(lista.reduce((s, p) => s + p.pct, 0) / lista.length) : 0
+}
+
 export const rutaModulo = (alumnoId: string, letra: string) => `/dashboard/alumnos/${alumnoId}/modulos/${letra.toLowerCase()}`
 
 export async function cargarModulos(supabase: Supabase, alumno: { id: string; clinica_id: string | null }): Promise<Modulo[]> {
@@ -88,7 +98,8 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
   const fasesDe = (p: { id: string; href: string | null }) => (p.href ? (fases.get(p.id) ?? null) : null)
   const estadoDe = (p: { id: string; href: string | null; estado: EstadoPrograma }): EstadoPrograma => {
     const f = fasesDe(p)
-    return f && f.total > 0 && f.hechas >= f.total ? 'dominado' : p.estado
+    // Naming: solo cuando el terapeuta da la categoría por aprendida (usuario, 2026-12-22)
+    return f && !f.naming && f.total > 0 && f.hechas >= f.total ? 'dominado' : p.estado
   }
   const programas = progreso.niveles.flatMap((n) => n.dominios.flatMap((d) => d.programas))
   const nombre = new Map(programas.map((p) => [p.id, p.codigo ? `${p.codigo} ${p.nombre}` : p.nombre]))
@@ -120,7 +131,7 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
           ...(sinProgreso ? [] : (requisitosDe.get(p.id) ?? []).filter((r) => !dominados.has(r) && nombre.has(r)).map((r) => `Requisito previo sin dominar: ${nombre.get(r)}`)),
         ],
         fases: f,
-        pct: estado === 'dominado' ? 100 : f && f.total ? Math.round((f.hechas / f.total) * 100) : 0,
+        pct: estado === 'dominado' ? 100 : f?.naming ? 0 : f && f.total ? Math.round((f.hechas / f.total) * 100) : 0,
         }
       })
     )
@@ -133,7 +144,7 @@ export async function cargarModulos(supabase: Supabase, alumno: { id: string; cl
       programas: lista,
       dominados: lista.filter((p) => p.estado === 'dominado').length,
       enCurso: lista.filter((p) => p.estado === 'adquisicion').length,
-      pct: Math.round(lista.reduce((s, p) => s + p.pct, 0) / lista.length),
+      pct: pctModulo(letra, lista),
       ultimoDato: lista.map((p) => p.ultimoDato).filter((f): f is string => !!f).sort().at(-1) ?? null,
       actual: lista.find((p) => p.estado === 'adquisicion') ?? lista.find((p) => p.estado === 'sin_ensenar') ?? null,
     }]

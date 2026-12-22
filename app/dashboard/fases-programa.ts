@@ -3,7 +3,7 @@ import { esSetClave, estadoClave, etapasClave } from './clave-generada'
 import { esGrupoVinculo, estadoVinculo } from './vinculo-generado'
 import { esGrupoRed, estadoRed } from './red-generada'
 import { esGrupoInternoNaming, usaNamingGenerado } from './naming-generado'
-import { esGrupoSet, estadoSet, FASES_SET, leerSet } from './naming-sets'
+import { esGrupoSet, estadoSet, FASES_SET, leerSet, type FaseSet } from './naming-sets'
 import { esGrupoOposicion, estadoOposicion, usaOposicionGenerada } from './oposicion-generada'
 import { esGrupoComparacion, estadoComparacion, usaComparacionGenerada } from './comparacion-generada'
 import { esGrupoDistincion, estadoDistincion, usaDistincionGenerada } from './distincion-generada'
@@ -31,7 +31,10 @@ type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_
 export type ClaseGrupo = { grupo: string; posiciones: string[] }
 // partes: el avance de cada fase, en su orden (100 superada, 0 sin empezar), para la barra partida
 // de las tarjetas de programa (usuario, 2026-12-19)
-export type ResumenFases = { hechas: number; total: number; partes: number[] }
+// naming: en el Naming la categoría la da por aprendida el terapeuta (usuario, 2026-12-22), nunca las
+// fases; las tarjetas muestran los ítems aprendidos y el set en curso
+export type ResumenNaming = { aprendidos: number; set: number | null; fase: FaseSet | null }
+export type ResumenFases = { hechas: number; total: number; partes: number[]; naming?: ResumenNaming }
 
 const usa = (secuencia: Json | null, patron: RegExp) =>
   Array.isArray(secuencia) && secuencia.some((p) => !!p && typeof p === 'object' && !Array.isArray(p) && typeof (p as { grupo?: unknown }).grupo === 'string' && patron.test((p as { grupo: string }).grupo))
@@ -40,6 +43,7 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
   const sec = programa.secuencia_rft
   const grupos = [...new Set(clases.map((c) => c.grupo))]
   const fases: boolean[] = []
+  let naming: ResumenNaming | undefined
   const marco = (e: { clave: boolean; vinculo: boolean; redes: boolean }) => fases.push(e.clave, e.vinculo, e.redes)
 
   const sets = grupos.filter(esSetClave)
@@ -54,6 +58,12 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
     const actual = setsN.find((g) => !estadoSet(g, dominio).aprendido) ?? setsN.at(-1)
     const hechas = actual ? estadoSet(actual, dominio).hechas : []
     for (const f of FASES_SET) fases.push(hechas.includes(f))
+    const enCurso = setsN.find((g) => !estadoSet(g, dominio).aprendido) ?? null
+    naming = {
+      aprendidos: setsN.filter((g) => estadoSet(g, dominio).aprendido).reduce((s, g) => s + clases.filter((c) => c.grupo === g).length, 0),
+      set: enCurso ? leerSet(enCurso) : null,
+      fase: enCurso ? estadoSet(enCurso, dominio).fase : null,
+    }
   }
   if (usaOposicionGenerada(sec)) marco(estadoOposicion(grupos, dominio))
   if (usaComparacionGenerada(sec)) marco(estadoComparacion(grupos, dominio))
@@ -96,5 +106,5 @@ export function resumenFasesRft(programa: { secuencia_rft: Json | null; nivel_rf
   }
   fases.push(...porFase.values())
 
-  return { hechas: fases.filter(Boolean).length, total: fases.length, partes: fases.map((f) => (f ? 100 : 0)) }
+  return { hechas: fases.filter(Boolean).length, total: fases.length, partes: fases.map((f) => (f ? 100 : 0)), ...(naming ? { naming } : {}) }
 }

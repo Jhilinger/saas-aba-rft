@@ -25,6 +25,8 @@ export type DatosTarjetaPrograma = {
   icono: IconoPrograma
   // Avance de cada fase en su orden; null si no hay fases que contar
   partes: number[] | null
+  // Naming: el texto de debajo (ítems aprendidos y set en curso) y sin porcentaje mientras no se dé por aprendida
+  detalle?: string
 }
 
 const TRAZOS: Record<IconoPrograma, string> = {
@@ -54,7 +56,9 @@ export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: Dato
   const pct = superado ? 100 : p.pct
   const partes = p.partes?.length ? (superado ? p.partes.map(() => 100) : p.partes) : null
   const hechas = partes?.filter((x) => x >= 100).length ?? 0
-  const resumen = sinEmpezar
+  const resumen = p.detalle && !sinEmpezar
+    ? p.detalle
+    : sinEmpezar
     ? disena
       ? 'Sin empezar · tocar para empezar'
       : 'Sin empezar'
@@ -80,7 +84,7 @@ export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: Dato
         <span className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 text-base font-extrabold leading-tight text-slate-900">{p.nombre}</span>
           <span className="shrink-0 text-sm font-bold" style={{ color: sinEmpezar ? '#64748b' : tono.oscuro }}>
-            {pendiente ? '…' : `${pct} %`}
+            {pendiente ? '…' : p.detalle && !superado ? '' : `${pct} %`}
           </span>
         </span>
         {partes ? (
@@ -101,7 +105,7 @@ export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: Dato
 
   const clase =
     'flex w-full items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none outline-none focus-visible:ring-4 focus-visible:ring-slate-300'
-  const etiquetaAria = `${p.nombre}: ${resumen}${sinEmpezar ? '' : `, ${pct}%`}`
+  const etiquetaAria = `${p.nombre}: ${resumen}${sinEmpezar || (p.detalle && !superado) ? '' : `, ${pct}%`}`
 
   return (
     <li className="min-w-0">

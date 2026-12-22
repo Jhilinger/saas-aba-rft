@@ -5,7 +5,8 @@ import { cargarMantenimientoPendiente } from '../mantenimiento'
 import { cargarAlertas } from '../../../cargar-alertas'
 import { ALERTA } from '../../../alertas-progreso'
 import { puedeDisenar } from '../../../permisos'
-import { cargarModulos, rutaModulo, type Modulo } from '../modulos/cargar-modulos'
+import { cargarModulos, pctModulo, rutaModulo, type Modulo } from '../modulos/cargar-modulos'
+import { usaNamingGenerado } from '../../../naming-generado'
 import CirculosModulos, { type Circulo } from '../modulos/circulos-modulos'
 import { COLOR_MODULO } from '../../../../logo-circulos'
 
@@ -28,10 +29,11 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   const disena = await puedeDisenar(supabase)
   const [modulos, { data: copias }, alertas] = await Promise.all([
     cargarModulos(supabase, alumno),
-    supabase.from('programas_alumno').select('id, nombre, tipo, estado').eq('alumno_id', alumnoId),
+    supabase.from('programas_alumno').select('id, nombre, tipo, estado, secuencia_rft').eq('alumno_id', alumnoId),
     disena ? cargarAlertas(supabase, [alumnoId]) : Promise.resolve([]),
   ])
-  const mantenimiento = await cargarMantenimientoPendiente(supabase, copias ?? [])
+  // Sin sondas de mantenimiento en el Naming: la pantalla de sets no las tiene (usuario, 2026-12-22)
+  const mantenimiento = await cargarMantenimientoPendiente(supabase, (copias ?? []).filter((c) => !usaNamingGenerado(c.secuencia_rft)))
   const pendientes = [
     ...mantenimiento.map((m) => ({ texto: `Sonda de mantenimiento de las ${m.semanas} semanas: ${m.nombre}`, href: `/dashboard/tomar-datos/rft/${m.id}` })),
     ...alertas.map((u) => ({
@@ -42,10 +44,8 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
   const base = `/dashboard/alumnos/${alumnoId}`
 
   // Avance de un área: la media del de sus programas (Lectoescritura reúne dos módulos)
-  const pct = (ms: Modulo[]) => {
-    const ps = ms.flatMap((m) => m.programas)
-    return ps.length ? Math.round(ps.reduce((s, p) => s + p.pct, 0) / ps.length) : 0
-  }
+  // (el Naming cuenta las categorías dadas por aprendidas: pctModulo)
+  const pct = (ms: Modulo[]) => pctModulo(ms.length === 1 ? ms[0].letra : '', ms.flatMap((m) => m.programas))
   const de = (letra: string) => modulos.find((m) => m.letra === letra)
   const [h, n, r, l, e] = [de('H'), de('N'), de('R'), de('L'), de('E')]
   const circulos: Circulo[] = [
