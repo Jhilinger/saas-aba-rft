@@ -18,6 +18,10 @@ import { esGrupoFlex } from '../../flexibilidad-generada'
 import { esGrupoComprension } from '../../comprension-generada'
 import type { Textos } from '../../textos'
 import { nombreGrupo } from '../../nombres-grupos'
+import { esGrupoSet } from '../../naming-sets'
+
+// Sets del Naming (usuario, 2026-12-22): la etapa es la fase del set, según el paso del bloque
+const faseSetDe = (fase: string, origen: string) => (fase === 'generalizacion' ? 'generalizacion' : origen === 'B' ? 'expresivo' : 'receptivo')
 
 export type TipoBloque = 'ensenanza' | 'test' | 'transformacion' | 'valoracion'
 
@@ -99,7 +103,8 @@ type Dominio = { grupo: string; fase: string; posicion_origen: string; posicion_
 function nombreClase(c: Clase | undefined) {
   if (!c) return 'Clase'
   const a = c.estimulos_rft.find((e) => e.posicion === 'A')?.nombre ?? c.nombre
-  const n = a.replace(/^Imagen de /, '')
+  // Sin comillas (en el Naming, el miembro A es la palabra dicha: «"pelota"»)
+  const n = a.replace(/^Imagen de /, '').replace(/^["«“]+|["»”]+$/g, '')
   return n.charAt(0).toUpperCase() + n.slice(1)
 }
 
@@ -132,7 +137,7 @@ export function construirRecorrido(bloques: Bloque[], clases: Clase[], dominio: 
         fecha: b.fecha,
         clave: grupo,
         grupo: nombreGrupo(grupo, t),
-        etapa: etapaDe(grupo, conFases, t),
+        etapa: esGrupoSet(grupo) ? t.setsNaming.fases[faseSetDe(b.fase, origen)] : etapaDe(grupo, conFases, t),
         fase: b.fase,
         origen,
         destino,
@@ -163,6 +168,12 @@ export function porTipoLenguaje(detalle: { correcto: boolean; generado?: unknown
 export function nombrePaso(b: BloqueRecorrido, t: Textos) {
   const P = t.recorrido.pasos
   if (esGrupoLenguaje(b.clave)) return b.tipo === 'ensenanza' ? t.lenguaje.pasoEnsenar : t.lenguaje.pasoTest
+  // Sets del Naming: Receptivo, Expresivo o la prueba de generalización (primero expresivo)
+  if (esGrupoSet(b.clave)) {
+    const F = t.setsNaming.fases
+    const fase = faseSetDe(b.fase, b.origen)
+    return fase === 'generalizacion' ? `${F.generalizacion} · ${(b.origen === 'B' ? F.expresivo : F.receptivo).toLowerCase()}` : F[fase]
+  }
   const dir = `${b.origen}–${b.destino}`
   if (b.tipo === 'valoracion') return P.valoracion
   if (b.tipo === 'ensenanza') return P.ensenar(dir)

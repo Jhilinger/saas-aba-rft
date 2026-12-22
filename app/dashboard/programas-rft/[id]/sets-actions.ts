@@ -8,6 +8,7 @@ import { insertarClaseNaming } from '../../naming-generado-servidor'
 import { MAX_SET, MIN_SET, nombreSet, OPCIONES_MIN, siguienteSet, VERSIONES } from '../../naming-sets'
 import { bancoSet, type ItemBanco, type SetNaming } from '../../naming-sets-servidor'
 import { textosServidor } from '../../textos/servidor'
+import { puedeDisenar } from '../../permisos'
 
 // Sets del terapeuta en Naming (naming-sets.ts). Los crea cualquier terapeuta con acceso al
 // alumno: las políticas de clases_rft lo comprueban al insertar
@@ -154,4 +155,68 @@ export async function marcarCategoriaAprendida(programaAlumnoId: string, aprendi
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`)
   revalidatePath(`/dashboard/alumnos/${programa.alumno_id}`, 'layout')
   return {}
+}
+
+// Edita un ítem del banco del centro: nombre y las fotos que se cambien (usuario, 2026-12-22). Lo
+// puede quien lo subió o quien diseña (políticas de naming_banco_centro). Con fotos nuevas se crea
+// otro concepto (las que no cambian se copian): los sets que ya lo usaron conservan las de antes
+export async function editarItemCentro(formData: FormData): Promise<{ clave?: string; error?: string }> {
+  const T = (await textosServidor()).setsNaming
+  const supabase = await createClient()
+  const programaAlumnoId = String(formData.get('programa_alumno_id') ?? '')
+  const id = String(formData.get('id') ?? '')
+  const nombre = String(formData.get('nombre') ?? '').trim().slice(0, MAX_NOMBRE)
+  if (!nombre) return { error: T.faltaNombre }
+  const fotos = new Map<number, File>()
+  for (let n = 1; n <= VERSIONES; n++) {
+    const f = formData.get(`foto${n}`)
+    if (f instanceof File && f.size) fotos.set(n, f)
+  }
+  const { data: fila } = await supabase.from('naming_banco_centro').select('id, nombre, concepto_imagen, created_by').eq('id', id).maybeSingle()
+  if (!fila) return { error: T.noEncontrado }
+  // Antes de subir nada: lo edita quien lo subió o quien diseña
+  const { data: { user } } = await supabase.auth.getUser()
+  if (fila.created_by !== user?.id && !(await puedeDisenar(supabase))) return { error: T.sinPermisoEditar }
+  const { items } = await bancoSet(supabase, programaAlumnoId)
+  if (items.some((i) => i.clave !== `centro:${id}` && i.palabra.toLowerCase() === nombre.toLowerCase())) return { error: T.repetido(nombre) }
+
+  let concepto = fila.concepto_imagen
+  if (fotos.size) {
+    const { data: antes } = await supabase.from('biblioteca_imagenes').select('clinica_id, ejemplar, uso, ruta').eq('concepto', fila.concepto_imagen)
+    const deVersion = (n: number) => (antes ?? []).find((r) => r.ejemplar === String(n))
+    if ([1, 2, 3, 4].some((n) => !fotos.has(n) && !deVersion(n))) return { error: T.faltanFotos }
+    // La versión 1 abre el concepto nuevo: la foto nueva o una copia de la de antes (mismo archivo)
+    if (fotos.has(1)) {
+      const r = await subirImagenPropia(fotos.get(1)!, nombre)
+      if (r.error || !r.concepto) return { error: r.error ?? T.noSePudo }
+      concepto = r.concepto
+    } else {
+      concepto = `propias/${crypto.randomUUID()}`
+    }
+    for (let n = 1; n <= VERSIONES; n++) {
+      if (n === 1 && fotos.has(1)) continue
+      if (fotos.has(n)) {
+        const r = await subirImagenPropia(fotos.get(n)!, nombre, { concepto, ejemplar: n })
+        if (r.error) return { error: r.error }
+      } else {
+        // Cada fila, su archivo (la ruta es única): copia del de antes
+        const v = deVersion(n)!
+        const ruta = `${v.ruta.split('/')[0]}/${crypto.randomUUID()}.${v.ruta.split('.').pop()}`
+        const { error: errorCopia } = await supabase.storage.from('imagenes-clinica').copy(v.ruta, ruta)
+        if (errorCopia) return { error: errorCopia.message }
+        const { error } = await supabase
+          .from('biblioteca_imagenes')
+          .insert({ clinica_id: v.clinica_id, concepto, categoria: 'propias', nombre, ejemplar: String(n), uso: v.uso, ruta })
+        if (error) {
+          await supabase.storage.from('imagenes-clinica').remove([ruta])
+          return { error: error.message }
+        }
+      }
+    }
+  }
+  const { data, error } = await supabase.from('naming_banco_centro').update({ nombre, concepto_imagen: concepto }).eq('id', id).select('id')
+  if (error) return { error: error.code === '23505' ? T.repetido(nombre) : error.message }
+  if (!data?.length) return { error: T.sinPermisoEditar }
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`, 'layout')
+  return { clave: `centro:${id}` }
 }

@@ -81,6 +81,9 @@ export default async function InicioPage({ params }: { params: Promise<{ id: str
         <Link href={`${base}/preferencias`} className="font-medium text-indigo-600 hover:underline">
           ⭐ Preferencias del alumno
         </Link>
+        <Link href={`${base}/reforzadores`} className="font-medium text-indigo-600 hover:underline">
+          🎁 Reforzadores de la tableta
+        </Link>
       </div>
     </div>
   )

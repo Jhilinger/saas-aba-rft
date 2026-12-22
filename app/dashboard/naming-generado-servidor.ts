@@ -27,9 +27,9 @@ export async function bancoConFotos(supabase: Supabase, programaBaseId: string |
 
 // El banco de la categoría (usuario, 2026-12-21): lo que el centro ha añadido y lo de la app que
 // no ha ocultado (sets del terapeuta, naming-sets-servidor). Las palabras, en el idioma de la clínica
-export async function objetosCentro(supabase: Supabase, programaBaseId: string): Promise<(ObjetoNaming & { id: string })[]> {
-  const { data } = await supabase.from('naming_banco_centro').select('id, nombre, concepto_imagen').eq('programa_base_id', programaBaseId).order('created_at')
-  return (data ?? []).map((f) => ({ id: f.id, palabra: f.nombre, nombreA: `"${f.nombre}"`, nombreB: f.nombre, concepto_imagen: f.concepto_imagen, pantalla: null, categoria: CATEGORIA_CENTRO }))
+export async function objetosCentro(supabase: Supabase, programaBaseId: string): Promise<(ObjetoNaming & { id: string; autor: string | null })[]> {
+  const { data } = await supabase.from('naming_banco_centro').select('id, nombre, concepto_imagen, created_by').eq('programa_base_id', programaBaseId).order('created_at')
+  return (data ?? []).map((f) => ({ id: f.id, palabra: f.nombre, nombreA: `"${f.nombre}"`, nombreB: f.nombre, concepto_imagen: f.concepto_imagen, pantalla: null, categoria: CATEGORIA_CENTRO, autor: f.created_by }))
 }
 
 export async function clasesOcultas(supabase: Supabase, programaBaseId: string): Promise<Set<string>> {

@@ -1,11 +1,9 @@
 import { asegurarSetClave, usaClaveGenerada } from '../../clave-generada-servidor'
-import BancoCentro from './banco-centro'
 import { etapasClave } from '../../clave-generada'
 import { usaNamingGenerado } from '../../naming-generado'
 import { FASES_SET } from '../../naming-sets'
 import { imagenesSets, setsDelPrograma } from '../../naming-sets-servidor'
 import SetsNaming from './sets-naming'
-import { bancoConFotos } from '../../naming-generado-servidor'
 import { asegurarOposicion } from '../../oposicion-generada-servidor'
 import { estadoOposicion, usaOposicionGenerada } from '../../oposicion-generada'
 import { asegurarComparacion } from '../../comparacion-generada-servidor'
@@ -34,7 +32,6 @@ import { asegurarGrupoVinculo, usaVinculoGenerado } from '../../vinculo-generado
 import HojaDeRuta from './hoja-de-ruta'
 import GraficoRecorrido from './grafico-recorrido'
 import TablaGruposClases from '../../tabla-grupos-clases'
-import AjustesRefuerzo from '../../ajustes-refuerzo'
 import { textosServidor } from '../../textos/servidor'
 import { asegurarRed, usaRedGenerada } from '../../red-generada-servidor'
 import Link from 'next/link'
@@ -69,7 +66,6 @@ import { leerSinError } from '../../sin-error'
 import { conceptosDePantalla, parsearEstimuloPantalla } from '../../estimulo-pantalla'
 import { actividadTerminada, leerActividadConceptos, SUFIJO_HABLANTE } from '../../conceptos'
 import { construirRecorrido, etapaDe } from './recorrido'
-import { leerRefuerzoAlumno } from '../../refuerzo-tablet'
 import { nombreGrupo } from '../../nombres-grupos'
 
 // Orden de las fases de los programas por marco (por el nombre interno de sus grupos)
@@ -122,7 +118,7 @@ export default async function ProgramaRftPage({
     const { data: programa } = await supabase
     .from('programas_alumno')
     .select(
-      'id, nombre, tipo, estado, fecha_dominio, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, deicticos_personas, alumnos(nombre_anonimizado, refuerzo_tableta), programas_base(video_url, nombre, tipo_relacion)'
+      'id, nombre, tipo, estado, fecha_dominio, alumno_id, programa_base_id, area, objetivo, materiales, instrucciones_terapeuta, ayudas_posibles, porcentaje_dominio, nivel_rft, tipo_respuesta, respuesta_por_fase, sin_error, consignas, secuencia_rft, alternar_ejemplares, actividad_tablet, deicticos_personas, alumnos(nombre_anonimizado), programas_base(video_url, nombre, tipo_relacion)'
     )
     .eq('id', id)
     .single()
@@ -133,8 +129,6 @@ export default async function ProgramaRftPage({
   const alumno = programa.alumnos as unknown as Pick<Tables<'alumnos'>, 'nombre_anonimizado'> | null
   const programaBase = programa.programas_base as unknown as Pick<Tables<'programas_base'>, 'video_url' | 'nombre' | 'tipo_relacion'> | null
   const alumnoNombre = alumno?.nombre_anonimizado ?? ''
-  // Refuerzo de la tableta de este alumno
-  const refuerzoAlumno = leerRefuerzoAlumno((programa.alumnos as { refuerzo_tableta?: unknown } | null)?.refuerzo_tableta)
   // Programa por marco: la app genera los grupos y lleva el recorrido; su página solo
   // enseña lo que el terapeuta necesita (decidido con el usuario el 2026-12-03)
   const esNaming = usaNamingGenerado(programa.secuencia_rft)
@@ -397,7 +391,6 @@ export default async function ProgramaRftPage({
 
   // Naming: sets del terapeuta (naming-sets.ts). En Personas conocidas el banco no tiene fotos:
   // las personas las sube el terapeuta con sus 4 fotos al crear un set
-  const personasNaming = esNaming && !(await bancoConFotos(supabase, programa.programa_base_id))
   const setsNaming = esNaming ? await setsDelPrograma(supabase, id) : []
 
   // Comprensión Relacional: filas de las fases 6 y 7 en la hoja de ruta
@@ -612,7 +605,6 @@ export default async function ProgramaRftPage({
           titulo={titulo}
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
-        {esNaming && disena && !personasNaming && programa.programa_base_id && <BancoCentro programaBaseId={programa.programa_base_id} />}
         {/* Deícticos: sin estímulos (material real y ficha de personas). Naming: los ítems de cada set
             están en la lista de sets (los aprendidos, plegados) */}
         {!esDeicticos && !esNaming && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
@@ -631,7 +623,6 @@ export default async function ProgramaRftPage({
             />
           </div>
         </details>}
-        <AjustesRefuerzo plegable sinVoz alumnoId={programa.alumno_id} inicial={refuerzoAlumno} />
       </div>
     )
   }
@@ -674,7 +665,6 @@ export default async function ProgramaRftPage({
       <ProgramaRftClient
         programaAlumnoId={id}
         alumnoId={programa.alumno_id}
-        refuerzoAlumno={refuerzoAlumno}
         pasosRed={usaRedGenerada(programa.secuencia_rft)}
         filasFinales={filasFinalesComprension}
         previasPendientes={actividad && grupos.some((g) => /^.+ · Grupo \d+$/.test(g)) ? !actividadTerminada(actividad, (dominioFases ?? []) as Parameters<typeof actividadTerminada>[1]) : undefined}

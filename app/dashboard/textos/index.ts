@@ -1087,6 +1087,18 @@ const es = {
       `${aprendidos === 1 ? '1 ítem aprendido' : `${aprendidos} ítems aprendidos`} · ${enCurso === 1 ? '1 set en curso' : `${enCurso} sets en curso`}`,
     nuevoSet: '+ Nuevo set',
     nuevoSetAyuda: 'Nuevo set',
+    // Cuidar el banco desde «Nuevo set» (usuario, 2026-12-22): cada terapeuta lo suyo; quien diseña, todo
+    opcionesItem: (nombre: string) => `Opciones de «${nombre}»`,
+    editar: 'Editar',
+    quitarBanco: 'Quitar del banco',
+    quitarAviso: (nombre: string) => `¿Quitar «${nombre}» del banco del centro? Los sets que ya lo usan lo conservan.`,
+    ocultarCentro: 'Ocultar en el centro',
+    mostrar: 'Mostrar',
+    ocultas: (n: number) => (n === 1 ? 'Oculta en el centro · 1' : `Ocultas en el centro · ${n}`),
+    ocultasAyuda: 'Imágenes de la app que el centro no usa: no salen al crear sets para ningún alumno.',
+    tituloEditar: (nombre: string) => `Editar «${nombre}»`,
+    editarAyuda: 'Los sets que ya usan este ítem conservan el nombre y las fotos de antes.',
+    sinPermisoEditar: 'Solo lo puede cambiar quien lo subió o quien diseña.',
     // La categoría la da por aprendida el terapeuta (usuario, 2026-12-22): botón ✓ sin texto
     darAprendida: 'Dar por aprendida la categoría',
     darAprendidaAviso: '¿Dar por aprendida la categoría? Contará como superada en la ficha y en Progreso.',

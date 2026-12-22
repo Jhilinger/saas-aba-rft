@@ -149,12 +149,14 @@ export default function GraficoRecorrido({
   const y = (p: number) => M.arriba + (ALTO - M.arriba - M.abajo) * (1 - p / 100)
   const filaValoracion = M.arriba - 22
 
-  const imprimir = () => {
-    setTablaAbierta(true)
+  // Se imprime por separado el gráfico o la tabla (usuario, 2026-12-22)
+  const imprimir = (zona: 'grafico' | 'tabla') => {
+    if (zona === 'tabla') setTablaAbierta(true)
     setElegido(null)
-    document.body.classList.add('imprimiendo-recorrido')
+    const clase = `imprimiendo-${zona}`
+    document.body.classList.add(clase)
     const quitar = () => {
-      document.body.classList.remove('imprimiendo-recorrido')
+      document.body.classList.remove(clase)
       window.removeEventListener('afterprint', quitar)
     }
     window.addEventListener('afterprint', quitar)
@@ -202,34 +204,37 @@ export default function GraficoRecorrido({
   const b = elegido !== null ? bloques[elegido] : null
 
   return (
-    <Panel className="zona-recorrido space-y-3 p-4 sm:p-5">
-      {/* Al imprimir con el botón, solo se imprime esta zona */}
+    // Gráfico y tabla, en tarjetas separadas, cada una con su imprimir y su descarga (usuario, 2026-12-22)
+    <div className="space-y-4">
+      {/* Al imprimir con un botón, solo se imprime su tarjeta */}
       <style>{`
         @media print {
-          body.imprimiendo-recorrido *:not(:has(.zona-recorrido)):not(.zona-recorrido):not(.zona-recorrido *) { display: none !important; }
-          body.imprimiendo-recorrido *:has(.zona-recorrido) { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; }
-          body.imprimiendo-recorrido .zona-recorrido { box-shadow: none; border: 0; }
-          .zona-recorrido .lienzo-recorrido { overflow: visible !important; }
-          .zona-recorrido .lienzo-recorrido svg { width: 100% !important; height: auto !important; }
-          .zona-recorrido details > summary { display: none; }
-          .zona-recorrido table { font-size: 10px; }
-          .zona-recorrido tr { break-inside: avoid; }
+          ${(['grafico', 'tabla'] as const)
+            .map(
+              (z) => `
+          body.imprimiendo-${z} *:not(:has(.zona-${z})):not(.zona-${z}):not(.zona-${z} *) { display: none !important; }
+          body.imprimiendo-${z} *:has(.zona-${z}) { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; }
+          body.imprimiendo-${z} .zona-${z} { box-shadow: none; border: 0; }`
+            )
+            .join('')}
+          .zona-grafico .lienzo-recorrido { overflow: visible !important; }
+          .zona-grafico .lienzo-recorrido svg { width: 100% !important; height: auto !important; }
+          .zona-tabla table { font-size: 10px; }
+          .zona-tabla tr { break-inside: avoid; }
         }
       `}</style>
+    <Panel className="zona-grafico space-y-3 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-slate-700">{t.recorrido.titulo}</p>
           <p className="hidden text-base font-semibold text-slate-800 print:block">{titulo}</p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
-          <button type="button" onClick={imprimir} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={() => imprimir('grafico')} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
             {t.recorrido.imprimir}
           </button>
           <button type="button" onClick={descargarImagen} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
             {t.recorrido.descargarGrafico}
-          </button>
-          <button type="button" onClick={descargarTabla} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
-            {t.recorrido.descargarTabla}
           </button>
         </div>
       </div>
@@ -437,9 +442,25 @@ export default function GraficoRecorrido({
         </button>
       )}
       </div>
+    </Panel>
 
-      <details open={tablaAbierta} onToggle={(e) => setTablaAbierta((e.target as HTMLDetailsElement).open)}>
-        <summary className="cursor-pointer text-xs text-slate-500">{t.recorrido.verTabla}</summary>
+    <Panel className="zona-tabla px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" aria-expanded={tablaAbierta} onClick={() => setTablaAbierta((a) => !a)} className="text-sm font-medium text-slate-600 print:hidden">
+          <span className="mr-1.5 inline-block text-xs" aria-hidden>{tablaAbierta ? '▼' : '▶'}</span>
+          {t.recorrido.verTabla}
+        </button>
+        <p className="hidden text-base font-semibold text-slate-800 print:block">{titulo}</p>
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <button type="button" onClick={() => imprimir('tabla')} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            {t.recorrido.imprimir}
+          </button>
+          <button type="button" onClick={descargarTabla} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            {t.recorrido.descargarTabla}
+          </button>
+        </div>
+      </div>
+      {tablaAbierta && (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full border-collapse text-xs tabular-nums">
             <thead>
@@ -468,7 +489,8 @@ export default function GraficoRecorrido({
             </tbody>
           </table>
         </div>
-      </details>
+      )}
     </Panel>
+    </div>
   )
 }

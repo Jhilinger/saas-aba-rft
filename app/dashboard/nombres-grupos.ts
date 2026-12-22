@@ -19,11 +19,14 @@ import { leerLenguaje } from './lenguaje-generado'
 import { leerFlex } from './flexibilidad-generada'
 import { leerComprension } from './comprension-generada'
 import type { Textos } from './textos'
+import { leerSet as leerSetNaming } from './naming-sets'
 
 export function nombreGrupo(grupo: string, t: Textos): string {
   const G = t.grupos
   const nm = leerNaming(grupo)
   if (nm) return `${G.set(nm.n)} · ${t.naming.roles[nm.rol].toLowerCase()}`
+  const sn = leerSetNaming(grupo)
+  if (sn !== null) return t.setsNaming.set(sn)
   const op = leerOposicion(grupo)
   if (op) return `${G.grupo(op.n)} · ${t.oposicion.roles[op.rol].toLowerCase()}`
   const cp = leerComparacion(grupo)
@@ -74,6 +77,8 @@ export function nombreGrupoCorto(grupo: string, t: Textos): string {
   const G = t.grupos
   const nm = leerNaming(grupo)
   if (nm) return G.set(nm.n)
+  const sn = leerSetNaming(grupo)
+  if (sn !== null) return t.setsNaming.set(sn)
   const op = leerOposicion(grupo)
   if (op) return G.grupo(op.n)
   const cp = leerComparacion(grupo)

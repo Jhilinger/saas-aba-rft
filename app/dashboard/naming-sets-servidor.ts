@@ -24,7 +24,11 @@ export type ItemBanco = {
   // URL de cada versión (1–4) para las miniaturas
   urls: Record<string, string>
   estado: EstadoItem
+  // Del centro: quien lo subió (lo puede editar y quitar él o quien diseña)
+  autor?: string | null
 }
+// Imagen de la app que el centro ha ocultado (quien diseña la puede volver a mostrar)
+export type ItemOculto = { claseBaseId: string; palabra: string; url: string | null; pantalla: Json | null }
 
 export type ItemSet = { claseId: string; palabra: string; idA: string; idB: string; concepto_imagen: string | null; pantalla: Json | null }
 export type SetNaming = {
@@ -102,9 +106,9 @@ async function armarSets(supabase: Supabase, programaAlumnoId: string, clases: C
 
 // Banco del programa para crear un set: los del alumno, los del centro y los de la app que el
 // centro no ha ocultado; cada nombre una sola vez. Con su estado en el programa
-export async function bancoSet(supabase: Supabase, programaAlumnoId: string): Promise<{ items: ItemBanco[]; sets: SetNaming[]; programaBaseId: string | null }> {
+export async function bancoSet(supabase: Supabase, programaAlumnoId: string): Promise<{ items: ItemBanco[]; sets: SetNaming[]; programaBaseId: string | null; ocultas: ItemOculto[] }> {
   const { data: programa } = await supabase.from('programas_alumno').select('programa_base_id, naming_conocidos').eq('id', programaAlumnoId).maybeSingle()
-  if (!programa) return { items: [], sets: [], programaBaseId: null }
+  if (!programa) return { items: [], sets: [], programaBaseId: null, ocultas: [] }
   const baseId = programa.programa_base_id
   const [{ clases, dominio }, app, centro, ocultos] = await Promise.all([
     clasesYDominio(supabase, programaAlumnoId),
@@ -119,12 +123,13 @@ export async function bancoSet(supabase: Supabase, programaAlumnoId: string): Pr
       const i = itemDeClase(c)
       return i ? [{ ...i, clave: `alumno:${c.id}`, origen: 'alumno' as const }] : []
     })
-  const candidatos: (Pick<ObjetoNaming, 'palabra' | 'concepto_imagen' | 'pantalla'> & { clave: string; origen: OrigenItem; nombreA?: string; nombreB?: string })[] = [
+  const candidatos: (Pick<ObjetoNaming, 'palabra' | 'concepto_imagen' | 'pantalla'> & { clave: string; origen: OrigenItem; nombreA?: string; nombreB?: string; autor?: string | null })[] = [
     ...delAlumno.map((o) => ({ ...o, nombreA: `"${o.palabra}"`, nombreB: o.palabra })),
     ...centro.map((o) => ({ ...o, clave: `centro:${o.id}`, origen: 'centro' as const })),
     ...app.filter((o) => !o.claseBaseId || !ocultos.has(o.claseBaseId)).map((o) => ({ ...o, clave: `app:${o.claseBaseId}`, origen: 'app' as const })),
   ]
-  const imagenes = await cargarImagenes(supabase, candidatos.map((o) => o.concepto_imagen))
+  const ocultasApp = app.filter((o) => o.claseBaseId && ocultos.has(o.claseBaseId))
+  const imagenes = await cargarImagenes(supabase, [...candidatos, ...ocultasApp].map((o) => o.concepto_imagen))
 
   const aprendidas = new Set(sets.filter((s) => s.fase === null).flatMap((s) => s.items.map((i) => i.palabra.toLowerCase())))
   const enCurso = new Set(sets.filter((s) => s.fase !== null).flatMap((s) => s.items.map((i) => i.palabra.toLowerCase())))
@@ -146,9 +151,16 @@ export async function bancoSet(supabase: Supabase, programaAlumnoId: string): Pr
       versiones: versionesDe(o.concepto_imagen ? imagenes[o.concepto_imagen] : undefined, !o.concepto_imagen && !!o.pantalla),
       urls: (o.concepto_imagen && imagenes[o.concepto_imagen]) || {},
       estado: aprendidas.has(clave) ? 'aprendido' : enCurso.has(clave) ? 'enCurso' : conocidas.has(clave) ? 'conocido' : 'libre',
+      ...(o.origen === 'centro' ? { autor: o.autor ?? null } : {}),
     })
   }
-  return { items, sets, programaBaseId: baseId }
+  const ocultas: ItemOculto[] = ocultasApp.map((o) => ({
+    claseBaseId: o.claseBaseId!,
+    palabra: o.palabra,
+    url: o.concepto_imagen ? (imagenes[o.concepto_imagen]?.['1'] ?? Object.values(imagenes[o.concepto_imagen] ?? {})[0] ?? null) : null,
+    pantalla: o.pantalla,
+  }))
+  return { items, sets, programaBaseId: baseId, ocultas }
 }
 
 // Imágenes de los sets (todas las versiones de cada ítem)

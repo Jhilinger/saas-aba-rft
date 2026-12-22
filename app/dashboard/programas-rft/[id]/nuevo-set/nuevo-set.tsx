@@ -6,14 +6,33 @@ import { useToast } from '../../../../providers/toast-provider'
 import { useTextos } from '../../../textos/cliente'
 import { Miniatura } from '../../../naming-imagenes'
 import { MAX_SET, MIN_SET, VERSIONES } from '../../../naming-sets'
-import type { ItemBanco } from '../../../naming-sets-servidor'
+import type { ItemBanco, ItemOculto } from '../../../naming-sets-servidor'
 import { crearSet } from '../sets-actions'
+import { ocultarImagenApp, quitarBancoCentro } from '../banco-centro-actions'
 import SubirItem from './subir-item'
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// Elegir los ítems del set: se pulsan en el banco (de 3 a 10) y la app crea el set y lo empieza
-export default function NuevoSet({ programaAlumnoId, alumno, items, numero }: { programaAlumnoId: string; alumno: string; items: ItemBanco[]; numero: number }) {
+// Elegir los ítems del set: se pulsan en el banco (de 3 a 10) y la app crea el set y lo empieza.
+// Aquí también se cuida el banco del centro (usuario, 2026-12-22): cada terapeuta edita y quita los
+// ítems que subió; quien diseña, todos, y además oculta (o vuelve a mostrar) imágenes de la app
+export default function NuevoSet({
+  programaAlumnoId,
+  alumno,
+  items,
+  numero,
+  disena,
+  usuarioId,
+  ocultas,
+}: {
+  programaAlumnoId: string
+  alumno: string
+  items: ItemBanco[]
+  numero: number
+  disena: boolean
+  usuarioId: string
+  ocultas: ItemOculto[]
+}) {
   const T = useTextos().setsNaming
   const router = useRouter()
   const toast = useToast()
@@ -21,7 +40,17 @@ export default function NuevoSet({ programaAlumnoId, alumno, items, numero }: { 
   const [elegidos, setElegidos] = useState<string[]>([])
   const [buscar, setBuscar] = useState('')
   // Subir un ítem nuevo (null) o completar las versiones de uno (su clave)
-  const [subiendo, setSubiendo] = useState<{ item: ItemBanco | null } | null>(null)
+  const [subiendo, setSubiendo] = useState<{ item: ItemBanco | null; editar?: boolean } | null>(null)
+  // Menú de opciones abierto (clave del ítem) y si está confirmando quitarlo
+  const [menu, setMenu] = useState<{ clave: string; quitar: boolean } | null>(null)
+  const gestionable = (i: ItemBanco) => (i.origen === 'centro' && (disena || i.autor === usuarioId)) || (i.origen === 'app' && disena)
+  const accion = (fn: () => Promise<{ error?: string }>) =>
+    startTransition(async () => {
+      const r = await fn()
+      if (r.error) toast(r.error, 'error')
+      setMenu(null)
+      router.refresh()
+    })
 
   const visibles = useMemo(() => {
     const b = normalizar(buscar.trim())
@@ -73,7 +102,7 @@ export default function NuevoSet({ programaAlumnoId, alumno, items, numero }: { 
             // Solo se completan las fotos propias (del centro o del alumno), no las de la biblioteca
             const completable = faltan > 0 && !!i.concepto_imagen?.startsWith('propias/')
             return (
-              <li key={i.clave}>
+              <li key={i.clave} className="relative">
                 <button
                   type="button"
                   aria-pressed={elegido}
@@ -101,10 +130,73 @@ export default function NuevoSet({ programaAlumnoId, alumno, items, numero }: { 
                     {faltan > 0 ? (completable ? `${T.faltan(faltan)} · ${T.completar}` : T.faltan(faltan)) : bloqueado || i.estado === 'conocido' ? T.estado[i.estado] : T.origen[i.origen]}
                   </span>
                 </button>
+                {gestionable(i) && (
+                  <button
+                    type="button"
+                    aria-label={T.opcionesItem(i.palabra)}
+                    title={T.opcionesItem(i.palabra)}
+                    aria-expanded={menu?.clave === i.clave}
+                    onClick={() => setMenu(menu?.clave === i.clave ? null : { clave: i.clave, quitar: false })}
+                    className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-base font-bold leading-none text-slate-500 shadow-sm hover:text-slate-800"
+                  >
+                    ⋯
+                  </button>
+                )}
+                {menu?.clave === i.clave && (
+                  <div className="absolute right-1 top-9 z-10 w-56 space-y-1 rounded-xl border border-slate-200 bg-white p-2 text-sm shadow-lg">
+                    {i.origen === 'centro' ? (
+                      menu.quitar ? (
+                        <>
+                          <p className="px-2 py-1 text-xs text-slate-600">{T.quitarAviso(i.palabra)}</p>
+                          <div className="flex gap-2 px-2 pb-1">
+                            <button type="button" disabled={pendiente} className="rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-50" onClick={() => accion(() => quitarBancoCentro(i.clave.replace(/^centro:/, ''), programaAlumnoId))}>
+                              {T.quitarBanco}
+                            </button>
+                            <button type="button" className="rounded-lg border px-2 py-1 text-xs" onClick={() => setMenu(null)}>
+                              ✕
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-slate-50" onClick={() => { setMenu(null); setSubiendo({ item: i, editar: true }) }}>
+                            {T.editar}
+                          </button>
+                          <button type="button" className="block w-full rounded-lg px-2 py-1.5 text-left text-rose-700 hover:bg-rose-50" onClick={() => setMenu({ clave: i.clave, quitar: true })}>
+                            {T.quitarBanco}
+                          </button>
+                        </>
+                      )
+                    ) : (
+                      <button type="button" disabled={pendiente} className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-slate-50 disabled:opacity-50" onClick={() => accion(() => ocultarImagenApp(i.clave.replace(/^app:/, ''), true, programaAlumnoId))}>
+                        {T.ocultarCentro}
+                      </button>
+                    )}
+                  </div>
+                )}
               </li>
             )
           })}
         </ul>
+        {disena && ocultas.length > 0 && (
+          <details className="rounded-xl border border-slate-200 bg-white px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-slate-600">{T.ocultas(ocultas.length)}</summary>
+            <p className="pt-2 text-xs text-slate-500">{T.ocultasAyuda}</p>
+            <ul className="flex flex-wrap gap-2 pt-2">
+              {ocultas.map((o) => (
+                <li key={o.claseBaseId} className="flex items-center gap-2 rounded-lg border border-slate-200 px-2 py-1 text-sm text-slate-700">
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md bg-slate-50 opacity-60">
+                    <Miniatura url={o.url} pantalla={o.url ? null : o.pantalla} lado="1.8rem" />
+                  </span>
+                  {o.palabra}
+                  <button type="button" disabled={pendiente} className="text-xs font-semibold text-indigo-700 hover:underline disabled:opacity-50" onClick={() => accion(() => ocultarImagenApp(o.claseBaseId, false, programaAlumnoId))}>
+                    {T.mostrar}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
 
       <aside className="h-fit space-y-3 rounded-2xl border border-slate-200 bg-white p-4 lg:sticky lg:top-4 lg:mt-12 lg:w-72">
@@ -147,15 +239,17 @@ export default function NuevoSet({ programaAlumnoId, alumno, items, numero }: { 
 
       {subiendo && (
         <SubirItem
-          key={subiendo.item?.clave ?? 'nuevo'}
+          key={`${subiendo.item?.clave ?? 'nuevo'}-${subiendo.editar ? 'e' : ''}`}
           programaAlumnoId={programaAlumnoId}
           alumno={alumno}
           item={subiendo.item}
+          editar={subiendo.editar}
           onCerrar={() => setSubiendo(null)}
           onListo={(clave) => {
+            const editado = subiendo.editar
             setSubiendo(null)
-            // El ítem nuevo (o completado) queda elegido
-            setElegidos((l) => (l.includes(clave) || l.length >= MAX_SET ? l : [...l, clave]))
+            // El ítem nuevo (o completado) queda elegido; el editado, como estaba
+            if (!editado) setElegidos((l) => (l.includes(clave) || l.length >= MAX_SET ? l : [...l, clave]))
             router.refresh()
           }}
         />

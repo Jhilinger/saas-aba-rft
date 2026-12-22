@@ -17,5 +17,6 @@ export async function guardarRefuerzoAlumno(alumnoId: string, preferencias: Pref
   if (!data?.length) return { error: 'No tiene permiso para cambiar este alumno.' }
   revalidatePath('/dashboard/programas-rft', 'layout')
   revalidatePath('/dashboard/tomar-datos/rft', 'layout')
+  revalidatePath(`/dashboard/alumnos/${alumnoId}/reforzadores`)
   return { success: true }
 }

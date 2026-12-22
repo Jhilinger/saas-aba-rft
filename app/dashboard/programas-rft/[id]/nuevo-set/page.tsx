@@ -4,6 +4,7 @@ import { Breadcrumb } from '../../../../ui'
 import { bancoSet } from '../../../naming-sets-servidor'
 import { textosServidor } from '../../../textos/servidor'
 import NuevoSet from './nuevo-set'
+import { puedeDisenar } from '../../../permisos'
 
 // Crear un set de Naming: el terapeuta elige de 3 a 10 ítems del banco de la categoría o sube
 // los suyos con sus 4 fotos (naming-sets.ts)
@@ -16,7 +17,7 @@ export default async function NuevoSetPage({ params }: { params: Promise<{ id: s
   if (!programa) notFound()
   const T = (await textosServidor()).setsNaming
   const alumno = (programa.alumnos as { nombre_anonimizado?: string } | null)?.nombre_anonimizado ?? ''
-  const { items, sets } = await bancoSet(supabase, id)
+  const [{ items, sets, ocultas }, disena] = await Promise.all([bancoSet(supabase, id), puedeDisenar(supabase)])
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4 sm:p-8">
       <Breadcrumb
@@ -26,7 +27,7 @@ export default async function NuevoSetPage({ params }: { params: Promise<{ id: s
           { label: T.tituloNuevo },
         ]}
       />
-      <NuevoSet programaAlumnoId={id} alumno={alumno} items={items} numero={Math.max(0, ...sets.map((s) => s.n)) + 1} />
+      <NuevoSet programaAlumnoId={id} alumno={alumno} items={items} numero={Math.max(0, ...sets.map((s) => s.n)) + 1} disena={disena} usuarioId={user.id} ocultas={disena ? ocultas : []} />
     </div>
   )
 }
