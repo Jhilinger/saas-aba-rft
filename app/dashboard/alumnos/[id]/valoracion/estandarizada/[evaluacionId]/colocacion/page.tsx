@@ -7,6 +7,7 @@ import { crearCodificador } from '../../../../../../curriculo/estructura'
 import { cargarEstructuraCurriculo } from '../../../../../../curriculo/estructura-servidor'
 import ColocacionClient, { type FilaColocacion, type ProgramaPropuesto } from './colocacion-client'
 import { puedeDisenar } from '../../../../../../permisos'
+import { filtroProgramasAlumno } from '../../../../../../curriculo/filtro-alumno'
 
 const PREFIJO_NOTA = 'Evaluación estandarizada'
 
@@ -46,9 +47,7 @@ export default async function ColocacionPage({ params }: { params: Promise<{ id:
     )
   }
 
-  const filtroClinica = alumno.clinica_id
-    ? `clinica_id.is.null,and(clinica_id.eq.${alumno.clinica_id},visibilidad.eq.clinica)`
-    : 'clinica_id.is.null'
+  const filtroClinica = filtroProgramasAlumno(alumno)
 
   const [items, respuestas, vinculos, estructura, { data: programasBase }, { data: valoraciones }, { data: asignados }, { data: requisitos }] =
     await Promise.all([

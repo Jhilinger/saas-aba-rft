@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/utils/supabase/server'
 import { subirImagenPropia } from '../../imagen-estimulo-actions'
 import { GRUPO_PROPIOS, usaNamingGenerado } from '../../naming-generado'
-import { insertarClaseNaming } from '../../naming-generado-servidor'
-import { MAX_SET, MIN_SET, nombreSet, OPCIONES_MIN, siguienteSet, VERSIONES } from '../../naming-sets'
+import { insertarClaseNaming, palabraDe } from '../../naming-generado-servidor'
+import { cargarImagenes } from '../../imagenes-estimulo'
+import { MAX_SET, MIN_SET, nombreSet, OPCIONES_MIN, siguienteSet, VERSIONES, versionesDe } from '../../naming-sets'
 import { bancoSet, type ItemBanco, type SetNaming } from '../../naming-sets-servidor'
 import { textosServidor } from '../../textos/servidor'
 import { puedeDisenar } from '../../permisos'
@@ -219,4 +220,78 @@ export async function editarItemCentro(formData: FormData): Promise<{ clave?: st
   if (!data?.length) return { error: T.sinPermisoEditar }
   revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`, 'layout')
   return { clave: `centro:${id}` }
+}
+
+// Traer ítems de otras categorías de la app al banco de esta (usuario, 2026-12-22): sobre todo para
+// las categorías propias, que empiezan sin banco. Se busca en toda la biblioteca de la app (no solo
+// en los bancos del Naming), solo lo que tiene sus 4 versiones. El nombre, el del banco del Naming
+// si el concepto está en alguna categoría; si no, el de la biblioteca
+export type ItemOtraCategoria = { concepto: string; palabra: string; categoria: string; url: string | null; traido: boolean }
+
+const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+async function catalogoApp(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const [{ data: cuartas }, { data: bases }] = await Promise.all([
+    supabase.from('biblioteca_imagenes').select('concepto, nombre, categoria').is('clinica_id', null).eq('ejemplar', '4'),
+    supabase.from('programas_base').select('id, nombre, secuencia_rft').is('clinica_id', null).eq('activo', true),
+  ])
+  const naming = (bases ?? []).filter((b) => usaNamingGenerado(b.secuencia_rft))
+  const { data: clases } = naming.length
+    ? await supabase.from('clases_rft_base').select('programa_base_id, estimulos_rft_base(posicion, nombre, concepto_imagen)').in('programa_base_id', naming.map((b) => b.id))
+    : { data: [] }
+  const nombreBase = new Map(naming.map((b) => [b.id, b.nombre.replace(/^Naming:\s*/, '')]))
+  const delNaming = new Map<string, { palabra: string; categoria: string }>()
+  for (const c of clases ?? []) {
+    const a = c.estimulos_rft_base.find((e) => e.posicion === 'A')
+    const b = c.estimulos_rft_base.find((e) => e.posicion === 'B')
+    if (a && b?.concepto_imagen && !delNaming.has(b.concepto_imagen)) delNaming.set(b.concepto_imagen, { palabra: palabraDe(a.nombre), categoria: nombreBase.get(c.programa_base_id) ?? '' })
+  }
+  return (cuartas ?? []).map((f) => {
+    const n = delNaming.get(f.concepto)
+    return { concepto: f.concepto, palabra: n?.palabra ?? mayuscula(f.nombre), categoria: n?.categoria ?? mayuscula(f.categoria) }
+  })
+}
+
+export async function buscarItemsOtrasCategorias(programaAlumnoId: string, texto: string): Promise<ItemOtraCategoria[]> {
+  const q = normalizar(texto.trim())
+  if (q.length < 2) return []
+  const supabase = await createClient()
+  const { items, programaBaseId } = await bancoSet(supabase, programaAlumnoId)
+  if (!programaBaseId) return []
+  const enBanco = new Set(items.map((i) => i.palabra.toLowerCase()))
+  const vistos = new Set<string>()
+  const candidatos = (await catalogoApp(supabase))
+    .filter((c) => normalizar(c.palabra).includes(q))
+    .filter((c) => !vistos.has(c.palabra.toLowerCase()) && vistos.add(c.palabra.toLowerCase()))
+    .sort((x, y) => Number(normalizar(y.palabra).startsWith(q)) - Number(normalizar(x.palabra).startsWith(q)) || x.palabra.localeCompare(y.palabra, 'es'))
+    .slice(0, 40)
+  const imagenes = await cargarImagenes(supabase, candidatos.map((c) => c.concepto))
+  return candidatos
+    .filter((c) => versionesDe(imagenes[c.concepto], false) >= VERSIONES)
+    .slice(0, 30)
+    .map((c) => ({ ...c, url: imagenes[c.concepto]?.['1'] ?? null, traido: enBanco.has(c.palabra.toLowerCase()) }))
+}
+
+// Añade el ítem al banco del centro de esta categoría (las mismas 4 fotos de la app)
+export async function traerItemOtraCategoria(programaAlumnoId: string, concepto: string): Promise<{ clave?: string; error?: string }> {
+  const T = (await textosServidor()).setsNaming
+  const supabase = await createClient()
+  const { items, programaBaseId } = await bancoSet(supabase, programaAlumnoId)
+  if (!programaBaseId) return { error: T.noSePudo }
+  const item = (await catalogoApp(supabase)).find((c) => c.concepto === concepto)
+  if (!item) return { error: T.noEncontrado }
+  const palabra = item.palabra
+  if (items.some((i) => i.palabra.toLowerCase() === palabra.toLowerCase())) return { error: T.repetido(palabra) }
+  const { data: { user } } = await supabase.auth.getUser()
+  const { data: perfil } = user ? await supabase.from('perfiles').select('clinica_id').eq('id', user.id).single() : { data: null }
+  if (!perfil?.clinica_id) return { error: T.noSePudo }
+  const { data, error } = await supabase
+    .from('naming_banco_centro')
+    .insert({ clinica_id: perfil.clinica_id, programa_base_id: programaBaseId, nombre: palabra, concepto_imagen: concepto })
+    .select('id')
+    .single()
+  if (error || !data) return { error: error?.code === '23505' ? T.repetido(palabra) : (error?.message ?? T.noSePudo) }
+  revalidatePath(`/dashboard/programas-rft/${programaAlumnoId}`, 'layout')
+  return { clave: `centro:${data.id}` }
 }

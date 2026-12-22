@@ -10,16 +10,42 @@ import { FASES_SET } from '../../naming-sets'
 import type { SetNaming } from '../../naming-sets-servidor'
 import type { ImagenesBanco } from '../../tomar-datos/rft/[programaId]/pantalla-tablet'
 import { borrarSet, marcarCategoriaAprendida } from './sets-actions'
+import { borrarCategoriaNaming, renombrarCategoriaNaming } from '../../alumnos/[id]/modulos/categorias-actions'
+
+// Categoría propia (categorias-actions): para quién es y si el usuario la puede renombrar o borrar
+type CategoriaPropia = { baseId: string; soloAlumno: boolean; alumno: string; gestionable: boolean }
 
 // Página de un Naming: la lista de sets del terapeuta (naming-sets.ts). Cada set enseña sus
 // ítems, sus tres fases y un solo botón para seguir; la app pasa sola de fase
-export default function SetsNaming({ titulo, aprendida, fechaAprendida, programaAlumnoId, sets, imagenes }: { titulo: string; aprendida: boolean; fechaAprendida: string | null; programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
+export default function SetsNaming({ titulo, categoriaPropia, aprendida, fechaAprendida, programaAlumnoId, sets, imagenes }: { titulo: string; categoriaPropia: CategoriaPropia | null; aprendida: boolean; fechaAprendida: string | null; programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
   const T = useTextos().setsNaming
   const router = useRouter()
   const toast = useToast()
   const [pendiente, startTransition] = useTransition()
   const [borrando, setBorrando] = useState<string | null>(null)
   const [confirmando, setConfirmando] = useState(false)
+  const TC = useTextos().categoriasNaming
+  // Opciones de la categoría propia: cambiar el nombre o borrarla
+  const [opciones, setOpciones] = useState<null | 'menu' | 'borrar'>(null)
+  const [nombre, setNombre] = useState(titulo.replace(/^Naming:\s*/, ''))
+  const renombrar = () =>
+    startTransition(async () => {
+      if (!categoriaPropia) return
+      const r = await renombrarCategoriaNaming(categoriaPropia.baseId, programaAlumnoId, nombre)
+      if (r.error) toast(r.error, 'error')
+      else setOpciones(null)
+      router.refresh()
+    })
+  const borrarCategoria = () =>
+    startTransition(async () => {
+      if (!categoriaPropia) return
+      const r = await borrarCategoriaNaming(categoriaPropia.baseId, programaAlumnoId)
+      if (r.error || !r.href) {
+        toast(r.error ?? TC.noSePudo, 'error')
+        return
+      }
+      router.push(r.href)
+    })
   const marcar = () =>
     startTransition(async () => {
       const r = await marcarCategoriaAprendida(programaAlumnoId, !aprendida)
@@ -39,6 +65,7 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-5 py-4 text-white">
         <div className="space-y-1">
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{titulo}</h1>
+          {categoriaPropia && <p className="text-xs font-semibold uppercase tracking-wider text-emerald-100">{categoriaPropia.soloAlumno ? TC.soloAlumno(categoriaPropia.alumno) : TC.delCentro}</p>}
           <p className="text-sm text-emerald-50">
             {aprendida && <span className="font-semibold text-white">{T.categoriaAprendida(fechaAprendida ? fecha(fechaAprendida) : null)} · </span>}
             {T.resumen(aprendidos, enCurso)}
@@ -66,7 +93,45 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
           >
             ✓
           </button>
+          {categoriaPropia?.gestionable && (
+            <button
+              type="button"
+              onClick={() => setOpciones(opciones ? null : 'menu')}
+              aria-label={TC.opciones}
+              title={TC.opciones}
+              aria-expanded={!!opciones}
+              className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-lg font-bold leading-none text-white transition hover:bg-white/15"
+            >
+              ⋯
+            </button>
+          )}
         </div>
+        {categoriaPropia?.gestionable && opciones && (
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 text-sm">
+            {opciones === 'menu' ? (
+              <>
+                <label className="sr-only" htmlFor="nombre-categoria">{TC.renombrar}</label>
+                <input id="nombre-categoria" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={40} className="w-56 rounded-lg px-2 py-1 text-slate-800" />
+                <button type="button" disabled={pendiente || !nombre.trim()} onClick={renombrar} className="rounded-lg bg-white px-3 py-1 font-semibold text-emerald-700 disabled:opacity-50">
+                  {TC.guardar}
+                </button>
+                <button type="button" onClick={() => setOpciones('borrar')} className="rounded-lg border border-white/70 px-3 py-1">
+                  {TC.borrar}
+                </button>
+              </>
+            ) : (
+              <>
+                <span>{TC.borrarAviso}</span>
+                <button type="button" disabled={pendiente} onClick={borrarCategoria} className="rounded-lg bg-rose-600 px-3 py-1 font-semibold text-white disabled:opacity-50">
+                  {TC.borrar}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={() => setOpciones(null)} className="rounded-lg border border-white/70 px-2 py-1" aria-label={TC.cancelar}>
+              ✕
+            </button>
+          </div>
+        )}
         {confirmando && (
           <div className="flex w-full flex-wrap items-center justify-end gap-2 text-sm">
             <span>{aprendida ? T.reabrirAviso : T.darAprendidaAviso}</span>

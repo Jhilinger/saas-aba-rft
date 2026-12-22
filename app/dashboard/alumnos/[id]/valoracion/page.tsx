@@ -7,6 +7,7 @@ import { cargarEstructuraCurriculo } from '../../../curriculo/estructura-servido
 import { puedeDisenar } from '../../../permisos'
 import { textoResultado } from './entrevista/resultado'
 import { Panel } from '../../../../ui'
+import { filtroProgramasAlumno } from '../../../curriculo/filtro-alumno'
 
 const VALORACIONES = ['dominado', 'parcial', 'no'] as const
 type Valoracion = (typeof VALORACIONES)[number]
@@ -28,9 +29,7 @@ export default async function PuntoPartidaPage({ params }: { params: Promise<{ i
   const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
-  const filtroClinica = alumno.clinica_id
-    ? `clinica_id.is.null,and(clinica_id.eq.${alumno.clinica_id},visibilidad.eq.clinica)`
-    : 'clinica_id.is.null'
+  const filtroClinica = filtroProgramasAlumno(alumno)
 
   const [{ data: programasBase }, { data: valoraciones }, { data: asignados }, { data: evaluaciones }, estructura, disena] =
     await Promise.all([

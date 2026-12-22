@@ -2274,6 +2274,7 @@ export type Database = {
           actividad_tablet: Json | null
           activo: boolean
           alternar_ejemplares: boolean
+          alumno_id: string | null
           area: string
           ayudas_posibles: string | null
           bloques_para_dominio: number
@@ -2314,6 +2315,7 @@ export type Database = {
           actividad_tablet?: Json | null
           activo?: boolean
           alternar_ejemplares?: boolean
+          alumno_id?: string | null
           area: string
           ayudas_posibles?: string | null
           bloques_para_dominio?: number
@@ -2356,6 +2358,7 @@ export type Database = {
           actividad_tablet?: Json | null
           activo?: boolean
           alternar_ejemplares?: boolean
+          alumno_id?: string | null
           area?: string
           ayudas_posibles?: string | null
           bloques_para_dominio?: number

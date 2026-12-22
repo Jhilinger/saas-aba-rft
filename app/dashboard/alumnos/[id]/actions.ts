@@ -17,7 +17,6 @@ import { usaNamingGenerado } from '../../naming-generado'
 // La secuencia del currículo no bloquea: lo usa «Empezar» en cada módulo.
 export async function importarPrograma(alumnoId: string, programaBaseId: string) {
   const supabase = await createClient()
-  if (!(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'No autenticado' }
 
@@ -31,6 +30,10 @@ export async function importarPrograma(alumnoId: string, programaBaseId: string)
     .single()
 
   if (baseError || !baseOriginal) return { error: 'Programa base no encontrado' }
+  // Empieza quien diseña; las categorías propias del Naming (del centro), cualquier terapeuta
+  // con acceso al alumno (usuario, 2026-12-22; lo comprueban las políticas de programas_alumno)
+  const categoriaPropia = !!baseOriginal.clinica_id && usaNamingGenerado(baseOriginal.secuencia_rft)
+  if (!categoriaPropia && !(await puedeDisenar(supabase))) return { error: SIN_PERMISO_DISENO }
   // Los textos se copian ya en el idioma de la clínica (lo no traducido, en castellano)
   const base = await traducirFila(supabase, 'programas_base', baseOriginal, idioma, programaBaseId)
   if ((await programasSinAdaptar(supabase, [{ id: programaBaseId, requiere_adaptacion: base.requiere_adaptacion }], idioma)).size) {

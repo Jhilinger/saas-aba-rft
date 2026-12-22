@@ -27,6 +27,8 @@ export type DatosTarjetaPrograma = {
   partes: number[] | null
   // Naming: el texto de debajo (ítems aprendidos y set en curso) y sin porcentaje mientras no se dé por aprendida
   detalle?: string
+  // Categoría propia del Naming: la empieza cualquier terapeuta
+  propia?: boolean
 }
 
 const TRAZOS: Record<IconoPrograma, string> = {
@@ -59,7 +61,7 @@ export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: Dato
   const resumen = p.detalle && !sinEmpezar
     ? p.detalle
     : sinEmpezar
-    ? disena
+    ? disena || p.propia
       ? 'Sin empezar · tocar para empezar'
       : 'Sin empezar'
     : superado
@@ -120,7 +122,7 @@ export default function TarjetaPrograma({ p, alumnoId, disena, tono }: { p: Dato
           aria-label={etiquetaAria}
           disabled={pendiente}
           onClick={() => {
-            if (!disena) {
+            if (!disena && !p.propia) {
               toast('Este programa lo empieza quien supervisa al alumno.', 'info')
               return
             }

@@ -10,6 +10,7 @@ import type { ItemBanco, ItemOculto } from '../../../naming-sets-servidor'
 import { crearSet } from '../sets-actions'
 import { ocultarImagenApp, quitarBancoCentro } from '../banco-centro-actions'
 import SubirItem from './subir-item'
+import TraerItems from './traer-items'
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -42,6 +43,8 @@ export default function NuevoSet({
   // Subir un ítem nuevo (null) o completar las versiones de uno (su clave)
   const [subiendo, setSubiendo] = useState<{ item: ItemBanco | null; editar?: boolean } | null>(null)
   // Menú de opciones abierto (clave del ítem) y si está confirmando quitarlo
+  const [trayendo, setTrayendo] = useState(false)
+  const TC = useTextos().categoriasNaming
   const [menu, setMenu] = useState<{ clave: string; quitar: boolean } | null>(null)
   const gestionable = (i: ItemBanco) => (i.origen === 'centro' && (disena || i.autor === usuarioId)) || (i.origen === 'app' && disena)
   const accion = (fn: () => Promise<{ error?: string }>) =>
@@ -91,6 +94,9 @@ export default function NuevoSet({
           />
           <button type="button" onClick={() => setSubiendo({ item: null })} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             {T.subirItem}
+          </button>
+          <button type="button" onClick={() => setTrayendo(true)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            {TC.traer}
           </button>
         </div>
         {!items.length && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-sm text-slate-600">{T.sinItems}</p>}
@@ -237,6 +243,16 @@ export default function NuevoSet({
         <p className="text-xs text-slate-500">{T.laApp}</p>
       </aside>
 
+      {trayendo && (
+        <TraerItems
+          programaAlumnoId={programaAlumnoId}
+          onTraido={(clave) => setElegidos((l) => (l.includes(clave) || l.length >= MAX_SET ? l : [...l, clave]))}
+          onCerrar={() => {
+            setTrayendo(false)
+            router.refresh()
+          }}
+        />
+      )}
       {subiendo && (
         <SubirItem
           key={`${subiendo.item?.clave ?? 'nuevo'}-${subiendo.editar ? 'e' : ''}`}

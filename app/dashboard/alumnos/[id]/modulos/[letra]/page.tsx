@@ -5,6 +5,7 @@ import { puedeDisenar } from '../../../../permisos'
 import { cargarModulos, pctModulo } from '../cargar-modulos'
 import TarjetaPrograma, { type DatosTarjetaPrograma, type IconoPrograma } from '../tarjeta-programa'
 import FranjaArea from '../../../../franja-area'
+import NuevaCategoria from '../nueva-categoria'
 import { TONO_AREA, type Tono } from '../../../../tono-area'
 import {
   ID_IGUALAR,
@@ -52,6 +53,9 @@ const NOMBRE_CORTO_POR_NOMBRE: Record<string, string> = {
   'Flexibilidad y Fluidez Cognitiva': 'Flexibilidad cognitiva',
   'Comprensión Relacional': 'Comprensión relacional',
 }
+// Grupo de las categorías propias del Naming (dominio del currículo, migración 20261222000002)
+const GRUPO_PROPIAS = 'Categorías propias'
+
 function nombreCorto(baseId: string, nombre: string) {
   if (POR_BASE[baseId]) return POR_BASE[baseId].nombre
   // En Naming, la categoría sin «Naming:»
@@ -75,10 +79,11 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id').eq('id', alumnoId).single()
+  const { data: alumno } = await supabase.from('alumnos').select('id, clinica_id, nombre_anonimizado').eq('id', alumnoId).single()
   if (!alumno) notFound()
 
   const [modulos, disena] = await Promise.all([cargarModulos(supabase, alumno), puedeDisenar(supabase)])
+  const esNaming = letra.toLowerCase() === 'n'
   const T = (await textosServidor()).setsNaming
   const deArea = area.letras.flatMap((l) => modulos.filter((m) => m.letra === l))
   if (!deArea.length) notFound()
@@ -97,6 +102,8 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
       avisos: p.avisos,
       icono: POR_BASE[p.baseId]?.icono ?? ICONO_LETRA[m.letra] ?? 'nombre',
       partes: p.fases?.partes ?? null,
+      // Categorías propias del Naming: las empieza cualquier terapeuta (no solo quien diseña)
+      propia: p.grupo === GRUPO_PROPIAS,
       ...(p.fases?.naming ? { detalle: T.tarjeta(p.estado === 'dominado', p.fases.naming.aprendidos, p.fases.naming.set, p.fases.naming.fase ? T.fases[p.fases.naming.fase] : null) } : {}),
     }))
   )
@@ -114,19 +121,31 @@ export default async function ModuloPage({ params }: { params: Promise<{ id: str
         titulo={titulo}
         subtitulo={subtitulo}
         pct={pct}
-        objetivo={letra.toLowerCase() === 'n' ? { titulo: T.objetivo, lineas: T.objetivoTexto } : undefined}
+        objetivo={esNaming ? { titulo: T.objetivo, lineas: T.objetivoTexto } : undefined}
       />
       {grupos ? (
-        grupos.map(([grupo, lista]) => (
-          <section key={grupo} className="space-y-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{grupo}</h2>
-            <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-              {lista.map((t) => (
-                <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
-              ))}
-            </ol>
-          </section>
-        ))
+        <>
+          {grupos.map(([grupo, lista]) => (
+            <section key={grupo} className="space-y-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{grupo}</h2>
+              <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                {lista.map((t) => (
+                  <TarjetaPrograma key={t.baseId} p={t} alumnoId={alumnoId} disena={disena} tono={area.tono} />
+                ))}
+                {esNaming && grupo === GRUPO_PROPIAS && <NuevaCategoria alumnoId={alumnoId} alumno={alumno.nombre_anonimizado ?? ''} tono={area.tono} />}
+              </ol>
+            </section>
+          ))}
+          {/* Sin categorías propias todavía: el grupo con solo «+ Nueva categoría» */}
+          {esNaming && !grupos.some(([g]) => g === GRUPO_PROPIAS) && (
+            <section className="space-y-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">{GRUPO_PROPIAS}</h2>
+              <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+                <NuevaCategoria alumnoId={alumnoId} alumno={alumno.nombre_anonimizado ?? ''} tono={area.tono} />
+              </ol>
+            </section>
+          )}
+        </>
       ) : (
         <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           {tarjetas.map((t) => (

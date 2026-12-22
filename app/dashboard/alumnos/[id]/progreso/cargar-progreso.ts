@@ -2,6 +2,7 @@ import type { createClient } from '@/utils/supabase/server'
 import { calcularProgreso } from './calcular-progreso'
 import { type EstructuraCurriculo } from '../../../curriculo/estructura'
 import { cargarEstructuraCurriculo } from '../../../curriculo/estructura-servidor'
+import { filtroProgramasAlumno } from '../../../curriculo/filtro-alumno'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
@@ -19,9 +20,7 @@ export async function cargarProgresoAlumno(
   alumno: { id: string; clinica_id: string | null },
   estructuraPrecargada?: EstructuraCurriculo
 ) {
-  const filtroClinica = alumno.clinica_id
-    ? `clinica_id.is.null,and(clinica_id.eq.${alumno.clinica_id},visibilidad.eq.clinica)`
-    : 'clinica_id.is.null'
+  const filtroClinica = filtroProgramasAlumno(alumno)
 
   const [{ data: curriculo }, { data: asignados }, { data: evaluados }, estructura] = await Promise.all([
     supabase

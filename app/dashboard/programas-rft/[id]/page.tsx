@@ -392,6 +392,14 @@ export default async function ProgramaRftPage({
   // Naming: sets del terapeuta (naming-sets.ts). En Personas conocidas el banco no tiene fotos:
   // las personas las sube el terapeuta con sus 4 fotos al crear un set
   const setsNaming = esNaming ? await setsDelPrograma(supabase, id) : []
+  // Categoría propia del Naming (del centro o de un alumno): la renombra o la borra quien la creó o quien diseña
+  const { data: basePropia } =
+    esNaming && programa.programa_base_id
+      ? await supabase.from('programas_base').select('id, clinica_id, alumno_id, creado_por').eq('id', programa.programa_base_id).not('clinica_id', 'is', null).maybeSingle()
+      : { data: null }
+  const categoriaPropia = basePropia
+    ? { baseId: basePropia.id, soloAlumno: !!basePropia.alumno_id, alumno: alumnoNombre, gestionable: basePropia.creado_por === user.id || disena }
+    : null
 
   // Comprensión Relacional: filas de las fases 6 y 7 en la hoja de ruta
   const filasFinalesComprension = usaComprensionGenerada(programa.secuencia_rft)
@@ -460,7 +468,7 @@ export default async function ProgramaRftPage({
             <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
           </Panel>
         )}
-        {esNaming && <SetsNaming titulo={programa.nombre} aprendida={programa.estado === 'dominado' || programa.estado === 'mantenimiento'} fechaAprendida={programa.fecha_dominio} programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
+        {esNaming && <SetsNaming titulo={programa.nombre} categoriaPropia={categoriaPropia} aprendida={programa.estado === 'dominado' || programa.estado === 'mantenimiento'} fechaAprendida={programa.fecha_dominio} programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         {!esNaming && <HojaDeRuta
           programaAlumnoId={id}
