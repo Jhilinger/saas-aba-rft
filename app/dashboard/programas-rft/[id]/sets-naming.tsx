@@ -45,6 +45,9 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
+            {T.nuevoSet}
+          </Link>
           {/* Dar por aprendida la categoría (criterio del terapeuta), o volver a abrirla: un ✓ sin texto */}
           <button
             type="button"
@@ -57,9 +60,6 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
           >
             ✓
           </button>
-          <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
-            {T.nuevoSet}
-          </Link>
         </div>
         {confirmando && (
           <div className="flex w-full flex-wrap items-center justify-end gap-2 text-sm">
