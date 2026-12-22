@@ -166,7 +166,8 @@ export default async function ProgramaRftPage({
       <Breadcrumb items={[perfil.rol === 'terapeuta' ? { label: 'Mis alumnos', href: '/dashboard/mis-alumnos' } : { label: 'Alumnos', href: '/dashboard/alumnos' }, { label: alumnoNombre, href: `/dashboard/alumnos/${programa.alumno_id}/inicio` }, { label: programa.nombre }]} />
       <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-800 sm:text-2xl">{programa.nombre}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-        {nombreMarco ? <span>{nombreMarco}</span> : programa.area && <span>{programa.area}</span>}
+        {/* Naming: el nombre ya está en el título */}
+        {esNaming ? null : nombreMarco ? <span>{nombreMarco}</span> : programa.area && <span>{programa.area}</span>}
         <EstadoProgramaSelector
           programaAlumnoId={programa.id}
           alumnoId={programa.alumno_id}
@@ -454,7 +455,7 @@ export default async function ProgramaRftPage({
             <p className="text-xs text-slate-500">{t.programaMarco.comoFunciona}</p>
           </Panel>
         )}
-        {esNaming && <SetsNaming programaAlumnoId={id} categoria={(programaBase?.nombre ?? programa.nombre).replace(/^Naming:\s*/, '')} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
+        {esNaming && <SetsNaming programaAlumnoId={id} sets={setsNaming} imagenes={await imagenesSets(supabase, setsNaming)} />}
         {esDeicticos && <FichaPersonas programaAlumnoId={id} personas={leerPersonas(programa.deicticos_personas)} soloLectura={!disena} />}
         {!esNaming && <HojaDeRuta
           programaAlumnoId={id}
@@ -600,8 +601,9 @@ export default async function ProgramaRftPage({
           archivo={`progreso-${titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`}
         />
         {esNaming && disena && !personasNaming && programa.programa_base_id && <BancoCentro programaBaseId={programa.programa_base_id} />}
-        {/* Deícticos: sin estímulos (material real y ficha de personas) */}
-        {!esDeicticos && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
+        {/* Deícticos: sin estímulos (material real y ficha de personas). Naming: los ítems de cada set
+            están en la lista de sets (los aprendidos, plegados) */}
+        {!esDeicticos && !esNaming && <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3 print:hidden">
           <summary className="cursor-pointer text-sm font-medium text-slate-600">
             {t.programaMarco.estimulos} <span className="font-normal text-slate-400">· {t.programaMarco.estimulosAyuda}</span>
           </summary>

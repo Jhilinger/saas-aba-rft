@@ -13,7 +13,7 @@ import { borrarSet } from './sets-actions'
 
 // Página de un Naming: la lista de sets del terapeuta (naming-sets.ts). Cada set enseña sus
 // ítems, sus tres fases y un solo botón para seguir; la app pasa sola de fase
-export default function SetsNaming({ programaAlumnoId, categoria, sets, imagenes }: { programaAlumnoId: string; categoria: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
+export default function SetsNaming({ programaAlumnoId, sets, imagenes }: { programaAlumnoId: string; sets: SetNaming[]; imagenes: ImagenesBanco }) {
   const T = useTextos().setsNaming
   const router = useRouter()
   const toast = useToast()
@@ -21,24 +21,23 @@ export default function SetsNaming({ programaAlumnoId, categoria, sets, imagenes
   const [borrando, setBorrando] = useState<string | null>(null)
   const aprendidos = sets.filter((s) => s.fase === null).reduce((a, s) => a + s.items.length, 0)
   const enCurso = sets.filter((s) => s.fase !== null).length
+  // En la página, solo los sets que se trabajan; los aprendidos, plegados al final
+  const activos = sets.filter((s) => s.fase !== null)
+  const hechos = sets.filter((s) => s.fase === null)
   const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '')
 
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-600 px-5 py-4 text-white">
-        <div>
-          <p className="text-xl font-bold">{categoria}</p>
-          <p className="text-sm opacity-90">{T.resumen(aprendidos, enCurso)}</p>
-        </div>
+        <p className="font-semibold">{T.resumen(aprendidos, enCurso)}</p>
         <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
           {T.nuevoSet}
         </Link>
       </div>
-      <p className="text-xs text-slate-500">{T.comoFunciona}</p>
 
-      {!sets.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">{T.sinSets}</p>}
+      {!activos.length && <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">{T.sinSets}</p>}
 
-      {sets.map((s) => {
+      {activos.map((s) => {
         const conDatos = s.hechas.length > 0 || s.ultimo !== null
         return (
           <article key={s.grupo} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -81,7 +80,7 @@ export default function SetsNaming({ programaAlumnoId, categoria, sets, imagenes
                     ))}
                   <Link
                     href={`/dashboard/tomar-datos/rft/${programaAlumnoId}?grupo=${encodeURIComponent(s.grupo)}`}
-                    className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
                   >
                     {s.generalizacionFallada ? T.repetirPrueba : conDatos ? T.seguir : T.empezar}
                   </Link>
@@ -121,6 +120,28 @@ export default function SetsNaming({ programaAlumnoId, categoria, sets, imagenes
           </article>
         )
       })}
+      {hechos.length > 0 && (
+        <details className="rounded-2xl border border-slate-200 bg-white px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-slate-600">{T.aprendidos(hechos.length)}</summary>
+          <ul className="divide-y divide-slate-100 pt-2">
+            {hechos.map((s) => (
+              <li key={s.grupo} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+                <span className="w-16 text-sm font-semibold text-slate-700">{T.set(s.n)}</span>
+                <span className="flex flex-wrap gap-2">
+                  {s.items.map((i) => (
+                    <span key={i.claseId} className="flex items-center gap-1.5 text-xs text-slate-600">
+                      <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md bg-slate-50">
+                        <Miniatura url={i.concepto_imagen ? (imagenes[i.concepto_imagen]?.['1'] ?? null) : null} pantalla={i.pantalla} lado="1.8rem" />
+                      </span>
+                      {i.palabra}
+                    </span>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   )
 }

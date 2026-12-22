@@ -1086,7 +1086,7 @@ const es = {
     resumen: (aprendidos: number, enCurso: number) =>
       `${aprendidos === 1 ? '1 ítem aprendido' : `${aprendidos} ítems aprendidos`} · ${enCurso === 1 ? '1 set en curso' : `${enCurso} sets en curso`}`,
     nuevoSet: '+ Nuevo set',
-    sinSets: 'Aún no hay sets. Cree el primero eligiendo de 3 a 10 ítems de la categoría.',
+    sinSets: 'No hay ningún set en curso. Cree uno eligiendo de 3 a 10 ítems de la categoría.',
     set: (n: number) => `Set ${n}`,
     items: (n: number) => (n === 1 ? '1 ítem' : `${n} ítems`),
     creado: (fecha: string) => `Creado el ${fecha}`,
@@ -1111,6 +1111,7 @@ const es = {
       'Expresivo: cuando el adulto pregunta «¿Qué es?» ante el ítem, dice su nombre sin ayuda, hasta el criterio de dominio en dos sesiones seguidas.',
       'Generalización: responde igual (receptivo y expresivo), sin ayudas ni refuerzo, ante un ejemplar del ítem que nunca se le ha enseñado, con el criterio de dominio en una sesión.',
     ],
+    aprendidos: (n: number) => (n === 1 ? 'Set aprendido · 1' : `Sets aprendidos · ${n}`),
     noGeneraliza: 'No generalizó a la versión 4. Repita la prueba otro día; si sigue sin generalizar, pruebe un set con otras fotos.',
     // Crear set
     tituloNuevo: 'Nuevo set',
