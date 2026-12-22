@@ -45,8 +45,14 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-emerald-700 hover:bg-emerald-50">
-            {T.nuevoSet}
+          {/* Botones en círculo, sin texto (usuario, 2026-12-22): + nuevo set, ✓ categoría aprendida */}
+          <Link
+            href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`}
+            aria-label={T.nuevoSetAyuda}
+            title={T.nuevoSetAyuda}
+            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-white text-2xl font-bold leading-none text-emerald-700 transition hover:bg-emerald-50"
+          >
+            +
           </Link>
           {/* Dar por aprendida la categoría (criterio del terapeuta), o volver a abrirla: un ✓ sin texto */}
           <button
@@ -119,9 +125,20 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
                     ))}
                   <Link
                     href={`/dashboard/tomar-datos/rft/${programaAlumnoId}?grupo=${encodeURIComponent(s.grupo)}`}
-                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700"
+                    aria-label={s.generalizacionFallada ? T.repetirPrueba : conDatos ? T.seguir : T.empezar}
+                    title={s.generalizacionFallada ? T.repetirPrueba : conDatos ? T.seguir : T.empezar}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full text-white transition ${s.generalizacionFallada ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700'}`}
                   >
-                    {s.generalizacionFallada ? T.repetirPrueba : conDatos ? T.seguir : T.empezar}
+                    {/* En círculo y sin texto (usuario, 2026-12-22): Play; si falló la generalización, ↻ en ámbar */}
+                    {s.generalizacionFallada ? (
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor" aria-hidden>
+                        <path d="M7 4.5v15l12.5-7.5z" />
+                      </svg>
+                    )}
                   </Link>
                 </div>
               ) : (

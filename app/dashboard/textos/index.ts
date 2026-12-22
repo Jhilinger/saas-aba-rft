@@ -1086,6 +1086,7 @@ const es = {
     resumen: (aprendidos: number, enCurso: number) =>
       `${aprendidos === 1 ? '1 ítem aprendido' : `${aprendidos} ítems aprendidos`} · ${enCurso === 1 ? '1 set en curso' : `${enCurso} sets en curso`}`,
     nuevoSet: '+ Nuevo set',
+    nuevoSetAyuda: 'Nuevo set',
     // La categoría la da por aprendida el terapeuta (usuario, 2026-12-22): botón ✓ sin texto
     darAprendida: 'Dar por aprendida la categoría',
     darAprendidaAviso: '¿Dar por aprendida la categoría? Contará como superada en la ficha y en Progreso.',
