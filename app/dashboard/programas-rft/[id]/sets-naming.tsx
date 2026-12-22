@@ -50,7 +50,7 @@ export default function SetsNaming({ titulo, aprendida, fechaAprendida, programa
             href={`/dashboard/programas-rft/${programaAlumnoId}/nuevo-set`}
             aria-label={T.nuevoSetAyuda}
             title={T.nuevoSetAyuda}
-            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-white text-2xl font-bold leading-none text-emerald-700 transition hover:bg-emerald-50"
+            className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white text-2xl font-bold leading-none text-white transition hover:bg-white/15"
           >
             +
           </Link>
